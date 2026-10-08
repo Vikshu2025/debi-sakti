@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "DEBI SAKTI"
+description = "A responsive frontend prototype for discovering Devi traditions, sacred sites, temples, practitioners, puja services, festivals, and the DEBI SAKTI Kali Puja 2026 experience."
+version = "1.0.0"
+id = "artifacts/debi-sakti"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25392
+
+[services.development]
+run = "pnpm --filter @workspace/debi-sakti run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/debi-sakti", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/debi-sakti/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25392"
+BASE_PATH = "/"
