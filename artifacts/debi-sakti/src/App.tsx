@@ -6,13 +6,65 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ArrowRight, Menu, Search, MapPin, CalendarDays, Play, Heart, ShieldCheck, X, Check, Globe2 } from 'lucide-react';
-import { categories, directory, devis, entities, navItems } from './data';
+import { categories, directory, devis, entities, galleryItems, navItems, searchIndex } from './data';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
 const eventPath = '/events/debi-sakti-kali-puja-2026';
 const LanguageContext = createContext('English');
 const useLanguage = () => useContext(LanguageContext);
+type SavedRecord = { href: string; name: string; kind: string };
+type DemoCartItem = { href:string; name:string; price:number; quantity:number };
+type DemoOrder = { reference:string; items:DemoCartItem[]; total:number; status:string; placedAt:string };
+type DemoBooking = { reference: string; service: string; temple: string; practitioner: string; date: string; time: string; participant: string; status: string };
+type ModerationEntry = { id:string; kind:string; name:string; country:string; city?:string; message:string; status:string };
+function readSavedRecords(): SavedRecord[] {
+  try {
+    return JSON.parse(localStorage.getItem('debi-saved-items') || '[]') as SavedRecord[];
+  } catch {
+    return [];
+  }
+}
+function readDemoBookings(): DemoBooking[] {
+  try {
+    return JSON.parse(localStorage.getItem('debi-demo-bookings') || '[]') as DemoBooking[];
+  } catch {
+    return [];
+  }
+}
+function readDemoCart(): DemoCartItem[] {
+  const raw=localStorage.getItem('debi-cart');
+  if(!raw)return [];
+  try {
+    const parsed=JSON.parse(raw);
+    if(Array.isArray(parsed))return parsed as DemoCartItem[];
+    if(typeof parsed==='number'&&parsed>0)return [{href:'/shop/puja-essentials',name:'Puja Essentials',price:451,quantity:parsed}];
+    return [];
+  } catch {
+    const legacyQuantity=Number(raw);
+    return legacyQuantity>0?[{href:'/shop/puja-essentials',name:'Puja Essentials',price:451,quantity:legacyQuantity}]:[];
+  }
+}
+function readDemoOrders(): DemoOrder[] {
+  try {
+    return JSON.parse(localStorage.getItem('debi-demo-orders')||'[]') as DemoOrder[];
+  } catch {
+    return [];
+  }
+}
+function queueModerationEntry(entry:Omit<ModerationEntry,'id'|'status'>) {
+  const current=JSON.parse(localStorage.getItem('debi-moderation-queue')||'[]') as ModerationEntry[];
+  const next=[...current,{...entry,id:`${Date.now()}`,status:'Pending Moderation'}];
+  localStorage.setItem('debi-moderation-queue',JSON.stringify(next));
+}
+function readModerationQueue(): ModerationEntry[] {
+  try {
+    const entries=JSON.parse(localStorage.getItem('debi-moderation-queue')||'[]');
+    return Array.isArray(entries)?entries as ModerationEntry[]:[];
+  } catch {
+    return [];
+  }
+}
 const navTranslations: Record<string, string[]> = {
   বাংলা: ['আবিষ্কার', 'মন্দির', 'পূজা ও সেবা', 'সাধক-সাধিকা', 'উৎসব ও অনুষ্ঠান', 'গ্যালারি', 'অনুসন্ধান'],
   हिन्दी: ['खोजें', 'मंदिर', 'पूजा एवं सेवा', 'साधक', 'उत्सव एवं आयोजन', 'गैलरी', 'खोज'],
@@ -82,7 +134,7 @@ function Home() {
     </div><div className="event-visual" role="img" aria-label="Kali Puja preparations"></div></div></section>
     <section className="section"><div className="wrap">
       <div className="section-head"><div><div className="eyebrow">Explore Devi</div><h2>Many names. Many living traditions.</h2></div><Link className="btn-quiet" href="/devis" data-testid="link-all-devis">View all Devis <ArrowRight size={15}/></Link></div>
-      <div className="grid grid-4">{devis.slice(0,8).map((name,i)=><Link key={name} href={name==='Durga'?'/devis/durga':'/devis'} className="card devi-card" style={{'--media':`linear-gradient(135deg,${['#713452','#84566b','#633d56','#9b6674'][i%4]},#321a2c)`} as React.CSSProperties} data-testid={`card-devi-${name.toLowerCase()}`}><div><span className="event-label">Devi tradition</span><h3>{name}</h3></div></Link>)}</div>
+      <div className="grid grid-4">{devis.map((name,i)=><Link key={name} href={`/devis/${name.toLowerCase().replaceAll(' ','-')}`} className="card devi-card" style={{'--media':`linear-gradient(135deg,${['#713452','#84566b','#633d56','#9b6674'][i%4]},#321a2c)`} as React.CSSProperties} data-testid={`card-devi-${name.toLowerCase()}`}><div><span className="event-label">Devi tradition</span><h3>{name}</h3></div></Link>)}</div>
     </div></section>
     <section className="section soft"><div className="wrap split"><div className="editorial-photo" role="img" aria-label="Historic temple corridor"></div><div><div className="eyebrow">Places with meaning</div><h2 className="serif" style={{fontSize:'clamp(2rem,4vw,3.2rem)',fontWeight:500,color:'#421a2e'}}>Sacred sites and temples are connected — and distinct.</h2><p style={{color:'#6e6063',lineHeight:1.8}}>Explore sacred geographies, regional accounts and temple communities with clear context. Where traditions differ, we make room for more than one telling.</p><div className="mini-actions"><Link className="btn" href="/sacred-sites">EXPLORE SACRED SITES</Link><Link className="btn btn-outline" href="/temples">TEMPLE NETWORK</Link></div></div></div></section>
     <section className="section"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Temple network</div><h2>Places of worship, in context.</h2></div><Link className="btn-quiet" href="/temples" data-testid="link-temple-directory">Explore temples <ArrowRight size={15}/></Link></div><Listing items={entities.temples} compact/></div></section>
@@ -105,18 +157,14 @@ function Listing({ items, compact=false }: {items: typeof directory; compact?:bo
 
 const descriptors: Record<string,{title:string;intro:string;items?:typeof directory;kind?:string}> = {
   '/discover':{title:'Discover',intro:'A starting point for exploring Devi traditions, sacred sites, temples, events and stories.',items:directory},
-  '/devis':{title:'Devi traditions',intro:'Explore regional traditions and the many names and forms of Devi. Content is sample and source-aware.',items:directory.filter(x=>x.type==='Devi'||x.name==='Durga')},
-  '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:[directory[1],directory[2]]},
+  '/devis':{title:'Devi traditions',intro:'Explore regional traditions and the many names and forms of Devi. Content is sample and source-aware.',items:directory.filter(x=>x.type==='Devi')},
+  '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:directory.filter(x=>x.type==='Sacred Site')},
   '/temples':{title:'Temple network',intro:'Discover temple listings as distinct entities from sacred sites. Sample profiles are not official institutional listings.',items:entities.temples},
-  '/practitioners':{title:'Practitioner network',intro:'Find practitioner roles and traditions. Demo verification does not imply government certification or institutional endorsement.',items:[
-    {name:'Pujari · Kalighat tradition',subtitle:'Bengali · Kolkata, West Bengal',href:'/practitioners',type:'Sample profile',tag:'Demo verification'},
-    {name:'Yagya / Havan Practitioner',subtitle:'Hindi, English · West Bengal',href:'/practitioners',type:'Sample profile',tag:'Sample listing'},
-    {name:'Devi Upasak',subtitle:'Regional tradition · Enquire for details',href:'/practitioners',type:'Sample profile',tag:'Sample listing'},
-  ]},
+  '/practitioners':{title:'Practitioner network',intro:'Find practitioner roles and traditions. Demo verification does not imply government certification or institutional endorsement.',items:entities.practitioners},
   '/puja-seva':{title:'Puja & Seva',intro:'Explore sample temple puja, personal spiritual services and traditional practices. No guaranteed outcomes are claimed.',items:entities.services},
   '/events':{title:'Festivals & events',intro:'Gatherings, seasonal events and festival traditions from communities near and far.',items:[directory[3],{name:'Durga Puja',subtitle:'Bengal and beyond · Explore regional traditions',href:'/events',type:'Festival'}, {name:'Navaratri',subtitle:'Many regions, many ways of gathering',href:'/events',type:'Festival'}]},
   '/gallery':{title:'Stories & gallery',intro:'An editorial collection of places, practices, festival moments and community memories.',items:[...entities.stories,directory[1],directory[3]]},
-  '/shop':{title:'Curated offerings',intro:'A secondary marketplace prototype for devotional, cultural and knowledge-based products.',items:['Puja Essentials','Books & Knowledge','Festival & Culture'].map((x,i)=>({name:x,subtitle:['Items for ritual practice','Reading and cultural knowledge','Festival objects and keepsakes'][i],href:'/cart',type:'Collection',tag:'Sample catalogue'}))},
+  '/shop':{title:'Curated offerings',intro:'A secondary marketplace prototype for devotional, cultural and knowledge-based products.',items:entities.products},
 };
 
 function PageIntro({title, intro}:{title:string;intro:string}) {
@@ -138,12 +186,59 @@ function DetailPage({path}:{path:string}) {
   const site=path.includes('sacred-sites');
   const temple=path.includes('/temples/');
   const devi=path.includes('/devis/');
+  const practitioner=path.includes('/practitioners/');
   const isDurga=path.endsWith('durga');
-  const title=site?'Kalighat':temple?'Tarakeswar Temple':isDurga?'Durga':path.includes('puja-seva')?'Devi Puja':'Tradition detail';
-  const [saved,setSaved]=useState(false);
-  return <><PageIntro title={title} intro={site?'A sacred site in Kalighat, Kolkata. Traditional accounts and classifications are presented with context.':temple?'A sample temple profile, presented separately from related sacred-site records.':'Explore this tradition through overview, regional practice and related places.'}/>
-    <section className="section"><div className="wrap detail-banner"><div><span className="tag">{site?'Sacred site':'Sample listing'} · {site?'Traditional account':'Demo information'}</span><h2 className="serif" style={{fontSize:'2.7rem',fontWeight:500,color:'#421a2e'}}>{site?'A place held in many accounts':temple?'Temple and site, clearly connected':'A living tradition, many expressions'}</h2><p style={{lineHeight:1.8,color:'#6e6063'}}>This prototype distinguishes platform information, traditional accounts, source-based information, regional belief and community experience. Specific classifications and associations can differ between sources and traditions.</p><div className="notice">{site?'Sacred Site is a separate entity from Temple. This Kalighat page is a sample and does not represent an official institutional listing.':temple?'Temple profile shown as a sample. Affiliation does not imply endorsement.':'Sample content for product demonstration; not a claim of universal interpretation.'}</div><div className="mini-actions"><button className="btn" onClick={()=>setSaved(!saved)} data-testid="button-save-item"><Heart size={15} fill={saved?'currentColor':'none'}/>{saved?'SAVED':'SAVE TO MY DEBI SAKTI'}</button><Link className="btn btn-outline" href={site?'/temples':'/sacred-sites'}>RELATED {site?'TEMPLES':'SACRED SITES'}</Link></div></div><div className="detail-art" style={{backgroundImage:'linear-gradient(0deg,rgba(58,19,40,.55),rgba(58,19,40,.12)),url(/visuals/temple-corridor.jpg)',backgroundSize:'cover'}}><div><span className="event-label">{site?'West Bengal · India':'West Bengal · Sample'}</span><h2>{title}</h2></div></div></div></section>
-    <section className="section soft"><div className="wrap grid grid-2"><div><span className="eyebrow">Overview</span><h2 className="serif" style={{fontSize:'2rem'}}>Tradition, place and practice</h2><p style={{lineHeight:1.8,color:'#685a5e'}}>Stories around sacred places have been carried through regional practice, texts and community memory. DEBI SAKTI aims to show these alongside their sources and points of difference.</p></div><div><span className="eyebrow">Relationships</span><h2 className="serif" style={{fontSize:'2rem'}}>Connected records</h2>{temple?<div className="story-card"><span className="tag">Parent / Main Temple</span><h3>Tarakeswar Temple</h3><p>The main temple record contains related places within its complex.</p><div style={{borderLeft:'2px solid #b09463',paddingLeft:16,marginTop:18}}><span className="tag">Within Complex</span><h3>Historic Kali Temple</h3><p>A historic Kali Temple within Tarakeswar Temple complex.</p></div></div>:site?<div className="story-card"><span className="tag">Separate entity</span><h3>Kalighat Temple</h3><p>A related temple record is distinct from the sacred site record.</p><Link className="btn-quiet" href="/temples">Browse temple network <ArrowRight size={14}/></Link></div>:<div className="story-card"><span className="tag">Related site</span><h3>Kalighat</h3><p>A connected sacred-site record, kept separate from the temple profile.</p><Link className="btn-quiet" href="/sacred-sites/kalighat">View sacred site <ArrowRight size={14}/></Link></div>}</div></div></section>
+  const slugTitle=(path.split('/').pop()||'tradition').split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');
+  const isTarakeswar=path.endsWith('tarakeswar');
+  const isKalighatTemple=path.endsWith('kalighat-temple');
+  const profile=entities.practitioners.find(item=>item.href===path);
+  const title=site?'Kalighat':temple?(isTarakeswar?'Tarakeswar Temple':'Kalighat Temple'):devi?(isDurga?'Durga':slugTitle):practitioner?(profile?.name||slugTitle):'Tradition detail';
+  const savedKind=site?'Sacred Site':temple?'Temple':practitioner?'Practitioner':'Devi';
+  const [saved,setSaved]=useState(()=>readSavedRecords().some(item=>item.href===path));
+  const toggleSaved=()=>{
+    const current=readSavedRecords();
+    const next=saved?current.filter(item=>item.href!==path):[...current,{href:path,name:title,kind:savedKind}];
+    localStorage.setItem('debi-saved-items',JSON.stringify(next));
+    setSaved(!saved);
+  };
+  const intro=site?'A sacred site in Kalighat, Kolkata. Traditional accounts and classifications are presented with context.':isTarakeswar?'A sample parent temple record with a historic Kali Temple within its complex.':isKalighatTemple?'A sample temple record within The Hindu Mission premises, distinct from the Kalighat sacred-site record.':practitioner?'A sample practitioner profile. Demo verification does not imply government certification or institutional endorsement.':temple?'A sample temple profile, presented separately from related sacred-site records.':'Explore this tradition through overview, regional practice and related places.';
+  return <><PageIntro title={title} intro={intro}/>
+    <section className="section">
+      <div className="wrap detail-banner">
+        <div>
+          <span className="tag">{site?'Sacred site':practitioner?'Practitioner profile':'Sample listing'} · {site?'Traditional account':'Demo information'}</span>
+          {practitioner&&<p className="tag"><ShieldCheck size={13}/> DEMO VERIFICATION · SAMPLE PROFILE</p>}
+          <h2 className="serif" style={{fontSize:'2.7rem',fontWeight:500,color:'#421a2e'}}>{site?'A place held in many accounts':temple?'Temple and site, clearly connected':practitioner?'Practice, knowledge and service':'A living tradition, many expressions'}</h2>
+          <p style={{lineHeight:1.8,color:'#6e6063'}}>This prototype distinguishes platform information, traditional accounts, source-based information, regional belief and community experience. Specific classifications and associations can differ between sources and traditions.</p>
+          <div className="notice">{site?'Sacred Site is a separate entity from Temple. This Kalighat page is a sample and does not represent an official institutional listing.':temple?'Temple profile shown as a sample. Affiliation does not imply endorsement.':practitioner?'Sample profile for demonstration. Future platform verification is separate from government, medical, scientific or institutional certification.':'Sample content for product demonstration; not a claim of universal interpretation.'}</div>
+          <div className="mini-actions">
+            <button className="btn" onClick={toggleSaved} data-testid="button-save-item"><Heart size={15} fill={saved?'currentColor':'none'}/>{saved?'SAVED':'SAVE TO MY DEBI SAKTI'}</button>
+            <Link className="btn btn-outline" href={site?'/temples':practitioner?'/puja-seva':'/sacred-sites'}>RELATED {site?'TEMPLES':practitioner?'SERVICES':'SACRED SITES'}</Link>
+          </div>
+        </div>
+        <div className="detail-art" style={{backgroundImage:'linear-gradient(0deg,rgba(58,19,40,.55),rgba(58,19,40,.12)),url(/visuals/temple-corridor.jpg)',backgroundSize:'cover'}}>
+          <div><span className="event-label">{practitioner?'Sample profile · West Bengal · India':'West Bengal · Sample'}</span><h2>{title}</h2></div>
+        </div>
+      </div>
+    </section>
+    <section className="section soft">
+      <div className="wrap grid grid-2">
+        <div>
+          <span className="eyebrow">{practitioner?'Practitioner profile':'Overview'}</span>
+          <h2 className="serif" style={{fontSize:'2rem'}}>{practitioner?'A sample profile, clearly labelled':'Tradition, place and practice'}</h2>
+          <p style={{lineHeight:1.8,color:'#685a5e'}}>{practitioner?`${title} · ${profile?.type||'Practitioner'} · Bengali, Hindi · Kolkata, West Bengal. Sample expertise: Devi Puja and traditional observances. Availability is illustrative only.`:'Stories around sacred places have been carried through regional practice, texts and community memory. DEBI SAKTI aims to show these alongside their sources and points of difference.'}</p>
+          {practitioner&&<div className="mini-actions"><Link className="btn" href="/puja-seva">VIEW SAMPLE SERVICES</Link><Link className="btn btn-outline" href="/contact">ENQUIRE</Link></div>}
+        </div>
+        <div>
+          <span className="eyebrow">Relationships</span><h2 className="serif" style={{fontSize:'2rem'}}>Connected records</h2>
+          {isTarakeswar?<div className="story-card"><span className="tag">Parent / Main Temple</span><h3>Tarakeswar Temple</h3><p>The main temple record contains related places within its complex.</p><div style={{borderLeft:'2px solid #b09463',paddingLeft:16,marginTop:18}}><span className="tag">Within Complex</span><h3>Historic Kali Temple</h3><p>A historic Kali Temple within Tarakeswar Temple complex.</p></div></div>
+          :isKalighatTemple?<div className="story-card"><span className="tag">Temple record · sample</span><h3>Kalighat Temple</h3><p>The sample temple record is distinct from the Kalighat sacred-site record and reflects the old Kali Temple maintained on The Hindu Mission premises.</p><Link className="btn-quiet" href="/sacred-sites/kalighat">View related sacred site <ArrowRight size={14}/></Link></div>
+          :site?<div className="story-card"><span className="tag">Separate entity</span><h3>Kalighat Temple</h3><p>A related temple record is distinct from the sacred site record.</p><Link className="btn-quiet" href="/temples/kalighat-temple">Browse temple record <ArrowRight size={14}/></Link></div>
+          :practitioner?<div className="story-card"><span className="tag">Affiliation · sample</span><h3>Temple association</h3><p>Sample association only. Affiliation does not imply institutional endorsement or authorization.</p><Link className="btn-quiet" href="/temples">Explore temple network <ArrowRight size={14}/></Link></div>
+          :<div className="story-card"><span className="tag">Related site</span><h3>Kalighat</h3><p>A connected sacred-site record, kept separate from temple profiles.</p><Link className="btn-quiet" href="/sacred-sites/kalighat">View sacred site <ArrowRight size={14}/></Link></div>}
+        </div>
+      </div>
+    </section>
     <section className="section"><div className="wrap grid grid-3"><div className="card"><div className="card-body"><span className="eyebrow">Festivals</span><h3>Seasonal observances</h3><p>Festival details are sample and should be confirmed with relevant institutions.</p><Link className="btn-quiet" href="/events">Explore events <ArrowRight size={14}/></Link></div></div><div className="card"><div className="card-body"><span className="eyebrow">Puja & Seva</span><h3>Participate with care</h3><p>Explore sample services and demo booking journeys.</p><Link className="btn-quiet" href="/puja-seva">View services <ArrowRight size={14}/></Link></div></div><div className="card"><div className="card-body"><span className="eyebrow">Sources & references</span><h3>Source-aware content</h3><p>Traditional accounts, source-based information and community experiences should remain distinguishable.</p><span className="tag">Under review · Prototype</span></div></div></div></section>
   </>;
 }
@@ -152,20 +247,34 @@ function BookingPage({slug}:{slug:string}) {
   const [step,setStep]=useState(0);
   const [complete,setComplete]=useState(false);
   const [name,setName]=useState('');
+  const [service,setService]=useState(slug.replaceAll('-',' '));
+  const [temple,setTemple]=useState('Sample temple listing');
+  const [practitioner,setPractitioner]=useState('Assign from sample availability');
+  const [bookingDate,setBookingDate]=useState('2026-10-18');
+  const [bookingTime,setBookingTime]=useState('Morning · 9:00 AM');
+  const [reference,setReference]=useState('');
+  const [bookingNotice,setBookingNotice]=useState('');
+  const [paymentAcknowledged,setPaymentAcknowledged]=useState(false);
   const steps=['Choose service','Temple / practitioner','Date & time','Devotee details','Sankalp / purpose','Review','Demo payment','Confirmation'];
-  const next=()=>{ if(step<6)setStep(step+1); else setComplete(true); };
+  const completeBooking=()=>{
+    const booking:DemoBooking={reference:`DSK-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`,service,temple,practitioner,date:bookingDate,time:bookingTime,participant:name||'Guest',status:'Demo confirmed'};
+    try { localStorage.setItem('debi-demo-bookings',JSON.stringify([...readDemoBookings(),booking]));setReference(booking.reference);setComplete(true); }
+    catch { setBookingNotice('Could not save this demo booking in this browser. No booking was submitted.'); }
+  };
+  const next=()=>{ if(step===6&&!paymentAcknowledged)return; if(step<6)setStep(step+1); else completeBooking(); };
   return <><PageIntro title={complete?'Booking confirmation':'Book a Puja or Seva'} intro="A simulated booking journey using local browser state. No booking settlement or real payment is performed."/><section className="section"><div className="wrap" style={{maxWidth:850}}>
     <div className="notice">DEMO BOOKING · Sample service and details. No real reservation is made.</div>
     <ol className="booking-steps">{steps.slice(0,7).map((label,i)=><li key={label} className={i===step?'active':''}>{i+1}. {label}</li>)}</ol>
-    <div className="form-card">{complete||step===7?<><span className="tag"><Check size={13}/> DEMO CONFIRMED</span><h2 className="serif">Your sample booking is ready.</h2><p className="data-note">Booking Reference · DSK-2026-000184</p><p>Service: {slug.replaceAll('-',' ')} · Temple: Sample temple · Date: 18 October 2026 · Participant: {name||'Guest'} · Amount: ₹1,501 · Status: Demo confirmed</p><Link className="btn" href="/account">VIEW IN MY DEBI SAKTI</Link></>:<><div className="eyebrow">Step {step+1} of 7</div><h2 className="serif" style={{fontWeight:500}}>{steps[step]}</h2>
-      {step===0&&<><label>Service<select className="select-field" data-testid="select-booking-service"><option>{slug.replaceAll('-',' ')}</option><option>Sankalp & Archana</option><option>Havan / Yagya</option></select></label><p className="data-note">Demo price: ₹1,501 · At temple · approx. 45 minutes</p></>}
-      {step===1&&<><label>Temple<select className="select-field" data-testid="select-booking-temple"><option>Sample temple listing</option><option>The Hindu Mission, Kalighat (event venue)</option></select></label><label>Practitioner<select className="select-field"><option>Assign from sample availability</option><option>Sample Pujari profile</option></select></label></>}
-      {step===2&&<div className="field-row"><label>Date<input className="field" type="date" defaultValue="2026-10-18" data-testid="input-booking-date"/></label><label>Time<select className="select-field"><option>Morning · 9:00 AM</option><option>Afternoon · 2:00 PM</option></select></label></div>}
-      {step===3&&<div className="field-row"><label>Devotee name<input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" data-testid="input-devotee-name"/></label><label>Email<input className="field" type="email" placeholder="you@example.com"/></label></div>}
+    <div className="form-card">{complete?<><span className="tag"><Check size={13}/> DEMO CONFIRMED</span><h2 className="serif">Your sample booking is ready.</h2><p className="data-note">Booking Reference · {reference}</p><p>Service: {service} · Temple: {temple} · Date: {bookingDate} · Time: {bookingTime} · Participant: {name||'Guest'} · Amount: ₹1,501 · Status: Demo confirmed</p><Link className="btn" href="/account">VIEW IN MY DEBI SAKTI</Link></>:<><div className="eyebrow">Step {step+1} of 7</div><h2 className="serif" style={{fontWeight:500}}>{steps[step]}</h2>
+      {step===0&&<><label>Service<select className="select-field" value={service} onChange={e=>setService(e.target.value)} data-testid="select-booking-service"><option>{slug.replaceAll('-',' ')}</option><option>Sankalp & Archana</option><option>Havan / Yagya</option></select></label><p className="data-note">Demo price: ₹1,501 · At temple · approx. 45 minutes</p></>}
+      {step===1&&<><label>Temple<select className="select-field" value={temple} onChange={e=>setTemple(e.target.value)} data-testid="select-booking-temple"><option>Sample temple listing</option><option>The Hindu Mission, Kalighat (event venue)</option></select></label><label>Practitioner<select className="select-field" value={practitioner} onChange={e=>setPractitioner(e.target.value)}><option>Assign from sample availability</option><option>Sample Pujari profile</option></select></label></>}
+      {step===2&&<div className="field-row"><label>Date<input className="field" type="date" value={bookingDate} onChange={e=>setBookingDate(e.target.value)} data-testid="input-booking-date"/></label><label>Time<select className="select-field" value={bookingTime} onChange={e=>setBookingTime(e.target.value)}><option>Morning · 9:00 AM</option><option>Afternoon · 2:00 PM</option></select></label></div>}
+      {step===3&&<><label>Devotee name<input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" data-testid="input-devotee-name"/></label><p className="data-note">Only the demo name is stored locally for this booking. No email or contact details are collected.</p></>}
       {step===4&&<><label>Sankalp / purpose <span className="data-note">(optional)</span><textarea className="textarea" placeholder="Share a short purpose or prayer intention"/></label><p className="data-note">Please do not include sensitive personal information.</p></>}
-      {step===5&&<div className="story-card"><h3>Review your sample booking</h3><p>{slug.replaceAll('-',' ')} · Sample temple · 18 October 2026 · {name||'Guest'} · Demo amount ₹1,501</p></div>}
-      {step===6&&<div className="notice"><strong>DEMO / PROTOTYPE PAYMENT</strong><p>This is a local UI demonstration only. No real payment will be processed and no money is collected.</p><label><input type="checkbox" data-testid="checkbox-demo-payment"/> I understand this is a prototype payment step.</label></div>}
-      <div className="mini-actions"><button className="btn btn-outline" disabled={step===0} onClick={()=>setStep(step-1)} data-testid="button-booking-back">BACK</button><button className="btn" onClick={next} data-testid="button-booking-next">{step===6?'CONFIRM DEMO BOOKING':'CONTINUE'} <ArrowRight size={15}/></button></div>
+      {step===5&&<div className="story-card"><h3>Review your sample booking</h3><p>{service} · {temple} · {bookingDate} · {bookingTime} · {name||'Guest'} · Demo amount ₹1,501</p></div>}
+       {step===6&&<div className="notice"><strong>DEMO / PROTOTYPE PAYMENT</strong><p>This is a local UI demonstration only. No real payment will be processed and no money is collected.</p><label><input type="checkbox" checked={paymentAcknowledged} onChange={e=>setPaymentAcknowledged(e.target.checked)} data-testid="checkbox-demo-payment"/> I understand this is a prototype payment step.</label></div>}
+        {bookingNotice&&<p className="toast-note" role="alert">{bookingNotice}</p>}
+       <div className="mini-actions"><button className="btn btn-outline" disabled={step===0} onClick={()=>setStep(step-1)} data-testid="button-booking-back">BACK</button><button className="btn" disabled={step===6&&!paymentAcknowledged} onClick={next} data-testid="button-booking-next">{step===6?'CONFIRM DEMO BOOKING':'CONTINUE'} <ArrowRight size={15}/></button></div>
     </>}</div>
   </div></section></>;
 }
@@ -173,6 +282,7 @@ function BookingPage({slug}:{slug:string}) {
 function EventPage() {
   const [message,setMessage]=useState('');
   const [sent,setSent]=useState(false);
+  const [prayerError,setPrayerError]=useState('');
   const [amount,setAmount]=useState('1001');
   const [path,setPath]=useState('');
   const [interest,setInterest]=useState('');
@@ -192,22 +302,32 @@ function EventPage() {
     <section id="sponsorship" className="section soft"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Separate pathway</span><h2>Sponsorship</h2><p>Illustrative packages only; not a commercial commitment.</p></div><button className="btn" onClick={()=>setPath('Sponsorship')}>BECOME A PUJA SPONSOR</button></div><div className="grid grid-3">{[['Principal Sponsor','Illustrative lead presence'],['Puja Sponsor','Support a programme element'],['Seva Sponsor','Support event services'],['Cultural Sponsor','Support cultural programme'],['Supporting Sponsor','Contribute event support']].map(([name,desc],i)=><div className="card" key={name}><div className="card-body"><span className="tag">Example package</span><h3>{name}</h3><p>{desc} · Package details to be confirmed.</p><strong>Indicative · ₹{['1,00,000','51,000','25,000','21,000','11,000'][i]}</strong></div></div>)}</div>{path==='Sponsorship'&&<form className="form-card" onSubmit={e=>{e.preventDefault();setSubmitted(true);}}><h3>Sponsor enquiry</h3><div className="field-row"><input required className="field" placeholder="Organisation / name"/><input required className="field" type="email" placeholder="Email"/></div><button className="btn" style={{marginTop:12}}>SEND DEMO ENQUIRY</button>{submitted&&<span className="toast-note">Enquiry saved in this prototype.</span>}</form>}</div></section>
     <section id="advertising" className="section"><div className="wrap grid grid-2"><div><span className="eyebrow">Commercial placement · Separate from sponsorship</span><h2 className="serif" style={{fontSize:'2.5rem'}}>Advertisement</h2><p>Advertising is a commercial placement enquiry — never a contribution or Puja Viksha.</p><button className="btn" onClick={()=>setPath('Advertisement')}>ADVERTISE WITH DEBI SAKTI</button></div><div className="form-card"><h3>Advertising enquiry journey</h3><label>Choose placement<select className="select-field" value={interest} onChange={e=>setInterest(e.target.value)} data-testid="select-ad-placement"><option value="">Select placement</option>{['Event Website','Live Page','Digital Programme','Social Media','Video Placement','Event Material','Other Approved Placement'].map(x=><option key={x}>{x}</option>)}</select></label><label>Format<select className="select-field"><option>Choose after placement</option><option>Display</option><option>Video</option><option>Editorial listing</option></select></label><label>Duration<select className="select-field"><option>Choose duration</option><option>Event period</option><option>One week</option></select></label><label>Advertiser name<input className="field" placeholder="Organisation"/></label><label>Creative file<input className="field" type="file" accept="image/*,.pdf"/></label><button className="btn" onClick={()=>setSubmitted(true)} data-testid="button-submit-ad">SUBMIT FOR APPROVAL</button>{submitted&&<div className="toast-note">Submitted for review in local prototype. Nothing is automatically published.</div>}</div></div></section>
     <section id="corpus" className="section soft"><div className="wrap grid grid-2"><div><span className="eyebrow">External referral · Not collected here</span><h2 className="serif" style={{fontSize:'2.3rem'}}>Corpus Fund for Renovation & Development of Temples and Spiritual Sites</h2><p>Your contribution can support the preservation, renovation and development of temples and spiritual sites.</p><p><strong>Current intended utilisation: The Hindu Mission, Kalighat.</strong></p></div><div className="form-card"><div className="notice">DEBI SAKTI DOES NOT COLLECT THIS CORPUS DONATION. No amount is requested, entered, stored or receipted here.</div><p>DEBI SAKTI → Corpus Fund Information → Vikshu Foundation Website → Corpus Donation</p><a className="btn" href="https://www.vikshufoundation.com" target="_blank" rel="noreferrer" data-testid="link-corpus-external">SUPPORT THE CORPUS <ArrowRight size={15}/></a></div></div></section>
-    <section id="live" className="section"><div className="wrap split"><div><span className="eyebrow">Simulated live</span><h2 className="serif">Watch from anywhere.</h2><p>Sample live player and programme. Future streaming provider integration is not included.</p><Link className="btn" href={`${eventPath}/live`}>OPEN LIVE PAGE</Link></div><div className="live-screen"><div><span className="tag"><span className="live-dot"/>LIVE NOW · SIMULATED</span><h3 className="serif">Evening observance</h3><p>Next: Community prayers · 18:30</p><span className="data-note" style={{color:'#eee'}}>1,284 sample participants</span></div></div></div></section>
-    <section id="prayer" className="section soft"><div className="wrap grid grid-2"><div><span className="eyebrow">Moderated community messages</span><h2 className="serif">Send a prayer / message</h2><p>Messages are shown as pending moderation. This is not unrestricted public chat.</p></div><form className="form-card" onSubmit={e=>{e.preventDefault();setSent(true);}}><label>Name<input className="field" required placeholder="Your name"/></label><div className="field-row"><label>Country<input className="field" required placeholder="Country"/></label><label>City<input className="field" placeholder="City"/></label></div><label>Message<textarea className="textarea" required value={message} onChange={e=>setMessage(e.target.value)} maxLength={280} placeholder="Share a short prayer or message"/></label><button className="btn" data-testid="button-send-prayer">SUBMIT FOR MODERATION</button>{sent&&<div className="toast-note" data-testid="status-prayer">Received · Pending Moderation. Thank you for sharing.</div>}</form></div></section>
+    <section id="live" className="section"><div className="wrap split"><div><span className="eyebrow">Simulated live</span><h2 className="serif">Watch from anywhere.</h2><p>Sample live player and programme. Future streaming provider integration is not included.</p><Link className="btn" href={`${eventPath}/live`}>OPEN LIVE PAGE</Link></div><div className="live-screen"><div><span className="tag"><span className="live-dot"/>LIVE NOW · SIMULATED</span><h3 className="serif">Evening observance</h3><p>Next: Community prayers · 18:30</p><span className="data-note" style={{color:'#eee'}}>Global participation preview · no live count shown</span></div></div></div></section>
+    <section id="prayer" className="section soft"><div className="wrap grid grid-2"><div><span className="eyebrow">Moderated community messages</span><h2 className="serif">Send a prayer / message</h2><p>Message entry is stored in this browser only as a moderation demo. Nothing is sent to a live service.</p></div><form className="form-card" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);try{queueModerationEntry({kind:'Prayer message',name:String(data.get('name')||''),country:String(data.get('country')||''),city:String(data.get('city')||''),message:String(data.get('message')||'')});setSent(true);setPrayerError('');}catch{setPrayerError('This browser could not store the moderation demo. Nothing was sent.');}}}><label>Name<input name="name" className="field" required placeholder="Your name"/></label><div className="field-row"><label>Country<input name="country" className="field" required placeholder="Country"/></label><label>City<input name="city" className="field" placeholder="City"/></label></div><label>Message<textarea name="message" className="textarea" required value={message} onChange={e=>setMessage(e.target.value)} maxLength={280} placeholder="Share a short prayer or message"/></label><button className="btn" data-testid="button-send-prayer">SUBMIT FOR MODERATION</button>{sent&&<div className="toast-note" data-testid="status-prayer">Saved locally as “Pending Moderation” · not sent to a live service.</div>}{prayerError&&<p className="toast-note" role="alert">{prayerError}</p>}</form></div></section>
     <section id="announcements" className="section"><div className="wrap"><span className="eyebrow">Announcements · Sample</span><h2 className="serif">Updates from the gathering</h2><div className="story-card"><span className="tag">Sample update</span><h3>Programme details will be shared here.</h3><p>Updates shown in this prototype are illustrative and not official event notices.</p></div></div></section>
     <section id="faq" className="section soft"><div className="wrap"><span className="eyebrow">Helpful context</span><h2 className="serif">Frequently asked</h2><div className="grid grid-2"><div className="story-card"><h3>Is this a real payment?</h3><p>No. This is a frontend prototype with no real transactions.</p></div><div className="story-card"><h3>Is the event hosted by Kalighat Temple?</h3><p>The sample venue is The Hindu Mission, Kalighat, adjacent to Kalighat Temple.</p></div></div></div></section>
   </>;
 }
 
 function LivePage() {
-  const [sent,setSent]=useState(false);
-  return <><PageIntro title="Live from Kalighat" intro="A simulated live experience. Future streaming provider connection is not part of this frontend prototype."/><section className="section"><div className="wrap"><div className="grid grid-2"><div className="live-screen"><div><span className="tag"><span className="live-dot"/>LIVE NOW</span><h2 className="serif">DEBI SAKTI Kali Puja</h2><p>Video player placeholder · simulated</p><button className="btn" onClick={()=>setSent(!sent)} data-testid="button-live-play"><Play size={14}/>{sent?'PAUSE PREVIEW':'PLAY PREVIEW'}</button></div></div><div><span className="eyebrow">Programme now</span><h2 className="serif">Evening observance</h2><p>Next programme: Community prayers · 18:30</p><p><strong>1,284</strong> sample participants</p><div className="story-card"><h3>Joining across the world</h3><p>India · United Kingdom · United States · Bangladesh · Singapore · Australia · Canada · UAE</p></div></div></div><div className="grid grid-2" style={{marginTop:36}}><form className="form-card" onSubmit={e=>{e.preventDefault();setSent(true);}}><h3>Send a prayer / message</h3><input className="field" required placeholder="Name"/><input className="field" required placeholder="Country" style={{marginTop:10}}/><textarea className="textarea" required placeholder="Message" style={{marginTop:10}}/><button className="btn" style={{marginTop:10}}>SUBMIT FOR MODERATION</button>{sent&&<p className="toast-note">Pending Moderation · locally saved</p>}</form><div className="story-card"><span className="eyebrow">Announcements</span><h3>Programme update</h3><p>Live schedule and highlights shown here are sample information.</p><Link className="btn-quiet" href={eventPath}>Back to event details <ArrowRight size={14}/></Link></div></div></div></section></>;
+  const [previewPlaying,setPreviewPlaying]=useState(false);
+  const [messageSent,setMessageSent]=useState(false);
+  const [messageError,setMessageError]=useState('');
+  return <><PageIntro title="Live from Kalighat" intro="A simulated live experience. Future streaming provider connection is not part of this frontend prototype."/><section className="section"><div className="wrap"><div className="grid grid-2"><div className="live-screen"><div><span className="tag"><span className="live-dot"/>LIVE NOW · SIMULATED</span><h2 className="serif">DEBI SAKTI Kali Puja</h2><p>Video player placeholder · simulated</p><button className="btn" onClick={()=>setPreviewPlaying(!previewPlaying)} data-testid="button-live-play"><Play size={14}/>{previewPlaying?'PAUSE PREVIEW':'PLAY PREVIEW'}</button></div></div><div><span className="eyebrow">Programme now</span><h2 className="serif">Evening observance</h2><p>Next programme: Community prayers · 18:30</p><p>Global participation preview · no live count shown</p><div className="story-card"><h3>Joining across the world</h3><p>India · United Kingdom · United States · Bangladesh · Singapore · Australia · Canada · UAE</p></div></div></div><div className="grid grid-2" style={{marginTop:36}}><form className="form-card" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);try{queueModerationEntry({kind:'Prayer message',name:String(data.get('name')||''),country:String(data.get('country')||''),message:String(data.get('message')||'')});setMessageSent(true);setMessageError('');}catch{setMessageError('This browser could not store the moderation demo. Nothing was sent.');}}}><h3>Send a prayer / message</h3><p className="data-note">Stored in this browser only; it is not sent to a live service.</p><input name="name" className="field" required placeholder="Name"/><input name="country" className="field" required placeholder="Country" style={{marginTop:10}}/><textarea name="message" className="textarea" required placeholder="Message" style={{marginTop:10}}/><button className="btn" style={{marginTop:10}}>SUBMIT FOR MODERATION</button>{messageSent&&<p className="toast-note">Saved locally as “Pending Moderation” · not sent to a live service.</p>}{messageError&&<p className="toast-note" role="alert">{messageError}</p>}</form><div className="story-card"><span className="eyebrow">Announcements</span><h3>Programme update</h3><p>Live schedule and highlights shown here are sample information.</p><Link className="btn-quiet" href={eventPath}>Back to event details <ArrowRight size={14}/></Link></div></div></div></section></>;
 }
 
 function SearchPage() {
   const [query,setQuery]=useState('');
-  const results=directory.filter(item=>(item.name+' '+item.subtitle+' '+item.type).toLowerCase().includes(query.toLowerCase()));
-  return <><PageIntro title="Search DEBI SAKTI" intro="Search across Devi traditions, sacred sites, temples, services, events and stories. Results use local sample data."/><section className="section"><div className="wrap" style={{maxWidth:900}}><div style={{position:'relative'}}><Search style={{position:'absolute',left:15,top:15,color:'#8d174c'}}/><input className="field" style={{paddingLeft:46,fontSize:'1.05rem'}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="What are you looking for?" data-testid="input-global-search"/></div><div className="section-head" style={{marginTop:26}}><span className="eyebrow">{results.length} matching sample results</span><select className="select-field" style={{maxWidth:200}}><option>All categories</option>{categories.map(x=><option key={x}>{x}</option>)}</select></div>{results.length?<Listing items={results}/>:<div className="story-card"><h3>No results yet</h3><p>Try a different phrase or browse the directories.</p><Link className="btn" href="/discover">DISCOVER</Link></div>}</div></section></>;
+  const [category,setCategory]=useState('All');
+  const categoryTypes:Record<string,string[]>={'Devis':['Devi'],'Sacred Sites':['Sacred Site'],'Temples':['Temple'],'Puja & Seva':['Service'],'Practitioners':['Pujari','Sebayet','Devi Upasak'],'Festivals & Events':['Event','Festival'],'Gallery':['Story','Reading'],'Shop':['Puja Essentials','Books & Knowledge','Traditional & Cultural']};
+  const results=searchIndex.filter(item=>(item.name+' '+item.subtitle+' '+item.type).toLowerCase().includes(query.toLowerCase())&&(category==='All'||categoryTypes[category]?.includes(item.type)));
+  return <><PageIntro title="Search DEBI SAKTI" intro="Search across Devi traditions, sacred sites, temples, services, events and stories. Results use local sample data."/><section className="section"><div className="wrap" style={{maxWidth:900}}><div style={{position:'relative'}}><Search style={{position:'absolute',left:15,top:15,color:'#8d174c'}}/><input className="field" style={{paddingLeft:46,fontSize:'1.05rem'}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="What are you looking for?" data-testid="input-global-search"/></div><div className="section-head" style={{marginTop:26}}><span className="eyebrow">{results.length} matching sample results</span><select className="select-field" style={{maxWidth:200}} value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-search-category"><option value="All">All categories</option>{categories.filter(x=>x!=='Discover').map(x=><option key={x}>{x}</option>)}</select></div>{results.length?<Listing items={results}/>:<div className="story-card"><h3>No results yet</h3><p>Try a different phrase or browse the directories.</p><Link className="btn" href="/discover">DISCOVER</Link></div>}</div></section></>;
+}
+
+function GalleryPage() {
+  const [category,setCategory]=useState('All');
+  const items=galleryItems.filter(item=>category==='All'||item.type===category);
+  return <><PageIntro title="Stories & gallery" intro="An editorial collection of places, practices, festival moments and community memories."/><section className="section"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Curated visual stories</span><h2>Moments held in culture and place</h2></div><label>Explore by category<select className="select-field" value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-gallery-category"><option>All</option>{['Devis','Temples','Sacred Sites','Festivals','Events','Practitioners'].map(x=><option key={x}>{x}</option>)}</select></label></div><Listing items={items}/></div></section></>;
 }
 
 function EventListPage(){ return <DirectoryPage path="/events"/>; }
@@ -217,7 +337,36 @@ function AccountPage() {
   const [name,setName]=useState(localStorage.getItem('debi-account-name')||'Ananya');
   const sections=['Overview','Profile','Saved Devis','Saved Temples','Saved Sacred Sites','Upcoming Puja','Bookings','Events','Orders','Notifications','Participation History','Preferences'];
   const updateName=(value:string)=>{setName(value);localStorage.setItem('debi-account-name',value);};
-  return <><PageIntro title="My DEBI SAKTI" intro="A local simulated account experience. Your prototype preferences are stored in this browser only."/><section className="section"><div className="wrap content-layout"><aside className="menu-list">{sections.map(x=><button onClick={()=>setTab(x)} key={x} className="menu-button" style={{color:tab===x?'#8d174c':''}} data-testid={`button-account-${x.toLowerCase().replaceAll(' ','-')}`}>{x}</button>)}</aside><div className="form-card"><span className="tag">Demo account · Simulated</span><h2 className="serif">{tab}</h2>{tab==='Overview'||tab==='Profile'?<><p>Welcome, {name}. Your personal journey is ready to take shape.</p><label>Display name<input className="field" value={name} onChange={e=>updateName(e.target.value)}/></label><p className="data-note">This is not production authentication. Local browser state only.</p></>:tab==='Notifications'?<NotificationCenter/>:<><p>Sample {tab.toLowerCase()} will appear here as this prototype grows.</p><div className="story-card"><h3>No saved records yet</h3><p>Explore the platform to save places, traditions and events.</p><Link className="btn" href="/discover">EXPLORE</Link></div></>}</div></div></section></>;
+  const saved=readSavedRecords();
+  const bookings=readDemoBookings();
+  const orders=readDemoOrders();
+  const savedKind=tab==='Saved Devis'?'Devi':tab==='Saved Temples'?'Temple':tab==='Saved Sacred Sites'?'Sacred Site':'';
+  const savedForTab=saved.filter(item=>item.kind===savedKind);
+  const bookingPanel=<>{bookings.length?bookings.map(booking=><div className="result-row" key={booking.reference}><div><span className="tag">{booking.status}</span><h3>{booking.service}</h3><p>{booking.temple} · {booking.date} · {booking.time}</p><p className="data-note">Reference · {booking.reference} · {booking.participant}</p></div></div>):<div className="story-card"><h3>No demo bookings yet</h3><p>Choose a sample Puja or Seva and complete the clearly labelled demo flow.</p><Link className="btn" href="/puja-seva">EXPLORE PUJA & SEVA</Link></div>}</>;
+  return <>
+    <PageIntro title="My DEBI SAKTI" intro="A local simulated account experience. Your prototype preferences are stored in this browser only."/>
+    <section className="section"><div className="wrap content-layout">
+      <aside className="menu-list">{sections.map(x=><button onClick={()=>setTab(x)} key={x} className="menu-button" style={{color:tab===x?'#8d174c':''}} data-testid={`button-account-${x.toLowerCase().replaceAll(' ','-')}`}>{x}</button>)}</aside>
+      <div className="form-card"><span className="tag">Demo account · Simulated</span><h2 className="serif">{tab}</h2>
+        {tab==='Overview'||tab==='Profile'?<><p>Welcome, {name}. Your personal journey is ready to take shape.</p><label>Display name<input className="field" value={name} onChange={e=>updateName(e.target.value)}/></label><p className="data-note">This is not production authentication. Local browser state only.</p></>
+        :tab==='Notifications'?<NotificationCenter/>
+        :tab==='Bookings'||tab==='Upcoming Puja'?bookingPanel
+        :tab==='Saved Devis'||tab==='Saved Temples'||tab==='Saved Sacred Sites'?savedForTab.length?<div className="menu-list">{savedForTab.map(item=><Link key={item.href} href={item.href} className="menu-button" data-testid={`link-saved-${item.kind.toLowerCase().replaceAll(' ','-')}`}>{item.name} <ArrowRight size={14}/></Link>)}</div>:<div className="story-card"><h3>No saved records yet</h3><p>Explore the platform and save a place or tradition to see it here.</p><Link className="btn" href="/discover">EXPLORE</Link></div>
+        :tab==='Events'?<div className="story-card"><span className="tag">Event discovery · sample</span><h3>DEBI SAKTI Kali Puja 2026</h3><p>No event registration is recorded in this prototype.</p><Link className="btn" href={eventPath}>VIEW EVENT</Link></div>
+        :tab==='Orders'?orders.length?<div>{orders.map(order=><div className="result-row" key={order.reference}><div><span className="tag">{order.status}</span><h3>Demo order · {order.reference}</h3><p>{order.items.map(item=>`${item.name} × ${item.quantity}`).join(' · ')}</p><p>Demo subtotal · ₹{order.total.toLocaleString('en-IN')} · {order.placedAt}</p></div></div>)}</div>:<div className="story-card"><h3>No demo orders yet</h3><p>Sample checkout records appear here. No payment or real purchase is processed.</p><Link className="btn" href="/shop">BROWSE SAMPLE SHOP</Link></div>
+        :tab==='Preferences'?<PreferencesPanel/>
+        :tab==='Participation History'?<>{bookings.length?bookingPanel:<div className="story-card"><h3>No activity recorded</h3><p>Your prototype participation history will reflect local demo bookings only.</p><Link className="btn" href="/events">EXPLORE EVENTS</Link></div>}</>
+        :<div className="story-card"><h3>{tab} · demo</h3><p>This prototype keeps account activity in this browser only.</p><Link className="btn" href="/discover">EXPLORE</Link></div>}
+      </div>
+    </div></section>
+  </>;
+}
+
+function PreferencesPanel() {
+  const [updates,setUpdates]=useState(()=>localStorage.getItem('debi-pref-updates')!=='false');
+  const [reminders,setReminders]=useState(()=>localStorage.getItem('debi-pref-reminders')!=='false');
+  const save=(key:string,value:boolean)=>localStorage.setItem(key,String(value));
+  return <div><p>Choose which prototype reminders you would like to see.</p><label className="result-row">Festival and event updates<input type="checkbox" checked={updates} onChange={e=>{setUpdates(e.target.checked);save('debi-pref-updates',e.target.checked);}}/></label><label className="result-row">Puja booking reminders<input type="checkbox" checked={reminders} onChange={e=>{setReminders(e.target.checked);save('debi-pref-reminders',e.target.checked);}}/></label><p className="data-note">Preferences are stored locally and do not send messages.</p></div>;
 }
 
 function NotificationCenter() {
@@ -229,21 +378,101 @@ function NotificationCenter() {
 
 function SimplePage({path}:{path:string}) {
   const [notice,setNotice]=useState('');
-  const [cart,setCart]=useState(Number(localStorage.getItem('debi-cart')||0));
+  const [cart,setCart]=useState<DemoCartItem[]>(readDemoCart);
+  const [checkoutAcknowledged,setCheckoutAcknowledged]=useState(false);
+  const cartCount=cart.reduce((sum,item)=>sum+item.quantity,0);
+  const cartTotal=cart.reduce((sum,item)=>sum+item.quantity*item.price,0);
+  const updateQuantity=(href:string,delta:number)=>{
+    const next=cart.map(item=>item.href===href?{...item,quantity:item.quantity+delta}:item).filter(item=>item.quantity>0);
+    try { localStorage.setItem('debi-cart',JSON.stringify(next));setCart(next); }
+    catch { setNotice('Could not update the sample cart in this browser.'); }
+  };
+  const placeDemoOrder=(event:React.FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();
+    if(!cart.length){setNotice('Your sample cart is empty. Browse the shop first.');return;}
+    const order:DemoOrder={reference:`DSK-ORDER-${Date.now().toString().slice(-6)}`,items:cart,total:cartTotal,status:'Demo order · no payment',placedAt:new Date().toLocaleDateString('en-IN')};
+    try {
+      localStorage.setItem('debi-demo-orders',JSON.stringify([...readDemoOrders(),order]));
+      localStorage.setItem('debi-cart','[]');
+      setCart([]);
+      setNotice(`Demo order ${order.reference} saved in this browser. No payment was taken.`);
+    } catch {
+      setNotice('This browser could not save the demo order. No order was submitted.');
+    }
+  };
   let title='About DEBI SAKTI',intro='A digital cultural platform for discovering, connecting with, participating in, experiencing and preserving living Devi Shakti traditions.';
   if(path==='/about'){title='One Shakti. Many forms. A living connection.';}
   if(path==='/help'){title='Help centre';intro='Find your way through the prototype journeys and understand what is simulated.';}
-  if(path==='/contact'){title='Contact';intro='Share a question or prototype feedback. This form demonstrates the future contact experience.';}
+  if(path==='/contact'){title='Contact';intro='Share a question or prototype feedback. This demo form is not connected to a live inbox.';}
   if(path==='/cart'){title='Your cart';intro='A local cart demonstration. No real products are purchased.';}
   if(path==='/checkout'){title='Checkout · Demo';intro='Prototype checkout only. No real payment or order settlement.';}
-  if(path==='/admin'){title='Admin prototype';intro='Role-oriented content and operations dashboard · frontend demo, no production authorization.';}
   return <><PageIntro title={title} intro={intro}/><section className="section"><div className="wrap">
-    {path==='/contact'||path==='/help'?<div className="grid grid-2"><form className="form-card" onSubmit={e=>{e.preventDefault();setNotice('Thank you. Your demo message is saved locally.');}}><h2 className="serif">{path==='/help'?'Ask for help':'Write to the team'}</h2><label>Name<input required className="field" placeholder="Your name"/></label><label>Email<input required className="field" type="email" placeholder="you@example.com"/></label><label>Message<textarea required className="textarea" placeholder="How can we help?"/></label><button className="btn">SEND MESSAGE</button>{notice&&<p className="toast-note">{notice}</p>}</form><div className="story-card"><span className="eyebrow">Prototype note</span><h3>We're building with care.</h3><p>Content is sample data. Verification badges and booking/payment states are demonstrations only.</p><Link className="btn-quiet" href="/about">Read our approach <ArrowRight size={14}/></Link></div></div>
-    :path==='/cart'?<div className="grid grid-2"><div className="form-card"><h2 className="serif">Puja essentials</h2><p>Sample devotional offering · ₹451</p><p>Quantity in cart: {cart}</p><button className="btn" onClick={()=>{const next=cart+1;setCart(next);localStorage.setItem('debi-cart',String(next));setNotice('Added sample item to cart.');}}>ADD SAMPLE ITEM</button><p>{notice}</p></div><div className="form-card"><h3>Cart summary</h3><p>Subtotal: ₹{cart*451}</p><Link className="btn" href="/checkout">CONTINUE TO DEMO CHECKOUT</Link></div></div>
-    :path==='/checkout'?<form className="form-card" style={{maxWidth:650}} onSubmit={e=>{e.preventDefault();setNotice('Demo order confirmed · DSK-ORDER-001 · No payment taken.');}}><div className="notice"><strong>DEMO CHECKOUT</strong> · No real payment is collected.</div><label>Name<input className="field" required placeholder="Your name"/></label><label>Email<input className="field" required type="email" placeholder="you@example.com"/></label><label>Delivery address<textarea className="textarea" required placeholder="Address"/></label><button className="btn">PLACE DEMO ORDER</button>{notice&&<p className="toast-note">{notice}</p>}</form>
-    :path==='/admin'?<div className="grid grid-2"><aside className="menu-list">{['Overview','Devis','Sacred Sites','Temples','Practitioners','Services','Festivals','Events','Bookings','Payments','Media','Users','Verification','Content','Marketplace','Community','Notifications','Support','Analytics','Settings'].map(x=><button className="menu-button" key={x} onClick={()=>setNotice(`${x} section selected · prototype view`)}>{x}</button>)}</aside><div><div className="grid grid-3">{[['Listings in review','12'],['Demo bookings','08'],['Pending moderation','06']].map(([x,n])=><div className="card" key={x}><div className="card-body"><span className="eyebrow">Sample dashboard</span><h3>{n}</h3><p>{x}</p></div></div>)}</div><div className="form-card" style={{marginTop:20}}><h3>Verification workflow · demonstration</h3><p>Registration → Under Review → More Information Required → Approved / Rejected → Verified → Published</p><div className="grid grid-3">{['VERIFIED','AFFILIATED','PARTNER','FEATURED'].map(x=><span className="tag" key={x}>{x} · separate concept</span>)}</div>{notice&&<p className="toast-note">{notice}</p>}</div></div></div>
+    {path==='/contact'||path==='/help'?<div className="grid grid-2"><form className="form-card" onSubmit={e=>{e.preventDefault();setNotice('Demo form complete. Your message was not sent or stored.');}}><h2 className="serif">{path==='/help'?'Ask for help':'Write to the team'}</h2><p className="data-note">Prototype only · nothing is sent to a live inbox.</p><label>Name<input required className="field" placeholder="Your name"/></label><label>Email<input required className="field" type="email" placeholder="you@example.com"/></label><label>Message<textarea required className="textarea" placeholder="How can we help?"/></label><button className="btn">SEND DEMO MESSAGE</button>{notice&&<p className="toast-note">{notice}</p>}</form><div className="story-card"><span className="eyebrow">Prototype note</span><h3>We're building with care.</h3><p>Content is sample data. Verification badges and booking/payment states are demonstrations only.</p><Link className="btn-quiet" href="/about">Read our approach <ArrowRight size={14}/></Link></div></div>
+    :path==='/cart'?<div className="grid grid-2"><div className="form-card"><h2 className="serif">Sample cart</h2>{cart.length?cart.map(item=><div className="result-row" key={item.href}><div><strong>{item.name}</strong><p>₹{item.price.toLocaleString('en-IN')} each · quantity {item.quantity}</p></div><div className="mini-actions"><button className="btn-quiet" onClick={()=>updateQuantity(item.href,-1)} aria-label={`Remove one ${item.name}`}>−</button><button className="btn-quiet" onClick={()=>updateQuantity(item.href,1)} aria-label={`Add one ${item.name}`}>+</button></div></div>):<div className="story-card"><h3>Your cart is empty</h3><p>Browse the sample catalogue to add an item.</p><Link className="btn" href="/shop">BROWSE SHOP</Link></div>}</div><div className="form-card"><h3>Cart summary</h3><p>Items: {cartCount}</p><p>Demo subtotal: ₹{cartTotal.toLocaleString('en-IN')}</p>{cart.length?<Link className="btn" href="/checkout">CONTINUE TO DEMO CHECKOUT</Link>:<button className="btn" disabled>CONTINUE TO DEMO CHECKOUT</button>}{notice&&<p className="toast-note">{notice}</p>}</div></div>
+    :path==='/checkout'?<form className="form-card" style={{maxWidth:650}} onSubmit={placeDemoOrder}><div className="notice"><strong>DEMO CHECKOUT</strong> · No real payment is collected and no personal details are requested or stored.</div><h2 className="serif">Review your sample order</h2>{cart.length?cart.map(item=><p key={item.href}>{item.name} × {item.quantity} · ₹{(item.price*item.quantity).toLocaleString('en-IN')}</p>):<p>Your sample cart is empty.</p>}<p><strong>Demo subtotal · ₹{cartTotal.toLocaleString('en-IN')}</strong></p><label className="result-row"><input type="checkbox" checked={checkoutAcknowledged} onChange={e=>setCheckoutAcknowledged(e.target.checked)}/> I understand this is a demo order; no purchase or payment is processed.</label><button className="btn" disabled={!cart.length||!checkoutAcknowledged}>PLACE DEMO ORDER</button>{notice&&<p className="toast-note" role="status">{notice} {notice.includes('DSK-ORDER-')&&<Link href="/account"> View in My DEBI SAKTI</Link>}</p>}</form>
     :<div className="grid grid-2"><div className="story-card"><span className="eyebrow">Information discipline</span><h3>Respecting many traditions.</h3><p>We distinguish verified platform information, traditional accounts, source-based information, regional belief, community experience and content under review.</p></div><div className="form-card"><h3>Explore the prototype</h3><div className="menu-list"><Link href="/discover">Discover traditions</Link><Link href="/events">Upcoming events</Link><Link href="/about">About the platform</Link><Link href="/admin">Admin prototype</Link></div></div></div>}
   </div></section></>;
+}
+
+type AdminRecord={id:string;name:string;status:string};
+const adminModules=['Overview','Devis','Sacred Sites','Temples','Practitioners','Services / Puja / Viksha','Festivals','Events','Bookings','Payments','Media','Users / Roles','Verification','Content / Stories','Marketplace','Community / Moderation','Notifications','Support','Analytics','Settings'];
+const approvalStatuses=['Draft','Under Review','More Information Required','Approved','Rejected','Verified','Published','Archived'];
+const initialAdminRecords=()=>Object.fromEntries(adminModules.slice(1).map((module,index)=>[module,[{id:`sample-${index}`,name:`${module} sample record`,status:approvalStatuses[index%approvalStatuses.length]}]])) as Record<string,AdminRecord[]>;
+
+function AdminPage() {
+  const [module,setModule]=useState('Overview');
+  const [records,setRecords]=useState<Record<string,AdminRecord[]>>(()=>JSON.parse(localStorage.getItem('debi-admin-records')||'null')||initialAdminRecords());
+  const [moderationEntries,setModerationEntries]=useState(readModerationQueue);
+  const [notice,setNotice]=useState('');
+  const [draftName,setDraftName]=useState('');
+  const [draftStatus,setDraftStatus]=useState('Draft');
+  const [editingId,setEditingId]=useState('');
+  const rows=records[module]||[];
+  const persist=(next:Record<string,AdminRecord[]>)=>{
+    try { localStorage.setItem('debi-admin-records',JSON.stringify(next));setRecords(next);setNotice('Saved in this browser · prototype data only.'); }
+    catch { setNotice('The browser could not save this prototype change.'); }
+  };
+  const saveRecord=(event:React.FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();
+    const name=draftName.trim();
+    if(!name)return;
+    const nextRows=editingId?rows.map(row=>row.id===editingId?{...row,name,status:draftStatus}:row):[...rows,{id:`${Date.now()}`,name,status:draftStatus}];
+    persist({...records,[module]:nextRows});
+    setDraftName('');setDraftStatus('Draft');setEditingId('');
+  };
+  const editRecord=(row:AdminRecord)=>{setEditingId(row.id);setDraftName(row.name);setDraftStatus(row.status);};
+  const removeRecord=(row:AdminRecord)=>{
+    if(!window.confirm(`Remove the local sample record “${row.name}”? This only affects prototype data in this browser.`))return;
+    persist({...records,[module]:rows.filter(item=>item.id!==row.id)});
+  };
+  const updateModeration=(id:string,status:string)=>{
+    const next=moderationEntries.map(entry=>entry.id===id?{...entry,status}:entry);
+    try { localStorage.setItem('debi-moderation-queue',JSON.stringify(next));setModerationEntries(next); }
+    catch { setNotice('Could not save this moderation demo update.'); }
+  };
+  return <><PageIntro title="Admin prototype" intro="A role-oriented content and operations dashboard. Changes are stored locally in this browser; no production authorization or payment processing is connected."/>
+    <section className="section"><div className="wrap">
+      <div className="notice">Prototype admin only · local sample data · no user, payment or institutional records are connected.</div>
+      <div className="grid grid-4" style={{margin:'22px 0'}}>{[['Modules',adminModules.length-1],['Sample records',Object.values(records).reduce((sum,list)=>sum+list.length,0)],['Approval stages',approvalStatuses.length],['Environment','Demo']].map(([label,value])=><div className="card" key={String(label)}><div className="card-body"><span className="eyebrow">Prototype overview</span><h3>{value}</h3><p>{label}</p></div></div>)}</div>
+      <div className="content-layout">
+        <aside className="menu-list">{adminModules.map(item=><button className="menu-button" key={item} onClick={()=>{setModule(item);setEditingId('');setDraftName('');setNotice('');}} style={{color:module===item?'#8d174c':''}} data-testid={`button-admin-${item.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}`}>{item}</button>)}</aside>
+        <div className="form-card">
+          <span className="tag">Admin · Demo only</span><h2 className="serif">{module}</h2>
+          {module==='Overview'?<><p>Choose a module to view and manage its sample records. Status labels model the proposed review workflow.</p><div className="grid grid-2">{approvalStatuses.map(status=><div className="story-card" key={status}><span className="tag">{status}</span><p>Approval lifecycle stage · sample workflow</p></div>)}</div></>:<>
+            {module==='Payments'&&<div className="notice">Payment records are illustrative only. No payment methods, transactions, amounts due or settlement actions are available.</div>}
+            {module==='Community / Moderation'&&<div className="story-card" style={{margin:'18px 0'}}><h3>Prayer & message moderation queue</h3><p className="data-note">Local browser demo only · submitted messages are not sent to a live service.</p>{moderationEntries.length?moderationEntries.map(entry=><div className="result-row" key={entry.id}><div><span className="tag">{entry.status}</span><strong>{entry.name} · {entry.country}</strong><p>{entry.message}</p></div><div className="mini-actions"><button className="btn-quiet" onClick={()=>updateModeration(entry.id,'Approved')}>Approve</button><button className="btn-quiet" onClick={()=>updateModeration(entry.id,'Rejected')}>Reject</button></div></div>):<p>No local messages in the queue.</p>}</div>}
+            <form className="grid grid-2" onSubmit={saveRecord} style={{alignItems:'end',margin:'18px 0'}}>
+              <label>Record name<input className="field" required value={draftName} onChange={event=>setDraftName(event.target.value)} placeholder={`Add a ${module.toLowerCase()} sample`}/></label>
+              <label>Workflow status<select className="select-field" value={draftStatus} onChange={event=>setDraftStatus(event.target.value)}>{approvalStatuses.map(status=><option key={status}>{status}</option>)}</select></label>
+              <div className="mini-actions" style={{gridColumn:'1 / -1'}}><button className="btn" data-testid="button-admin-save">{editingId?'SAVE CHANGES':'ADD SAMPLE RECORD'}</button>{editingId&&<button type="button" className="btn btn-outline" onClick={()=>{setEditingId('');setDraftName('');setDraftStatus('Draft');}}>CANCEL</button>}</div>
+            </form>
+            {notice&&<p className="toast-note" role="status">{notice}</p>}
+            {rows.length?<div>{rows.map(row=><div className="result-row" key={row.id}><div><strong>{row.name}</strong><p className="tag">{row.status}</p></div><div className="mini-actions"><button className="btn-quiet" onClick={()=>editRecord(row)} data-testid={`button-edit-admin-${row.id}`}>Edit</button><button className="btn-quiet" onClick={()=>removeRecord(row)} data-testid={`button-delete-admin-${row.id}`}>Remove</button></div></div>)}</div>:<div className="story-card"><h3>No sample records</h3><p>Add a local prototype record using the form above.</p></div>}
+          </>}
+        </div>
+      </div>
+    </div></section>
+  </>;
 }
 
 function RouteView({path}:{path:string}) {
@@ -253,27 +482,39 @@ function RouteView({path}:{path:string}) {
   if(path==='/search') return <SearchPage/>;
   if(path==='/account') return <AccountPage/>;
   if(path==='/events') return <EventListPage/>;
-  if(path==='/cart'||path==='/checkout'||path==='/about'||path==='/help'||path==='/contact'||path==='/admin') return <SimplePage path={path}/>;
-  if(path.startsWith('/devis/')||path.startsWith('/sacred-sites/')||path.startsWith('/temples/')||path.startsWith('/practitioners/')) return <DetailPage path={path}/>;
-  if(path.startsWith('/puja-seva/')) {
-    return <BookingPage slug={path.split('/').pop()||'devi-puja'}/>;
+   if(path==='/gallery') return <GalleryPage/>;
+  if(path==='/admin') return <AdminPage/>;
+  if(path==='/cart'||path==='/checkout'||path==='/about'||path==='/help'||path==='/contact') return <SimplePage path={path}/>;
+   if(path.startsWith('/devis/')||path.startsWith('/sacred-sites/')||path.startsWith('/temples/')||path.startsWith('/practitioners/')) return <DetailPage key={path} path={path}/>;
+   if(path.startsWith('/puja-seva/')) {
+     return <BookingPage key={path} slug={path.split('/').pop()||'devi-puja'}/>;
   }
-  if(path.startsWith('/shop/')) return <ProductDetail/>;
+   if(path.startsWith('/shop/')) return <ProductDetail key={path} slug={path.split('/').pop()||'puja-essentials'}/>;
   if(path.startsWith('/events/')) return <PageIntro title={path.split('/').pop()?.replaceAll('-',' ')||'Festival'} intro="Sample event details. Explore our featured Kali Puja gathering or browse festival traditions."/> ;
   if(descriptors[path]) return <DirectoryPage path={path}/>;
   return <NotFound/>;
 }
 
-function ProductDetail() {
+function ProductDetail({slug}:{slug:string}) {
   const [added,setAdded]=useState(false);
-  return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>Devotional<br/>essentials</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">Puja Essentials</h2><p>A curated sample listing for a future cultural marketplace.</p><strong>Demo price · ₹451</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={()=>{setAdded(true);localStorage.setItem('debi-cart',String(Number(localStorage.getItem('debi-cart')||0)+1));}} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
+  const product=entities.products.find(item=>item.href.endsWith(slug))||entities.products[0];
+  const price=product.subtitle.match(/₹([\d,]+)/)?.[1]||'451';
+  const addToCart=()=>{
+    const current=readDemoCart();
+    const existing=current.find(item=>item.href===product.href);
+    const line:DemoCartItem={href:product.href,name:product.name,price:Number(price.replaceAll(',','')),quantity:(existing?.quantity||0)+1};
+    const next=existing?current.map(item=>item.href===product.href?line:item):[...current,line];
+    localStorage.setItem('debi-cart',JSON.stringify(next));
+    setAdded(true);
+  };
+  return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
 const routes=['/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples','/temples/tarakeswar','/temples/:slug','/practitioners','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><Shell><Switch>{routes.map(path=><Route key={path} path={path}><RouteView path={path}/></Route>)}<Route component={NotFound}/></Switch></Shell></ErrorBoundary>;
+  return <ErrorBoundary resetKey={location}><Shell><Switch>{routes.map(path=><Route key={path} path={path}><RouteView path={path.includes(':slug')?location:path}/></Route>)}<Route component={NotFound}/></Switch></Shell></ErrorBoundary>;
 }
 
 function App() {

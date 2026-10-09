@@ -48,3 +48,21 @@ export const entities = {
     { name: 'Durga Across Bengal', subtitle: 'A living cultural tradition', href: '/gallery', type: 'Reading' },
   ],
 };
+
+export const galleryItems: DirectoryItem[] = [
+  { name: 'Devi traditions', subtitle: 'A visual introduction to living practices', href: '/devis', type: 'Devis', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
+  { name: 'Temple spaces', subtitle: 'Architecture and places of worship', href: '/temples', type: 'Temples', image: '/visuals/hero-temple.jpg', tag: 'Sample image' },
+  { name: 'Sacred geographies', subtitle: 'Places held in regional accounts', href: '/sacred-sites/kalighat', type: 'Sacred Sites', image: '/visuals/temple-corridor.jpg', tag: 'Traditional account' },
+  { name: 'Festival preparations', subtitle: 'A cultural moment before the gathering', href: '/events', type: 'Festivals', image: '/visuals/event-lights.jpg', tag: 'Sample image' },
+  { name: 'Kali Puja 2026', subtitle: 'A sample event experience from Kalighat', href: '/events/debi-sakti-kali-puja-2026', type: 'Events', image: '/visuals/event-lights.jpg', tag: 'Demo event' },
+  { name: 'Practices in community', subtitle: 'People and traditions, presented with care', href: '/practitioners', type: 'Practitioners', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
+];
+
+export const searchIndex: DirectoryItem[] = [
+  ...directory,
+  ...entities.practitioners,
+  ...entities.services,
+  ...entities.products,
+  { name: 'Durga Puja', subtitle: 'Festival tradition · sample listing', href: '/events', type: 'Festival' },
+  { name: 'Navaratri', subtitle: 'Festival tradition · sample listing', href: '/events', type: 'Festival' },
+].filter((item,index,items)=>items.findIndex(other=>other.href===item.href&&other.name===item.name)===index);

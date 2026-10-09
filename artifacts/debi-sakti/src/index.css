@@ -598,10 +598,10 @@
  .navlinks,.nav-actions { display:none; } .mobile-toggle { display:grid; place-items:center; }
  .mobile-nav { display:grid; gap:0; background:#faf7f0; border-top:1px solid #e9e0d4; padding:6px 18px 14px; }
  .mobile-nav a { padding:12px 4px; border-bottom:1px solid #ece2d8; font-size:.88rem; font-weight:700; }
- .hero { min-height:620px; align-items:end; }
+  .hero { min-height:600px; align-items:end; }
  .hero:before { inset:0; background:linear-gradient(0deg,#efe4d5 0%,rgba(239,228,213,.96) 28%,rgba(239,228,213,.28) 100%),url('/visuals/hero-temple.jpg') center/cover; }
  .hero:after { width:300px;height:300px;top:4%;right:-10%; }
- .hero-content { padding:300px 0 48px; }
+  .hero-content { padding:220px 0 48px; }
  .grid-4 { grid-template-columns:repeat(2,1fr); }
  .grid-3 { grid-template-columns:repeat(2,1fr); }
  .event-inner,.detail-banner,.split { grid-template-columns:1fr; }
@@ -617,8 +617,8 @@
  .wrap { width:calc(100% - 30px); }
  .section { padding:54px 0; }
  .section-head { align-items:start; flex-direction:column; }
- .hero { min-height:680px; }
- .hero-content { padding-top:300px; }
+  .hero { min-height:600px; }
+  .hero-content { padding-top:190px; }
  .hero h1 { font-size:3.05rem; }
  .grid-4,.grid-3,.grid-2 { grid-template-columns:1fr; }
  .devi-card { min-height:140px; }
