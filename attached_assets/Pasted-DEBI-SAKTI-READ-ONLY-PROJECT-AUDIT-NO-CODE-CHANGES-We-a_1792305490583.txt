@@ -1,0 +1,31 @@
+DEBI SAKTI — READ-ONLY PROJECT AUDIT (NO CODE CHANGES)
+
+We are preparing the existing DEBI SAKTI project for a controlled launch ahead of Kali Puja on 8 November 2026.
+
+Replit Core is now active. Before implementing any feature, perform a comprehensive, read-only audit of the existing project.
+
+Critical restriction: Do not edit, create, delete, rename or overwrite any project files. Do not install packages, modify configuration, run database migrations, change secrets, alter the database schema, deploy changes or perform any action that could change the running application or its data.
+
+Inspect and report:
+
+1. Project architecture: actual frontend and backend frameworks, entry points, routing, build tools and deployment configuration.
+2. Database: actual provider, schema, migrations, existing tables, relationships and current data dependencies. Do not assume PostgreSQL or any particular framework.
+3. Existing functionality: landing page, DEBI SAKTI branding, event pages, registration, authentication, user accounts, bookings, payments, admin tools and mobile responsiveness.
+4. Integrations: payment gateways, email, WhatsApp, Telegram, AI services, storage, analytics and any existing external APIs. Identify configured integrations separately from functioning integrations.
+5. Security: authentication and authorisation, server-side role checks, secrets handling, input validation, webhook verification, sensitive-data exposure and access controls. Do not reveal secret values.
+6. Quality and deployment: available tests, build status, errors, incomplete features, environment dependencies, deployment readiness, logging and backup arrangements.
+7. Launch-critical gaps: specifically identify what is needed for a reliable Kali Puja launch on 8 November 2026.
+
+Return a structured report containing:
+
+- Confirmed facts and evidence from the existing project.
+- Working, incomplete, broken and unverified functionality.
+- Critical security, payment and data-integrity risks.
+- Existing functionality that must be preserved.
+- Prioritised tasks classified as P0 (launch blocker), P1 (important before launch), P2 (post-launch).
+- Dependencies, external approvals and likely blockers.
+- A proposed implementation sequence with a test and acceptance criterion for every task.
+
+Do not implement the proposed changes. Do not claim a feature or integration works unless you have verified it. Clearly distinguish inspected facts from assumptions.
+
+Stop after producing the report and wait for approval before modifying anything.
