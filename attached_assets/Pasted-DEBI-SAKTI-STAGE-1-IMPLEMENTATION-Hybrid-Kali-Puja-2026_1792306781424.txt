@@ -1,0 +1,129 @@
+DEBI SAKTI — STAGE 1 IMPLEMENTATION
+
+Hybrid Kali Puja 2026 Launch | Preserve Existing Project
+
+The read-only audit is complete. The approved launch strategy is Option C — Hybrid Launch: launch the public event website and genuine event registration first; activate each booking, payment and other transactional feature separately only after it passes acceptance testing.
+
+Implement Stage 1 in the EXISTING project. Do not regenerate or replace the project.
+
+1. Non-negotiable preservation rules
+
+- Preserve the existing React/Vite frontend, Express API, pnpm monorepo, current routing and working page layouts unless a specific change is necessary.
+- Preserve the approved DEBI SAKTI logo exactly as supplied. Do not redesign it or replace its assets.
+- Preserve the existing brand styling, page content and working navigation wherever possible.
+- Do not migrate the project to Next.js or introduce a new framework.
+- Do not install Qdrant, LangChain, LlamaIndex or unrelated dependencies.
+- Do not modify the separate Vikshu Foundation website.
+- Before changing files, create a recoverable checkpoint using the available Replit version-control or checkpoint mechanism. If that is unavailable, explain the limitation and propose a safe alternative before proceeding.
+- Inspect the exact files and dependencies relevant to this stage. Make the smallest practical set of changes.
+- Do not deploy to production, change production secrets or enable real payment processing during this stage.
+
+2. Correct the public Kali Puja event experience
+
+Update the existing event page rather than creating a competing page or duplicate route.
+
+- Display the approved event title: DEBI SAKTI KALI PUJA 2026.
+- Use the subtitle: A Living Kali Puja Experience from Kalighat, Kolkata.
+- Use the supporting line: Connecting Devotees Across the World.
+- Display the event date as 8 November 2026, subject to the project owner's confirmation of the final event details.
+- Retain the supplied venue wording for The Hindu Mission, Kalighat, while keeping it clearly distinct from Kalighat Temple.
+- Do not imply that Kalighat Temple, The Hindu Mission, Tarakeswar management or any individual/institution officially endorses or hosts the event unless written authorisation is confirmed.
+- Do not invent programme timings, guest confirmations, live-stream availability, ritual availability or institutional permissions.
+- Correct the obsolete sample booking date of 18 October 2026 wherever it could mislead visitors.
+- Clearly distinguish confirmed information from pending announcements.
+- Keep existing navigation and responsive design. Improve mobile usability without unnecessarily redesigning the site.
+- Retain the existing corpus-fund referral policy: DEBI SAKTI does not collect the temple-renovation corpus contribution. Keep it as an informational referral to Vikshu Foundation, not a DEBI SAKTI payment or booking flow.
+
+If any content requires confirmation, identify it in a short content checklist rather than inventing an answer.
+
+3. Implement genuine event registration — no payment
+
+Replace the event's demo-only registration interaction with a real, minimal registration flow using the existing Express API and PostgreSQL/Drizzle architecture if the environment can be safely provisioned and verified.
+
+First inspect the current source, dependencies, environment configuration and any existing database provisioning. Do not assume a usable database connection exists.
+
+The registration flow must:
+
+- Collect only the minimum necessary information for event participation, such as participant name and a verified contact method where required.
+- Explain the purpose of collecting information and link to the applicable privacy notice.
+- Validate all input on the server, not only in the browser.
+- Use a server-generated registration reference.
+- Prevent accidental duplicate submissions using an appropriate idempotency mechanism.
+- Persist registrations in the database; never present localStorage-only data as a genuine registration.
+- Return an accurate success or failure state only after the server confirms the operation.
+- Provide a clear registration confirmation and reference.
+- Avoid exposing participant lists, contact information or private data publicly.
+- Include basic abuse protection and appropriate request limits.
+- Handle errors without losing or falsely confirming registrations.
+- Support a safe administrative way to retrieve registrations only if proper server-side authentication and authorisation are implemented and tested.
+
+Do not collect Gotra, prayer details, payment details or unnecessary personal information for basic event registration.
+
+If the database cannot be provisioned or verified safely, do not simulate a successful registration. Report the blocker and keep the interface clearly marked as unavailable or not yet accepting registrations until a genuine backend is ready.
+
+4. Security boundary for unfinished functionality
+
+The audit identified client-side demo authentication, browser-local bookings, simulated payments, local moderation and an unprotected /admin route.
+
+- Do not treat localStorage as authentication or authorisation.
+- Disable or clearly label incomplete booking, checkout, payment and moderation actions as demo-only or not yet available.
+- Do not display simulated payments as successful real transactions.
+- Do not expose a public administrative interface that appears operational without server-side authorisation.
+- Do not enable live Puja Viksha, sponsorship payments, store purchases or bookings in this stage.
+- Do not add a placeholder payment gateway or accept payment status from the browser.
+- Restrict API origins appropriately before adding private or state-changing operations.
+- Do not expose secrets, database credentials or personal information in logs or responses.
+
+Implement only the security changes necessary for the Stage 1 functionality and its immediate exposure risks. Report any broader authentication work that requires a separate reviewed stage.
+
+5. Database and API discipline
+
+If PostgreSQL is available, implement only the minimum schema required for event registrations, with migrations managed through the existing project conventions.
+
+- Review the proposed schema and migration before applying it.
+- Do not run destructive migrations.
+- Do not delete or overwrite existing data.
+- Do not assume production and development databases are interchangeable.
+- Keep secrets in Replit's secret-management facility, not source code.
+- Document required environment variables without revealing their values.
+- Keep the API compatible with the existing frontend and project structure.
+
+If database provisioning, migration safety or access credentials are unresolved, stop at that dependency and report it instead of improvising.
+
+6. Testing and acceptance criteria
+
+Run appropriate checks for the changed files and report the actual results.
+
+At minimum, verify:
+
+1. The existing project builds successfully using its actual configuration.
+2. The public event page displays the approved title and 8 November 2026 date.
+3. The obsolete sample date no longer appears as the current event date.
+4. Navigation and existing branding remain intact.
+5. Registration validation rejects invalid input.
+6. A successful registration is persisted and can be retrieved through an authorised path.
+7. Refreshing the page or opening it in another browser does not erase a successful registration.
+8. Duplicate submissions do not create duplicate registrations.
+9. Database/API failures do not produce false success messages.
+10. Private registration details are not exposed through public endpoints.
+11. Demo payments cannot be mistaken for real payments.
+12. The site remains usable on representative mobile viewport sizes.
+
+Do not claim a test passed unless it was actually run. If a check cannot be run safely, record it as unverified.
+
+7. Stage completion report — stop for approval
+
+When Stage 1 is complete, provide:
+
+- Files changed and the reason for each change.
+- Database schema/migrations added, if any.
+- Environment variables required, without revealing secret values.
+- Tests run and exact results.
+- Any incomplete, blocked or unverified items.
+- Security risks that remain.
+- A list of features still disabled.
+- A concise manual acceptance checklist for the project owner.
+
+Do not start Stage 2, add payment processing, implement the AI Companion, integrate WhatsApp or Telegram, or deploy to production.
+
+Stop after Stage 1 and wait for the project owner's review and approval.
