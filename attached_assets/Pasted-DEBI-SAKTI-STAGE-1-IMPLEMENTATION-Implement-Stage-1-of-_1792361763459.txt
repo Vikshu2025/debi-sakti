@@ -1,0 +1,71 @@
+DEBI SAKTI — STAGE 1 IMPLEMENTATION
+
+Implement Stage 1 of the approved hybrid launch plan: event website and genuine event registration.
+
+1. Preserve the existing project
+
+- Work within the current DEBI SAKTI repository.
+- Preserve the approved DEBI SAKTI logo, branding, visual design, existing routes and working features.
+- Preserve the current React, Vite, TypeScript, Wouter, Express, PNPM workspace and existing project architecture.
+- Do not rebuild the application from scratch, migrate frameworks, replace the logo or make unrelated changes.
+- Do not roll back or restore an older checkpoint.
+- Before editing, inspect the current source and available recovery options. Use a recoverable checkpoint through the Replit UI if available; do not claim a backup exists unless verified.
+
+2. Verify the technical foundation
+
+- Inspect the existing API, database configuration, environment variables by name only, Drizzle schema and migration setup.
+- Verify whether PostgreSQL is provisioned and accessible to this project without exposing credentials.
+- Verify actual database connectivity and schema/migration readiness before implementing persistent registration.
+- Do not assume that adding PostgreSQL to ".replit" creates a database or connection.
+- Do not install unnecessary packages or replace existing dependencies without justification.
+
+3. Event website
+
+- Preserve the approved DEBI SAKTI identity and existing site structure.
+- Use the approved event title: DEBI SAKTI KALI PUJA 2026.
+- Subtitle: A Living Kali Puja Experience from Kalighat, Kolkata.
+- Supporting message: Connecting Devotees Across the World.
+- Event date: 8 November 2026.
+- Keep the venue identity accurate: The Hindu Mission, 32B Harish Chatterjee Street, Kalighat, Kolkata – 700026, adjacent to Kalighat Temple. Do not imply that the Mission and the temple are the same institution or claim an endorsement without documented permission.
+- Inspect existing content before changing it. Do not invent event schedules, availability, fees, permissions, tax benefits or institutional endorsements.
+
+4. Registration
+
+- Implement real, server-validated registration only after database availability and persistent storage are verified.
+- Use the minimum necessary personal data and clear consent/privacy wording appropriate to the actual data collected.
+- Generate a unique registration reference on the server.
+- Handle invalid input, duplicate submissions, database failures and repeat requests safely.
+- Store registrations persistently; do not rely on browser localStorage as the registration database.
+- Never display a successful registration confirmation unless the server confirms that the record has been persisted.
+- Clearly distinguish event registration from a confirmed Puja booking or payment.
+- Do not collect payments in Stage 1.
+- If a database cannot be safely provisioned, connected, migrated and tested, STOP before enabling real registration. Report the exact blocker and a safe next step instead of building a fake or localStorage-only registration flow.
+
+5. Security and scope
+
+- Do not expose or activate the existing unprotected admin/demo functionality as a real administration system.
+- Do not introduce payment processing, sponsorship transactions, donations, store purchases, WhatsApp/Telegram messaging, AI features or other unapproved transaction flows in this stage.
+- Keep incomplete features clearly disabled or labelled as unavailable.
+- Do not expose secrets, credentials or private registration data in logs or client code.
+
+6. Tests and verification
+
+- Run relevant available build checks and tests without disrupting the existing project.
+- Test registration validation, persistence, repeat submissions, error handling and retrieval after reload, where implemented.
+- Check that existing public routes and branding still work.
+- Report exactly which commands and tests ran, their results, and any checks not performed.
+- Do not claim success for untested functionality.
+- Do not deploy to production or change production settings without approval.
+
+7. Stop and report
+
+After Stage 1, stop and wait for my review. Report:
+
+1. Files changed and why.
+2. Database provisioning/connectivity status.
+3. Registration behaviour and where data is stored.
+4. Tests run and their actual results.
+5. Security, privacy and deployment limitations.
+6. Remaining blockers and the recommended next step.
+
+Make only the changes required for Stage 1. Do not proceed to Stage 2 without approval.
