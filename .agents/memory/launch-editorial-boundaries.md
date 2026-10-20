@@ -9,6 +9,12 @@ Treat the DEBI SAKTI rollout as informational first. Public devotional posting, 
 
 **How to apply:** Preserve existing work without promoting demo state into a real service. Require reviewed storage/migrations, authentication/authorization, consent/privacy, validation and moderation/rate limiting where applicable before enabling transactions or posting.
 
+Private event registration can be tested with synthetic development contacts without connecting the demo account/admin to private records. Public collection remains blocked while the owner-confirmed deletion contact, retention duration and deletion process are missing.
+
+**Why:** A functioning database does not make a placeholder privacy contact actionable, and the registration phase did not authorize publishing or enabling private-data administration.
+
+**How to apply:** Keep development persistence tests clearly separate from public activation. Do not remove the privacy gate merely because insertion and confirmation tests pass.
+
 Approved Kali Puja title, date and venue come from the user's event brief, not from a verified Panjika. Do not describe these approved facts as invented demo facts. Unverified timetables, offerings, amounts and institutional relationships remain unconfirmed.
 
 **Why:** The user distinguishes approved event information from unreviewed ritual/calendar or institutional claims.

@@ -3,6 +3,8 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { createRegistrationRouter } from "./routes/event-registration";
+import { registrationStore } from "./lib/registration-store";
 
 const app: Express = express();
 
@@ -25,6 +27,8 @@ app.use(
     },
   }),
 );
+// Before broad legacy parsers/CORS: limited JSON only, no cross-origin access.
+app.use("/api/event-registration", createRegistrationRouter(registrationStore, process.env.NODE_ENV === "development"));
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

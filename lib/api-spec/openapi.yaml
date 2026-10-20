@@ -11,6 +11,69 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /event-registration:
+    get:
+      operationId: getEventRegistrationStatus
+      summary: Registration availability and privacy policy; never returns registrants
+      responses:
+        "200":
+          description: Availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationAvailability"
+    post:
+      operationId: submitEventRegistration
+      summary: Persist a private event registration; no payments or public listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventRegistrationInput"
+      responses:
+        "201":
+          description: Persisted or safely replayed using the same private submission token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationConfirmation"
+        "202":
+          description: No new confirmation disclosed; duplicate contact or anti-spam rejection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "409":
+          description: Submission token cannot be reused with changed details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "413":
+          description: Request too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "429":
+          description: Try later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "503":
+          description: Registration unavailable; no confirmation issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +89,57 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    EventRegistrationInput:
+      type: object
+      additionalProperties: false
+      required: [email, consent, submissionToken, website]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        consent:
+          type: boolean
+          enum: [true]
+        submissionToken:
+          type: string
+          format: uuid
+        website:
+          type: string
+          maxLength: 0
+          description: Anti-spam field; must remain empty
+        attendancePreference:
+          type: string
+          enum: [online, in-person, undecided]
+    RegistrationAvailability:
+      type: object
+      required: [enabled, developmentOnly, message, privacyVersion]
+      properties:
+        enabled:
+          type: boolean
+        developmentOnly:
+          type: boolean
+        message:
+          type: string
+        privacyVersion:
+          type: string
+    RegistrationConfirmation:
+      type: object
+      required: [status, reference, message]
+      properties:
+        status:
+          type: string
+          enum: [persisted]
+        reference:
+          type: string
+        message:
+          type: string
+    RegistrationMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
     HealthStatus:
       type: object
       properties:
