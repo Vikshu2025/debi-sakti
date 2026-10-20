@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -17,6 +17,9 @@ import { LivePreview } from './components/LivePreview';
 import { MahavidyaPage } from './phase-one/MahavidyaPage';
 import { mahavidyaPaths } from './phase-one/mahavidya-content';
 import { EventRegistration } from './components/EventRegistration';
+import { DeviInformationPage } from './phase-one/DeviInformationPage';
+import { CollectionSourceNote } from './phase-one/EditorialFields';
+import { resolveInformationalRoute } from './phase-one/informational-routes';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -81,31 +84,34 @@ const navTranslations: Record<string, Record<string, string>> = {
 };
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const [currentPath] = useLocation();
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [language, setLanguage] = useState(localStorage.getItem('debi-language') || 'English');
   const [signedIn, setSignedIn] = useState(localStorage.getItem('debi-demo-user') === 'true');
   const selectLanguage = (value: string) => { setLanguage(value); localStorage.setItem('debi-language', value); };
   const toggleAccount = () => { const next = !signedIn; setSignedIn(next); localStorage.setItem('debi-demo-user', String(next)); };
   return <LanguageContext.Provider value={language}><div>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <div className="topline">A living cultural platform for Devi Shakti traditions · <span>Prototype sample content</span></div>
     <header className="header">
       <div className="wrap navrow">
         <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt="DEBI SAKTI — The Divine Within" /></Link>
-        <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
+        <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} aria-current={currentPath===href?'page':undefined} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
         <div className="nav-actions">
           <select className="lang-select" aria-label="Choose language" data-testid="select-language" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
           <button className="btn" data-testid="button-account-toggle" aria-label="Toggle browser-local demo sign-in; not real authentication" onClick={toggleAccount}>{signedIn ? 'Demo account' : 'Demo sign-in'}</button>
         </div>
-        <button className="mobile-toggle" data-testid="button-mobile-menu" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
+        <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
       </div>
-      {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">
-        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href]) => <Link key={href} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
+      {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation" onKeyDown={e=>{if(e.key==='Escape'){setMenuOpen(false);menuButton.current?.focus();}}}>
+        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>
       </nav>}
     </header>
-    {children}
+    <main id="main-content" tabIndex={-1}>{children}</main>
     <Footer/>
   </div></LanguageContext.Provider>;
 }
@@ -141,13 +147,13 @@ function Home() {
       <p>A Living Kali Puja Experience from Kalighat, Kolkata<br/><strong>Connecting Devotees Across the World</strong></p>
       <p className="data-note" style={{color:'#d9c7c8'}}>{kaliPujaEvent.venue}</p>
       <div className="mini-actions"><Link className="btn" href={eventPath} data-testid="button-join-kali-puja">EVENT DETAILS</Link><Link className="btn btn-outline" style={{color:'#f9eddf',borderColor:'#cda9b4'}} href="/puja-seva" data-testid="button-book-puja">PUJA PREVIEW</Link><Link className="btn btn-outline" style={{color:'#f9eddf',borderColor:'#cda9b4'}} href={`${eventPath}/live`} data-testid="button-watch-live"><Play size={14}/> LIVE PREVIEW</Link></div>
-    </div><div className="event-visual" role="img" aria-label="Kali Puja preparations"></div></div></section>
+    </div><div className="event-visual" role="img" aria-label="Illustrative festival lights; not a verified photograph of the approved Kali Puja event"></div></div></section>
     <section className="section"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Explore DEBI SAKTI</span><h2>Tradition, place and practice.</h2></div></div><Listing items={phaseOneDirectory}/></div></section>
     <section className="section"><div className="wrap">
       <div className="section-head"><div><div className="eyebrow">Explore Devi</div><h2>Many names. Many living traditions.</h2></div><Link className="btn-quiet" href="/devis" data-testid="link-all-devis">View all Devis <ArrowRight size={15}/></Link></div>
       <div className="grid grid-4">{devis.map((name,i)=><Link key={name} href={deviHref(name)} className="card devi-card" style={{'--media':`linear-gradient(135deg,${['#713452','#84566b','#633d56','#9b6674'][i%4]},#321a2c)`} as React.CSSProperties} data-testid={`card-devi-${name.toLowerCase()}`}><div><span className="event-label">Devi tradition</span><h3>{name}</h3></div></Link>)}</div>
     </div></section>
-    <section className="section soft"><div className="wrap split"><div className="editorial-photo" role="img" aria-label="Historic temple corridor"></div><div><div className="eyebrow">Places with meaning</div><h2 className="serif" style={{fontSize:'clamp(2rem,4vw,3.2rem)',fontWeight:500,color:'#421a2e'}}>Sacred sites and temples are connected — and distinct.</h2><p style={{color:'#6e6063',lineHeight:1.8}}>Explore sacred geographies, regional accounts and temple communities with clear context. Where traditions differ, we make room for more than one telling.</p><div className="mini-actions"><Link className="btn" href="/sacred-sites">EXPLORE SACRED SITES</Link><Link className="btn btn-outline" href="/temples">TEMPLE NETWORK</Link></div></div></div></section>
+    <section className="section soft"><div className="wrap split"><div className="editorial-photo" role="img" aria-label="Illustrative corridor; location, history and photo licensing have not been verified"></div><div><div className="eyebrow">Places with meaning</div><h2 className="serif" style={{fontSize:'clamp(2rem,4vw,3.2rem)',fontWeight:500,color:'#421a2e'}}>Sacred sites and temples are connected — and distinct.</h2><p style={{color:'#6e6063',lineHeight:1.8}}>Explore sacred geographies, regional accounts and temple communities with clear context. Where traditions differ, we make room for more than one telling.</p><div className="mini-actions"><Link className="btn" href="/sacred-sites">EXPLORE SACRED SITES</Link><Link className="btn btn-outline" href="/temples">TEMPLE NETWORK</Link></div></div></div></section>
     <section className="section"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Temple network</div><h2>Places of worship, in context.</h2></div><Link className="btn-quiet" href="/temples" data-testid="link-temple-directory">Explore temples <ArrowRight size={15}/></Link></div><Listing items={entities.temples} compact/></div></section>
     <section className="section soft"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Puja & Seva</div><h2>Ways to take part with care.</h2></div><Link className="btn-quiet" href="/puja-seva">Browse services <ArrowRight size={15}/></Link></div><Listing items={entities.services} compact/></div></section>
     <section className="section"><div className="wrap split"><div><div className="eyebrow">Practice & Practitioner</div><h2 className="serif" style={{fontSize:'3rem',fontWeight:500,color:'#421a2e'}}>Knowledge held in practice.</h2><p style={{lineHeight:1.8,color:'#6e6063'}}>Explore practitioner roles, traditions, languages and locations. Profiles remain unverified previews; requests and scheduling are coming soon.</p><div className="grid grid-2">{['Puja / Sadhana','Japa / Yajna / Homa','Yoga','Tantra','Jyotis','Sebak / Sebika'].map(t=><span className="tag" key={t}>{t}</span>)}</div><Link className="btn" style={{marginTop:25}} href="/practice-practitioner">EXPLORE PRACTICE & PRACTITIONER</Link></div><div className="story-card"><span className="tag"><ShieldCheck size={12}/> Verification pending</span><h3 className="serif">A clear distinction matters.</h3><p>Verified, affiliated, partner and featured are different concepts. Sample profiles are labelled as such and do not imply institutional endorsement.</p><Link className="btn-quiet" href="/about">Our information principles <ArrowRight size={14}/></Link></div></div></section>
@@ -160,8 +166,8 @@ function Home() {
 }
 
 function Listing({ items, compact=false }: {items: typeof directory; compact?:boolean}) {
-  return <div className={`grid ${compact?'grid-2':'grid-3'}`}>{items.map((item,i)=><Link className="card" href={item.href} key={`${item.name}-${i}`} data-testid={`card-listing-${item.name.toLowerCase().replaceAll(' ','-')}`}>
-    {item.image && <div className="card-media" style={{backgroundImage:`url(${item.image})`}}/>}
+  return <div className={`grid ${compact?'grid-2':'grid-3'}`}>{items.map((item,i)=><Link className="card" aria-label={`Explore ${item.name}`} href={item.href} key={`${item.name}-${i}`} data-testid={`card-listing-${item.name.toLowerCase().replaceAll(' ','-')}`}>
+    {item.image && <figure className="listing-image"><img className="card-media" src={item.image} loading="lazy" decoding="async" alt={`Illustrative ${item.image.includes('event-lights')?'festival lights':item.image.includes('corridor')?'corridor':'temple architecture'}; not verified as ${item.name}`}/><figcaption className="illustrative-caption">Illustrative prototype asset · location, source and licence verification pending.</figcaption></figure>}
     <div className="card-body"><span className="eyebrow">{item.type}</span><h3>{item.name}</h3><p>{item.subtitle}</p><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>{item.tag&&<span className="tag">{item.tag}</span>}<span className="btn-quiet">Explore <ArrowRight size={14}/></span></div></div>
   </Link>)}</div>;
 }
@@ -187,7 +193,7 @@ function DirectoryPage({path}:{path:string}) {
   const [search,setSearch]=useState('');
   const [category,setCategory]=useState('All');
   const items=useMemo(()=>content.items?.filter(item=>(item.name+' '+item.subtitle).toLowerCase().includes(search.toLowerCase())&&(category==='All'||item.type===category))||[],[content.items,search,category]);
-  return <><PageIntro title={content.title} intro={content.intro}/><section className="section"><div className="wrap content-layout">
+  return <><PageIntro title={content.title} intro={content.intro}/>{path==='/devis'&&<section className="section" style={{paddingBottom:0}}><div className="wrap"><CollectionSourceNote provided/></div></section>}<section className="section"><div className="wrap content-layout">
     <aside className="filter-box"><span className="eyebrow">Refine discovery</span><label htmlFor="directory-search">Search</label><input id="directory-search" className="field" placeholder="Name, place, tradition…" value={search} onChange={e=>setSearch(e.target.value)} data-testid="input-directory-search"/><label htmlFor="directory-category">Category</label><select id="directory-category" className="select-field" value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-directory-category"><option>All</option>{[...new Set(content.items?.map(i=>i.type)||[])].map(x=><option key={x}>{x}</option>)}</select><label>Place</label><select className="select-field" data-testid="select-directory-location"><option>All locations</option><option>West Bengal</option><option>Kolkata</option></select><p className="data-note">Filters apply to sample content.</p></aside>
     <div><div className="section-head"><div><span className="eyebrow">{items.length} sample results</span><h2 style={{fontSize:'1.8rem'}}>Explore at your pace</h2></div><Link className="btn-quiet" href="/search"><Search size={15}/> Global search</Link></div>{items.length?<Listing items={items}/>:<div className="story-card"><h3>No sample listings match</h3><p>Try another search or category.</p><button className="btn-outline btn" onClick={()=>{setSearch('');setCategory('All');}}>CLEAR FILTERS</button></div>}</div>
   </div></section></>;
@@ -487,8 +493,11 @@ function AdminPage() {
 }
 
 function RouteView({path}:{path:string}) {
-  if(mahavidyaPaths.includes(path)) return <MahavidyaPage key={path} path={path}/>;
-  if(phaseOnePaths.includes(path)) return <PhaseOnePage key={path} path={path}/>;
+  const informational = resolveInformationalRoute(path);
+  if(informational?.kind==='mahavidya') return <MahavidyaPage key={path} path={informational.path}/>;
+  if(informational?.kind==='phase-one') return <PhaseOnePage key={path} path={informational.path}/>;
+  if(informational?.kind==='devi') return <DeviInformationPage key={path} path={informational.path}/>;
+  if(path.startsWith('/devis/')||path.startsWith('/temples/')||path.startsWith('/sacred-sites/')) return <NotFound/>;
   if(path==='/') return <Home/>;
   if(path===eventPath) return <EventPage/>;
   if(path===`${eventPath}/live`) return <LivePreview/>;

@@ -2,17 +2,22 @@ import { useEffect } from 'react';
 import { kaliPujaEvent } from '../event-calendar';
 import { meta } from '../phase-one/content';
 import { mahavidyaMeta } from '../phase-one/mahavidya-content';
+import { editorialRecords } from '../phase-one/editorial';
 
 export function PageMetadata({ path }: { path: string }) {
   useEffect(() => {
     const event = path === kaliPujaEvent.href;
     const name = path === '/' ? 'THE DIVINE WITHIN' : (path.split('/').filter(Boolean).pop() || 'Explore')
       .replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-    const entry = mahavidyaMeta[path] || meta[path] || {
+    const record = editorialRecords[path];
+    const entry = mahavidyaMeta[path] || meta[path] || (record ? {
+      title: `${record.title} — DEBI SAKTI`,
+      desc: `${record.title}: temple associations, location, history, significance and gallery with explicit source status. Content/source verification pending.`,
+    } : {
       title: event ? `${kaliPujaEvent.title} — DEBI SAKTI` : `${name} — DEBI SAKTI`,
       desc: event ? `${kaliPujaEvent.dateLabel}. ${kaliPujaEvent.subtitle}. ${kaliPujaEvent.venue} Programme and Panjika verification pending.`
         : 'DEBI SAKTI — THE DIVINE WITHIN. One Shakti. Many Forms. A Living Connection. Source-aware cultural information; services and public posting remain previews.',
-    };
+    });
     document.title = entry.title;
     for (const [selector, attribute, key, content] of [
       ['meta[name="description"]', 'name', 'description', entry.desc],

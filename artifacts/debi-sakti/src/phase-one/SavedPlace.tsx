@@ -24,7 +24,7 @@ export function SavedPlace({ name, href, kind }: { name: string; href: string; k
       setError('Bookmarks could not be updated. Existing stored data has not been replaced.');
     }
   };
-  return <div><button className="btn btn-outline" onClick={toggle} aria-pressed={saved}><Heart size={14}/>{saved ? 'SAVED IN THIS BROWSER' : 'SAVE TO MY DEBI SAKTI'}</button>
+  return <div><button className="btn btn-outline" onClick={toggle} aria-label={`${saved ? 'Remove' : 'Save'} ${name} bookmark in this browser`} aria-pressed={saved}><Heart size={14} aria-hidden="true"/>{saved ? 'SAVED IN THIS BROWSER' : 'SAVE TO MY DEBI SAKTI'}</button>
     <p className="data-note">Private browser bookmark only; not synced to an account.</p>
     {error && <p role="alert">{error}</p>}
   </div>;

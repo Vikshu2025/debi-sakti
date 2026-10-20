@@ -15,6 +15,12 @@ Private event registration can be tested with synthetic development contacts wit
 
 **How to apply:** Keep development persistence tests clearly separate from public activation. Do not remove the privacy gate merely because insertion and confirmation tests pass.
 
+Registration changes require revised explicit user authorization. Informational/editorial work must not change the registration form, API, migration or related tests, or connect the demo admin to private records.
+
+**Why:** The user froze registration at its current implementation while authorizing a separate informational quality phase.
+
+**How to apply:** Scope shared-page changes away from registration logic and verify protected registration sources remain unchanged; do not use informational work to advance registration.
+
 Approved Kali Puja title, date and venue come from the user's event brief, not from a verified Panjika. Do not describe these approved facts as invented demo facts. Unverified timetables, offerings, amounts and institutional relationships remain unconfirmed.
 
 **Why:** The user distinguishes approved event information from unreviewed ritual/calendar or institutional claims.

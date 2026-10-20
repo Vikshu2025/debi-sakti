@@ -1,0 +1,59 @@
+import { Link } from 'wouter';
+import {
+  effectiveSourceState, fieldNames, pendingText, sourceStateLabels, sourceSummary,
+  usableCitations, type EditorialField, type EditorialRecord, type FieldKey,
+} from './editorial';
+import './editorial.css';
+
+export function SourceStatus({ field }: { field: EditorialField }) {
+  const state = effectiveSourceState(field);
+  return <div className="editorial-source" data-source-state={state}>
+    <span className="editorial-status">{sourceStateLabels[state]}</span>
+    {state === 'user-supplied' && <p>Provided in the project brief; not independently verified.</p>}
+    {state === 'review-needed' && <p>Existing project content needs editorial review. {pendingText}</p>}
+    {state === 'unavailable' && <p>{pendingText}</p>}
+    {usableCitations(field).map(citation => <p key={citation.url}>
+      <a href={citation.url} target="_blank" rel="noopener noreferrer">{citation.title} (opens in a new tab)</a>
+      {' — '}{citation.attribution}
+    </p>)}
+  </div>;
+}
+
+export function SourceAttribution({ record }: { record: EditorialRecord }) {
+  const summary = sourceSummary(record);
+  return <section className="p1-panel editorial-sources" aria-label={`Sources for ${record.title}`}>
+    <h2>Sources and attribution</h2>
+    {summary.hasProvided && <p>Names, descriptions or associations labelled user-supplied come from the user-provided project brief. That brief is not an independent historical or institutional source.</p>}
+    {summary.citations.length === 0
+      ? <p>{pendingText} No independently verified external citations have been recorded for this entry.</p>
+      : summary.citations.map(citation => <p key={citation.url}><a href={citation.url} target="_blank" rel="noopener noreferrer">{citation.title} (opens in a new tab)</a> — {citation.attribution}</p>)}
+    <p className="data-note">These labels describe the current content, not a completed editorial approval workflow. A Maps search is a navigation aid, not a source citation or institutional endorsement.</p>
+  </section>;
+}
+
+export function EditorialFields({ record, slots = {} }: {
+  record: EditorialRecord; slots?: Partial<Record<FieldKey, React.ReactNode>>;
+}) {
+  return <div className="p1-stack" data-testid="editorial-fields">
+    {(Object.keys(fieldNames) as FieldKey[]).map(key => {
+      const field = record.fields[key];
+      return <section className="p1-panel editorial-field" key={key} aria-label={fieldNames[key]} data-editorial-field={key}>
+        <h2>{fieldNames[key]}</h2>
+        <SourceStatus field={field}/>
+        <p>{field.text}</p>
+        {field.href && <Link className="btn-quiet" href={field.href} aria-label={`Explore ${field.text}`}>Explore {field.text}</Link>}
+        {key === 'gallery' && <div className="p1-gallery">No images yet. Verified or licensed images will appear here; no sample board or stock picture is presented as evidence of this place or deity.</div>}
+        {slots[key]}
+      </section>;
+    })}
+    <SourceAttribution record={record}/>
+  </div>;
+}
+
+export function CollectionSourceNote({ provided = false }: { provided?: boolean }) {
+  return <div className="notice editorial-collection" aria-label="Content source status">
+    <strong>{provided ? 'User-supplied' : 'Editorial review needed'}</strong>
+    <p>{provided ? 'The selection and provided descriptions come from the project brief, not independent verification.' : 'Existing project listings are not independently verified institutional or historical records.'} {pendingText}</p>
+    <p>Individual pages distinguish temple association, location, history, significance, gallery and other-information states. No source or photo licence is implied by listing an entry.</p>
+  </div>;
+}

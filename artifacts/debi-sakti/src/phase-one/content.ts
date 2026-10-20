@@ -42,7 +42,7 @@ export const roles = [
 export const meta: Record<string, { title: string; desc: string }> = {
   '/significant-temples': { title: 'Significant Temples — DEBI SAKTI', desc: 'Content being curated. A significant-temple selection has not yet been editorially confirmed.' },
   '/temples/adyapeath': { title: 'Adyapeath — DEBI SAKTI', desc: 'Adya Maa, a divine form of Maa Kali. Dakshineswar, Kolkata, West Bengal. Additional content/source verification pending.' },
-  '/pancha-debta': { title: 'Pancha Debta — DEBI SAKTI', desc: 'The five deities Ganesha, Shiva, Vishnu, Surya and Debi Shakti, with temple links where confirmed.' },
+  '/pancha-debta': { title: 'Pancha Debta — DEBI SAKTI', desc: 'The five deities Ganesha, Shiva, Vishnu, Surya and Debi Shakti, with associations supplied in the project brief rather than independent verification.' },
   '/pancha-debta/ganesha': { title: 'Ganesha, Pancha Debta — DEBI SAKTI', desc: 'Ganesha within the Pancha Debta. Temple to be confirmed.' },
   '/pancha-debta/shiva': { title: 'Shiva, Pancha Debta — DEBI SAKTI', desc: 'Shiva within the Pancha Debta, linked to Tarakeswar Temple.' },
   '/pancha-debta/vishnu': { title: 'Vishnu, Pancha Debta — DEBI SAKTI', desc: 'Vishnu within the Pancha Debta, linked to Puri Jagannath Temple.' },

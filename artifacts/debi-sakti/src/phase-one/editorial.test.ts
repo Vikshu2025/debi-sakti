@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
+import { editorialRecords, fieldNames, effectiveSourceState, usableCitations, deviDetailPaths } from './editorial';
+import { EditorialFields, SourceStatus } from './EditorialFields';
+import { resolveInformationalRoute } from './informational-routes';
+import { DeviInformationPage } from './DeviInformationPage';
+import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
+import { MahavidyaPage } from './MahavidyaPage';
+import { mahavidyaPaths } from './mahavidya-content';
+import { ShareAndDevotion } from './ShareAndDevotion';
+import { navItems, deviTiles } from '../data';
+
+function render(path: string) {
+  const route = resolveInformationalRoute(path);
+  assert.ok(route, `Missing informational route ${path}`);
+  const component = route.kind === 'phase-one' ? PhaseOnePage : route.kind === 'mahavidya' ? MahavidyaPage : DeviInformationPage;
+  return renderToStaticMarkup(createElement(Router, { ssrPath: path }, createElement(component, { path: route.path })));
+}
+
+test('every known informational route resolves to its actual renderer with one main title', () => {
+  for (const path of [...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths, '/sacred-sites/kalighat']) {
+    const html = render(path);
+    assert.equal((html.match(/<h1>/g) ?? []).length, 1, path);
+    assert.ok(html.length > 500);
+  }
+  assert.equal(resolveInformationalRoute('/dash-mahavidya/not-a-form'), null);
+  assert.equal(resolveInformationalRoute('/devis/not-a-devi'), null);
+  assert.equal(resolveInformationalRoute('/temples/unknown'), null);
+  assert.equal(resolveInformationalRoute('/temples/adyapeath/')?.path, '/temples/adyapeath');
+});
+
+test('all named detail pages expose six individually labelled source states and attribution', () => {
+  for (const [path, record] of Object.entries(editorialRecords)) {
+    assert.deepEqual(Object.keys(record.fields), Object.keys(fieldNames), path);
+    const html = render(path);
+    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, 6, path);
+    assert.equal((html.match(/data-source-state="/g) ?? []).length, 6, path);
+    assert.match(html, /Sources and attribution/);
+    assert.match(html, /Content\/source verification pending/);
+    assert.doesNotMatch(html, /data-source-state="verified"/);
+    assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
+  }
+});
+
+test('provided facts stay provided, existing localities need review, histories and licences stay unavailable', () => {
+  assert.equal(editorialRecords['/temples/adyapeath'].fields.location.state, 'user-supplied');
+  assert.equal(editorialRecords['/temples/adyapeath'].fields.location.text, 'Dakshineswar, Kolkata, West Bengal');
+  assert.equal(editorialRecords['/temples/tarakeswar'].fields.location.state, 'review-needed');
+  assert.equal(editorialRecords['/pancha-debta/shiva'].fields.association.state, 'user-supplied');
+  assert.equal(editorialRecords['/pancha-debta/ganesha'].fields.association.state, 'unavailable');
+  for (const [path, record] of Object.entries(editorialRecords)) {
+    assert.equal(record.fields.history.state, 'unavailable', path);
+    assert.equal(record.fields.gallery.state, 'unavailable', path);
+  }
+  const adya = render('/devis/adya-maa');
+  assert.match(adya, /href="\/temples\/adyapeath"/);
+  assert.match(adya, /not independently verified/);
+});
+
+test('verified status requires attributable safe citations, with no invented citations in project records', () => {
+  assert.equal(effectiveSourceState({ state: 'verified', text: 'Fixture only' }), 'review-needed');
+  assert.equal(usableCitations({ state: 'verified', text: '', citations: [{ title: 'Fixture', url: 'javascript:alert(1)', attribution: 'Fixture only' }] }).length, 0);
+  const field = { state: 'verified' as const, text: 'Test fixture only', citations: [{ title: 'Test citation fixture', url: 'https://example.invalid/source-fixture', attribution: 'Test attribution fixture' }] };
+  assert.equal(effectiveSourceState(field), 'verified');
+  const html = renderToStaticMarkup(createElement(SourceStatus, { field }));
+  assert.match(html, /Verified \/ source cited/);
+  assert.match(html, /rel="noopener noreferrer"/);
+  assert.match(html, /opens in a new tab/);
+  for (const record of Object.values(editorialRecords)) for (const value of Object.values(record.fields)) assert.equal(usableCitations(value).length, 0);
+});
+
+test('source links and every internal detail link have existing destinations; navigation order is untouched', () => {
+  const known = new Set(['/', '/devis', '/sacred-sites', ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
+  for (const path of Object.keys(editorialRecords)) {
+    for (const match of render(path).matchAll(/href="(\/[^"]*)"/g)) assert.ok(known.has(match[1]), `${path}: ${match[1]}`);
+  }
+  assert.equal(navItems.find(([name]) => name === 'Dash Mahavidya')?.[1], deviTiles.find(tile => tile.name === 'Dash Mahavidya')?.href);
+  const sacred = navItems.findIndex(([, href]) => href === '/sacred-temples');
+  assert.equal(navItems[sacred + 1][1], '/significant-temples');
+});
+
+test('accessible share controls have contextual names, explicit expansion and a controlled hidden text area', () => {
+  const html = renderToStaticMarkup(createElement(ShareAndDevotion, { title: 'Adyapeath' }));
+  assert.match(html, /aria-label="Share Adyapeath"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /aria-controls="[^"]+"/);
+  assert.match(html, /<textarea[^>]*hidden=""/);
+  assert.match(html, /aria-label="Share text and actual page URL for Adyapeath"/);
+  assert.doesNotMatch(html, /type="checkbox"[^>]*checked/);
+  const fields = renderToStaticMarkup(createElement(Router, { ssrPath: '/devis/durga' }, createElement(EditorialFields, { record: editorialRecords['/devis/durga'] })));
+  assert.equal((fields.match(/<h2>/g) ?? []).length, 7);
+  assert.doesNotMatch(fields, /<h3/);
+});
+
+test('shared navigation and image accessibility rules are wired without touching registration logic', () => {
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(app, /className="skip-link" href="#main-content"/);
+  assert.match(app, /<main id="main-content" tabIndex=\{-1\}/);
+  assert.match(app, /aria-controls="mobile-navigation"/);
+  assert.match(app, /e\.key==='Escape'/);
+  assert.match(app, /menuButton\.current\?\.focus\(\)/);
+  assert.match(app, /aria-current=\{currentPath===href/);
+  assert.match(app, /<img className="card-media"[^>]*alt=/);
+  assert.match(app, /if\(path===eventPath\) return <EventPage\/>/);
+  assert.match(app, /if\(path===`\$\{eventPath\}\/live`\) return <LivePreview\/>/);
+  const css = readFileSync('artifacts/debi-sakti/src/phase-one/editorial.css', 'utf8');
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /minmax\(min\(250px,100%\),1fr\)/);
+});

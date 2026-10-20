@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Share2, Copy } from 'lucide-react';
 import './phase-one.css';
 
 const OFFERINGS = ['Pranam', 'Pray', 'Dhup', 'Deep', 'Pushpa'];
 
 export function ShareAndDevotion({ title, attribution }: { title: string; attribution?: string }) {
+  const copyId = useId();
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [showManual, setShowManual] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -36,13 +37,13 @@ export function ShareAndDevotion({ title, attribution }: { title: string; attrib
   return (
     <div className="p1-share" data-testid="panel-share-devotion">
       <span className="eyebrow">Share</span>
-      <h3 className="serif" style={{ fontSize: '1.3rem', color: '#421a2e', margin: '6px 0 10px' }}>Share this page</h3>
+      <h2 className="serif" style={{ fontSize: '1.3rem', color: '#421a2e', margin: '6px 0 10px' }}>Share this page</h2>
       <div className="mini-actions" style={{ marginTop: 0 }}>
-        <button className="btn" onClick={share} data-testid="button-share-page"><Share2 size={14} /> SHARE</button>
-        <button className="btn btn-outline" onClick={() => setShowManual(v => !v)} data-testid="button-manual-copy"><Copy size={14} /> {showManual ? 'HIDE TEXT' : 'SHOW TEXT TO COPY'}</button>
+        <button className="btn" aria-label={`Share ${title}`} onClick={share} data-testid="button-share-page"><Share2 size={14} aria-hidden="true" /> SHARE</button>
+        <button className="btn btn-outline" aria-expanded={showManual} aria-controls={copyId} onClick={() => setShowManual(v => !v)} data-testid="button-manual-copy"><Copy size={14} aria-hidden="true" /> {showManual ? 'HIDE TEXT' : 'SHOW TEXT TO COPY'}</button>
       </div>
       {status && <div className={status.ok ? 'toast-note' : 'p1-err'} role="status" data-testid="status-share">{status.msg}</div>}
-      {showManual && <textarea className="textarea p1-manual" readOnly value={`${text}\n${href}`} onFocus={e => e.currentTarget.select()} aria-label="Share text to copy manually" data-testid="input-share-manual" />}
+      <textarea id={copyId} hidden={!showManual} className="textarea p1-manual" readOnly value={`${text}\n${href}`} onFocus={e => e.currentTarget.select()} aria-label={`Share text and actual page URL for ${title}`} data-testid="input-share-manual" />
 
       <hr style={{ border: 0, borderTop: '1px solid #e0d2c3', margin: '22px 0 16px' }} />
       <span className="eyebrow">Symbolic offerings · preview</span>

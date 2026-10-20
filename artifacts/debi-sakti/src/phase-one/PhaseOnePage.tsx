@@ -7,6 +7,8 @@ import { SavedPlace } from './SavedPlace';
 import { PENDING, debtas, meta, peethaCategories, peethas, roles, temples } from './content';
 import type { Place } from './content';
 import './phase-one.css';
+import { EditorialFields, CollectionSourceNote } from './EditorialFields';
+import { editorialRecords } from './editorial';
 
 const peethaPaths = ['/debi-peethas', ...peethaCategories.map(c => `/debi-peethas/${c.slug}`), ...peethas.map(p => `/debi-peethas/${p.slug}`)];
 export const phaseOnePaths: string[] = [
@@ -27,21 +29,14 @@ function PlaceDetail({ place, kind, back }: { place: Place; kind: string; back: 
   return <>
     <Hero title={place.name} intro={`${kind} · ${place.location}`} />
     <Sec><div className="p1-two">
-      <div className="p1-stack">
-        <div className="p1-panel"><span className="eyebrow">Location</span><h3>{place.location}</h3>
-          <p>{place.note}</p>
+      <EditorialFields record={editorialRecords[`${kind.startsWith('Temple') ? '/temples' : '/debi-peethas'}/${place.slug}`]} slots={{location: <>
           <div className="mini-actions" style={{ marginTop: 10 }}>
-            <a className="btn btn-outline" href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" data-testid="link-maps-search"><MapPin size={14} /> SEARCH ON GOOGLE MAPS</a>
-            <a className="btn btn-outline" href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener noreferrer" data-testid="link-maps-directions">DIRECTIONS</a>
+            <a className="btn btn-outline" aria-label={`Search for ${place.name} on Google Maps (opens in a new tab)`} href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" data-testid="link-maps-search"><MapPin size={14} aria-hidden="true" /> SEARCH ON GOOGLE MAPS</a>
+            <a className="btn btn-outline" aria-label={`Directions to ${place.name} (opens in a new tab)`} href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener noreferrer" data-testid="link-maps-directions">DIRECTIONS</a>
           </div>
-          <p className="data-note">External search for the query "{place.maps}". No coordinates are held here. Please verify the destination in Maps before travelling.</p></div>
-        <div className="p1-panel"><span className="eyebrow">History</span><h3>History</h3><Pending /></div>
-        <div className="p1-panel"><span className="eyebrow">Significance</span><h3>Significance</h3><Pending /></div>
-        <div className="p1-panel"><span className="eyebrow">Gallery</span><h3>Gallery</h3><div className="p1-gallery">No images yet. Verified or licensed images will appear here; stock images are not used.</div></div>
-        <div className="p1-panel"><span className="eyebrow">Other information</span><h3>Other information</h3><Pending>Visiting hours, customs and festivals are not yet published. Please confirm with the institution directly.</Pending></div>
-        <div className="p1-panel"><span className="eyebrow">Editorial attribution</span><h3>Sources</h3><Pending>No editorial source attribution has been recorded for this entry yet.</Pending></div>
-      </div>
-      <aside><SavedPlace name={place.name} href={kind.startsWith('Temple') ? `/temples/${place.slug}` : `/debi-peethas/${place.slug}`} kind={kind.startsWith('Temple') ? 'Temple' : 'Sacred Site'}/><ShareAndDevotion title={place.name} attribution={`Name/location: project brief. ${place.location}. Historical and classification sources await editorial verification.`} /><Link className="btn-quiet" href={back[0]}>{back[1]} <ArrowRight size={14} /></Link></aside>
+          <p className="data-note">External search for the query "{place.maps}". No coordinates are held here. Please verify the destination in Maps before travelling; a search result is not a verified source.</p>
+      </>}}/>
+      <aside aria-label={`${place.name} page actions`}><SavedPlace name={place.name} href={kind.startsWith('Temple') ? `/temples/${place.slug}` : `/debi-peethas/${place.slug}`} kind={kind.startsWith('Temple') ? 'Temple' : 'Sacred Site'}/><ShareAndDevotion title={place.name} attribution="Provided information and existing project records are distinguished per field. Independent editorial/source verification is pending." /><Link className="btn-quiet" href={back[0]}>{back[1]} <ArrowRight size={14} /></Link></aside>
     </div></Sec>
   </>;
 }
@@ -49,13 +44,13 @@ function PlaceDetail({ place, kind, back }: { place: Place; kind: string; back: 
 function Temples() {
   const items = [...entities.temples.map(t => ({ name: t.name, href: t.href, sub: t.subtitle })), ...temples.filter(t => !entities.temples.some(item => item.href === `/temples/${t.slug}`)).map(t => ({ name: t.name, href: `/temples/${t.slug}`, sub: t.location }))];
   return <><Hero title="Sacred temples" intro="Temple listings kept distinct from sacred sites. Entries are unverified prototype records, not official institutional listings." />
-    <Sec><div className="p1-grid">{items.map(i => <Link key={i.href} href={i.href} className="card" data-testid={`card-temple-${i.href.split('/').pop()}`}><div className="card-body"><span className="eyebrow">Temple</span><h3>{i.name}</h3><p>{i.sub}</p><span className="btn-quiet">Open <ArrowRight size={14} /></span></div></Link>)}</div></Sec></>;
+    <Sec><CollectionSourceNote/><div className="p1-grid">{items.map(i => <Link key={i.href} href={i.href} aria-label={`Explore ${i.name}`} className="card" data-testid={`card-temple-${i.href.split('/').pop()}`}><div className="card-body"><span className="eyebrow">Temple</span><h2>{i.name}</h2><p>{i.sub}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div></Link>)}</div></Sec></>;
 }
 
 function SignificantTemples() {
   return <><Hero title="Significant Temples" intro="Content being curated. No editorially confirmed selection of significant temples has been published yet." />
-    <Sec><div className="p1-panel"><h2>Content being curated</h2><p>Existing temple records remain available in Sacred Temples. Their presence does not designate them as an approved Significant Temples selection.</p><Link className="btn btn-outline" href="/sacred-temples">Browse Sacred Temples</Link></div>
-      <div className="p1-panel"><h3>Temple-page structure ready</h3><p>Selected entries will reuse the existing temple detail structure: name, location and map/directions where verified, history, significance, gallery, other information and source attribution.</p><Pending>Content/source verification pending. No additional temple list, historical claims or images have been invented.</Pending></div>
+    <Sec><CollectionSourceNote/><div className="p1-panel"><h2>Content being curated</h2><p>Existing temple records remain available in Sacred Temples. Their presence does not designate them as an approved Significant Temples selection.</p><Link className="btn btn-outline" href="/sacred-temples">Browse Sacred Temples</Link></div>
+      <div className="p1-panel"><h2>Temple-page structure ready</h2><p>Selected entries will reuse the existing temple detail structure: name, location and map/directions where verified, history, significance, gallery, other information and source attribution.</p><Pending>Content/source verification pending. No additional temple list, historical claims or images have been invented.</Pending></div>
     </Sec></>;
 }
 
@@ -63,10 +58,11 @@ function Peethas({ path }: { path: string }) {
   const cat = peethaCategories.find(c => path.endsWith(c.slug));
   return <><Hero title={cat ? cat.name : 'Debi Peethas'} intro={cat ? cat.blurb : 'Seats of Devi, grouped by category. Counts such as 4 or 18 vary by tradition and source and are not universal.'} />
     <Sec>
+      <CollectionSourceNote/>
       <div className="notice" style={{ marginBottom: 22 }}>Classification is source-dependent. The examples below are shown without a final category until editorial review.</div>
-      {!cat && <div className="p1-grid" style={{ marginBottom: 30 }}>{peethaCategories.map(c => <Link key={c.slug} href={`/debi-peethas/${c.slug}`} className="card" data-testid={`card-peetha-category-${c.slug}`}><div className="card-body"><span className="eyebrow">Category</span><h3>{c.name}</h3><p>{c.blurb}</p><span className="btn-quiet">Open <ArrowRight size={14} /></span></div></Link>)}</div>}
+      {!cat && <div className="p1-grid" style={{ marginBottom: 30 }}>{peethaCategories.map(c => <Link key={c.slug} aria-label={`Explore ${c.name}`} href={`/debi-peethas/${c.slug}`} className="card" data-testid={`card-peetha-category-${c.slug}`}><div className="card-body"><span className="eyebrow">Category</span><h2>{c.name}</h2><p>{c.blurb}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div></Link>)}</div>}
       <span className="eyebrow">Examples · classification pending</span>
-      <div className="p1-grid" style={{ marginTop: 12 }}>{peethas.map(p => <Link key={p.slug} href={`/debi-peethas/${p.slug}`} className="card" data-testid={`card-peetha-${p.slug}`}><div className="card-body"><span className="eyebrow">Classification pending</span><h3>{p.name}</h3><p>{p.location}</p><span className="btn-quiet">Open <ArrowRight size={14} /></span></div></Link>)}</div>
+      <div className="p1-grid" style={{ marginTop: 12 }}>{peethas.map(p => <Link key={p.slug} aria-label={`Explore ${p.name}`} href={`/debi-peethas/${p.slug}`} className="card" data-testid={`card-peetha-${p.slug}`}><div className="card-body"><span className="eyebrow">Classification pending</span><h2>{p.name}</h2><p>{p.location}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div></Link>)}</div>
       {cat && <div style={{ marginTop: 24 }}><Pending>A verified list for this category has not been published. Membership differs between sources.</Pending></div>}
       <ShareAndDevotion title={cat ? cat.name : 'Debi Peethas'} />
     </Sec></>;
@@ -74,14 +70,10 @@ function Peethas({ path }: { path: string }) {
 
 function PanchaDebta({ path }: { path: string }) {
   const d = debtas.find(x => path.endsWith(`/${x.slug}`));
-  if (!d) return <><Hero title="Pancha Debta" intro="Five deities: Ganesha, Shiva, Vishnu, Surya and Debi Shakti. Temple links are shown only where confirmed." />
-    <Sec><div className="p1-grid">{debtas.map(x => <Link key={x.slug} href={`/pancha-debta/${x.slug}`} className="card" data-testid={`card-debta-${x.slug}`}><div className="card-body"><span className="eyebrow">Pancha Debta</span><h3>{x.name}</h3><p>{x.temple}</p><span className="btn-quiet">Open <ArrowRight size={14} /></span></div></Link>)}</div></Sec></>;
+  if (!d) return <><Hero title="Pancha Debta" intro="Five deities: Ganesha, Shiva, Vishnu, Surya and Debi Shakti. Associations below are provided in the project brief, not independently verified." />
+    <Sec><CollectionSourceNote provided/><div className="p1-grid">{debtas.map(x => <Link key={x.slug} href={`/pancha-debta/${x.slug}`} aria-label={`Explore ${x.name}`} className="card" data-testid={`card-debta-${x.slug}`}><div className="card-body"><span className="eyebrow">Pancha Debta</span><h2>{x.name}</h2><p>{x.temple}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div></Link>)}</div></Sec></>;
   return <><Hero title={d.name} intro="One of the Pancha Debta." />
-    <Sec><div className="p1-two"><div className="p1-stack">
-      <div className="p1-panel"><span className="eyebrow">Associated temple</span><h3>{d.temple}</h3>{d.href ? <Link className="btn" href={d.href} data-testid="link-debta-temple">VIEW {d.href === '/debi-peethas' ? 'DEBI PEETHAS' : 'TEMPLE'}</Link> : <Pending>Temple to be confirmed.</Pending>}</div>
-      <div className="p1-panel"><span className="eyebrow">History and significance</span><h3>Pending</h3><Pending /></div>
-      <Link className="btn-quiet" href="/pancha-debta">All Pancha Debta <ArrowRight size={14} /></Link>
-    </div><aside><ShareAndDevotion title={`${d.name} · Pancha Debta`} /></aside></div></Sec></>;
+    <Sec><div className="p1-two"><EditorialFields record={editorialRecords[`/pancha-debta/${d.slug}`]}/><aside aria-label={`${d.name} page actions`}><Link className="btn-quiet" href="/pancha-debta">All Pancha Debta <ArrowRight size={14} /></Link><ShareAndDevotion title={`${d.name} · Pancha Debta`} attribution="Associations supplied in the project brief; independent source verification pending."/></aside></div></Sec></>;
 }
 
 function Practitioners() {
