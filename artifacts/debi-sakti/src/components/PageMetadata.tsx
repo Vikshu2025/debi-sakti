@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { kaliPujaEvent } from '../event-calendar';
 import { meta } from '../phase-one/content';
+import { mahavidyaMeta } from '../phase-one/mahavidya-content';
 
 export function PageMetadata({ path }: { path: string }) {
   useEffect(() => {
     const event = path === kaliPujaEvent.href;
     const name = path === '/' ? 'THE DIVINE WITHIN' : (path.split('/').filter(Boolean).pop() || 'Explore')
       .replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-    const entry = meta[path] || {
+    const entry = mahavidyaMeta[path] || meta[path] || {
       title: event ? `${kaliPujaEvent.title} — DEBI SAKTI` : `${name} — DEBI SAKTI`,
       desc: event ? `${kaliPujaEvent.dateLabel}. ${kaliPujaEvent.subtitle}. ${kaliPujaEvent.venue} Programme and Panjika verification pending.`
         : 'DEBI SAKTI — THE DIVINE WITHIN. One Shakti. Many Forms. A Living Connection. Source-aware cultural information; services and public posting remain previews.',

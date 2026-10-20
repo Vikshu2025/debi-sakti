@@ -13,7 +13,7 @@ export const phaseOnePaths: string[] = [
   '/pancha-debta', ...debtas.map(d => `/pancha-debta/${d.slug}`),
   ...peethaPaths,
   '/practice-practitioner', '/practitioners', '/daan-viksha-sahayata',
-  '/sacred-temples', '/temples', ...temples.map(t => `/temples/${t.slug}`),
+  '/sacred-temples', '/significant-temples', '/temples', ...temples.map(t => `/temples/${t.slug}`),
 ];
 
 const Hero = ({ title, intro }: { title: string; intro: string }) => (
@@ -50,6 +50,13 @@ function Temples() {
   const items = [...entities.temples.map(t => ({ name: t.name, href: t.href, sub: t.subtitle })), ...temples.filter(t => !entities.temples.some(item => item.href === `/temples/${t.slug}`)).map(t => ({ name: t.name, href: `/temples/${t.slug}`, sub: t.location }))];
   return <><Hero title="Sacred temples" intro="Temple listings kept distinct from sacred sites. Entries are unverified prototype records, not official institutional listings." />
     <Sec><div className="p1-grid">{items.map(i => <Link key={i.href} href={i.href} className="card" data-testid={`card-temple-${i.href.split('/').pop()}`}><div className="card-body"><span className="eyebrow">Temple</span><h3>{i.name}</h3><p>{i.sub}</p><span className="btn-quiet">Open <ArrowRight size={14} /></span></div></Link>)}</div></Sec></>;
+}
+
+function SignificantTemples() {
+  return <><Hero title="Significant Temples" intro="Content being curated. No editorially confirmed selection of significant temples has been published yet." />
+    <Sec><div className="p1-panel"><h2>Content being curated</h2><p>Existing temple records remain available in Sacred Temples. Their presence does not designate them as an approved Significant Temples selection.</p><Link className="btn btn-outline" href="/sacred-temples">Browse Sacred Temples</Link></div>
+      <div className="p1-panel"><h3>Temple-page structure ready</h3><p>Selected entries will reuse the existing temple detail structure: name, location and map/directions where verified, history, significance, gallery, other information and source attribution.</p><Pending>Content/source verification pending. No additional temple list, historical claims or images have been invented.</Pending></div>
+    </Sec></>;
 }
 
 function Peethas({ path }: { path: string }) {
@@ -117,6 +124,7 @@ export function PhaseOnePage({ path }: { path: string }) {
   if (p.startsWith('/debi-peethas')) return <Peethas path={p} />;
   if (p === '/practice-practitioner' || p === '/practitioners') return <Practitioners />;
   if (p === '/daan-viksha-sahayata') return <Daan />;
+  if (p === '/significant-temples') return <SignificantTemples />;
   if (p === '/sacred-temples' || p === '/temples') return <Temples />;
   const t = temples.find(x => p === `/temples/${x.slug}`);
   if (t) return <PlaceDetail place={t} kind="Temple" back={['/temples', 'All temples']} />;

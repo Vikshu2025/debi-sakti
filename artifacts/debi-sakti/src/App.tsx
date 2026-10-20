@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ArrowRight, Menu, Search, MapPin, CalendarDays, Play, Heart, ShieldCheck, X, Check, Globe2 } from 'lucide-react';
-import { categories, directory, devis, entities, galleryItems, navItems, phaseOneDirectory, searchIndex } from './data';
+import { categories, directory, devis, deviHref, deviTiles, entities, galleryItems, navItems, phaseOneDirectory, searchIndex } from './data';
 import { FestivalCalendar } from './components/FestivalCalendar';
 import { kaliPujaEvent } from './event-calendar';
 import { PhaseOnePage, phaseOnePaths } from './phase-one/PhaseOnePage';
@@ -14,6 +14,8 @@ import { ShareAndDevotion } from './phase-one/ShareAndDevotion';
 import { PageMetadata } from './components/PageMetadata';
 import { ServicePreview } from './components/ServicePreview';
 import { LivePreview } from './components/LivePreview';
+import { MahavidyaPage } from './phase-one/MahavidyaPage';
+import { mahavidyaPaths } from './phase-one/mahavidya-content';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -142,7 +144,7 @@ function Home() {
     <section className="section"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Explore DEBI SAKTI</span><h2>Tradition, place and practice.</h2></div></div><Listing items={phaseOneDirectory}/></div></section>
     <section className="section"><div className="wrap">
       <div className="section-head"><div><div className="eyebrow">Explore Devi</div><h2>Many names. Many living traditions.</h2></div><Link className="btn-quiet" href="/devis" data-testid="link-all-devis">View all Devis <ArrowRight size={15}/></Link></div>
-      <div className="grid grid-4">{devis.map((name,i)=><Link key={name} href={`/devis/${name.toLowerCase().replaceAll(' ','-')}`} className="card devi-card" style={{'--media':`linear-gradient(135deg,${['#713452','#84566b','#633d56','#9b6674'][i%4]},#321a2c)`} as React.CSSProperties} data-testid={`card-devi-${name.toLowerCase()}`}><div><span className="event-label">Devi tradition</span><h3>{name}</h3></div></Link>)}</div>
+      <div className="grid grid-4">{devis.map((name,i)=><Link key={name} href={deviHref(name)} className="card devi-card" style={{'--media':`linear-gradient(135deg,${['#713452','#84566b','#633d56','#9b6674'][i%4]},#321a2c)`} as React.CSSProperties} data-testid={`card-devi-${name.toLowerCase()}`}><div><span className="event-label">Devi tradition</span><h3>{name}</h3></div></Link>)}</div>
     </div></section>
     <section className="section soft"><div className="wrap split"><div className="editorial-photo" role="img" aria-label="Historic temple corridor"></div><div><div className="eyebrow">Places with meaning</div><h2 className="serif" style={{fontSize:'clamp(2rem,4vw,3.2rem)',fontWeight:500,color:'#421a2e'}}>Sacred sites and temples are connected — and distinct.</h2><p style={{color:'#6e6063',lineHeight:1.8}}>Explore sacred geographies, regional accounts and temple communities with clear context. Where traditions differ, we make room for more than one telling.</p><div className="mini-actions"><Link className="btn" href="/sacred-sites">EXPLORE SACRED SITES</Link><Link className="btn btn-outline" href="/temples">TEMPLE NETWORK</Link></div></div></div></section>
     <section className="section"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Temple network</div><h2>Places of worship, in context.</h2></div><Link className="btn-quiet" href="/temples" data-testid="link-temple-directory">Explore temples <ArrowRight size={15}/></Link></div><Listing items={entities.temples} compact/></div></section>
@@ -165,7 +167,7 @@ function Listing({ items, compact=false }: {items: typeof directory; compact?:bo
 
 const descriptors: Record<string,{title:string;intro:string;items?:typeof directory;kind?:string}> = {
   '/discover':{title:'Discover',intro:'A starting point for exploring Devi traditions, sacred sites, temples, events and stories.',items:directory},
-  '/devis':{title:'Devi traditions',intro:'Explore regional traditions and the many names and forms of Devi. Content is sample and source-aware.',items:directory.filter(x=>x.type==='Devi')},
+  '/devis':{title:'Devi traditions',intro:'Explore regional traditions and the many names and forms of Devi. Content is sample and source-aware.',items:deviTiles},
   '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:directory.filter(x=>x.type==='Sacred Site')},
   '/temples':{title:'Temple network',intro:'Discover temple listings as distinct entities from sacred sites. Sample profiles are not official institutional listings.',items:entities.temples},
   '/practitioners':{title:'Practice & Practitioner',intro:'Explore roles and traditions. Profiles are unverified previews; requests and scheduling are coming soon.',items:entities.practitioners},
@@ -211,6 +213,7 @@ function DetailPage({path}:{path:string}) {
   };
   const intro=site?'A sacred site in Kalighat, Kolkata. Traditional accounts and classifications are presented with context.':isTarakeswar?'A sample parent temple record with a historic Kali Temple within its complex.':isKalighatTemple?'A sample temple record within The Hindu Mission premises, distinct from the Kalighat sacred-site record.':practitioner?'A sample practitioner profile. Demo verification does not imply government certification or institutional endorsement.':temple?'A sample temple profile, presented separately from related sacred-site records.':'Explore this tradition through overview, regional practice and related places.';
   return <><PageIntro title={title} intro={intro}/>
+    {path==='/devis/adya-maa'&&<section className="section"><div className="wrap"><h2>Associated temple</h2><p>User-supplied association: Adya Maa — a divine form of Maa Kali. Additional content/source verification pending.</p><Link className="btn btn-outline" href="/temples/adyapeath">Adyapeath · Dakshineswar, Kolkata, West Bengal</Link></div></section>}
     {(site||temple||devi)&&<section className="section"><div className="wrap"><ShareAndDevotion title={title} attribution="Editorial sources and traditional accounts require verification; no universal interpretation is claimed."/></div></section>}
     <section className="section">
       <div className="wrap detail-banner">
@@ -483,6 +486,7 @@ function AdminPage() {
 }
 
 function RouteView({path}:{path:string}) {
+  if(mahavidyaPaths.includes(path)) return <MahavidyaPage key={path} path={path}/>;
   if(phaseOnePaths.includes(path)) return <PhaseOnePage key={path} path={path}/>;
   if(path==='/') return <Home/>;
   if(path===eventPath) return <EventPage/>;
@@ -518,7 +522,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...phaseOnePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();

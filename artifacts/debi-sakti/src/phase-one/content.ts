@@ -3,6 +3,7 @@ export type Place = { slug: string; name: string; location: string; maps: string
 export const PENDING = 'Pending editorial and source verification. No history has been published here yet.';
 
 export const temples: Place[] = [
+  { slug: 'adyapeath', name: 'Adyapeath', location: 'Dakshineswar, Kolkata, West Bengal', maps: 'Adyapeath, Dakshineswar, Kolkata, West Bengal', note: 'Deity: Adya Maa — a divine form of Maa Kali. Name, deity, description and locality supplied in the project brief. Adyapeath is distinct from Dakshineshwar Kali Temple; they are not the same institution. Additional content/source verification pending.' },
   { slug: 'tarakeswar', name: 'Tarakeswar Temple', location: 'Tarakeswar, Hooghly, West Bengal', maps: 'Tarakeswar Temple, Tarakeswar, Hooghly, West Bengal', note: 'Associated in the Pancha Debta listing with Shiva. Temple details await editorial review.' },
   { slug: 'puri-jagannath', name: 'Puri Jagannath Temple', location: 'Puri, Odisha', maps: 'Jagannath Temple, Puri, Odisha', note: 'Associated in the Pancha Debta listing with Vishnu. Temple details await editorial review.' },
   { slug: 'dakshineshwar', name: 'Dakshineshwar Temple', location: 'West Bengal', maps: 'Dakshineshwar Kali Temple, West Bengal', note: 'Exact locality to be confirmed by editorial review.' },
@@ -39,6 +40,8 @@ export const roles = [
 ];
 
 export const meta: Record<string, { title: string; desc: string }> = {
+  '/significant-temples': { title: 'Significant Temples — DEBI SAKTI', desc: 'Content being curated. A significant-temple selection has not yet been editorially confirmed.' },
+  '/temples/adyapeath': { title: 'Adyapeath — DEBI SAKTI', desc: 'Adya Maa, a divine form of Maa Kali. Dakshineswar, Kolkata, West Bengal. Additional content/source verification pending.' },
   '/pancha-debta': { title: 'Pancha Debta — DEBI SAKTI', desc: 'The five deities Ganesha, Shiva, Vishnu, Surya and Debi Shakti, with temple links where confirmed.' },
   '/pancha-debta/ganesha': { title: 'Ganesha, Pancha Debta — DEBI SAKTI', desc: 'Ganesha within the Pancha Debta. Temple to be confirmed.' },
   '/pancha-debta/shiva': { title: 'Shiva, Pancha Debta — DEBI SAKTI', desc: 'Shiva within the Pancha Debta, linked to Tarakeswar Temple.' },
