@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
+import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
+import { debtas, meta, peethaCategories, roles, temples } from './content';
+import { navItems, entities, phaseOneDirectory } from '../data';
+import { ServicePreview } from '../components/ServicePreview';
+import { LivePreview } from '../components/LivePreview';
+import { FestivalCalendar } from '../components/FestivalCalendar';
+import { kaliPujaEvent } from '../event-calendar';
+
+const renderPage = (path: string) => renderToStaticMarkup(
+  createElement(Router, { ssrPath: path }, createElement(PhaseOnePage, { path })),
+);
+const plain = (html: string) => html.replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
+
+test('all Phase One routes render content and have a title and description', () => {
+  assert.equal(new Set(phaseOnePaths).size, phaseOnePaths.length);
+  for (const path of phaseOnePaths) {
+    const html = renderPage(path);
+    assert.match(html, /<h1>/, path);
+    assert.ok(meta[path]?.title && meta[path]?.desc, `Missing metadata: ${path}`);
+    assert.ok(html.length > 500, path);
+  }
+});
+
+test('five primary sections are navigable and existing practitioner profiles are retained', () => {
+  assert.equal(phaseOneDirectory.length, 5);
+  for (const section of phaseOneDirectory) {
+    assert.ok(phaseOnePaths.includes(section.href));
+    assert.ok(navItems.some(([, href]) => href === section.href));
+  }
+  const html = renderPage('/practice-practitioner');
+  for (const profile of entities.practitioners) assert.ok(html.includes(profile.href));
+  for (const role of roles) assert.ok(plain(html).includes(role.key));
+  assert.match(html, /REQUEST · COMING SOON/);
+  assert.match(html, /Tantra Kriya/);
+  assert.match(html, /non-consensual/);
+});
+
+test('deities link to correct temples; unselected temples are not invented', () => {
+  assert.equal(debtas.length, 5);
+  assert.match(renderPage('/pancha-debta/shiva'), /href="\/temples\/tarakeswar"/);
+  assert.match(renderPage('/pancha-debta/vishnu'), /href="\/temples\/puri-jagannath"/);
+  assert.match(renderPage('/pancha-debta/debi-shakti'), /href="\/debi-peethas"/);
+  for (const name of ['ganesha', 'surya']) assert.match(renderPage(`/pancha-debta/${name}`), /Temple to be confirmed/);
+});
+
+test('all place pages have reusable fields and named-location maps, without coordinates', () => {
+  for (const path of [...temples.map(t => `/temples/${t.slug}`), '/debi-peethas/kamakhya', '/debi-peethas/vimala']) {
+    const html = renderPage(path);
+    for (const field of ['Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources']) {
+      assert.ok(html.includes(field), `${path}: ${field}`);
+    }
+    assert.match(html, /google\.com\/maps\/search\/\?api=1/);
+    assert.match(html, /google\.com\/maps\/dir\/\?api=1/);
+    assert.match(html, /No coordinates/);
+    assert.match(html, /verification/);
+  }
+  assert.match(renderPage('/temples/kalighat-temple'), /Distinct from The Hindu Mission/);
+});
+
+test('Peetha counts remain tradition dependent and examples unclassified', () => {
+  assert.equal(peethaCategories.length, 3);
+  const html = renderPage('/debi-peethas/maha-shakti-peethas');
+  assert.match(html, /4 or 18/);
+  assert.match(html, /Neither is a universal count/);
+  assert.match(html, /Classification pending/);
+});
+
+test('contributions have no payment form or activated recipient link', () => {
+  const html = renderPage('/daan-viksha-sahayata');
+  assert.match(html, /XVERSEIX/);
+  assert.match(html, /Vikshu Foundation/);
+  assert.match(html, /Eligibility has not been confirmed/);
+  assert.doesNotMatch(html, /<form|type="number"|href="https?:/);
+});
+
+test('symbolic gestures are private previews with name opt-in unchecked', () => {
+  const html = plain(renderPage('/debi-peethas/kamakhya'));
+  for (const label of ['Pranam', 'Pray', 'Dhup', 'Deep', 'Pushpa']) assert.ok(html.includes(label));
+  assert.match(html, /not a physical ritual/);
+  assert.match(html, /nothing is posted, saved or sent/);
+  assert.doesNotMatch(html, /type="checkbox"[^>]*checked/);
+  for (const requirement of ['Authentication', 'Server-side storage', 'Privacy', 'Moderation', 'Rate limits', 'anti-spam']) assert.ok(html.includes(requirement));
+});
+
+test('service and live previews cannot submit requests or claim an active stream', () => {
+  const service = renderToStaticMarkup(createElement(Router, { ssrPath: '/puja-seva/devi-puja' }, createElement(ServicePreview, { slug: 'devi-puja' })));
+  assert.match(service, /disabled/);
+  assert.match(service, /No booking reference, payment or confirmation is generated/);
+  assert.doesNotMatch(service, /<form/);
+  const live = renderToStaticMarkup(createElement(Router, { ssrPath: `${kaliPujaEvent.href}/live` }, createElement(LivePreview)));
+  assert.match(live, /NOT LIVE/);
+  assert.doesNotMatch(live, /<form/);
+});
+
+test('calendar renders approved date, Panjika context and month navigation', () => {
+  const html = renderToStaticMarkup(createElement(Router, { ssrPath: '/events' }, createElement(FestivalCalendar)));
+  assert.match(html, /8 November 2026/);
+  assert.match(html, /Asia\/Kolkata/);
+  assert.match(html, /Panjika source, tradition/);
+  assert.match(html, /Previous month/);
+  assert.match(html, /Next month/);
+  assert.match(html, /November 2026/);
+});

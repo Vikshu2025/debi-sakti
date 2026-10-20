@@ -1,0 +1,64 @@
+export type Place = { slug: string; name: string; location: string; maps: string; note: string };
+
+export const PENDING = 'Pending editorial and source verification. No history has been published here yet.';
+
+export const temples: Place[] = [
+  { slug: 'tarakeswar', name: 'Tarakeswar Temple', location: 'Tarakeswar, Hooghly, West Bengal', maps: 'Tarakeswar Temple, Tarakeswar, Hooghly, West Bengal', note: 'Associated in the Pancha Debta listing with Shiva. Temple details await editorial review.' },
+  { slug: 'puri-jagannath', name: 'Puri Jagannath Temple', location: 'Puri, Odisha', maps: 'Jagannath Temple, Puri, Odisha', note: 'Associated in the Pancha Debta listing with Vishnu. Temple details await editorial review.' },
+  { slug: 'dakshineshwar', name: 'Dakshineshwar Temple', location: 'West Bengal', maps: 'Dakshineshwar Kali Temple, West Bengal', note: 'Exact locality to be confirmed by editorial review.' },
+  { slug: 'nabagraha', name: 'Nabagraha Mandir', location: 'Chitrachal / Chitrasal Hill, Guwahati, Assam', maps: 'Navagraha Temple, Chitrachal Hill, Guwahati, Assam', note: 'Hill spellings Chitrachal / Chitrasal are supplied in the project brief; preferred spelling awaits source verification.' },
+  { slug: 'kalighat-temple', name: 'Kalighat Temple', location: 'Kalighat, Kolkata, West Bengal', maps: 'Kalighat Temple, Kolkata, West Bengal', note: 'Distinct from The Hindu Mission, the approved event venue adjacent to Kalighat Temple. No affiliation, hosting relationship or endorsement is implied.' },
+];
+
+export const peethas: Place[] = [
+  { slug: 'kamakhya', name: 'Kamakhya', location: 'Guwahati, Assam', maps: 'Kamakhya Temple, Guwahati, Assam', note: 'Classification pending: whether it is counted as a Maha Shakti Peetha, Shakti Peetha or otherwise depends on the tradition and source.' },
+  { slug: 'vimala', name: 'Vimala', location: 'Puri, Odisha', maps: 'Vimala Temple, Puri, Odisha', note: 'Classification pending: listed differently across traditions and sources.' },
+];
+
+export const peethaCategories = [
+  { slug: 'maha-shakti-peethas', name: 'Maha Shakti Peethas', blurb: 'Counts such as 4 or 18 Maha Shakti Peethas depend on the source and tradition. Neither is a universal count; named lists and their sources await editorial verification.' },
+  { slug: 'shakti-peethas', name: 'Shakti Peethas', blurb: 'Lists, counts and distinctions from Maha Shakti Peethas vary by source and tradition. A reviewed list with named sources has not yet been published.' },
+  { slug: 'upa-peethas', name: 'Upa Peethas', blurb: 'Secondary or associated peethas. Which sites belong here differs between sources.' },
+];
+
+export const debtas = [
+  { slug: 'ganesha', name: 'Ganesha', temple: 'Temple to be confirmed', href: '' },
+  { slug: 'shiva', name: 'Shiva', temple: 'Tarakeswar Temple', href: '/temples/tarakeswar' },
+  { slug: 'vishnu', name: 'Vishnu', temple: 'Puri Jagannath Temple', href: '/temples/puri-jagannath' },
+  { slug: 'surya', name: 'Surya', temple: 'Temple to be confirmed', href: '' },
+  { slug: 'debi-shakti', name: 'Debi Shakti', temple: 'Debi Peethas', href: '/debi-peethas' },
+];
+
+export const roles = [
+  { key: 'Puja / Sadhana', roles: 'Pujari, Pandit, Sebayat, Panda', note: 'Temple and household worship, service and personal discipline.' },
+  { key: 'Japa / Yajna / Homa', roles: 'Sadhak / Sadhika', note: 'Mantra repetition and fire-offering practice.' },
+  { key: 'Yoga', roles: 'Yoga Guru', note: 'Teachers of yoga as a living discipline.' },
+  { key: 'Tantra', roles: 'Tantrik', note: 'Tantra Kriya is held to strict consent and safeguarding rules; see the notice on this page.' },
+  { key: 'Jyotis', roles: 'Astrologer', note: 'Traditional astrology. No guaranteed outcomes.' },
+  { key: 'Sebak / Sebika', roles: 'Registered devotee role', note: 'Registered devotees may eventually perform devotional services on behalf of a remote user, with explicit consent. Registration, identity review and authorization are not available yet; no service is assigned or performed here.' },
+];
+
+export const meta: Record<string, { title: string; desc: string }> = {
+  '/pancha-debta': { title: 'Pancha Debta — DEBI SAKTI', desc: 'The five deities Ganesha, Shiva, Vishnu, Surya and Debi Shakti, with temple links where confirmed.' },
+  '/pancha-debta/ganesha': { title: 'Ganesha, Pancha Debta — DEBI SAKTI', desc: 'Ganesha within the Pancha Debta. Temple to be confirmed.' },
+  '/pancha-debta/shiva': { title: 'Shiva, Pancha Debta — DEBI SAKTI', desc: 'Shiva within the Pancha Debta, linked to Tarakeswar Temple.' },
+  '/pancha-debta/vishnu': { title: 'Vishnu, Pancha Debta — DEBI SAKTI', desc: 'Vishnu within the Pancha Debta, linked to Puri Jagannath Temple.' },
+  '/pancha-debta/surya': { title: 'Surya, Pancha Debta — DEBI SAKTI', desc: 'Surya within the Pancha Debta. Temple to be confirmed.' },
+  '/pancha-debta/debi-shakti': { title: 'Debi Shakti, Pancha Debta — DEBI SAKTI', desc: 'Debi Shakti within the Pancha Debta, linked to the Debi Peethas.' },
+  '/debi-peethas': { title: 'Debi Peethas — DEBI SAKTI', desc: 'Debi Peethas by category. Counts vary by tradition and source.' },
+  '/debi-peethas/maha-shakti-peethas': { title: 'Maha Shakti Peethas — DEBI SAKTI', desc: 'Maha Shakti Peethas as counted by some traditions; numbers vary.' },
+  '/debi-peethas/shakti-peethas': { title: 'Shakti Peethas — DEBI SAKTI', desc: 'Shakti Peethas as counted by some traditions; numbers vary.' },
+  '/debi-peethas/upa-peethas': { title: 'Upa Peethas — DEBI SAKTI', desc: 'Upa Peethas, with source-dependent membership.' },
+  '/debi-peethas/kamakhya': { title: 'Kamakhya, Guwahati — DEBI SAKTI', desc: 'Kamakhya in Guwahati, Assam. Classification pending.' },
+  '/debi-peethas/vimala': { title: 'Vimala, Puri — DEBI SAKTI', desc: 'Vimala in Puri, Odisha. Classification pending.' },
+  '/practice-practitioner': { title: 'Practice & Practitioner — DEBI SAKTI', desc: 'Six practice categories and practitioner roles. Requests are coming soon.' },
+  '/practitioners': { title: 'Practice & Practitioner — DEBI SAKTI', desc: 'Browse practice categories and sample practitioner profiles.' },
+  '/daan-viksha-sahayata': { title: 'Daan, Viksha & Sahayata — DEBI SAKTI', desc: 'Informational page on giving and support. No payments are taken.' },
+  '/sacred-temples': { title: 'Sacred Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },
+  '/temples': { title: 'Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },
+  '/temples/tarakeswar': { title: 'Tarakeswar Temple — DEBI SAKTI', desc: 'Tarakeswar Temple, Hooghly, West Bengal.' },
+  '/temples/puri-jagannath': { title: 'Puri Jagannath Temple — DEBI SAKTI', desc: 'Puri Jagannath Temple, Puri, Odisha.' },
+  '/temples/dakshineshwar': { title: 'Dakshineshwar Temple — DEBI SAKTI', desc: 'Dakshineshwar Temple, West Bengal.' },
+  '/temples/nabagraha': { title: 'Nabagraha Temple, Guwahati — DEBI SAKTI', desc: 'Nabagraha Temple, Chitrachal Hill, Guwahati, Assam.' },
+  '/temples/kalighat-temple': { title: 'Kalighat Temple — DEBI SAKTI', desc: 'Kalighat Temple, Kolkata. Distinct from The Hindu Mission event venue; historical sources pending editorial verification.' },
+};

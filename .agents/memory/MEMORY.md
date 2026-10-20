@@ -1,1 +1,2 @@
 - [DEBI SAKTI brand](debi-sakti-brand.md) — the approved master logo is frozen; style the surrounding interface, never the mark.
+- [Launch and editorial boundaries](launch-editorial-boundaries.md) — informational first; approved event facts are distinct from unverified schedules, sources and service claims.

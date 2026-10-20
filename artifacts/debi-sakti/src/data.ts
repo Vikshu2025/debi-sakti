@@ -1,16 +1,24 @@
 export type DirectoryItem = { name: string; subtitle: string; href: string; type: string; image?: string; tag?: string };
 
 export const devis = ['Durga', 'Kali', 'Tara', 'Chandi', 'Jagaddhatri', 'Annapurna', 'Lakshmi', 'Saraswati', 'Parvati', 'Lalita'];
-export const categories = ['Discover', 'Devis', 'Sacred Sites', 'Temples', 'Puja & Seva', 'Practitioners', 'Festivals & Events', 'Gallery', 'Shop'];
+export const categories = ['Discover', 'Pancha Debta', 'Debi Peethas', 'Sacred Temples', 'Practice & Practitioner', 'Daan / Viksha / Sahayata', 'Devis', 'Sacred Sites', 'Puja & Seva', 'Festivals & Events', 'Gallery', 'Shop'];
 export const navItems = [
-  ['Discover', '/discover'], ['Temples', '/temples'], ['Puja & Seva', '/puja-seva'],
-  ['Practitioners', '/practitioners'], ['Festivals & Events', '/events'], ['Gallery', '/gallery'], ['Search', '/search'],
+  ['Pancha Debta', '/pancha-debta'], ['Debi Peethas', '/debi-peethas'],
+  ['Practice & Practitioner', '/practice-practitioner'], ['Daan / Viksha / Sahayata', '/daan-viksha-sahayata'],
+  ['Sacred Temples', '/sacred-temples'], ['Festivals & Events', '/events'], ['Search', '/search'],
+];
+export const phaseOneDirectory: DirectoryItem[] = [
+  { name: 'Pancha Debta', subtitle: 'Ganesha, Shiva, Vishnu, Surya and Debi Shakti', href: '/pancha-debta', type: 'Pancha Debta', tag: 'Explore traditions' },
+  { name: 'Debi Peethas', subtitle: 'Maha Shakti Peethas, Shakti Peethas and Upa Peethas · source-aware classifications', href: '/debi-peethas', type: 'Debi Peethas', tag: 'Editorial verification in progress' },
+  { name: 'Practice & Practitioner', subtitle: 'Roles, traditions, services and sample profiles · scheduling coming soon', href: '/practice-practitioner', type: 'Practice & Practitioner', tag: 'Profiles are previews' },
+  { name: 'Daan / Viksha / Sahayata', subtitle: 'Contribution and assistance information · no payments collected', href: '/daan-viksha-sahayata', type: 'Daan / Viksha / Sahayata', tag: 'Information only' },
+  { name: 'Sacred Temples', subtitle: 'Dakshineshwar, Nabagraha Mandir and connected temple records', href: '/sacred-temples', type: 'Sacred Temples', tag: 'Explore places' },
 ];
 export const directory: DirectoryItem[] = [
   { name: 'Durga', subtitle: 'The many traditions of the divine mother', href: '/devis/durga', type: 'Devi', image: '/visuals/hero-temple.jpg' },
   { name: 'Kalighat', subtitle: 'A sacred site in Kolkata, West Bengal', href: '/sacred-sites/kalighat', type: 'Sacred Site', image: '/visuals/temple-corridor.jpg', tag: 'Traditional account' },
   { name: 'Tarakeswar Temple', subtitle: 'Tarakeswar, Hooghly, West Bengal', href: '/temples/tarakeswar', type: 'Temple', image: '/visuals/hero-temple.jpg', tag: 'Sample listing' },
-  { name: 'Kali Puja 2026', subtitle: 'The Hindu Mission, Kalighat, Kolkata', href: '/events/debi-sakti-kali-puja-2026', type: 'Event', image: '/visuals/event-lights.jpg', tag: 'Demo event' },
+  { name: 'DEBI SAKTI KALI PUJA 2026', subtitle: '8 November 2026 · The Hindu Mission, Kalighat, Kolkata', href: '/events/debi-sakti-kali-puja-2026', type: 'Event', image: '/visuals/event-lights.jpg', tag: 'Approved event facts · programme unconfirmed' },
   { name: 'Puja at Kalighat', subtitle: 'A traditional Devi puja service', href: '/puja-seva/devi-puja', type: 'Service', tag: 'Demo service' },
   { name: 'Stories of Shakti', subtitle: 'Living traditions, told with care', href: '/gallery', type: 'Story', image: '/visuals/temple-corridor.jpg' },
   ...devis.filter((name) => name !== 'Durga').map((name) => ({
@@ -20,6 +28,7 @@ export const directory: DirectoryItem[] = [
     type: 'Devi',
     tag: 'Sample tradition',
   })),
+  ...phaseOneDirectory,
 ];
 
 export const entities = {
@@ -54,8 +63,8 @@ export const galleryItems: DirectoryItem[] = [
   { name: 'Temple spaces', subtitle: 'Architecture and places of worship', href: '/temples', type: 'Temples', image: '/visuals/hero-temple.jpg', tag: 'Sample image' },
   { name: 'Sacred geographies', subtitle: 'Places held in regional accounts', href: '/sacred-sites/kalighat', type: 'Sacred Sites', image: '/visuals/temple-corridor.jpg', tag: 'Traditional account' },
   { name: 'Festival preparations', subtitle: 'A cultural moment before the gathering', href: '/events', type: 'Festivals', image: '/visuals/event-lights.jpg', tag: 'Sample image' },
-  { name: 'Kali Puja 2026', subtitle: 'A sample event experience from Kalighat', href: '/events/debi-sakti-kali-puja-2026', type: 'Events', image: '/visuals/event-lights.jpg', tag: 'Demo event' },
-  { name: 'Practices in community', subtitle: 'People and traditions, presented with care', href: '/practitioners', type: 'Practitioners', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
+  { name: 'DEBI SAKTI KALI PUJA 2026', subtitle: '8 November 2026 · The Hindu Mission, Kalighat', href: '/events/debi-sakti-kali-puja-2026', type: 'Events', image: '/visuals/event-lights.jpg', tag: 'Programme unconfirmed · illustrative image' },
+  { name: 'Practices in community', subtitle: 'People and traditions, presented with care', href: '/practice-practitioner', type: 'Practice & Practitioner', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
 ];
 
 export const searchIndex: DirectoryItem[] = [
@@ -63,6 +72,12 @@ export const searchIndex: DirectoryItem[] = [
   ...entities.practitioners,
   ...entities.services,
   ...entities.products,
+  ...['Ganesha', 'Shiva', 'Vishnu', 'Surya', 'Debi Shakti'].map(name => ({ name, subtitle: 'Pancha Debta · source-aware introduction', href: `/pancha-debta/${name.toLowerCase().replaceAll(' ', '-')}`, type: 'Pancha Debta' })),
+  { name: 'Kamakhya', subtitle: 'Guwahati, Assam · classification awaiting source verification', href: '/debi-peethas/kamakhya', type: 'Debi Peethas' },
+  { name: 'Vimala', subtitle: 'Puri, Odisha · classification awaiting source verification', href: '/debi-peethas/vimala', type: 'Debi Peethas' },
+  { name: 'Dakshineshwar Temple', subtitle: 'West Bengal · editorial verification in progress', href: '/temples/dakshineshwar', type: 'Sacred Temples' },
+  { name: 'Nabagraha Mandir', subtitle: 'Chitrachal / Chitrasal Hill, Guwahati, Assam', href: '/temples/nabagraha', type: 'Sacred Temples' },
+  { name: 'Puri Jagannath Temple', subtitle: 'Puri, Odisha · editorial verification in progress', href: '/temples/puri-jagannath', type: 'Sacred Temples' },
   { name: 'Durga Puja', subtitle: 'Festival tradition · sample listing', href: '/events', type: 'Festival' },
   { name: 'Navaratri', subtitle: 'Festival tradition · sample listing', href: '/events', type: 'Festival' },
 ].filter((item,index,items)=>items.findIndex(other=>other.href===item.href&&other.name===item.name)===index);
