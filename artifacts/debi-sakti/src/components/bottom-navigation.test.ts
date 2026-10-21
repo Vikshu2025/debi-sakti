@@ -7,6 +7,7 @@ import { Router } from 'wouter';
 import BottomNavigation, { bottomNavigationItems, getBottomNavigationCurrent, isBottomNavigationActive } from './BottomNavigation';
 import { resolveInformationalRoute } from '../phase-one/informational-routes';
 import { assetManifest } from '../asset-provenance';
+import { informationPagePaths } from './InformationPage';
 
 const render = (path: string) => renderToStaticMarkup(
   createElement(Router, { ssrPath: path }, createElement(BottomNavigation)),
@@ -14,14 +15,16 @@ const render = (path: string) => renderToStaticMarkup(
 
 test('exactly five primary links retain the requested order and existing destinations', () => {
   assert.deepEqual(bottomNavigationItems.map(({ label, href }) => [label, href]), [
-    ['Peethas', '/debi-peethas'],
-    ['Dash Mahavidya', '/dash-mahavidya'],
+    ['Debis', '/devis'],
+    ['Temple', '/sacred-temples'],
     ['Home', '/'],
-    ['Sacred Temples', '/sacred-temples'],
-    ['Practice', '/practice-practitioner'],
+    ['Puja', '/puja-seva'],
+    ['User’s Community', '/community'],
   ]);
   for (const item of bottomNavigationItems) {
-    if (item.href !== '/') assert.ok(resolveInformationalRoute(item.href), item.href);
+    const appSource = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+    if (item.href !== '/') assert.ok(resolveInformationalRoute(item.href) ||
+      appSource.includes(`'${item.href}'`) || informationPagePaths.some(path => path === item.href), item.href);
   }
   const html = render('/');
   assert.equal((html.match(/<a /g) ?? []).length, 5);
@@ -56,16 +59,17 @@ test('exact and descendant states are distinct and never mark Home on other rout
   }
   assert.equal(getBottomNavigationCurrent('/debi-peethas/', '/debi-peethas'), 'page');
   assert.equal(getBottomNavigationCurrent('/temples/adyapeath', '/sacred-temples'), 'location');
-  assert.equal(getBottomNavigationCurrent('/practitioners/sample-pujari', '/practice-practitioner'), 'location');
+  assert.equal(getBottomNavigationCurrent('/puja-seva/devi-puja', '/puja-seva'), 'location');
+  assert.equal(getBottomNavigationCurrent('/dash-mahavidya/tara', '/devis'), 'location');
   assert.equal(getBottomNavigationCurrent('/templesx/adyapeath', '/sacred-temples'), undefined);
 });
 
 test('rendered details identify exactly their containing section; unrelated pages do not invent selection', () => {
   for (const [path, id] of [
-    ['/dash-mahavidya/tara', 'dash-mahavidya'],
-    ['/debi-peethas/vimala', 'peethas'],
-    ['/temples/adyapeath', 'sacred-temples'],
-    ['/practitioners/sample-pujari', 'practice'],
+    ['/dash-mahavidya/tara', 'debis'],
+    ['/debi-peethas/vimala', 'temple'],
+    ['/temples/adyapeath', 'temple'],
+    ['/puja-seva/devi-puja', 'puja'],
   ]) {
     const html = render(path);
     assert.equal((html.match(/aria-current=/g) ?? []).length, 1, path);

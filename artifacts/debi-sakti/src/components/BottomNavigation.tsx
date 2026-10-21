@@ -1,18 +1,18 @@
 import { Link, useLocation } from 'wouter';
-import { Landmark, Sparkles, Flower2, MapPin } from 'lucide-react';
+import { Landmark, Sparkles, Flower2, UsersRound } from 'lucide-react';
 import './bottom-navigation.css';
 
 export const bottomNavigationItems = [
-  { id: 'peethas', label: 'Peethas', href: '/debi-peethas' },
-  { id: 'dash-mahavidya', label: 'Dash Mahavidya', href: '/dash-mahavidya' },
+  { id: 'debis', label: 'Debis', href: '/devis' },
+  { id: 'temple', label: 'Temple', href: '/sacred-temples' },
   { id: 'home', label: 'Home', href: '/' },
-  { id: 'sacred-temples', label: 'Sacred Temples', href: '/sacred-temples' },
-  { id: 'practice', label: 'Practice', href: '/practice-practitioner' },
+  { id: 'puja', label: 'Puja', href: '/puja-seva' },
+  { id: 'community', label: 'User’s Community', href: '/community' },
 ] as const;
 
 const aliases: Record<string, string[]> = {
-  '/sacred-temples': ['/temples'],
-  '/practice-practitioner': ['/practitioners'],
+  '/devis': ['/dash-mahavidya'],
+  '/sacred-temples': ['/temples', '/debi-peethas', '/significant-temples', '/sacred-sites'],
 };
 
 const within = (path: string, base: string) => path === base || path.startsWith(base + '/');
@@ -30,13 +30,13 @@ export function isBottomNavigationActive(path: string, href: string): boolean {
 }
 
 const icons: Record<string, typeof Landmark> = {
-  peethas: MapPin,
-  'dash-mahavidya': Sparkles,
-  'sacred-temples': Landmark,
-  practice: Flower2,
+  debis: Sparkles,
+  temple: Landmark,
+  puja: Flower2,
+  community: UsersRound,
 };
 
-export default function BottomNavigation() {
+export default function BottomNavigation({ onNavigate }: { onNavigate?: () => void } = {}) {
   const [path] = useLocation();
   return (
     <nav className="bottom-nav" aria-label="Quick navigation">
@@ -51,6 +51,7 @@ export default function BottomNavigation() {
               href={item.href}
               onClick={event => {
                 if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  onNavigate?.();
                   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 }
               }}

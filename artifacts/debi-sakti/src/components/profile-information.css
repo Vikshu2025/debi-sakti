@@ -1,0 +1,8 @@
+.profile-control { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:7px; min-width:44px; min-height:44px; padding:9px 12px; border:1px solid #9f496b; border-radius:999px; color:#791540; font-weight:700; font-size:.75rem; }
+.profile-control[aria-current] { background:#f0dfe6; }
+.profile-control:focus-visible,.information-page a:focus-visible { outline:3px solid #8d174c; outline-offset:3px; }
+.information-page h1 { font-family:var(--app-font-serif); color:#421a2e; font-weight:500; font-size:clamp(2rem,5vw,3rem); margin:15px 0; }
+.information-page h2 { margin:22px 0 16px; }
+.information-page p { line-height:1.8; }
+.information-page__back { margin-top:26px; }
+@media(max-width:700px) { .profile-control__text { display:none; } .profile-control { padding:9px; } .navrow { gap:12px; } }

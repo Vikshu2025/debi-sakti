@@ -21,6 +21,12 @@ Registration changes require revised explicit user authorization. Informational/
 
 **How to apply:** Scope shared-page changes away from registration logic and verify protected registration sources remain unchanged; do not use informational work to advance registration.
 
+The top-right User Profile and User’s Community entry points are intentionally informational previews, not shortcuts into the legacy browser-local account demo.
+
+**Why:** The owner approved a balanced devotional/community home while explicitly withholding authorization for authentication, private-data access and public social features.
+
+**How to apply:** Keep devotion and daily reflection ahead of illustrative community readings and approved events. Do not turn sample readings into purported member activity, or connect the new profile entry to demo credentials, registration history or admin data. Banner promotion windows and daily reading selections are editorial choices, never Panjika/tithi evidence.
+
 Approved Kali Puja title, date and venue come from the user's event brief, not from a verified Panjika. Do not describe these approved facts as invented demo facts. Unverified timetables, offerings, amounts and institutional relationships remain unconfirmed.
 
 **Why:** The user distinguishes approved event information from unreviewed ritual/calendar or institutional claims.

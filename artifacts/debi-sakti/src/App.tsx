@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ArrowRight, Menu, Search, MapPin, CalendarDays, Play, Heart, ShieldCheck, X, Check, Globe2 } from 'lucide-react';
-import { categories, directory, devis, deviHref, deviTiles, entities, galleryItems, navItems, phaseOneDirectory, searchIndex } from './data';
+import { categories, directory, deviTiles, entities, galleryItems, navItems, searchIndex } from './data';
 import { FestivalCalendar } from './components/FestivalCalendar';
 import { kaliPujaEvent } from './event-calendar';
 import { PhaseOnePage, phaseOnePaths } from './phase-one/PhaseOnePage';
@@ -22,6 +22,8 @@ import { CollectionSourceNote } from './phase-one/EditorialFields';
 import { resolveInformationalRoute } from './phase-one/informational-routes';
 import { imagePresentation } from './asset-provenance';
 import BottomNavigation from './components/BottomNavigation';
+import DevotionalHome from './components/DevotionalHome';
+import InformationPage, { informationPagePaths, ProfileControl } from './components/InformationPage';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -105,6 +107,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <button className="btn" data-testid="button-account-toggle" aria-label="Toggle browser-local demo sign-in; not real authentication" onClick={toggleAccount}>{signedIn ? 'Demo account' : 'Demo sign-in'}</button>
         </div>
         <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
+        <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
       </div>
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
         {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
@@ -115,7 +118,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <Footer/>
-    <BottomNavigation/>
+    <BottomNavigation onNavigate={()=>setMenuOpen(false)}/>
   </div></LanguageContext.Provider>;
 }
 
@@ -132,40 +135,7 @@ function Footer() {
 }
 
 function Home() {
-  const language=useLanguage();
-  const translated = language!=='English';
-  return <>
-    <section className="hero"><div className="wrap"><div className="hero-content">
-      <div className="eyebrow">{translated?'Living traditions · জীবন্ত ঐতিহ্য · जीवंत परंपराएँ':'A digital home for living traditions'}</div>
-      <h1>{language==='বাংলা'?<>এক শক্তি।<br/>অনেক রূপ।<br/>এক জীবন্ত সংযোগ।</>:language==='हिन्दी'?<>एक शक्ति।<br/>अनेक रूप।<br/>एक जीवंत जुड़ाव।</>:<>ONE SHAKTI.<br/>MANY FORMS.<br/>A LIVING CONNECTION.</>}</h1>
-      <p>{language==='বাংলা'?'দেবী ঐতিহ্য, পবিত্র স্থান, মন্দির, উৎসব ও অংশগ্রহণের অর্থপূর্ণ পথ আবিষ্কার করুন — ভারত থেকে সারা বিশ্বে।':language==='हिन्दी'?'देवी परंपराओं, पवित्र स्थलों, मंदिरों, उत्सवों और भागीदारी के सार्थक तरीकों को भारत से दुनिया तक जानें।':'Discover Devi traditions, sacred sites, temples, festivals, practitioners and meaningful ways to participate — from India to the world.'}</p>
-      <div className="hero-ctas"><Link className="btn" href="/devis" data-testid="button-explore-devi">{language==='বাংলা'?'দেবী অন্বেষণ':language==='हिन्दी'?'देवी को जानें':'EXPLORE DEVI'} <ArrowRight size={16}/></Link><Link className="btn btn-outline" href="/sacred-sites" data-testid="button-discover-sites">{language==='বাংলা'?'পবিত্র স্থান আবিষ্কার':language==='हिन्दी'?'पवित्र स्थल खोजें':'DISCOVER SACRED SITES'}</Link></div>
-      <div className="hero-note"><span>দেবী শক্তি</span><span>·</span><span>देवी शक्ति</span><span>·</span><span>The Divine Within</span></div>
-    </div></div></section>
-    <section className="section"><div className="wrap pillars">
-      {['Discover','Connect','Participate','Experience','Preserve'].map((x,i)=><div key={x} className="pillar"><strong>0{i+1} / {x}</strong><p>{['Meet traditions across regions','Find places, people and practice','Join meaningful cultural moments','Be present wherever you are','Keep living knowledge in view'][i]}</p></div>)}
-    </div></section>
-    <section className="event-feature"><div className="event-inner"><div className="event-copy">
-      <span className="event-label">Featured gathering · 8 November 2026</span><h2>DEBI SAKTI<br/>KALI PUJA 2026</h2>
-      <p>A Living Kali Puja Experience from Kalighat, Kolkata<br/><strong>Connecting Devotees Across the World</strong></p>
-      <p className="data-note" style={{color:'#d9c7c8'}}>{kaliPujaEvent.venue}</p>
-      <div className="mini-actions"><Link className="btn" href={eventPath} data-testid="button-join-kali-puja">EVENT DETAILS</Link><Link className="btn btn-outline" style={{color:'#f9eddf',borderColor:'#cda9b4'}} href="/puja-seva" data-testid="button-book-puja">PUJA PREVIEW</Link><Link className="btn btn-outline" style={{color:'#f9eddf',borderColor:'#cda9b4'}} href={`${eventPath}/live`} data-testid="button-watch-live"><Play size={14}/> LIVE PREVIEW</Link></div>
-    </div><div className="event-visual" role="img" aria-label="Illustrative festival lights; not a verified photograph of the approved Kali Puja event"></div></div></section>
-    <section className="section"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Explore DEBI SAKTI</span><h2>Tradition, place and practice.</h2></div></div><Listing items={phaseOneDirectory}/></div></section>
-    <section className="section"><div className="wrap">
-      <div className="section-head"><div><div className="eyebrow">Explore Devi</div><h2>Many names. Many living traditions.</h2></div><Link className="btn-quiet" href="/devis" data-testid="link-all-devis">View all Devis <ArrowRight size={15}/></Link></div>
-      <div className="grid grid-4">{devis.map((name,i)=><Link key={name} href={deviHref(name)} className="card devi-card" style={{'--media':`linear-gradient(135deg,${['#713452','#84566b','#633d56','#9b6674'][i%4]},#321a2c)`} as React.CSSProperties} data-testid={`card-devi-${name.toLowerCase()}`}><div><span className="event-label">Devi tradition</span><h3>{name}</h3></div></Link>)}</div>
-    </div></section>
-    <section className="section soft"><div className="wrap split"><div className="editorial-photo" role="img" aria-label="Illustrative corridor; location, history and photo licensing have not been verified"></div><div><div className="eyebrow">Places with meaning</div><h2 className="serif" style={{fontSize:'clamp(2rem,4vw,3.2rem)',fontWeight:500,color:'#421a2e'}}>Sacred sites and temples are connected — and distinct.</h2><p style={{color:'#6e6063',lineHeight:1.8}}>Explore sacred geographies, regional accounts and temple communities with clear context. Where traditions differ, we make room for more than one telling.</p><div className="mini-actions"><Link className="btn" href="/sacred-sites">EXPLORE SACRED SITES</Link><Link className="btn btn-outline" href="/temples">TEMPLE NETWORK</Link></div></div></div></section>
-    <section className="section"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Temple network</div><h2>Places of worship, in context.</h2></div><Link className="btn-quiet" href="/temples" data-testid="link-temple-directory">Explore temples <ArrowRight size={15}/></Link></div><Listing items={entities.temples} compact/></div></section>
-    <section className="section soft"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Puja & Seva</div><h2>Ways to take part with care.</h2></div><Link className="btn-quiet" href="/puja-seva">Browse services <ArrowRight size={15}/></Link></div><Listing items={entities.services} compact/></div></section>
-    <section className="section"><div className="wrap split"><div><div className="eyebrow">Practice & Practitioner</div><h2 className="serif" style={{fontSize:'3rem',fontWeight:500,color:'#421a2e'}}>Knowledge held in practice.</h2><p style={{lineHeight:1.8,color:'#6e6063'}}>Explore practitioner roles, traditions, languages and locations. Profiles remain unverified previews; requests and scheduling are coming soon.</p><div className="grid grid-2">{['Puja / Sadhana','Japa / Yajna / Homa','Yoga','Tantra','Jyotis','Sebak / Sebika'].map(t=><span className="tag" key={t}>{t}</span>)}</div><Link className="btn" style={{marginTop:25}} href="/practice-practitioner">EXPLORE PRACTICE & PRACTITIONER</Link></div><div className="story-card"><span className="tag"><ShieldCheck size={12}/> Verification pending</span><h3 className="serif">A clear distinction matters.</h3><p>Verified, affiliated, partner and featured are different concepts. Sample profiles are labelled as such and do not imply institutional endorsement.</p><Link className="btn-quiet" href="/about">Our information principles <ArrowRight size={14}/></Link></div></div></section>
-    <FestivalCalendar/>
-    <section className="section"><div className="wrap split"><div className="detail-art"><div><span className="event-label">Live & virtual</span><h2>Keep a place<br/>in the moment.</h2></div></div><div><div className="eyebrow">Experience together</div><h2 className="serif" style={{fontSize:'2.8rem',fontWeight:500,color:'#421a2e'}}>Present, wherever you are.</h2><p style={{lineHeight:1.8,color:'#6e6063'}}>Follow a simulated live programme, share a prayer for moderation, and see how people gather from different cities around the world.</p><div className="mini-actions"><Link className="btn" href={`${eventPath}/live`}>ENTER LIVE EXPERIENCE</Link><Link className="btn btn-outline" href={eventPath}>EVENT DETAILS</Link></div></div></div></section>
-    <section className="section soft"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Stories & traditions</div><h2>Knowledge is a living inheritance.</h2></div><Link className="btn-quiet" href="/gallery">Explore the gallery <ArrowRight size={14}/></Link></div><Listing items={entities.stories}/></div></section>
-    <section className="section"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Curated offerings · Receive</div><h2>Objects for practice and memory.</h2></div><Link className="btn-quiet" href="/shop">Visit the shop <ArrowRight size={14}/></Link></div><div className="grid grid-3">{['Puja Essentials','Books & Knowledge','Traditional & Cultural'].map((x,i)=><Link className="card" href="/shop" key={x}><div className="card-body"><span className="eyebrow">Curated collection 0{i+1}</span><h3>{x}</h3><p>Explore a considered selection of cultural and devotional offerings.</p><span className="btn-quiet">Explore collection <ArrowRight size={14}/></span></div></Link>)}</div></div></section>
-    <section className="section" style={{background:'#eadde0'}}><div className="wrap split"><div><div className="eyebrow">Your journey, gathered</div><h2 className="serif" style={{fontSize:'2.8rem',fontWeight:500,color:'#421a2e'}}>Keep your DEBI SAKTI journey in one place.</h2><p>Save sacred places, follow traditions, participate in events and keep personal moments together.</p><Link className="btn" href="/account">BECOME A DEBI SAKTI MEMBER <ArrowRight size={15}/></Link></div><div><div className="notice">Demo account state is stored only in this browser. This prototype does not provide production authentication or payment.</div></div></div></section>
-  </>;
+  return <DevotionalHome language={useLanguage()}/>;
 }
 
 function Listing({ items, compact=false }: {items: typeof directory; compact?:boolean}) {
@@ -502,6 +472,7 @@ function RouteView({path}:{path:string}) {
   if(informational?.kind==='devi') return <DeviInformationPage key={path} path={informational.path}/>;
   if(path.startsWith('/devis/')||path.startsWith('/temples/')||path.startsWith('/sacred-sites/')) return <NotFound/>;
   if(path==='/') return <Home/>;
+  if(informationPagePaths.some(route=>route===path)) return <InformationPage path={path}/>;
   if(path===eventPath) return <EventPage/>;
   if(path===`${eventPath}/live`) return <LivePreview/>;
   if(path==='/search') return <SearchPage/>;
@@ -535,7 +506,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...mahavidyaPaths,...phaseOnePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();
