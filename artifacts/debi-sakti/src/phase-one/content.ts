@@ -17,9 +17,9 @@ export const peethas: Place[] = [
 ];
 
 export const peethaCategories = [
-  { slug: 'maha-shakti-peethas', name: 'Maha Shakti Peethas', blurb: 'Counts such as 4 or 18 Maha Shakti Peethas depend on the source and tradition. Neither is a universal count; named lists and their sources await editorial verification.' },
+  { slug: 'maha-shakti-peethas', name: 'Maha Shakti Peethas', blurb: 'Figures such as 4 or 18 come from the project brief; they are not universal or independently verified here. A named text, edition, list and regional tradition are still required.' },
   { slug: 'shakti-peethas', name: 'Shakti Peethas', blurb: 'Lists, counts and distinctions from Maha Shakti Peethas vary by source and tradition. A reviewed list with named sources has not yet been published.' },
-  { slug: 'upa-peethas', name: 'Upa Peethas', blurb: 'Secondary or associated peethas. Which sites belong here differs between sources.' },
+  { slug: 'upa-peethas', name: 'Upa Peethas', blurb: 'A label encountered in some textual classifications, not a universally fixed tier. Its intended meaning and membership await review against named editions.' },
 ];
 
 export const debtas = [

@@ -14,7 +14,9 @@ import { mahavidyaPaths } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { navItems, deviTiles } from '../data';
 import { selectedTempleSlugs } from './temple-sources';
+import { traditionClaims } from './tradition-sources';
 const researchedPaths = new Set(selectedTempleSlugs.map(slug => `/temples/${slug}`));
+const expectedCitations = (path: string) => researchedPaths.has(path) ? 4 : traditionClaims.filter(claim => claim.path === path && claim.field !== 'context').length;
 
 function render(path: string) {
   const route = resolveInformationalRoute(path);
@@ -43,19 +45,20 @@ test('all named detail pages expose six individually labelled source states and 
     assert.equal((html.match(/data-source-state="/g) ?? []).length, 6, path);
     assert.match(html, /Sources and attribution/);
     assert.match(html, /Content\/source verification pending/);
-    assert.equal((html.match(/data-source-state="verified"/g) ?? []).length, researchedPaths.has(path) ? 4 : 0, path);
+    assert.equal((html.match(/data-source-state="verified"/g) ?? []).length, expectedCitations(path), path);
     assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }
 });
 
-test('provided copy stays labelled, only selected temple histories are source-checked and image rights remain pending', () => {
+test('provided copy stays labelled, only explicitly registered history fields are source-checked and image rights remain pending', () => {
   assert.equal(editorialRecords['/temples/adyapeath'].fields.location.state, 'verified');
   assert.match(editorialRecords['/temples/adyapeath'].fields.location.text, /Dakshineswar, Kolkata-700076, West Bengal/);
   assert.equal(editorialRecords['/temples/tarakeswar'].fields.location.state, 'verified');
   assert.equal(editorialRecords['/pancha-debta/shiva'].fields.association.state, 'user-supplied');
   assert.equal(editorialRecords['/pancha-debta/ganesha'].fields.association.state, 'unavailable');
   for (const [path, record] of Object.entries(editorialRecords)) {
-    assert.equal(record.fields.history.state, researchedPaths.has(path) ? 'verified' : 'unavailable', path);
+    const hasHistory = researchedPaths.has(path) || traditionClaims.some(claim => claim.path === path && claim.field === 'history');
+    assert.equal(record.fields.history.state, hasHistory ? 'verified' : 'unavailable', path);
     assert.equal(record.fields.gallery.state, 'unavailable', path);
   }
   const adya = render('/devis/adya-maa');
@@ -63,7 +66,7 @@ test('provided copy stays labelled, only selected temple histories are source-ch
   assert.match(adya, /not independently verified/);
 });
 
-test('verified status requires attributable safe citations, confined to selected source-reviewed temples', () => {
+test('verified status requires attributable safe citations, confined to explicitly source-reviewed fields', () => {
   assert.equal(effectiveSourceState({ state: 'verified', text: 'Fixture only' }), 'review-needed');
   assert.equal(usableCitations({ state: 'verified', text: '', citations: [{ title: 'Fixture', url: 'javascript:alert(1)', attribution: 'Fixture only' }] }).length, 0);
   const field = { state: 'verified' as const, text: 'Test fixture only', citations: [{ title: 'Test citation fixture', url: 'https://example.invalid/source-fixture', attribution: 'Test attribution fixture' }] };
@@ -74,7 +77,7 @@ test('verified status requires attributable safe citations, confined to selected
   assert.match(html, /opens in a new tab/);
   for (const [path, record] of Object.entries(editorialRecords)) {
     const count = Object.values(record.fields).flatMap(usableCitations).length;
-    assert.equal(count, researchedPaths.has(path) ? 4 : 0, path);
+    assert.equal(count, expectedCitations(path), path);
   }
 });
 

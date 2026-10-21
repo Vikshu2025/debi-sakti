@@ -1,4 +1,8 @@
-# Selected temple source register
+# Editorial source register — selected temples, Mahavidyas and Peethas
+
+This register records successive limited editorial passes. The first section
+below retains the five-temple assessment. The later **Mahavidya and Peetha pass**
+extends it without changing those temple claims or approving unrelated records.
 
 Reviewed on **21 October 2026**. Scope: the five already-selected temple routes
 only. This is an editorial record of source checks, not an automated approval
@@ -99,3 +103,116 @@ source supplies spelling context only.
   Pancha Debta pages.
 - Approved event copy, registration, accounts, payments, bookings, public feeds,
   private-data admin, runtime configuration and deployment: outside scope.
+
+---
+
+## Mahavidya and Peetha pass — 21 October 2026
+
+### Scope and meaning of a source check
+
+The ten owner-approved names/descriptions are unchanged. They are now explicitly
+labelled **introductory devotional summaries**, not exhaustive doctrinal definitions,
+claims of universally agreed iconography or guarantees of results.
+
+`src/phase-one/tradition-sources.ts` contains the exact additional wording,
+claim identifiers, retrieved-source URLs, short evidence excerpts, section
+locators, source types and limitations. Detail fields use the existing reusable
+editorial model. Collection context is separately labelled; it does not grant
+source approval to individual introductions, temples or body-part mappings.
+
+### Sources retrieved and actually used
+
+| Source ID | Source | What was read / limitation |
+| --- | --- | --- |
+| `uc-kinsley` | University of California Press, David Kinsley, [Tantric Visions of the Divine Feminine](https://www.ucpress.edu/books/tantric-visions-of-the-divine-feminine/paper) | Publisher description, Aug. 1997 publication information and contents only. **The full monograph was not read**; not a citation for all ten introductory descriptions |
+| `met-tara` | The Met, [Goddess Tara, 2021.196](https://www.metmuseum.org/art/collection/search/849496) | Particular Calcutta lithograph, ca. 1880–85; object description and metadata |
+| `met-bhuvanesvari` | The Met, [Bhuvanesvari/Bagala, 2012.523.3](https://www.metmuseum.org/art/collection/search/78250) | Left-hand Bhuvanesvari depiction and object date 1880–90. No automatic transfer of the right-hand Bagala depiction into Bagalamukhi doctrine or temple identity |
+| `met-bhairavi` | The Met, [Goddess Bhairavi, 2021.190](https://www.metmuseum.org/art/collection/search/849487) | Shib Gobin Lal print, ca. 1870–80. Source title/spelling retained; not a rule for every Tripura Bhairavi tradition |
+| `met-dhumavati` | The Met, [Dhumavati, 2020.15](https://www.metmuseum.org/art/collection/search/838320) | Calcutta lithograph, 1875–80. Described widow/crow imagery is iconography, not an endorsement of social stigma |
+| `vedanta-one` | Devadatta Kali, Vedanta Society of Southern California, [Part 1](https://vedanta.org/2010/articles/the-mahavidyas-the-powers-of-consciousness-conceptualized-part-1) | Named contemporary religious interpretations in Kali, Tripurasundari and Chinnamasta sections; **not academic or pan-traditional consensus** |
+| `vedanta-two` | Same author/institution, [Part 2](https://vedanta.org/2010/articles/the-mahavidyas-the-powers-of-consciousness-conceptualized-part-2/) | Bagalamukhi, Matangi and Kamala sections. No magical efficacy, coercion or ritual instructions imported |
+| `assam-kamakhya` | Government of Assam, Department of Tourism, [Temples & Pilgrimages](https://tourism.assam.gov.in/portlet-sub-innerpage/temples-pilgrimages) | Kamakhya subsection only: Shakti Peeth description, Nilachal/Guwahati, complex and attributed 1565 rebuilding. No form-by-form shrine crosswalk adopted |
+| `singh-peethas` | Prabhas Kumar Singh, [Sakta Pithas of Purusottama Kshetra](https://magazines.odisha.gov.in/orissareview/june2006/engpdf/91-95.pdf), *Orissa Review*, June 2006 | Government-published article by the Assistant Curator (Archaeology), Orissa State Museum. An authored regional secondary account, **not a critically reviewed primary-text edition or proof of scholarly consensus** |
+
+All links above were retrieved and their relevant text read. Search snippets alone
+were not used as claim evidence. Museum descriptions are used as text references:
+no museum images were downloaded, embedded, licensed or assigned to galleries.
+
+### Claim-level additions
+
+| Claim ID | Page / field | Supported wording and boundary |
+| --- | --- | --- |
+| MAH-CONTEXT | Dash Mahavidya landing / context | UC Press describes textual and practitioner research; publisher-level bibliographic context only |
+| MAH-SITE | same / context | Assam Tourism describes a ten-Mahavidya complex at Kamakhya; not a verified individual shrine-to-form association |
+| PEETHA-CONTEXT | Debi Peethas landing and all three category pages / context | Singh discusses multiple textual accounts, Mahapithas and Upapithas; no universal taxonomy or concordance approved |
+| KALI-ICON | Kali / other information | Devadatta Kali's interpretation of two Dakshinakali hand gestures; attributed religious interpretation |
+| TARA-HIST | Tara / history | The Met's ca. 1880–85 artwork date, **not worship/temple origin** |
+| TARA-ICON | Tara / other information | Dark-blue complexion and white lotus in that museum-described print only |
+| TRIPURA-ICON | Tripura Sundari / other information | Named author's reading of bow/arrows; attributed religious interpretation |
+| BHUV-HIST | Bhuvaneshwari / history | Met paired lithograph dated 1880–90, not goddess origin |
+| BHUV-ICON | same / other information | Left print's source label Bhuvanesvari, goad and cord |
+| BHAI-HIST | Tripura Bhairavi / history | Museum's Shib Gobin Lal artwork date ca. 1870–80, not origin of worship |
+| BHAI-ICON | same / other information | Crescent, third eye and throne in that described Bhairavi print |
+| CHIN-ICON | Chinnamasta / other information | Named author's religious symbolism; explicitly **not self-harm or violence instructions** |
+| DHUM-HIST | Dhumavati / history | Museum lithograph dated 1875–80, not origin of worship |
+| DHUM-ICON | same / other information | Widow/crow iconography in that print, not social judgement |
+| BAGA-ICON | Bagalamukhi / other information | Named author explicitly notes interpretive divergence; no coercive practice or efficacy claim |
+| MATA-ICON | Matangi / other information | Named author's vina/parrot interpretation; not universal doctrine |
+| KAMA-ICON | Kamala / other information | Named author's lotus/elephant interpretation; no prosperity guarantee |
+| KAMAK-A | Kamakhya / association | Government tourism's Shakti Peeth and complex description; exact Maha/Upa membership pending |
+| KAMAK-L | same / location | Nilachal Hills, Guwahati, Assam; existing Maps links remain named searches |
+| KAMAK-H | same / history | Government tourism's attributed 1565 rebuilding statement, not independently checked archival dating |
+| VIM-A | Vimala / association | Singh's regional pitha-devi account, not a universal deity/Bhairava/body-part assignment |
+| VIM-L | same / location | Article discusses Vimala within the Jagannath temple compound at Puri; distinct shrine record preserved |
+| VIM-H | same / history | Article explicitly describes origins as obscure; a founding chronology remains pending |
+
+**Totals for this pass:** 20 detail-field additions and three collection-context
+claims, using nine retrieved sources. Six detail notes are expressly traditional
+interpretations. Four artwork dates are not dates of deity or temple origin.
+No new temple has been selected or added.
+
+### Association and source-link audit
+
+- All ten Mahavidya `association` and `location` fields remain unavailable/pending;
+  none has an invented temple, address, coordinates or Maps link.
+- The Kamakhya complex is mentioned only as the Assam Tourism account describes
+  it. In particular, no inference equating Kamakhya to Tripura Sundari or
+  converting the regional complex list into individual shrine identities is made.
+- Kamakhya and Vimala remain **examples without a final Maha/Shakti/Upa category**,
+  including when displayed on category pages. Their existing routes are unchanged.
+- No deity/body-part/Bhairava concordance is published. Singh's article reports
+  different accounts and textual references; its body-part assignments were
+  deliberately not imported.
+- “4 or 18” is explicitly attributed to the project brief and left unverified,
+  not tied to a fabricated authoritative list. The article's discussion of early
+  seats and its different textual lists does **not** validate either Maha count.
+- “Upa Peethas” is no longer defined as a universally fixed secondary tier.
+  Singh reports the label in the *Sivacharita* discussion; the intended edition,
+  definition and list have not been checked.
+- The ten introductions have no independent doctrinal citations attached.
+  Their owner-approved status is not confused with source verification.
+- No existing Mahavidya/Peetha detail field had a source link before this pass.
+  New links resolve to retrieved pages/PDF and identify source type and scope.
+  Maps search links are not evidence citations. The previous temple source links
+  and their claims are unchanged.
+- A self-styled “official visitor guide” at `kamakhyatemple.org` was inspected as
+  a discovery candidate but **not used as institutional authority**: its control
+  by the temple/trust was not independently established. The government source
+  supplies the limited published Kamakhya facts instead.
+
+### Manual-review / pre-publication gates
+
+- Obtain and read named primary-text editions/translations before approving
+  Maha Shakti Peetha, Shakti Peetha or Upa Peetha counts, lists or mappings.
+  Record passage, edition, tradition, variant readings and regional identification.
+- Review full academic publications before claiming historical development,
+  doctrinal definitions or consensus beyond the catalogue/object passages read.
+- Corroborate Kamakhya rebuilding chronology and Vimala's uncertain origins
+  where independent historical precision is needed.
+- Verify any intended individual Mahavidya temple association with reliable
+  institutional or scholarly evidence; do not infer it from a group list.
+- Obtain image identity, original creator/source, licence, permission and
+  attribution before adding any picture. Every affected gallery remains empty.
+- Registration, event content, accounts, payments, bookings, public feeds,
+  private-data admin, protected configuration, Ganesha/Surya choices and
+  Significant Temples curation remain outside scope.

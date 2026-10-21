@@ -9,6 +9,7 @@ import { PhaseOnePage } from './PhaseOnePage';
 import { SourceStatus } from './EditorialFields';
 import { editorialVerificationMatrix } from './editorial-review';
 import { debtas } from './content';
+import { traditionClaims } from './tradition-sources';
 
 test('claim register is limited to five existing routes, with direct evidence for every checked field', () => {
   assert.equal(templeClaims.length,20);
@@ -80,7 +81,7 @@ test('source copy preserves existing internal deity navigation without promoting
 });
 
 test('no source status leaks into other pages, owner selections or image verification', () => {
-  const allowed=new Set(selectedTempleSlugs.map(slug=>`/temples/${slug}`));
+  const allowed=new Set([...selectedTempleSlugs.map(slug=>`/temples/${slug}`),...traditionClaims.filter(claim=>claim.field!=='context').map(claim=>claim.path)]);
   for(const [path,record] of Object.entries(editorialRecords)){
     if(!allowed.has(path))for(const field of Object.values(record.fields)) assert.notEqual(field.state,'verified',path);
     assert.equal(record.fields.gallery.state,'unavailable',path);

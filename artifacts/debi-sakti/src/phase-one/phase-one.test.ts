@@ -66,7 +66,8 @@ test('Peetha counts remain tradition dependent and examples unclassified', () =>
   assert.equal(peethaCategories.length, 3);
   const html = renderPage('/debi-peethas/maha-shakti-peethas');
   assert.match(html, /4 or 18/);
-  assert.match(html, /Neither is a universal count/);
+  assert.match(html, /not universal or independently verified here/);
+  assert.match(html, /named text, edition, list and regional tradition/);
   assert.match(html, /Classification pending/);
 });
 

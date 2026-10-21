@@ -38,3 +38,9 @@ A source check can establish that an institution reports a belief; it cannot pro
 **Why:** The user requires claim-level source attribution and a clear distinction between institutional accounts, traditional beliefs and unsupported copy.
 
 **How to apply:** Check the exact passage before citing it. Label institutional histories as attributed accounts and legends/spiritual experiences as tradition, not proven events. Do not automatically extend a temple's source check to related deity pages or image rights.
+
+Keep the ten owner-approved Mahavidya short descriptions verbatim as introductory devotional summaries, not exhaustive doctrine or guaranteed outcomes. Add scholarship and named interpretations separately rather than replacing those introductions.
+
+**Why:** The owner explicitly distinguishes approved introductory copy from source-backed historical/iconographic notes and tradition-specific interpretations.
+
+**How to apply:** Attribute each added note to its actual source and scope. A museum object's date is not a deity's origin date; a publisher catalogue is not proof that the full book was reviewed. Peetha counts/mappings require named texts and editions, not inferred equivalences.

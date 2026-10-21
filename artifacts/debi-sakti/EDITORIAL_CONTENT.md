@@ -65,6 +65,14 @@ Selected temple claim statuses have since been updated by
 `src/phase-one/temple-sources.ts` and the linked source register. The current
 field-level matrix derives from the current records and reflects those citations.
 
+The subsequent Mahavidya/Peetha pass is also recorded in
+[the editorial source register](TEMPLE_SOURCE_REGISTER.md#mahavidya-and-peetha-pass--21-october-2026).
+It preserves the ten owner-approved introductions as devotional summaries,
+adds narrowly scoped museum/religious/academic-context notes and selected
+Kamakhya/Vimala fields, and leaves all exact category lists and body-part
+concordances pending named-text/edition review. Museum artwork dates do not
+establish the origin of a deity or temple. All galleries remain empty.
+
 The following was initially an editorial work queue, **not a claim that sources
 had been checked**. At that initial readiness audit, cited-source sets were empty.
 The later selected-temple source pass now supplies 20 checked field entries;

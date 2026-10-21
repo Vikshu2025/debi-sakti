@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { ShareAndDevotion } from './ShareAndDevotion';
-import { EditorialFields, CollectionSourceNote } from './EditorialFields';
+import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
 import { editorialRecords } from './editorial';
 import { mahavidyas, mahavidyaMeta } from './mahavidya-content';
+import { traditionContext } from './tradition-sources';
 import './phase-one.css';
 
 const Hero = ({ title, intro }: { title: string; intro: string }) => (
-  <div className="page-hero"><div className="wrap"><div className="eyebrow">DEBI SAKTI · Dash Mahavidya</div><h1>{title}</h1><p>{intro}</p><span className="data-note">Prototype content. Histories and significance are pending editorial and source verification.</span></div></div>
+  <div className="page-hero"><div className="wrap"><div className="eyebrow">DEBI SAKTI · Dash Mahavidya</div><h1>{title}</h1><p>{intro}</p><span className="data-note">Owner-approved introductory devotional summaries — not exhaustive doctrinal definitions or guarantees. Selected sourced notes are labelled by author and scope; temple associations, unsupported history and image rights remain pending.</span></div></div>
 );
 const Sec = ({ children }: { children: React.ReactNode }) => <section className="section"><div className="wrap">{children}</div></section>;
 
@@ -32,7 +33,7 @@ export function MahavidyaPage({ path }: { path: string }) {
       <div className="p1-two">
         <EditorialFields record={editorialRecords[p]}/>
         <aside aria-label={`${v.name} page actions`}>
-          <ShareAndDevotion title={`${v.name} · Dash Mahavidya`} attribution="Introduction supplied by the user; historical source verification pending." />
+          <ShareAndDevotion title={`${v.name} · Dash Mahavidya`} attribution="Owner-approved introductory devotional summary, not an exhaustive doctrinal definition. Selected source-attributed notes have separate scope and limitations; temple associations and other gaps remain pending." />
           <Link className="btn-quiet" href="/dash-mahavidya" data-testid="link-back-mahavidya">All Dash Mahavidya <ArrowRight size={14} /></Link>
         </aside>
       </div>
@@ -40,13 +41,14 @@ export function MahavidyaPage({ path }: { path: string }) {
   </>;
 
   return <>
-    <Hero title="Dash Mahavidya" intro="The ten Mahavidyas. Each introduction below is user-supplied; historical source verification is pending." />
+    <Hero title="Dash Mahavidya" intro="Ten forms with owner-approved introductory devotional summaries. Textual, regional and interpretive differences must be considered; no single short summary defines a whole tradition." />
     <Sec>
       <nav aria-label="Breadcrumb" className="data-note" style={{ marginBottom: 18 }}><Link href="/devis" data-testid="link-breadcrumb-devis">Devis</Link> / Dash Mahavidya</nav>
       <CollectionSourceNote provided/>
+      <ContextSourceNotes notes={traditionContext('/dash-mahavidya')}/>
       <div className="p1-grid">{mahavidyas.map(m => (
         <Link key={m.slug} href={`/dash-mahavidya/${m.slug}`} aria-label={`Explore ${m.name}`} className="card" data-testid={`card-mahavidya-${m.slug}`}>
-          <div className="card-body"><span className="eyebrow">Mahavidya · User-supplied description</span><h2>{m.name}</h2><p>{m.name} — {m.description}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div>
+          <div className="card-body"><span className="eyebrow">Mahavidya · Owner-provided devotional introduction</span><h2>{m.name}</h2><p>{m.name} — {m.description}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div>
         </Link>))}</div>
       <ShareAndDevotion title="Dash Mahavidya" />
     </Sec>

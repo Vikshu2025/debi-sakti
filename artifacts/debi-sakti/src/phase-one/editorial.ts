@@ -2,6 +2,7 @@ import { debtas, peethas, temples } from './content';
 import { mahavidyas } from './mahavidya-content';
 import { deviTiles, directory } from '../data';
 import { selectedTempleSlugs, sourceFieldsForTemple } from './temple-sources';
+import { traditionFields } from './tradition-sources';
 
 export type SourceState = 'verified' | 'user-supplied' | 'review-needed' | 'unavailable';
 export type Citation = { title: string; url: string; attribution: string; claimId?: string; reviewedAt?: string };
@@ -124,6 +125,15 @@ for (const slug of selectedTempleSlugs) {
   for (const key of Object.keys(fieldNames) as FieldKey[]) {
     const field = updates[key];
     if (field) record.fields[key] = { ...record.fields[key], ...field };
+  }
+}
+// Reviewed notes augment only the requested Mahavidya/Peetha detail routes.
+// The owner-approved significance summaries and all unrelated records stay intact.
+for (const path of [...mahavidyas.map(form => `/dash-mahavidya/${form.slug}`), ...peethas.map(place => `/debi-peethas/${place.slug}`)]) {
+  const updates = traditionFields(path);
+  for (const key of Object.keys(fieldNames) as FieldKey[]) {
+    const field = updates[key];
+    if (field) editorialRecords[path].fields[key] = { ...editorialRecords[path].fields[key], ...field };
   }
 }
 

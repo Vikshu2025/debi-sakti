@@ -7,8 +7,9 @@ import { SavedPlace } from './SavedPlace';
 import { PENDING, debtas, meta, peethaCategories, peethas, roles, temples } from './content';
 import type { Place } from './content';
 import './phase-one.css';
-import { EditorialFields, CollectionSourceNote } from './EditorialFields';
+import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
 import { editorialRecords, sourceSummary } from './editorial';
+import { traditionContext } from './tradition-sources';
 
 const peethaPaths = ['/debi-peethas', ...peethaCategories.map(c => `/debi-peethas/${c.slug}`), ...peethas.map(p => `/debi-peethas/${p.slug}`)];
 export const phaseOnePaths: string[] = [
@@ -58,9 +59,10 @@ function SignificantTemples() {
 
 function Peethas({ path }: { path: string }) {
   const cat = peethaCategories.find(c => path.endsWith(c.slug));
-  return <><Hero title={cat ? cat.name : 'Debi Peethas'} intro={cat ? cat.blurb : 'Seats of Devi, grouped by category. Counts such as 4 or 18 vary by tradition and source and are not universal.'} />
+  return <><Hero title={cat ? cat.name : 'Debi Peethas'} sourceAware intro={cat ? cat.blurb : 'Peetha lists and classifications vary across textual and regional traditions. These navigation categories are not a universally authoritative taxonomy; reviewed category membership remains pending.'} />
     <Sec>
       <CollectionSourceNote/>
+      <ContextSourceNotes notes={traditionContext('/debi-peethas')}/>
       <div className="notice" style={{ marginBottom: 22 }}>Classification is source-dependent. The examples below are shown without a final category until editorial review.</div>
       {!cat && <div className="p1-grid" style={{ marginBottom: 30 }}>{peethaCategories.map(c => <Link key={c.slug} aria-label={`Explore ${c.name}`} href={`/debi-peethas/${c.slug}`} className="card" data-testid={`card-peetha-category-${c.slug}`}><div className="card-body"><span className="eyebrow">Category</span><h2>{c.name}</h2><p>{c.blurb}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div></Link>)}</div>}
       <span className="eyebrow">Examples · classification pending</span>

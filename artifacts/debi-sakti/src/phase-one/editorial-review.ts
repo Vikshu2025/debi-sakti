@@ -10,7 +10,7 @@ export const requiredSourceTypes = {
   history: 'Dated primary records or reliable historical scholarship with author, edition/date and relevant passage.',
   significance: 'Attributed traditional text, named lineage/practice account or scholarship; identify the viewpoint rather than claiming universality.',
   gallery: 'Original creator/source, written permission or licence, image identity/capture context and required attribution.',
-  other: 'Institutional/organizer confirmation for practical details; named tradition for customs; editorial review for disclaimers.',
+  other: 'Institutional confirmation for practical details; museum catalogue or named scholarship/interpretation for iconography; explicit source and scope.',
 } as const;
 
 export type VerificationRow = {
@@ -25,7 +25,7 @@ export const editorialVerificationMatrix: VerificationRow[] = Object.entries(edi
     page, field: fieldNames[key as keyof typeof fieldNames], claim: field.text,
     kind: field.state === 'unavailable' ? 'content-gap' as const : 'claim' as const,
     currentOrigin: field.state === 'user-supplied' ? 'User-provided project brief; not independently verified'
-      : field.state === 'verified' ? `${field.claimType === 'traditional-belief' ? 'Traditional account' : 'Source-backed description'}; citation checked against the temple source register`
+      : field.state === 'verified' ? `${field.claimType === 'traditional-belief' ? 'Traditional account' : 'Source-backed description'}; citation checked against the editorial source register`
       : field.state === 'unavailable' ? 'No substantive content supplied'
       : 'Existing project record; independent source review pending',
     citations: usableCitations(field).map(citation => citation.url),

@@ -12,7 +12,7 @@ export function SourceStatus({ field }: { field: EditorialField }) {
     : sourceStateLabels[state];
   return <div className="editorial-source" data-source-state={state} data-claim-type={field.claimType}>
     <span className="editorial-status">{label}</span>
-    {state === 'verified' && field.claimType === 'source-description' && <p>The cited source directly supports this attributed wording; this is not comprehensive verification of every temple detail.</p>}
+    {state === 'verified' && field.claimType === 'source-description' && <p>The cited source directly supports this attributed wording; this is not comprehensive verification of every detail.</p>}
     {state === 'verified' && field.claimType === 'traditional-belief' && <p>The citation supports attribution of this religious account, not proof that the belief or spiritual event is historical fact.</p>}
     {state === 'user-supplied' && <p>Provided in the project brief; not independently verified.</p>}
     {state === 'review-needed' && <p>Existing project content needs editorial review. {pendingText}</p>}
@@ -61,4 +61,13 @@ export function CollectionSourceNote({ provided = false }: { provided?: boolean 
     <p>{provided ? 'The selection and provided descriptions come from the project brief, not independent verification.' : 'Existing project listings are not independently verified institutional or historical records.'} {pendingText}</p>
     <p>Individual pages distinguish temple association, location, history, significance, gallery and other-information states. No source or photo licence is implied by listing an entry.</p>
   </div>;
+}
+
+export function ContextSourceNotes({ notes }: { notes: EditorialField[] }) {
+  return <section className="p1-panel" aria-label="Research context and limits">
+    <h2>Research context and limits</h2>
+    {notes.map(field => <div key={field.citations?.[0].claimId}>
+      <SourceStatus field={field}/><p>{field.text}</p>
+    </div>)}
+  </section>;
 }

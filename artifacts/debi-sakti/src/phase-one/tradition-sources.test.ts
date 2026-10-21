@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
+import { traditionClaims, traditionSources, traditionContext, traditionFields } from './tradition-sources';
+import { editorialRecords, usableCitations } from './editorial';
+import { mahavidyas } from './mahavidya-content';
+import { MahavidyaPage } from './MahavidyaPage';
+import { PhaseOnePage } from './PhaseOnePage';
+import { peethaCategories } from './content';
+import { navItems, deviTiles } from '../data';
+
+const render = (path: string) => renderToStaticMarkup(createElement(Router,{ssrPath:path},
+  createElement(path.startsWith('/dash-mahavidya') ? MahavidyaPage : PhaseOnePage,{path})));
+
+test('all researched claims have retrieved source metadata, evidence and uniquely scoped citations', () => {
+  assert.equal(traditionSources.length,9);
+  assert.equal(traditionClaims.length,23);
+  assert.equal(new Set(traditionClaims.map(claim=>claim.id)).size,23);
+  assert.equal(traditionClaims.filter(claim=>claim.field!=='context').length,20);
+  assert.equal(traditionClaims.filter(claim=>claim.kind==='traditional-belief').length,6);
+  for(const claim of traditionClaims){
+    const source=traditionSources.find(source=>source.id===claim.sourceId);
+    assert.ok(source);
+    assert.ok(source.scope&&source.limitations&&claim.locator&&claim.evidence.length);
+    assert.equal(source.reviewedAt,'2026-10-21');
+    assert.equal(new URL(source.url).protocol,'https:');
+    if(claim.field!=='context'){
+      const field=editorialRecords[claim.path].fields[claim.field];
+      assert.equal(field.text,claim.text);
+      assert.equal(field.claimType,claim.kind);
+      assert.equal(field.citations?.[0].claimId,claim.id);
+      assert.equal(field.citations?.[0].url,source.url);
+    }
+  }
+  assert.deepEqual(traditionFields('/unrelated'),{});
+});
+
+test('ten approved introductions stay verbatim, provided and explicitly non-exhaustive', () => {
+  const landing=render('/dash-mahavidya');
+  assert.match(landing,/introductory devotional summaries/);
+  assert.match(landing,/not exhaustive doctrinal definitions or guarantees/);
+  for(const form of mahavidyas){
+    const path=`/dash-mahavidya/${form.slug}`;
+    const record=editorialRecords[path];
+    assert.equal(record.fields.significance.text,form.description);
+    assert.equal(record.fields.significance.state,'user-supplied');
+    assert.equal(usableCitations(record.fields.significance).length,0);
+    assert.equal(record.fields.association.state,'unavailable');
+    assert.equal(record.fields.location.state,'unavailable');
+    assert.equal(record.fields.gallery.state,'unavailable');
+    const html=render(path);
+    assert.match(html,/introductory devotional summaries/);
+    assert.match(html,/not exhaustive doctrinal definitions/);
+    assert.match(html,/claim /);
+    assert.match(html,/Content\/source verification pending/);
+    assert.doesNotMatch(html,/<img|maps\/search|maps\/dir/);
+    assert.ok(landing.includes(`href="${path}"`));
+  }
+});
+
+test('museum history is dated artwork evidence rather than an invented deity or temple origin', () => {
+  const historical=traditionClaims.filter(claim=>claim.path.startsWith('/dash-mahavidya/')&&claim.field==='history');
+  assert.equal(historical.length,4);
+  for(const claim of historical){
+    assert.equal(traditionSources.find(source=>source.id===claim.sourceId)?.type,'museum');
+    assert.match(claim.text,/not.*(origin|beginning)/);
+    assert.ok(/artwork|lithograph/.test(claim.text));
+  }
+  assert.equal(editorialRecords['/dash-mahavidya/bagalamukhi'].fields.history.state,'unavailable');
+  assert.match(editorialRecords['/dash-mahavidya/chinnamasta'].fields.other.text,/never an instruction for self-harm or violence/);
+});
+
+test('religious interpretations are visibly attributed, without universal doctrine or promised efficacy', () => {
+  for(const claim of traditionClaims.filter(claim=>claim.kind==='traditional-belief')){
+    const html=render(claim.path);
+    assert.match(html,/Traditional belief — source attributed/);
+    assert.match(html,/Devadatta Kali/);
+    assert.match(html,/not proof that the belief or spiritual event is historical fact/);
+  }
+  const landing=render('/dash-mahavidya');
+  assert.match(landing,/not the full book/);
+  assert.match(landing,/individual temple associations remain pending/);
+  assert.equal(traditionContext('/dash-mahavidya').length,2);
+});
+
+test('all Peetha categories disclose textual/regional variation and keep example membership unassigned', () => {
+  for(const path of ['/debi-peethas',...peethaCategories.map(category=>`/debi-peethas/${category.slug}`)]){
+    const html=render(path);
+    assert.match(html,/Classification is source-dependent/);
+    assert.match(html,/claim PEETHA-CONTEXT/);
+    assert.match(html,/not a universal list/);
+    assert.match(html,/without a final category/);
+    assert.ok(html.includes('/debi-peethas/kamakhya'));
+    assert.ok(html.includes('/debi-peethas/vimala'));
+    if(path!=='/debi-peethas') assert.match(html,/A verified list for this category has not been published/);
+  }
+  assert.match(render('/debi-peethas/maha-shakti-peethas'),/4 or 18 come from the project brief/);
+  assert.doesNotMatch(render('/debi-peethas/upa-peethas'),/Secondary or associated peethas/);
+});
+
+test('Peetha facts remain source-attributed, with no body-part mapping and no new temple selection', () => {
+  for(const slug of ['kamakhya','vimala']){
+    const path=`/debi-peethas/${slug}`;
+    const html=render(path);
+    assert.equal((html.match(/data-source-state="verified"/g)??[]).length,3);
+    assert.match(html,/Classification pending|Classification is source-dependent/);
+    assert.match(html,/No images yet/);
+    assert.doesNotMatch(html,/<img/);
+    const record=editorialRecords[path];
+    assert.equal(record.fields.other.state,'review-needed');
+    assert.equal(record.fields.significance.state,'unavailable');
+    assert.equal(record.fields.gallery.state,'unavailable');
+    assert.ok(record.fields.association.text.includes('not a')||record.fields.association.text.includes('does not'));
+  }
+  assert.match(editorialRecords['/debi-peethas/kamakhya'].fields.history.text,/rebuilt in 1565/);
+  assert.match(editorialRecords['/debi-peethas/vimala'].fields.history.text,/remain pending/);
+});
+
+test('shared Mahavidya destination and existing navigation order are preserved', () => {
+  assert.equal(navItems.find(([label])=>label==='Dash Mahavidya')?.[1],'/dash-mahavidya');
+  assert.equal(deviTiles.find(tile=>tile.name==='Dash Mahavidya')?.href,'/dash-mahavidya');
+  const sacred=navItems.findIndex(([label])=>label==='Sacred Temples');
+  assert.equal(navItems[sacred+1][0],'Significant Temples');
+});
