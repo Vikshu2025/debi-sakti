@@ -25,11 +25,14 @@ export const editorialVerificationMatrix: VerificationRow[] = Object.entries(edi
     page, field: fieldNames[key as keyof typeof fieldNames], claim: field.text,
     kind: field.state === 'unavailable' ? 'content-gap' as const : 'claim' as const,
     currentOrigin: field.state === 'user-supplied' ? 'User-provided project brief; not independently verified'
+      : field.state === 'verified' ? `${field.claimType === 'traditional-belief' ? 'Traditional account' : 'Source-backed description'}; citation checked against the temple source register`
       : field.state === 'unavailable' ? 'No substantive content supplied'
       : 'Existing project record; independent source review pending',
     citations: usableCitations(field).map(citation => citation.url),
     sourceNeeded: requiredSourceTypes[key as keyof typeof requiredSourceTypes],
-    pending: 'No independent review recorded. Do not promote to verified until the exact claim and rights, where applicable, are reviewed.',
+    pending: field.state === 'verified'
+      ? 'Only this source-attributed wording was checked; traditional accounts are not proven facts. Other fields and image rights remain separately pending.'
+      : 'No independent review recorded. Do not promote to verified until the exact claim and rights, where applicable, are reviewed.',
   })),
 );
 

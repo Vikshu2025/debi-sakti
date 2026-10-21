@@ -13,6 +13,8 @@ import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyaPaths } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { navItems, deviTiles } from '../data';
+import { selectedTempleSlugs } from './temple-sources';
+const researchedPaths = new Set(selectedTempleSlugs.map(slug => `/temples/${slug}`));
 
 function render(path: string) {
   const route = resolveInformationalRoute(path);
@@ -41,19 +43,19 @@ test('all named detail pages expose six individually labelled source states and 
     assert.equal((html.match(/data-source-state="/g) ?? []).length, 6, path);
     assert.match(html, /Sources and attribution/);
     assert.match(html, /Content\/source verification pending/);
-    assert.doesNotMatch(html, /data-source-state="verified"/);
+    assert.equal((html.match(/data-source-state="verified"/g) ?? []).length, researchedPaths.has(path) ? 4 : 0, path);
     assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }
 });
 
-test('provided facts stay provided, existing localities need review, histories and licences stay unavailable', () => {
-  assert.equal(editorialRecords['/temples/adyapeath'].fields.location.state, 'user-supplied');
-  assert.equal(editorialRecords['/temples/adyapeath'].fields.location.text, 'Dakshineswar, Kolkata, West Bengal');
-  assert.equal(editorialRecords['/temples/tarakeswar'].fields.location.state, 'review-needed');
+test('provided copy stays labelled, only selected temple histories are source-checked and image rights remain pending', () => {
+  assert.equal(editorialRecords['/temples/adyapeath'].fields.location.state, 'verified');
+  assert.match(editorialRecords['/temples/adyapeath'].fields.location.text, /Dakshineswar, Kolkata-700076, West Bengal/);
+  assert.equal(editorialRecords['/temples/tarakeswar'].fields.location.state, 'verified');
   assert.equal(editorialRecords['/pancha-debta/shiva'].fields.association.state, 'user-supplied');
   assert.equal(editorialRecords['/pancha-debta/ganesha'].fields.association.state, 'unavailable');
   for (const [path, record] of Object.entries(editorialRecords)) {
-    assert.equal(record.fields.history.state, 'unavailable', path);
+    assert.equal(record.fields.history.state, researchedPaths.has(path) ? 'verified' : 'unavailable', path);
     assert.equal(record.fields.gallery.state, 'unavailable', path);
   }
   const adya = render('/devis/adya-maa');
@@ -61,7 +63,7 @@ test('provided facts stay provided, existing localities need review, histories a
   assert.match(adya, /not independently verified/);
 });
 
-test('verified status requires attributable safe citations, with no invented citations in project records', () => {
+test('verified status requires attributable safe citations, confined to selected source-reviewed temples', () => {
   assert.equal(effectiveSourceState({ state: 'verified', text: 'Fixture only' }), 'review-needed');
   assert.equal(usableCitations({ state: 'verified', text: '', citations: [{ title: 'Fixture', url: 'javascript:alert(1)', attribution: 'Fixture only' }] }).length, 0);
   const field = { state: 'verified' as const, text: 'Test fixture only', citations: [{ title: 'Test citation fixture', url: 'https://example.invalid/source-fixture', attribution: 'Test attribution fixture' }] };
@@ -70,7 +72,10 @@ test('verified status requires attributable safe citations, with no invented cit
   assert.match(html, /Verified \/ source cited/);
   assert.match(html, /rel="noopener noreferrer"/);
   assert.match(html, /opens in a new tab/);
-  for (const record of Object.values(editorialRecords)) for (const value of Object.values(record.fields)) assert.equal(usableCitations(value).length, 0);
+  for (const [path, record] of Object.entries(editorialRecords)) {
+    const count = Object.values(record.fields).flatMap(usableCitations).length;
+    assert.equal(count, researchedPaths.has(path) ? 4 : 0, path);
+  }
 });
 
 test('source links and every internal detail link have existing destinations; navigation order is untouched', () => {

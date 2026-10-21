@@ -47,7 +47,7 @@ test('generic imagery is illustrative with unknown provenance, never a verified 
   assert.equal(assetManifest.find(asset=>asset.usage==='brand')?.verification,'owner-approved-identity');
   assert.equal(assetManifest.find(asset=>asset.filename==='/favicon.svg')?.usage,'placeholder');
 });
-test('verification matrix covers every exact field without converting gaps into claims or adding citations', () => {
+test('verification matrix covers current fields, preserves gaps and matches registered citations exactly', () => {
   assert.equal(editorialVerificationMatrix.length,Object.keys(editorialRecords).length*6);
   for(const [page,record] of Object.entries(editorialRecords)){
     for(const field of Object.values(record.fields)){
@@ -55,7 +55,7 @@ test('verification matrix covers every exact field without converting gaps into 
       assert.ok(row,`${page}: ${field.text}`);
       assert.equal(row.kind,field.state==='unavailable'?'content-gap':'claim');
       assert.ok(row.sourceNeeded);
-      assert.deepEqual(row.citations,[]);
+      assert.deepEqual(row.citations,(field.citations ?? []).map(citation=>citation.url));
     }
   }
   for(const form of mahavidyas){

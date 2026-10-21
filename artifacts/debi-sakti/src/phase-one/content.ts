@@ -6,8 +6,8 @@ export const temples: Place[] = [
   { slug: 'adyapeath', name: 'Adyapeath', location: 'Dakshineswar, Kolkata, West Bengal', maps: 'Adyapeath, Dakshineswar, Kolkata, West Bengal', note: 'Deity: Adya Maa — a divine form of Maa Kali. Name, deity, description and locality supplied in the project brief. Adyapeath is distinct from Dakshineshwar Kali Temple; they are not the same institution. Additional content/source verification pending.' },
   { slug: 'tarakeswar', name: 'Tarakeswar Temple', location: 'Tarakeswar, Hooghly, West Bengal', maps: 'Tarakeswar Temple, Tarakeswar, Hooghly, West Bengal', note: 'Associated in the Pancha Debta listing with Shiva. Temple details await editorial review.' },
   { slug: 'puri-jagannath', name: 'Puri Jagannath Temple', location: 'Puri, Odisha', maps: 'Jagannath Temple, Puri, Odisha', note: 'Associated in the Pancha Debta listing with Vishnu. Temple details await editorial review.' },
-  { slug: 'dakshineshwar', name: 'Dakshineshwar Temple', location: 'West Bengal', maps: 'Dakshineshwar Kali Temple, West Bengal', note: 'Exact locality to be confirmed by editorial review.' },
-  { slug: 'nabagraha', name: 'Nabagraha Mandir', location: 'Chitrachal / Chitrasal Hill, Guwahati, Assam', maps: 'Navagraha Temple, Chitrachal Hill, Guwahati, Assam', note: 'Hill spellings Chitrachal / Chitrasal are supplied in the project brief; preferred spelling awaits source verification.' },
+  { slug: 'dakshineshwar', name: 'Dakshineswar Kali Temple', location: 'Dakshineswar, Kolkata, West Bengal', maps: 'Dakshineswar Kali Temple, Dakshineswar, Kolkata, West Bengal', note: 'The temple estate address is cited in the location field. Adyapeath is a separate institution.' },
+  { slug: 'nabagraha', name: 'Navagraha Mandir', location: 'Chitrasal Hill, Guwahati, Assam', maps: 'Navagraha Temple, Chitrasal Hill, Guwahati, Assam', note: 'Chitrasal follows the Kamrup Metropolitan District source. The alternative Chitrachal spelling remains pending its own source review; the existing /temples/nabagraha route is preserved.' },
   { slug: 'kalighat-temple', name: 'Kalighat Temple', location: 'Kalighat, Kolkata, West Bengal', maps: 'Kalighat Temple, Kolkata, West Bengal', note: 'Distinct from The Hindu Mission, the approved event venue adjacent to Kalighat Temple. No affiliation, hosting relationship or endorsement is implied.' },
 ];
 
@@ -61,7 +61,7 @@ export const meta: Record<string, { title: string; desc: string }> = {
   '/temples': { title: 'Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },
   '/temples/tarakeswar': { title: 'Tarakeswar Temple — DEBI SAKTI', desc: 'Tarakeswar Temple, Hooghly, West Bengal.' },
   '/temples/puri-jagannath': { title: 'Puri Jagannath Temple — DEBI SAKTI', desc: 'Puri Jagannath Temple, Puri, Odisha.' },
-  '/temples/dakshineshwar': { title: 'Dakshineshwar Temple — DEBI SAKTI', desc: 'Dakshineshwar Temple, West Bengal.' },
-  '/temples/nabagraha': { title: 'Nabagraha Temple, Guwahati — DEBI SAKTI', desc: 'Nabagraha Temple, Chitrachal Hill, Guwahati, Assam.' },
+  '/temples/dakshineshwar': { title: 'Dakshineswar Kali Temple — DEBI SAKTI', desc: 'Dakshineswar Kali Temple, Kolkata. Selected descriptions cite the temple estate; traditional accounts and pending details are distinguished.' },
+  '/temples/nabagraha': { title: 'Navagraha Mandir, Guwahati — DEBI SAKTI', desc: 'Navagraha Temple on Chitrasal hills, Guwahati, as described by Kamrup Metropolitan District. Alternative Chitrachal spelling remains under review.' },
   '/temples/kalighat-temple': { title: 'Kalighat Temple — DEBI SAKTI', desc: 'Kalighat Temple, Kolkata. Distinct from The Hindu Mission event venue; historical sources pending editorial verification.' },
 };

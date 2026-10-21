@@ -32,3 +32,9 @@ Generic prototype imagery must not be assigned as verified photography of a name
 **Why:** The user explicitly requires image-provenance readiness without misrepresenting concept artwork or generic temple scenes as documentary evidence.
 
 **How to apply:** Require identity, creator/source and permission review separately. Owner approval of the frozen logo establishes the approved identity, not a general licence for unrelated images.
+
+A source check can establish that an institution reports a belief; it cannot prove the supernatural event or turn a tradition into universally verified history. Keep those two meanings visibly separate.
+
+**Why:** The user requires claim-level source attribution and a clear distinction between institutional accounts, traditional beliefs and unsupported copy.
+
+**How to apply:** Check the exact passage before citing it. Label institutional histories as attributed accounts and legends/spiritual experiences as tradition, not proven events. Do not automatically extend a temple's source check to related deity pages or image rights.

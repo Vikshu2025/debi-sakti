@@ -5,7 +5,11 @@
 Registration implementation, API/schema/migrations and related tests are paused
 and unchanged in this phase. This foundation uses static frontend records only.
 There is no editorial login, approval service, database workflow or automatic
-fact checking. No new external citations were supplied or independently reviewed.
+fact checking. The earlier readiness audit below is retained as a baseline.
+The subsequent five-temple source pass is recorded in
+[TEMPLE_SOURCE_REGISTER.md](TEMPLE_SOURCE_REGISTER.md), including retrieved URLs,
+claim-level decisions and limitations. Only those selected claims have been
+source-checked; other factual and image-rights gaps remain pending.
 
 ## Field states
 
@@ -13,7 +17,8 @@ Every named informational detail record exposes temple/deity association,
 location, history, significance, gallery and other information independently:
 
 - **Verified / source cited:** reserved for a reviewed fact with an attributable,
-  safe HTTPS citation. No current record qualifies.
+  safe HTTPS citation. Only the selected claims in the temple source register
+  currently qualify; traditional beliefs are visibly distinguished from facts.
 - **User-supplied:** explicitly provided descriptions, selections or associations,
   not independent historical/institutional verification.
 - **Editorial review needed:** existing project information without a reviewed
@@ -55,10 +60,16 @@ check these contracts; they do not substitute for a full assistive-technology au
 
 ## Working verification matrix
 
-The following is an editorial work queue, **not a claim that sources have been
-checked**. No independent external research or citation validation was performed
-in this readiness phase. The cited-source sets in current content are empty.
-Source discovery and manual review of the exact passages remain necessary;
+**Baseline note:** this section describes the pre-source-pass readiness audit.
+Selected temple claim statuses have since been updated by
+`src/phase-one/temple-sources.ts` and the linked source register. The current
+field-level matrix derives from the current records and reflects those citations.
+
+The following was initially an editorial work queue, **not a claim that sources
+had been checked**. At that initial readiness audit, cited-source sets were empty.
+The later selected-temple source pass now supplies 20 checked field entries;
+its register, rather than the baseline table, records their current decisions.
+Source discovery and exact-passage review remain necessary for all other claims;
 familiarity, search snippets, Maps results and owner copy approval are not evidence.
 
 For exact field-by-field copy, use

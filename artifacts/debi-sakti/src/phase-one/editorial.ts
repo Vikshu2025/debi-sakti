@@ -1,14 +1,16 @@
 import { debtas, peethas, temples } from './content';
 import { mahavidyas } from './mahavidya-content';
 import { deviTiles, directory } from '../data';
+import { selectedTempleSlugs, sourceFieldsForTemple } from './temple-sources';
 
 export type SourceState = 'verified' | 'user-supplied' | 'review-needed' | 'unavailable';
-export type Citation = { title: string; url: string; attribution: string };
+export type Citation = { title: string; url: string; attribution: string; claimId?: string; reviewedAt?: string };
 export type EditorialField = {
   state: SourceState;
   text: string;
   citations?: Citation[];
   href?: string;
+  claimType?: 'source-description' | 'traditional-belief';
 };
 export const fieldNames = {
   association: 'Associated temples / deity',
@@ -112,6 +114,17 @@ for (const entry of deviEntries) {
   const suppliedForm = mahavidyas.find(form => form.name === entry.name);
   if (suppliedForm) fields.significance = provided(suppliedForm.description);
   editorialRecords[entry.href] = { title: entry.name, fields };
+}
+
+// Apply only to these temple records after constructing all other records.
+// Do not silently promote Pancha Debta, Devi or Peetha pages through inheritance.
+for (const slug of selectedTempleSlugs) {
+  const record = editorialRecords[`/temples/${slug}`];
+  const updates = sourceFieldsForTemple(slug);
+  for (const key of Object.keys(fieldNames) as FieldKey[]) {
+    const field = updates[key];
+    if (field) record.fields[key] = { ...record.fields[key], ...field };
+  }
 }
 
 export function sourceSummary(record: EditorialRecord) {

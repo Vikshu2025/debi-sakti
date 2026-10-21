@@ -7,8 +7,13 @@ import './editorial.css';
 
 export function SourceStatus({ field }: { field: EditorialField }) {
   const state = effectiveSourceState(field);
-  return <div className="editorial-source" data-source-state={state}>
-    <span className="editorial-status">{sourceStateLabels[state]}</span>
+  const label = state === 'verified' && field.claimType
+    ? field.claimType === 'traditional-belief' ? 'Traditional belief — source attributed' : 'Source-backed description — citation checked'
+    : sourceStateLabels[state];
+  return <div className="editorial-source" data-source-state={state} data-claim-type={field.claimType}>
+    <span className="editorial-status">{label}</span>
+    {state === 'verified' && field.claimType === 'source-description' && <p>The cited source directly supports this attributed wording; this is not comprehensive verification of every temple detail.</p>}
+    {state === 'verified' && field.claimType === 'traditional-belief' && <p>The citation supports attribution of this religious account, not proof that the belief or spiritual event is historical fact.</p>}
     {state === 'user-supplied' && <p>Provided in the project brief; not independently verified.</p>}
     {state === 'review-needed' && <p>Existing project content needs editorial review. {pendingText}</p>}
     {state === 'unavailable' && <p>{pendingText}</p>}
