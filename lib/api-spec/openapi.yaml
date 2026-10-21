@@ -11,6 +11,41 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /ai-sevak:
+    get:
+      operationId: getAiSevakStatus
+      summary: Informational AI availability; no private data
+      responses:
+        "200":
+          description: Configuration status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SevakStatus"
+    post:
+      operationId: askAiSevak
+      summary: Bounded informational conversation; no transactions or stored chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SevakInput"
+      responses:
+        "200":
+          description: Grounded answer with server-controlled citations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SevakAnswer"
+        "400":
+          description: Invalid request
+        "413":
+          description: Request too large
+        "429":
+          description: Request limit reached
+        "503":
+          description: Provider unavailable
   /event-registration:
     get:
       operationId: getEventRegistrationStatus
@@ -89,6 +124,70 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    SevakStatus:
+      type: object
+      required: [enabled, researchEnabled, message]
+      properties:
+        enabled:
+          type: boolean
+        researchEnabled:
+          type: boolean
+        message:
+          type: string
+    SevakInput:
+      type: object
+      additionalProperties: false
+      required: [message, language, research, history]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        language:
+          type: string
+          enum: [en, bn, hi]
+        research:
+          type: boolean
+        history:
+          type: array
+          maxItems: 6
+          items:
+            type: object
+            additionalProperties: false
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+                maxLength: 2400
+    SevakAnswer:
+      type: object
+      required: [answer, citations, research, checkedAt]
+      properties:
+        answer:
+          type: string
+        research:
+          type: string
+          enum: [not-requested, unavailable, searched, failed]
+        checkedAt:
+          type: string
+        citations:
+          type: array
+          items:
+            type: object
+            required: [id, title, url, kind]
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              url:
+                type: string
+              kind:
+                type: string
+                enum: [approved, external]
     EventRegistrationInput:
       type: object
       additionalProperties: false

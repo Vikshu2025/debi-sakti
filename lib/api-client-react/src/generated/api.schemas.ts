@@ -5,6 +5,79 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface SevakStatus {
+  enabled: boolean;
+  researchEnabled: boolean;
+  message: string;
+}
+
+export type SevakInputLanguage = typeof SevakInputLanguage[keyof typeof SevakInputLanguage];
+
+
+export const SevakInputLanguage = {
+  en: 'en',
+  bn: 'bn',
+  hi: 'hi',
+} as const;
+
+export type SevakInputHistoryItemRole = typeof SevakInputHistoryItemRole[keyof typeof SevakInputHistoryItemRole];
+
+
+export const SevakInputHistoryItemRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export type SevakInputHistoryItem = {
+  role: SevakInputHistoryItemRole;
+  /** @maxLength 2400 */
+  content: string;
+};
+
+export interface SevakInput {
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  message: string;
+  language: SevakInputLanguage;
+  research: boolean;
+  /** @maxItems 6 */
+  history: SevakInputHistoryItem[];
+}
+
+export type SevakAnswerResearch = typeof SevakAnswerResearch[keyof typeof SevakAnswerResearch];
+
+
+export const SevakAnswerResearch = {
+  'not-requested': 'not-requested',
+  unavailable: 'unavailable',
+  searched: 'searched',
+  failed: 'failed',
+} as const;
+
+export type SevakAnswerCitationsItemKind = typeof SevakAnswerCitationsItemKind[keyof typeof SevakAnswerCitationsItemKind];
+
+
+export const SevakAnswerCitationsItemKind = {
+  approved: 'approved',
+  external: 'external',
+} as const;
+
+export type SevakAnswerCitationsItem = {
+  id: string;
+  title: string;
+  url: string;
+  kind: SevakAnswerCitationsItemKind;
+};
+
+export interface SevakAnswer {
+  answer: string;
+  research: SevakAnswerResearch;
+  checkedAt: string;
+  citations: SevakAnswerCitationsItem[];
+}
+
 export type EventRegistrationInputAttendancePreference = typeof EventRegistrationInputAttendancePreference[keyof typeof EventRegistrationInputAttendancePreference];
 
 

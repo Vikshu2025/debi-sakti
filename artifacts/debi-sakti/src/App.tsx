@@ -22,6 +22,7 @@ import { CollectionSourceNote } from './phase-one/EditorialFields';
 import { resolveInformationalRoute } from './phase-one/informational-routes';
 import { imagePresentation } from './asset-provenance';
 import BottomNavigation from './components/BottomNavigation';
+import AiSevakPage from './components/AiSevakPage';
 import DevotionalHome from './components/DevotionalHome';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 
@@ -95,6 +96,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const selectLanguage = (value: string) => { setLanguage(value); localStorage.setItem('debi-language', value); };
   return <LanguageContext.Provider value={language}><div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to main content</a>
+    <div className="sevak-entry"><div className="wrap"><Link href="/ai-sevak" aria-current={currentPath==='/ai-sevak'?'page':undefined} data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak <span className="sevak-entry-note">Informational AI help desk</span></Link></div></div>
     <div className="topline">A living cultural platform for Devi Shakti traditions · <span>Prototype sample content</span></div>
     <header className="header" onKeyDown={e=>{if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuButton.current?.focus();}}}>
       <div className="wrap navrow">
@@ -473,6 +475,7 @@ function RouteView({path}:{path:string}) {
   if(informational?.kind==='devi') return <DeviInformationPage key={path} path={informational.path}/>;
   if(path.startsWith('/devis/')||path.startsWith('/temples/')||path.startsWith('/sacred-sites/')) return <NotFound/>;
   if(path==='/') return <Home/>;
+  if(path==='/ai-sevak') return <AiSevakPage/>;
   if(informationPagePaths.some(route=>route===path)) return <InformationPage path={path}/>;
   if(path===eventPath) return <EventPage/>;
   if(path===`${eventPath}/live`) return <LivePreview/>;
@@ -506,7 +509,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/ai-sevak','/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();

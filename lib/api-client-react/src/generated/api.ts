@@ -24,7 +24,10 @@ import type {
   HealthStatus,
   RegistrationAvailability,
   RegistrationConfirmation,
-  RegistrationMessage
+  RegistrationMessage,
+  SevakAnswer,
+  SevakInput,
+  SevakStatus
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -53,6 +56,171 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAiSevakStatusUrl = () => {
+
+
+
+
+  return `/api/ai-sevak`
+}
+
+/**
+ * @summary Informational AI availability; no private data
+ */
+export const getAiSevakStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<SevakStatus> => {
+
+  return customFetch<SevakStatus>(getGetAiSevakStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAiSevakStatusQueryKey = () => {
+    return [
+    `/api/ai-sevak`
+    ] as const;
+    }
+
+
+export const getGetAiSevakStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAiSevakStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAiSevakStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAiSevakStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAiSevakStatus>>> = ({ signal }) => getAiSevakStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAiSevakStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAiSevakStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAiSevakStatus>>>
+export type GetAiSevakStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Informational AI availability; no private data
+ */
+
+export function useGetAiSevakStatus<TData = Awaited<ReturnType<typeof getAiSevakStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAiSevakStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAiSevakStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAskAiSevakUrl = () => {
+
+
+
+
+  return `/api/ai-sevak`
+}
+
+/**
+ * @summary Bounded informational conversation; no transactions or stored chat
+ */
+export const askAiSevak = async (sevakInput: SevakInput, options?: Parameters<typeof customFetch>[1]): Promise<SevakAnswer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SevakAnswer>(getAskAiSevakUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sevakInput)
+  }
+);}
+
+
+
+
+
+export const getAskAiSevakMutationKey = () => ['askAiSevak'] as const;
+
+export const getAskAiSevakMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAiSevak>>, TError,AskAiSevakMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askAiSevak>>, TError,AskAiSevakMutationVariables, TContext> => {
+
+const mutationKey = getAskAiSevakMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askAiSevak>>, AskAiSevakMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  askAiSevak(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskAiSevakMutationResult = NonNullable<Awaited<ReturnType<typeof askAiSevak>>>
+    export type AskAiSevakMutationBody = BodyType<SevakInput>
+    export type AskAiSevakMutationError = ErrorType<void>
+    export type AskAiSevakMutationVariables = {data: BodyType<SevakInput>}
+
+    /**
+ * @summary Bounded informational conversation; no transactions or stored chat
+ */
+export const useAskAiSevak = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAiSevak>>, TError,AskAiSevakMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askAiSevak>>,
+        TError,
+        AskAiSevakMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskAiSevakMutationOptions(options));
+    }
 
 export const getGetEventRegistrationStatusUrl = () => {
 

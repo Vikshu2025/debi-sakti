@@ -9,6 +9,50 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Informational AI availability; no private data
+ */
+export const GetAiSevakStatusResponse = zod.object({
+  "enabled": zod.boolean(),
+  "researchEnabled": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Bounded informational conversation; no transactions or stored chat
+ */
+export const askAiSevakBodyMessageMax = 1200;
+
+export const askAiSevakBodyHistoryItemContentMax = 2400;
+
+export const askAiSevakBodyHistoryMax = 6;
+
+
+
+export const AskAiSevakBody = zod.object({
+  "message": zod.string().min(1).max(askAiSevakBodyMessageMax),
+  "language": zod.enum(['en', 'bn', 'hi']),
+  "research": zod.boolean(),
+  "history": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(askAiSevakBodyHistoryItemContentMax)
+})).max(askAiSevakBodyHistoryMax)
+})
+
+export const AskAiSevakResponse = zod.object({
+  "answer": zod.string(),
+  "research": zod.enum(['not-requested', 'unavailable', 'searched', 'failed']),
+  "checkedAt": zod.string(),
+  "citations": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "url": zod.string(),
+  "kind": zod.enum(['approved', 'external'])
+}))
+})
+
+
+/**
  * @summary Registration availability and privacy policy; never returns registrants
  */
 export const GetEventRegistrationStatusResponse = zod.object({
