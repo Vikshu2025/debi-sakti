@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { assetManifest, imagePresentation } from './asset-provenance';
+import { editorialRecords } from './phase-one/editorial';
+import { editorialVerificationMatrix, selectionAndEventMatrix } from './phase-one/editorial-review';
+import { directory, entities, galleryItems } from './data';
+import { mahavidyas } from './phase-one/mahavidya-content';
+
+const root = 'artifacts/debi-sakti';
+function imagesIn(dir: string): string[] {
+  return readdirSync(dir, {withFileTypes:true}).flatMap(entry => entry.isDirectory()
+    ? imagesIn(join(dir,entry.name)) : /\.(jpe?g|png|webp|gif|svg|avif)$/i.test(entry.name) ? [join(dir,entry.name)] : []);
+}
+test('manifest inventories every public image and references real local files without external URLs', () => {
+  assert.equal(new Set(assetManifest.map(asset => asset.filename)).size,assetManifest.length);
+  assert.deepEqual(imagesIn(`${root}/public`).map(path => path.replace(`${root}/public`,'')).sort(),assetManifest.map(asset => asset.filename).sort());
+  for(const asset of assetManifest){
+    assert.ok(existsSync(`${root}/public${asset.filename}`));
+    assert.ok(asset.permittedPages.length && asset.permission && asset.source && asset.attribution);
+    assert.ok(asset.pixels.width > 0 && asset.pixels.height > 0);
+    assert.equal(asset.filename.startsWith('/'),true);
+    assert.doesNotMatch(asset.filename,/https?:/);
+  }
+});
+test('all current data/CSS/inline image placements are inventoried', () => {
+  const known = new Set(assetManifest.map(asset => asset.filename));
+  for(const item of [...directory,...entities.temples,...galleryItems]) if(item.image) assert.ok(known.has(item.image),item.image);
+  for(const path of ['src/App.tsx','src/index.css','index.html','src/components/PageMetadata.tsx']){
+    const source=readFileSync(`${root}/${path}`,'utf8');
+    for(const ref of source.matchAll(/\/(?:visuals|brand)\/[a-z0-9-]+\.(?:jpg|png|webp|svg)/g)) assert.ok(known.has(ref[0]),`${path}: ${ref[0]}`);
+  }
+});
+test('generic imagery is illustrative with unknown provenance, never a verified named temple image', () => {
+  for(const asset of assetManifest.filter(asset=>asset.filename.startsWith('/visuals/'))){
+    assert.equal(asset.assetType,'unknown');
+    assert.equal(asset.verification,'pending');
+    assert.equal(asset.usage,'illustrative');
+    assert.equal(asset.location,null);
+    assert.equal(asset.creator,null);
+    const presentation=imagePresentation(asset.filename,'Adyapeath');
+    assert.match(presentation.alt,/Not verified as Adyapeath/);
+    assert.match(presentation.caption,/verification pending/);
+  }
+  assert.match(imagePresentation('/visuals/not-in-manifest.jpg','A temple').caption,/Unregistered image/);
+  assert.equal(assetManifest.find(asset=>asset.usage==='brand')?.verification,'owner-approved-identity');
+  assert.equal(assetManifest.find(asset=>asset.filename==='/favicon.svg')?.usage,'placeholder');
+});
+test('verification matrix covers every exact field without converting gaps into claims or adding citations', () => {
+  assert.equal(editorialVerificationMatrix.length,Object.keys(editorialRecords).length*6);
+  for(const [page,record] of Object.entries(editorialRecords)){
+    for(const field of Object.values(record.fields)){
+      const row=editorialVerificationMatrix.find(row=>row.page===page&&row.claim===field.text);
+      assert.ok(row,`${page}: ${field.text}`);
+      assert.equal(row.kind,field.state==='unavailable'?'content-gap':'claim');
+      assert.ok(row.sourceNeeded);
+      assert.deepEqual(row.citations,[]);
+    }
+  }
+  for(const form of mahavidyas){
+    const row=selectionAndEventMatrix.find(row=>row.field===form.name);
+    assert.equal(row?.claim,form.description);
+    assert.match(row!.currentOrigin,/User-provided/);
+  }
+  assert.equal(selectionAndEventMatrix.filter(row=>row.page.startsWith('/debi-peethas/')).length,3);
+});
+test('Escape is handled at header scope, including the menu trigger; native listing names are preserved', () => {
+  const source=readFileSync(`${root}/src/App.tsx`,'utf8');
+  assert.match(source,/<header className="header" onKeyDown=/);
+  assert.match(source,/if\(menuOpen&&e\.key==='Escape'\)/);
+  assert.match(source,/menuButton\.current\?\.focus\(\)/);
+  assert.doesNotMatch(source,/<Link className="card" aria-label=\{`Explore/);
+});

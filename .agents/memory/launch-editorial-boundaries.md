@@ -26,3 +26,9 @@ Approved Kali Puja title, date and venue come from the user's event brief, not f
 **Why:** The user distinguishes approved event information from unreviewed ritual/calendar or institutional claims.
 
 **How to apply:** Keep The Hindu Mission distinct from adjacent Kalighat Temple. Do not invent histories, coordinates, temple selections, citations or a universal Peetha count. Pending editorial/source verification is preferable to fabricated detail; name the source/tradition/location before asserting Panjika-derived timings.
+
+Generic prototype imagery must not be assigned as verified photography of a named temple, person or event. Unknown origin means unknown: visual appearance does not establish either photographic capture or AI generation.
+
+**Why:** The user explicitly requires image-provenance readiness without misrepresenting concept artwork or generic temple scenes as documentary evidence.
+
+**How to apply:** Require identity, creator/source and permission review separately. Owner approval of the frozen logo establishes the approved identity, not a general licence for unrelated images.

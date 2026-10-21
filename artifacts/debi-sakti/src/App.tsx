@@ -20,6 +20,7 @@ import { EventRegistration } from './components/EventRegistration';
 import { DeviInformationPage } from './phase-one/DeviInformationPage';
 import { CollectionSourceNote } from './phase-one/EditorialFields';
 import { resolveInformationalRoute } from './phase-one/informational-routes';
+import { imagePresentation } from './asset-provenance';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -94,7 +95,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <LanguageContext.Provider value={language}><div>
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <div className="topline">A living cultural platform for Devi Shakti traditions · <span>Prototype sample content</span></div>
-    <header className="header">
+    <header className="header" onKeyDown={e=>{if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuButton.current?.focus();}}}>
       <div className="wrap navrow">
         <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt="DEBI SAKTI — The Divine Within" /></Link>
         <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} aria-current={currentPath===href?'page':undefined} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
@@ -104,7 +105,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
       </div>
-      {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation" onKeyDown={e=>{if(e.key==='Escape'){setMenuOpen(false);menuButton.current?.focus();}}}>
+      {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
         {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
@@ -166,8 +167,8 @@ function Home() {
 }
 
 function Listing({ items, compact=false }: {items: typeof directory; compact?:boolean}) {
-  return <div className={`grid ${compact?'grid-2':'grid-3'}`}>{items.map((item,i)=><Link className="card" aria-label={`Explore ${item.name}`} href={item.href} key={`${item.name}-${i}`} data-testid={`card-listing-${item.name.toLowerCase().replaceAll(' ','-')}`}>
-    {item.image && <figure className="listing-image"><img className="card-media" src={item.image} loading="lazy" decoding="async" alt={`Illustrative ${item.image.includes('event-lights')?'festival lights':item.image.includes('corridor')?'corridor':'temple architecture'}; not verified as ${item.name}`}/><figcaption className="illustrative-caption">Illustrative prototype asset · location, source and licence verification pending.</figcaption></figure>}
+  return <div className={`grid ${compact?'grid-2':'grid-3'}`}>{items.map((item,i)=><Link className="card" href={item.href} key={`${item.name}-${i}`} data-testid={`card-listing-${item.name.toLowerCase().replaceAll(' ','-')}`}>
+    {item.image && <figure className="listing-image"><img className="card-media" src={item.image} loading="lazy" decoding="async" alt={imagePresentation(item.image,item.name).alt}/><figcaption className="illustrative-caption">{imagePresentation(item.image,item.name).caption}</figcaption></figure>}
     <div className="card-body"><span className="eyebrow">{item.type}</span><h3>{item.name}</h3><p>{item.subtitle}</p><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>{item.tag&&<span className="tag">{item.tag}</span>}<span className="btn-quiet">Explore <ArrowRight size={14}/></span></div></div>
   </Link>)}</div>;
 }
