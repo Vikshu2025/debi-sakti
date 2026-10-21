@@ -7,4 +7,4 @@ Use the supplied approved logo exactly as provided. Do not redraw, reinterpret, 
 
 **Why:** the user explicitly designated the uploaded logo as the official master identity and froze it.
 
-**How to apply:** preserve the source image and adapt the surrounding UI, palette and layout instead of altering the logo.
+**How to apply:** preserve the source image and adapt the surrounding UI, palette and layout instead of altering the logo. The owner also explicitly requires the intact master asset for the central Home navigation button; its small display size is not permission to crop out the wordmark or tagline.

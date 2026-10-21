@@ -21,6 +21,7 @@ import { DeviInformationPage } from './phase-one/DeviInformationPage';
 import { CollectionSourceNote } from './phase-one/EditorialFields';
 import { resolveInformationalRoute } from './phase-one/informational-routes';
 import { imagePresentation } from './asset-provenance';
+import BottomNavigation from './components/BottomNavigation';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -92,7 +93,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [signedIn, setSignedIn] = useState(localStorage.getItem('debi-demo-user') === 'true');
   const selectLanguage = (value: string) => { setLanguage(value); localStorage.setItem('debi-language', value); };
   const toggleAccount = () => { const next = !signedIn; setSignedIn(next); localStorage.setItem('debi-demo-user', String(next)); };
-  return <LanguageContext.Provider value={language}><div>
+  return <LanguageContext.Provider value={language}><div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <div className="topline">A living cultural platform for Devi Shakti traditions · <span>Prototype sample content</span></div>
     <header className="header" onKeyDown={e=>{if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuButton.current?.focus();}}}>
@@ -114,6 +115,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <Footer/>
+    <BottomNavigation/>
   </div></LanguageContext.Provider>;
 }
 
