@@ -46,14 +46,20 @@ export default function OccasionBanner({ now, language: _language }: { now?: Dat
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
     onFocusCapture={() => setFocused(true)}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-    <div className="occasion-banner__slide" role="group" aria-roledescription="slide"
+    <div className={`occasion-banner__slide${slide.photo ? ' occasion-banner__slide--photo' : ''}`} role="group" aria-roledescription="slide"
       aria-label={`${current + 1} of ${slides.length}`} aria-live={rotating ? 'off' : 'polite'} aria-atomic="true"
       data-slide-id={slide.id}>
-      <span className="eyebrow">{slide.dateLabel ? `Featured occasion · ${slide.dateLabel}` : 'A timeless connection'}</span>
-      <h2>{slide.title}</h2>
-      <p>{slide.message}</p>
-      <Link className="btn" href={slide.href}>{slide.linkLabel}</Link>
-      <p className="occasion-banner__source">{slide.sourceNote}</p>
+      {slide.photo && <div className="occasion-banner__media" style={{ aspectRatio: `${slide.photo.width} / ${slide.photo.height}` }}>
+        <img src={slide.photo.src} alt={slide.photo.alt} width={slide.photo.width} height={slide.photo.height}
+          style={{ objectPosition: slide.photo.focalPosition }} decoding="async"/>
+      </div>}
+      <div className="occasion-banner__text">
+        <span className="eyebrow">{slide.eyebrow ?? (slide.dateLabel ? `Featured occasion · ${slide.dateLabel}` : 'A timeless connection')}</span>
+        <h2>{slide.title}</h2>
+        <p>{slide.message}</p>
+        <Link className="btn" href={slide.href}>{slide.linkLabel}</Link>
+        <p className="occasion-banner__source">{slide.sourceNote}</p>
+      </div>
     </div>
     <div className="occasion-banner__controls">
       <button type="button" onClick={() => change(-1)} aria-label="Previous banner slide"><ChevronLeft size={18} aria-hidden="true"/></button>
@@ -63,6 +69,6 @@ export default function OccasionBanner({ now, language: _language }: { now?: Dat
         className="occasion-banner__rotation">{paused || reducedMotion ? <Play size={15} aria-hidden="true"/> : <Pause size={15} aria-hidden="true"/>}
         {reducedMotion ? 'Manual slides · reduced motion' : paused ? 'Resume rotation' : 'Pause rotation'}</button>
     </div>
-    <p className="occasion-banner__caption">Rotation pauses during focus, hover or a hidden tab. Manual selection pauses it until resumed. Occasion imagery awaits owner-supplied assets; the approved logo is unchanged.</p>
+    <p className="occasion-banner__caption">Rotation pauses during focus, hover or a hidden tab. Manual selection pauses it until resumed. Photographs shown do not identify a DEBI SAKTI event, venue or temple. The approved logo is unchanged.</p>
   </section>;
 }

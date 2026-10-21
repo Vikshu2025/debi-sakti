@@ -1,5 +1,6 @@
 import { daysUntilEvent, kaliPujaEvent, kolkataDate } from './event-calendar';
 import { mahavidyas } from './phase-one/mahavidya-content';
+import { assetManifest } from './asset-provenance';
 
 export type OccasionSlide = {
   id: string;
@@ -9,7 +10,37 @@ export type OccasionSlide = {
   linkLabel: string;
   sourceNote: string;
   dateLabel?: string;
+  eyebrow?: string;
+  photo?: { src: string; alt: string; width: number; height: number; focalPosition: string };
 };
+
+// Undated owner-supplied photo features, not evidence of today's tithi or festival.
+// These remain available alongside timeless slides; only the approved Kali Puja
+// event uses a date-based editorial promotion window.
+function getPhotoSlides(): OccasionSlide[] {
+  return [
+    {
+      id: 'kolkata-durga-pandal', filename: '/visuals/kolkata-durga-puja-pandal-user.webp',
+      title: 'Celebrating the Spirit of Durga Puja in Kolkata',
+      message: 'A glimpse of a red-and-gold pandal and the visitors sharing its festive surroundings.',
+    },
+    {
+      id: 'kolkata-durga-idols', filename: '/visuals/kolkata-durga-puja-idols-user.webp',
+      title: 'Durga Puja: A Devotional Glimpse',
+      message: 'The Durga idol and accompanying deity figures, shared as a devotional reflection from Kolkata.',
+    },
+  ].map(item => {
+    const asset = assetManifest.find(record => record.filename === item.filename);
+    if (!asset) throw new Error('Banner photograph is missing its provenance record.');
+    return {
+      id: item.id, title: item.title, message: item.message,
+      eyebrow: 'User-supplied Kolkata Durga Puja photograph',
+      href: '/devis/durga', linkLabel: 'Explore Durga',
+      sourceNote: asset.attribution,
+      photo: { src: asset.filename, alt: asset.alt, ...asset.pixels, focalPosition: '50% 50%' },
+    };
+  });
+}
 
 export function getOccasionSlides(now = new Date()): OccasionSlide[] {
   const timeless: OccasionSlide[] = [
@@ -28,14 +59,14 @@ export function getOccasionSlides(now = new Date()): OccasionSlide[] {
   ];
   const days = daysUntilEvent(now);
   // An editorial promotion window, not a religious calendar or festival duration.
-  if (days >= 0 && days <= 30) return [{
+  if (days >= 0 && days <= 30) return [...getPhotoSlides(), {
     id: 'kali-puja-2026', title: kaliPujaEvent.title,
     message: `${kaliPujaEvent.subtitle}. ${kaliPujaEvent.supportLine}.`,
     href: kaliPujaEvent.href, linkLabel: 'Read the approved event details',
     dateLabel: kaliPujaEvent.dateLabel,
     sourceNote: `Date from the approved event brief. ${kaliPujaEvent.panjika}`,
   }, ...timeless];
-  return timeless;
+  return [...getPhotoSlides(), ...timeless];
 }
 
 export function getDailyReflection(now = new Date()) {

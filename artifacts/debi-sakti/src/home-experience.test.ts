@@ -18,22 +18,22 @@ const render = (child: React.ReactNode) => renderToStaticMarkup(createElement(Ro
 test('only the approved event enters the editorial banner window; no tithi is inferred', () => {
   for (const date of ['2026-10-09T00:00:00+05:30', '2026-11-08T23:59:00+05:30']) {
     const slides = getOccasionSlides(new Date(date));
-    assert.equal(slides.length, 3);
-    assert.equal(slides[0].id, 'kali-puja-2026');
-    assert.equal(slides[0].title, kaliPujaEvent.title);
-    assert.equal(slides[0].dateLabel, kaliPujaEvent.dateLabel);
-    assert.equal(slides[0].href, kaliPujaEvent.href);
-    assert.match(slides[0].sourceNote, /approved event brief/);
-    assert.ok(slides[0].sourceNote.includes(kaliPujaEvent.panjika));
+    assert.equal(slides.length, 5);
+    const event = slides.find(slide => slide.id === 'kali-puja-2026')!;
+    assert.equal(event.title, kaliPujaEvent.title);
+    assert.equal(event.dateLabel, kaliPujaEvent.dateLabel);
+    assert.equal(event.href, kaliPujaEvent.href);
+    assert.match(event.sourceNote, /approved event brief/);
+    assert.ok(event.sourceNote.includes(kaliPujaEvent.panjika));
   }
 });
 
 test('outside the promotion window timeless slides remain, with no invented festival dates', () => {
   for (const date of ['2026-10-08T12:00:00+05:30', '2026-11-09T00:00:00+05:30', '2027-11-08T12:00:00+05:30']) {
     const slides = getOccasionSlides(new Date(date));
-    assert.deepEqual(slides.map(slide => slide.id), ['many-forms', 'sacred-places']);
+    assert.deepEqual(slides.map(slide => slide.id), ['kolkata-durga-pandal', 'kolkata-durga-idols', 'many-forms', 'sacred-places']);
     assert.ok(slides.every(slide => !slide.dateLabel));
-    assert.deepEqual(slides.map(slide => slide.href), ['/dash-mahavidya', '/debi-peethas']);
+    assert.deepEqual(slides.slice(-2).map(slide => slide.href), ['/dash-mahavidya', '/debi-peethas']);
   }
 });
 
@@ -58,7 +58,8 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   for (const item of entities.stories) assert.ok(html.includes(item.name) && html.includes(item.href));
   for (const text of [kaliPujaEvent.title, kaliPujaEvent.subtitle, kaliPujaEvent.supportLine, kaliPujaEvent.venue, kaliPujaEvent.panjika]) assert.ok(html.includes(text));
   assert.match(html, /distinct institutions/);
-  assert.doesNotMatch(html, /<form|<input|<textarea|<img|href="\/account"/);
+  assert.doesNotMatch(html, /<form|<input|<textarea|href="\/account"/);
+  assert.equal((html.match(/<img /g) ?? []).length, 1);
 });
 
 test('past approved event is archived rather than relabelled as an upcoming festival', () => {
@@ -72,7 +73,7 @@ test('banner has manual controls, safe initial reduced-motion state and no hidde
   const html = render(createElement(OccasionBanner, { now: during }));
   assert.equal(BANNER_INTERVAL_MS, 8000);
   assert.match(html, /aria-roledescription="carousel"/);
-  assert.match(html, /aria-label="1 of 3"/);
+  assert.match(html, /aria-label="1 of 5"/);
   assert.match(html, /data-autoplay="false"/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /Previous banner slide/);
@@ -81,6 +82,25 @@ test('banner has manual controls, safe initial reduced-motion state and no hidde
   assert.equal((html.match(/<a /g) ?? []).length, 1);
   const code = readFileSync('artifacts/debi-sakti/src/components/OccasionBanner.tsx', 'utf8');
   for (const safeguard of ['!paused', '!reducedMotion', '!hovered', '!focused', '!hidden', 'clearInterval(timer)', "removeEventListener('visibilitychange'"]) assert.ok(code.includes(safeguard));
+});
+
+test('the two exact owner photo derivatives lead the banner without inventing dates or venues', () => {
+  const slides = getOccasionSlides(during);
+  assert.deepEqual(slides.slice(0, 2).map(slide => slide.id), ['kolkata-durga-pandal', 'kolkata-durga-idols']);
+  for (const slide of slides.slice(0, 2)) {
+    assert.equal(slide.href, '/devis/durga');
+    assert.equal(slide.dateLabel, undefined);
+    assert.match(slide.eyebrow!, /User-supplied Kolkata/);
+    assert.match(slide.sourceNote, /not the DEBI SAKTI event venue/);
+    assert.match(slide.sourceNote, /capture date unconfirmed/);
+    assert.ok(slide.photo?.alt && slide.photo.width === 1920 && slide.photo.height > 0);
+    assert.ok(slide.photo.src.endsWith('-user.webp'));
+  }
+  const html = render(createElement(OccasionBanner, { now: during }));
+  assert.match(html, /kolkata-durga-puja-pandal-user.webp/);
+  assert.match(html, /alt="Red-and-gold Durga Puja pandal exterior/);
+  assert.match(html, /Celebrating the Spirit of Durga Puja in Kolkata/);
+  assert.doesNotMatch(html, /stock|generated|imagery awaits owner-supplied/);
 });
 
 test('profile and community destinations are curated, non-transactional and do not expose accounts', () => {

@@ -33,7 +33,7 @@ test('all current data/CSS/inline image placements are inventoried', () => {
   }
 });
 test('generic imagery is illustrative with unknown provenance, never a verified named temple image', () => {
-  for(const asset of assetManifest.filter(asset=>asset.filename.startsWith('/visuals/'))){
+  for(const asset of assetManifest.filter(asset=>asset.filename.startsWith('/visuals/') && asset.assetType === 'unknown')){
     assert.equal(asset.assetType,'unknown');
     assert.equal(asset.verification,'pending');
     assert.equal(asset.usage,'illustrative');
@@ -46,6 +46,19 @@ test('generic imagery is illustrative with unknown provenance, never a verified 
   assert.match(imagePresentation('/visuals/not-in-manifest.jpg','A temple').caption,/Unregistered image/);
   assert.equal(assetManifest.find(asset=>asset.usage==='brand')?.verification,'owner-approved-identity');
   assert.equal(assetManifest.find(asset=>asset.filename==='/favicon.svg')?.usage,'placeholder');
+});
+test('owner-supplied banner photographs have scoped permission without invented photographer or venue claims', () => {
+  const photos = assetManifest.filter(asset => asset.assetType === 'photo');
+  assert.equal(photos.length, 2);
+  for (const photo of photos) {
+    assert.equal(photo.verification, 'pending');
+    assert.equal(photo.creator, null);
+    assert.match(photo.location!, /owner-supplied/);
+    assert.match(photo.permission, /explicitly requested use/);
+    assert.match(photo.source, /Original unchanged/);
+    assert.match(photo.attribution, /not the DEBI SAKTI event venue/);
+    assert.deepEqual(photo.permittedPages, ['/: devotional banner only']);
+  }
 });
 test('verification matrix covers current fields, preserves gaps and matches registered citations exactly', () => {
   assert.equal(editorialVerificationMatrix.length,Object.keys(editorialRecords).length*6);

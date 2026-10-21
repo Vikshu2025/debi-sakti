@@ -39,6 +39,12 @@ Generic prototype imagery must not be assigned as verified photography of a name
 
 **How to apply:** Require identity, creator/source and permission review separately. Owner approval of the frozen logo establishes the approved identity, not a general licence for unrelated images.
 
+The owner identifies the supplied pandal-exterior and idol-group photographs as Kolkata Durga Puja imagery, not documentation of the DEBI SAKTI event, its venue or a named temple. Treat these as undated editorial devotional features, not evidence that Durga Puja is occurring on the viewer's current date.
+
+**Why:** The owner explicitly authorized these actual photographs for the rotating banner but supplied no confirmed pandal identity, calendar source or general publication licence.
+
+**How to apply:** Retain user-supplied attribution and rights-review limits. Keep originals intact, remove embedded metadata from public display derivatives, and do not reuse the Kali Puja promotion window as a Durga Puja observance period.
+
 A source check can establish that an institution reports a belief; it cannot prove the supernatural event or turn a tradition into universally verified history. Keep those two meanings visibly separate.
 
 **Why:** The user requires claim-level source attribution and a clear distinction between institutional accounts, traditional beliefs and unsupported copy.
