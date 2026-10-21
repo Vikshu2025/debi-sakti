@@ -23,7 +23,7 @@ import { resolveInformationalRoute } from './phase-one/informational-routes';
 import { imagePresentation } from './asset-provenance';
 import BottomNavigation from './components/BottomNavigation';
 import DevotionalHome from './components/DevotionalHome';
-import InformationPage, { informationPagePaths, ProfileControl } from './components/InformationPage';
+import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -92,9 +92,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const menuButton = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [language, setLanguage] = useState(localStorage.getItem('debi-language') || 'English');
-  const [signedIn, setSignedIn] = useState(localStorage.getItem('debi-demo-user') === 'true');
   const selectLanguage = (value: string) => { setLanguage(value); localStorage.setItem('debi-language', value); };
-  const toggleAccount = () => { const next = !signedIn; setSignedIn(next); localStorage.setItem('debi-demo-user', String(next)); };
   return <LanguageContext.Provider value={language}><div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <div className="topline">A living cultural platform for Devi Shakti traditions · <span>Prototype sample content</span></div>
@@ -104,13 +102,15 @@ function Shell({ children }: { children: React.ReactNode }) {
         <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} aria-current={currentPath===href?'page':undefined} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
         <div className="nav-actions">
           <select className="lang-select" aria-label="Choose language" data-testid="select-language" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
-          <button className="btn" data-testid="button-account-toggle" aria-label="Toggle browser-local demo sign-in; not real authentication" onClick={toggleAccount}>{signedIn ? 'Demo account' : 'Demo sign-in'}</button>
         </div>
+        <nav className="identity-controls" aria-label="Profile and Account">
+          <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
+          <AccountControl active={currentPath==='/account'} onNavigate={()=>setMenuOpen(false)}/>
+        </nav>
         <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
-        <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
       </div>
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
-        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
+        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['Profile','/profile'], ['Account','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>
@@ -322,7 +322,8 @@ function GalleryPage() {
 
 function EventListPage(){ return <><FestivalCalendar/><DirectoryPage path="/events"/></>; }
 
-function AccountPage() {
+// Unrouted legacy browser-local demo, retained without reading or deleting its data.
+function LegacyAccountPage() {
   const [tab,setTab]=useState('Overview');
   const [name,setName]=useState(localStorage.getItem('debi-account-name')||'Ananya');
   const sections=['Overview','Profile','Saved Devis','Saved Temples','Saved Sacred Sites','Upcoming Puja','Bookings','Events','Orders','Notifications','Participation History','Preferences'];
@@ -476,7 +477,6 @@ function RouteView({path}:{path:string}) {
   if(path===eventPath) return <EventPage/>;
   if(path===`${eventPath}/live`) return <LivePreview/>;
   if(path==='/search') return <SearchPage/>;
-  if(path==='/account') return <AccountPage/>;
   if(path==='/events') return <EventListPage/>;
    if(path==='/gallery') return <GalleryPage/>;
   if(path==='/admin') return <AdminPage/>;
@@ -506,7 +506,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();

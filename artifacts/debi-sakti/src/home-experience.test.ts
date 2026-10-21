@@ -10,7 +10,8 @@ import { mahavidyas } from './phase-one/mahavidya-content';
 import { entities } from './data';
 import DevotionalHome from './components/DevotionalHome';
 import OccasionBanner, { BANNER_INTERVAL_MS } from './components/OccasionBanner';
-import InformationPage, { informationPagePaths, ProfileControl } from './components/InformationPage';
+import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
+import { profileSections, accountSections, activityDistinctions, personalReadinessNotice } from './identity-content';
 
 const during = new Date('2026-10-21T12:00:00+05:30');
 const render = (child: React.ReactNode) => renderToStaticMarkup(createElement(Router, { ssrPath: '/' }, child));
@@ -104,19 +105,62 @@ test('the two exact owner photo derivatives lead the banner without inventing da
 });
 
 test('profile and community destinations are curated, non-transactional and do not expose accounts', () => {
-  assert.deepEqual(informationPagePaths, ['/profile', '/community']);
+  assert.deepEqual(informationPagePaths, ['/profile', '/account', '/community']);
   for (const path of informationPagePaths) {
     const html = render(createElement(InformationPage, { path }));
     assert.equal((html.match(/<h1/g) ?? []).length, 1);
-    assert.doesNotMatch(html, /<form|<input|<textarea|<button|href="\/account"|href="\/admin"/);
+    assert.doesNotMatch(html, /<form|<input|<textarea|<button|href="\/admin"|href="\/cart"|href="\/checkout"/);
     assert.match(html, /coming soon|Content being prepared/);
   }
   const profile = render(createElement(ProfileControl, { active: true, onNavigate: () => {} }));
   assert.match(profile, /href="\/profile"/);
-  assert.match(profile, /aria-label="User Profile"/);
+  assert.match(profile, /<span>Profile<\/span>/);
   assert.match(profile, /aria-current="page"/);
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
   assert.match(app, /\.\.\.informationPagePaths/);
   assert.match(app, /return <InformationPage path=\{path\}/);
   assert.match(app, /<ProfileControl active=/);
+});
+
+test('Profile and Account have separate planned sections, without user data or fake records', () => {
+  assert.equal(profileSections.length, 5);
+  assert.deepEqual(accountSections.map(section => section.title), ['Puja Bookings', 'Cart', 'Daan/Viksha', 'Prasadam', 'Notifications', 'Live & Media']);
+  for (const [path, sections] of [['/profile', profileSections], ['/account', accountSections]] as const) {
+    const html = render(createElement(InformationPage, { path }));
+    assert.equal((html.match(/<h1/g) ?? []).length, 1);
+    assert.doesNotMatch(html, /<main|<form|<input|<select|<button|<iframe|<video|<audio/);
+    for (const section of sections) {
+      assert.ok(html.includes(`id="${path.slice(1)}-${section.id}"`));
+      assert.ok(html.includes(section.note.replaceAll('&', '&amp;')));
+      assert.ok(html.includes(section.title.replaceAll('&', '&amp;')));
+    }
+    assert.ok(html.includes(personalReadinessNotice));
+    assert.doesNotMatch(html, /Ananya|DSK-ORDER-|Demo account|debi-account-name/);
+  }
+  assert.match(profileSections[4].note, /No consent is collected or implied/);
+  assert.match(accountSections[0].fields.join(' '), /pending, confirmed, scheduled, completed, cancelled/);
+  const account = render(createElement(InformationPage, { path: '/account' }));
+  for (const statement of activityDistinctions) assert.ok(account.includes(statement));
+  assert.match(account, /Receipt only where applicable/);
+  assert.match(account, /no tax deductibility is claimed/);
+});
+
+test('adjacent labelled header controls replace demo sign-in, without changing the bottom navigation', () => {
+  const profile = render(createElement(ProfileControl, { active: false, onNavigate: () => {} }));
+  const account = render(createElement(AccountControl, { active: true, onNavigate: () => {} }));
+  assert.match(account, /href="\/account"/);
+  assert.match(account, /<span>Account<\/span>/);
+  assert.match(account, /aria-current="page"/);
+  assert.doesNotMatch(profile, /aria-current/);
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(app, /<nav className="identity-controls" aria-label="Profile and Account">/);
+  assert.ok(app.indexOf('<ProfileControl') < app.indexOf('<AccountControl'));
+  assert.doesNotMatch(app, /button-account-toggle|toggleAccount|return <AccountPage/);
+  assert.match(app, /function LegacyAccountPage/);
+  const css = readFileSync('artifacts/debi-sakti/src/components/profile-information.css', 'utf8');
+  assert.match(css, /grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.doesNotMatch(css, /\.profile-control__text\s*\{\s*display:none/);
+  for (const file of ['artifacts/debi-sakti/src/components/PersonalPage.tsx', 'artifacts/debi-sakti/src/identity-content.ts']) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /localStorage|sessionStorage|fetch\(|useQuery|useMutation|Notification\.requestPermission/);
+  }
 });

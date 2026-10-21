@@ -21,11 +21,17 @@ Registration changes require revised explicit user authorization. Informational/
 
 **How to apply:** Scope shared-page changes away from registration logic and verify protected registration sources remain unchanged; do not use informational work to advance registration.
 
-The top-right User Profile and User’s Community entry points are intentionally informational previews, not shortcuts into the legacy browser-local account demo.
+The top-right Profile and Account entry points, and User’s Community, are intentionally informational previews, not shortcuts into the legacy browser-local account demo.
 
 **Why:** The owner approved a balanced devotional/community home while explicitly withholding authorization for authentication, private-data access and public social features.
 
 **How to apply:** Keep devotion and daily reflection ahead of illustrative community readings and approved events. Do not turn sample readings into purported member activity, or connect the new profile entry to demo credentials, registration history or admin data. Banner promotion windows and daily reading selections are editorial choices, never Panjika/tithi evidence.
+
+Profile is for personal identity, preferences, privacy and communication consent; Account is for Bhakta service activity and records. Keep those concepts separate even after secure backend services are approved.
+
+**Why:** The owner explicitly finalized this separation. Communication preferences belong to Profile, while actual service notifications belong to Account.
+
+**How to apply:** Do not import legacy browser-local names, orders or bookings as real records. Payment success, booking confirmation, puja scheduling/completion and prasadam dispatch/delivery must remain independently confirmed states; none implies the others. Media access requires an included entitlement and server-side authorization, not merely a payment or registration.
 
 Approved Kali Puja title, date and venue come from the user's event brief, not from a verified Panjika. Do not describe these approved facts as invented demo facts. Unverified timetables, offerings, amounts and institutional relationships remain unconfirmed.
 
