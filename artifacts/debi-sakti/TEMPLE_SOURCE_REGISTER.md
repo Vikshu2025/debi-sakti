@@ -212,7 +212,49 @@ No new temple has been selected or added.
 - Verify any intended individual Mahavidya temple association with reliable
   institutional or scholarly evidence; do not infer it from a group list.
 - Obtain image identity, original creator/source, licence, permission and
-  attribution before adding any picture. Every affected gallery remains empty.
+  attribution before adding any further picture. The later Tara upload pass
+  records one owner-requested devotional image with broader rights pending;
+  it does not clear other galleries or named-temple photography.
 - Registration, event content, accounts, payments, bookings, public feeds,
   private-data admin, protected configuration, Ganesha/Surya choices and
   Significant Temples curation remain outside scope.
+
+---
+
+## Maa Tara upload pass — 23 October 2026
+
+This pass adds only the image and Bengali text uploaded by the project owner.
+It does not source or verify the legends and temple-history topics that were
+previously listed as pending.
+
+### User-supplied text
+
+| Record | Supplied material | Page treatment and status |
+| --- | --- | --- |
+| TARA-OWNER-FORMS | `attached_assets/0_Doc_1792745738097.pdf`, one-page Bengali PDF; the eight names printed in that document | Transcribed on `/dash-mahavidya/tara` in Bengali with a clearly labelled roman rendering. User-supplied; author, lineage, publication details, named text and external edition were not provided. Not an independently verified or universal list |
+| TARA-OWNER-BIJA | The PDF's Maa Tara bija-mantra line | Transcribed as displayed in the upload. User-supplied and not independently verified; no translation, ritual instruction or claim of universal/lineage authority is added |
+| TARA-OWNER-DHYANA | The PDF's Maa Tara dhyana text | Bengali text and source sequence retained; line breaks are set for readability. User-supplied and not independently verified; spelling/recension and lineage review remain pending |
+
+The attachment includes the names **উগ্র তারা, মহোগ্রা তারা, একজটা তারা,
+বজ্র তারা, নীলসরস্বতী তারা, নিত্যা তারা, তারিণী তারা, কামেশ্বরী তারা**,
+the bija line **ওঁ হ্রীং স্ত্রীং হুঁ ফট**, and the dhyana text shown on the page.
+These transcriptions are not attributed to an outside book, temple, lineage or
+canonical edition. The uploaded page contains no author/source details and does
+not substantiate the Tarapith legends, temple chronology, customs or biographies
+listed in the outstanding editorial matrix.
+
+The shared AI Sevak editorial snapshot includes the transcription as a
+`user-supplied` public record linked to `/dash-mahavidya/tara`. Retrieval must
+preserve that state and the no-independent-verification caveat; it is not an
+external citation or a claim that the mantra is suitable for every tradition.
+
+### User-supplied devotional image
+
+| Asset | Identity/rights record | Use |
+| --- | --- | --- |
+| `public/visuals/maa-tara-devotional-user.webp` | Original user upload: `attached_assets/0_12966_1792745732081.jpg` (467×980). Owner identifies it as Maa Tara. Creator/photographer, exact murti/shrine, capture location and broader publication licence are unknown/pending. Original attachment unchanged; public display copy is lossless WebP, metadata stripped, uncropped and unretouched | Tara detail page only. Caption and alt text identify it as owner-supplied devotional imagery and do not claim it is from Tarapith or a named temple |
+
+The owner's request authorizes its inclusion in this prototype only; no broader
+licence is asserted. The content page and asset manifest keep this limitation
+visible. The image is not used as proof of temple identity, iconographic
+universality or any historical account.

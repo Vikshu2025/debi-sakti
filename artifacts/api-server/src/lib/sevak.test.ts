@@ -33,6 +33,16 @@ test('Bengali/Hindi retrieval and contextual follow-up retain relevant approved 
   assert.ok(retrieveKnowledge('काली पूजा तारीख').some(k=>k.id==='event'));
   assert.ok(retrieveEditorial('Tarakeswar').some(s=>s.kind==='external' && s.url.includes('hooghly.nic.in')));
 });
+test('AI Sevak retrieval includes user-supplied Tara forms and mantra with its pending verification label',()=>{
+  const results=retrieveEditorial('Maa Tara bija mantra');
+  const supplied=results.find(source=>source.url==='/dash-mahavidya/tara'&&source.text.includes('USER-SUPPLIED BENGALI SOURCE'));
+  assert.ok(supplied);
+  assert.match(supplied!.text,/\[user-supplied; user-provided\]/);
+  assert.match(supplied!.text,/ওঁ হ্রীং স্ত্রীং হুঁ ফট/);
+  assert.match(supplied!.text,/উগ্র তারা/);
+  assert.match(supplied!.text,/not independently verified/i);
+  assert.equal(supplied!.kind,'approved');
+});
 test('public editorial snapshot is current, including source URLs and claim-level states', async()=>{
   for(const [path,hash] of Object.entries(editorialSnapshot.hashes)) {
     // Generator is run from artifacts/api-server.

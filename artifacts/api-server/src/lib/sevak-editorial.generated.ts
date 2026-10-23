@@ -2266,6 +2266,19 @@ export const editorialSnapshot = {
           ]
         }
       ]
+    },
+    {
+      "title": "Maa Tara — owner-supplied Bengali source notes",
+      "url": "/dash-mahavidya/tara",
+      "fields": [
+        {
+          "name": "user-provided source text",
+          "state": "user-supplied",
+          "text": "USER-SUPPLIED BENGALI SOURCE, NOT INDEPENDENTLY VERIFIED. The owner-uploaded one-page Bengali PDF lists eight Tara forms: উগ্র তারা (Ugra Tara), মহোগ্রা তারা (Mahogra Tara), একজটা তারা (Ekajata Tara), বজ্র তারা (Bajra Tara), নীলসরস্বতী তারা (Nila Saraswati Tara), নিত্যা তারা (Nitya Tara), তারিণী তারা (Tarini Tara), কামেশ্বরী তারা (Kameshwari Tara). Its bija mantra is transcribed as: ওঁ হ্রীং স্ত্রীং হুঁ ফট. Its dhyana mantra is transcribed as: ওঁ প্রত্যালীঢ়পদাং ঘোরাং মুণ্ডমালাবিভূষিতাম্। খর্বাং লম্বোদরীং ভীমাং ব্যাঘ্রচর্মাবৃতাং কটৌ ॥১॥ নবযৌবনসম্পন্নাং পঞ্চমুদ্রাবিভূষিতাম্। চতুর্ভুজাং লোলজিহ্বাং মহাভীমাং বরদাং ॥২॥ খড়্গকর্তৃসমাযুক্তসব্যেতরভুজদ্বয়াম্। কপালোৎপলসংযুক্তসব্যপাণিযুগান্বিতাম্ ॥৩॥ পিঙ্গোগ্রৈকজটাং ধ্যায়েমৌলাবক্ষোভ্যভূষিতাম্। Line breaks are normalized for retrieval. The upload does not identify an author, lineage, publication, or external edition; the transcription and mantra variants require owner/editor review. Do not present this text as a universal list, independent historical fact, liturgical authority, or ritual instruction.",
+          "claimType": "user-provided",
+          "citations": []
+        }
+      ]
     }
   ],
   "hashes": {
@@ -2273,7 +2286,8 @@ export const editorialSnapshot = {
     "../debi-sakti/src/phase-one/content.ts": "d9511f99a9d698c0480f17c52830a6a8dbeb40775adc5f12e718d9e4a0061bc1",
     "../debi-sakti/src/phase-one/editorial.ts": "5dd200a9e0a9d50df584ed3bbc3cff7e7e977d471e1cc45fc1c9aa06f373d192",
     "../debi-sakti/src/phase-one/mahavidya-content.ts": "b572b66ca41d11e6587048d6eaa557a68d01e2c69d760788d8a57f048ce691db",
+    "../debi-sakti/src/phase-one/tara-source-content.ts": "7ace00b1a9561974ed173dd9ac87f72dfd42ce709179cb208200e904b11ba8ff",
     "../debi-sakti/src/phase-one/temple-sources.ts": "df8b76bfdc259bbee31826b62857528e5e6823f1da676df84cc5dc402777259a",
-    "../debi-sakti/src/phase-one/tradition-sources.ts": "d5a5c82391a079c9eb99ae7eb5fc3fe2dfbffb7bd4d62c9cf5e52316147ac51e"
+    "../debi-sakti/src/phase-one/tradition-sources.ts": "4ef3410fc1887e72830fa2b8871364e46d4a23309ebfb04cc8c86417ba225f78"
   }
 };

@@ -42,7 +42,7 @@ test('public temple pages show claim-level links, dates, pending galleries and a
     assert.equal((html.match(/data-source-state="verified"/g)??[]).length,4,path);
     assert.match(html,/Source-backed description — citation checked/);
     assert.match(html,/source checked 2026-10-21/);
-    assert.match(html,/No images yet/);
+    assert.match(html,/No verified or licensed images are approved for this gallery/);
     assert.match(html,/Visiting|visiting/);
     assert.doesNotMatch(html,/<img/);
     for(const claim of templeClaims.filter(claim=>claim.slug===slug)){

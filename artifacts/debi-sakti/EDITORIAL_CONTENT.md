@@ -35,7 +35,7 @@ Map searches are navigation aids, not citations. No coordinates were added.
 | Records | Available origin | Still pending |
 | --- | --- | --- |
 | Pancha Debta | Provided five-name selection; Shiva–Tarakeswar, Vishnu–Puri Jagannath and Debi Shakti–Peethas links | Ganesha/Surya temples; sourced histories, significance, photographs |
-| Ten Dash Mahavidyas | Exact user-provided names/descriptions, unchanged; selected sources for Tara's artwork, scholarship, local belief and visitor orientation | Other temple associations/locations and requested Tara legends/mantras; licensed image for Tara |
+| Ten Dash Mahavidyas | Exact user-provided names/descriptions, unchanged; selected sources for Tara's artwork, scholarship, local belief and visitor orientation; user-supplied Tara forms/mantra text and devotional image are now included with provenance caveats | Other temple associations/locations; Tara legends, source/lineage verification for supplied texts and broader image rights |
 | Debis, including preserved legacy destinations | Requested ordered selection; supplied Adya Maa–Adyapeath association and description; Kali/Tara supplied introductions where names match | No Neel Saraswati–Tara or Lalita–Shodashi equivalence is inferred; other fields await sources |
 | Adyapeath | Supplied spelling, deity, description and Dakshineswar, Kolkata, West Bengal locality | History, institutional sources, visiting details, photos/licences; remains distinct from Dakshineshwar Kali Temple |
 | Nabagraha | Brief-supplied Chitrachal/Chitrasal Hill, Guwahati, Assam locality | Preferred spelling/source, history, significance and photographs |
@@ -144,23 +144,27 @@ is described as dark blue with a white lotus. That is an artwork date and
 iconography, not the origin/history of Tarapith, a universal image, or permission
 to reproduce the artwork.
 
-The requested accounts of Tara's name/meaning and eight forms; Sati's third
-eye/Nayan Tara; Sage Vashistha; nursing Shiva after halahala; Jibita Kund,
+The requested explanation of Tara's name/meaning; Sati's third eye/Nayan Tara;
+Sage Vashistha; nursing Shiva after halahala; Jibita Kund,
 healing beliefs and the fish/merchant legend; Kojaagari observance and offerings;
 reported animal sacrifice; the inner stone and outer metal images; architectural
 chronology; Chandra Chur Shiva Temple; detailed Mahashmashan/Tantric practice;
 and Bamakhepa's life/dates remain **content/source verification pending**. The
 page names these gaps without retelling them as established facts or providing
 ritual instructions. The requested conflicting temple chronology is not reduced
-to one date. The exact Bengali source passage, eight-form list, bija mantra and
-dhyana mantra were not available in the workspace attachments; they have not
-been reconstructed or translated from memory.
+to one date. The uploaded one-page Bengali PDF supplies eight-form names, a bija
+mantra and a dhyana text. These are shown as user-supplied transcriptions, not as
+independently verified, universal or lineage-approved wording; the PDF provides
+no author, lineage, publication details or external edition. It does not contain
+the remaining requested legends or historical material.
 
-The uploaded Maa Tara photograph could not be found in `/mnt/data` or
-`attached_assets`. It is not in the public asset manifest and has not been
-copied, renamed, cropped, or replaced. The page retains an explicit empty-image
-state until the user supplies an accessible project upload with attribution and
-permission details. No district-site image or generic visual is substituted.
+The owner-supplied Maa Tara devotional photograph is displayed only on the Tara
+detail page. It is a 467×980 portrait shown without cropping or retouching; the
+original attachment remains unchanged and the public WebP display copy is
+lossless with embedded metadata stripped. Its owner identification, unknown
+photographer, pending broader rights and unverified specific shrine identity
+are recorded in `src/asset-provenance.ts`. It is not identified as a Tarapith
+photograph or a specific temple image.
 
 ### Places, Peethas and selection criteria
 
@@ -211,7 +215,7 @@ implied by this audit.
 
 ## Complete current image inventory and usage audit
 
-The public app has **five** image assets. The machine-readable inventory is
+The public app has **seven raster image assets and one SVG favicon**. The machine-readable inventory is
 `src/asset-provenance.ts`. Pixel dimensions below were read from the existing
 files; they are not new upload constraints. No standalone generated concept-board
 image is present among the current app image files or attached image files.
@@ -232,6 +236,9 @@ used as photographic evidence of a named temple, deity depiction, person or even
 | `visuals/hero-temple.jpg` | 1024×1024; creator, source, capture/generation method, depicted institution and licence unknown/pending | Home decorative hero (`.hero:before`); homepage Tarakeswar sample listing card; matching Discover/Search cards from `directory`; Gallery “Temple spaces”. Illustrative only, **not verified Tarakeswar** |
 | `visuals/temple-corridor.jpg` | 1024×1024; creator, source, location, capture/generation method and licence unknown/pending | Home editorial panel and Kalighat temple listing card; Discover/Sacred Sites/Search cards; Gallery “Devi traditions”, “Sacred geographies”, “Practices in community”; shared legacy `.detail-art` backdrop on sample practitioner profiles. Not a practitioner portrait or documentary Kalighat photo. Legacy temple/Devi backdrop code is bypassed by current known informational routes |
 | `visuals/event-lights.jpg` | 1024×1024; creator, source, event identity, capture/generation method and licence unknown/pending | Home featured-event panel; Discover/Search event listing; Gallery “Festival preparations” and approved event card; decorative about panel on the preserved event page. Not evidence of the approved 2026 event or venue |
+| `visuals/kolkata-durga-puja-pandal-user.webp` | 1920×893; user identifies as a red-and-gold Kolkata Durga Puja pandal exterior with visitors; exact pandal, capture date, photographer and broader licence unknown/pending | Home rotating devotional banner only; user-supplied Kolkata Puja photo, not the DEBI SAKTI venue or verified temple documentation |
+| `visuals/kolkata-durga-puja-idols-user.webp` | 1920×1272; user identifies as Durga with accompanying deities against a red backdrop; exact pandal, capture date, photographer and broader licence unknown/pending | Home rotating devotional banner only; user-supplied Kolkata Puja photo, not the DEBI SAKTI venue or verified temple documentation |
+| `visuals/maa-tara-devotional-user.webp` | 467×980; owner-identified devotional image of Maa Tara; specific shrine/murti, photographer and broader publication rights unknown/pending | `/dash-mahavidya/tara` only; user-supplied devotional image, not verified as a Tarapith or other named-temple photograph; original preserved, lossless WebP display copy without metadata, no crop/retouch |
 | `favicon.svg` | SVG with 180×180 viewBox; plain orange rounded square; creator/source/licence unknown/pending | Browser tab favicon from `index.html`. Existing unapproved placeholder, **not** the approved emblem. Left unchanged; owner must approve a technical identity variant separately |
 
 `data.ts` also declares generic images on temple entity records reused in home

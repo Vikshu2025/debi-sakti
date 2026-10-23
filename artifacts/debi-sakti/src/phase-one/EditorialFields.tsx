@@ -47,7 +47,7 @@ export function EditorialFields({ record, slots = {} }: {
         <SourceStatus field={field}/>
         <p>{field.text}</p>
         {field.href && <Link className="btn-quiet" href={field.href} aria-label={`Explore ${field.text}`}>Explore {field.text}</Link>}
-        {key === 'gallery' && <div className="p1-gallery">No images yet. Verified or licensed images will appear here; no sample board or stock picture is presented as evidence of this place or deity.</div>}
+        {key === 'gallery' && <div className="p1-gallery">No verified or licensed images are approved for this gallery. Any user-supplied image shown separately is labelled and is not documentary evidence of a named place or universal depiction.</div>}
         {slots[key]}
       </section>;
     })}

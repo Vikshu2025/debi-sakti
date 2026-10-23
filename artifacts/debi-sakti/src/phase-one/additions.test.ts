@@ -52,7 +52,11 @@ test('all ten detail shells work with required fields and no invented temples, m
     assert.match(html, /href="\/dash-mahavidya"/);
     if (m.slug === 'tara') assert.match(html, /google\.com\/maps/);
     else assert.doesNotMatch(html, /google\.com\/maps/);
-    assert.doesNotMatch(html, /<img/);
+    if (m.slug === 'tara') {
+      assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
+      assert.match(html, /width="467" height="980"/);
+      assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
+    } else assert.doesNotMatch(html, /<img/);
     assert.ok(searchIndex.some(item => item.href === path));
   }
 });

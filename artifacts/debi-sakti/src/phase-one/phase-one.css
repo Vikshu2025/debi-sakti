@@ -31,4 +31,10 @@
 .tara-pending{background:#faf5ea;border-style:dashed;border-color:#b09463}
 .tara-pending ul{padding-left:22px;display:grid;gap:12px}
 .tara-pending li strong{color:#4b2938}
+.tara-forms{padding-left:24px;display:grid;gap:8px}
+.tara-content blockquote.tara-mantra,.tara-content pre.tara-mantra{margin:6px 0 18px;padding:14px 16px;border-left:3px solid #b09463;background:#faf5ea;color:#4b2938;border-radius:4px;font:500 1rem/1.9 var(--app-font-serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.tara-content pre.tara-dhyana{font-size:.94rem}
+.tara-photo{margin:0;display:grid;justify-items:start;gap:10px}
+.tara-photo img{display:block;width:auto;height:auto;max-width:min(100%,360px);border-radius:12px;background:#f4eee5}
+.tara-photo figcaption{max-width:720px;color:#6e6063;font-size:.83rem;line-height:1.65}
 @media(max-width:560px){.tara-content .p1-panel{padding:18px}}

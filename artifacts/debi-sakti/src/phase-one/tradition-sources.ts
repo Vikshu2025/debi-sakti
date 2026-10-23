@@ -24,7 +24,7 @@ export const traditionSources: TraditionSource[] = [
     publisher: 'The Metropolitan Museum of Art', type: 'museum',
     url: 'https://www.metmuseum.org/art/collection/search/849496', reviewedAt,
     scope: 'Object description and Artwork Details; ca. 1880–85 Calcutta lithograph.',
-    limitations: 'A particular artwork, not a universal Tara image, a temple location or the origin date of Tara worship. No image permission or asset adopted.',
+    limitations: 'A particular artwork, not a universal Tara image, a temple location or the origin date of Tara worship. The Met image is not reproduced; no permission to reuse it is asserted.',
   },
   {
     id: 'bordeaux-tara', title: 'From Bauddha Deśa to Śākta Pīṭha: Re/Locating the Hindu Goddess Tārā',

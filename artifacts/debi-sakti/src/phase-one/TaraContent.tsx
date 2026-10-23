@@ -1,4 +1,5 @@
 import { traditionSources } from './tradition-sources';
+import { taraOwnerSource } from './tara-source-content';
 
 const sources = Object.fromEntries(traditionSources.map(source => [source.id, source]));
 
@@ -9,7 +10,7 @@ function Citation({ id, children }: { id: string; children: React.ReactNode }) {
 }
 
 const pendingTopics = [
-  ['তারার নাম ও আট রূপ', 'The user brief requests an explanation of the name Tara and a list of eight forms. The supplied Bengali source text and the eight names are not available in this workspace; no etymology or list is being reconstructed.'],
+  ['তারার নামের ব্যুৎপত্তি', 'A sourced explanation of the name Tara remains pending; the uploaded notes list forms but do not discuss the name’s meaning.'],
   ['সতীর তৃতীয় নয়ন ও ঋষি বশিষ্ঠ', 'The Sati third-eye/Nayan Tara and Sage Vashistha accounts are religious traditions requested for this page. A named textual or regional source has not yet been reviewed; neither is presented here as independently established history.'],
   ['হলাহল বিষের পর শিবকে তারার স্তন্যদান', 'This is a devotional legend named in the brief. A source and tradition-specific version are pending; it is not described as documented history.'],
   ['জীবিত কুণ্ড, মাছ ও বণিকের কাহিনি', 'The Jibita Kund healing belief and fish-and-merchant legend need a named source. Healing claims are not medical evidence and no treatment advice is implied.'],
@@ -19,7 +20,6 @@ const pendingTopics = [
   ['চন্দ্রচূড় শিব মন্দির', 'The associated temple name and its relation to Tarapith need an independently checked source before an association or history is published.'],
   ['মহাশ্মশান ও সাধনা', 'The district administration confirms an adjacent crematorium and describes its pilgrimage context in Hindu belief. Detailed Tantric practices and claims about the Mahashmashan remain unverified; no ritual instructions are offered.'],
   ['সাধক বামাক্ষ্যাপা', 'Life stories and dates require reliable biographical or institutional sources. Dates and devotional legends are not added from unsourced retellings.'],
-  ['মা তারার বীজ মন্ত্র ও ধ্যান মন্ত্র', 'The exact Bengali/Sanskrit mantra text requested by the user was not present among the accessible attachments. It is intentionally omitted rather than reconstructed or transliterated from memory.'],
 ];
 
 export function TaraContent() {
@@ -37,6 +37,26 @@ export function TaraContent() {
       <p lang="en">Tara has a place in Bengali Shakta worship and is also revered in Buddhist traditions. Scholarship studies the historical settings and changing interpretations of these traditions; it does not justify reducing their relationship to a simple, proven one-way statement that Buddhist Tara “became” Hindu Tara.</p>
       <p><Citation id="bordeaux-tara">Joel Bordeaux, The Journal of Hindu Studies (2024): article record and accessible indexed abstract/excerpts</Citation></p>
       <p className="data-note">The publisher’s full article was not accessible during this review. The statement above is limited to the article metadata and indexed excerpts; detailed historical claims remain pending full-text review.</p>
+    </section>
+
+    <section className="p1-panel" aria-labelledby="tara-eight-forms">
+      <h2 id="tara-eight-forms">তারার আট রূপ | Eight forms named in the supplied notes</h2>
+      <p lang="bn">ব্যবহারকারীর দেওয়া এক-পৃষ্ঠার বাংলা নথিতে তারার আটটি রূপের নাম এভাবে রয়েছে। এটি একটি user-supplied তালিকা—স্বতন্ত্রভাবে যাচাইকৃত, সর্বজনীন বা সব শাক্ত/বৌদ্ধ ধারায় অভিন্ন তালিকা নয়।</p>
+      <p lang="en">The owner-supplied Bengali notes list the following eight forms. This is provided copy, not an independently verified or universal list, and is not presented as shared by every Shakta or Buddhist tradition.</p>
+      <ol className="tara-forms" lang="bn">{taraOwnerSource.eightForms.map((form, index) =>
+        <li key={form}><span>{form}</span><span lang="en"> — {taraOwnerSource.eightFormsRomanized[index]}</span></li>)}</ol>
+      <p className="tara-label">User-supplied transcription · source/lineage review pending</p>
+    </section>
+
+    <section className="p1-panel" aria-labelledby="tara-mantras">
+      <h2 id="tara-mantras">মন্ত্রের পাঠ | Mantra texts</h2>
+      <p lang="bn">নিচের পাঠগুলি সংযুক্ত বাংলা নথি থেকে লিপ্যন্তর করা হয়েছে। পঙ্‌ক্তিবিন্যাস পাঠযোগ্যতার জন্য সাজানো; বানান, পাঠভেদ ও পরম্পরা স্বাধীনভাবে যাচাই করা হয়নি।</p>
+      <p lang="en">These texts are transcribed from the supplied Bengali document. Line breaks are arranged for readability; spelling, recensions and lineage have not been independently verified. No transliteration, translation or ritual instructions are inferred.</p>
+      <h3>মা তারার বীজ মন্ত্র | Maa Tara bija mantra</h3>
+      <blockquote className="tara-mantra" lang="bn">{taraOwnerSource.bijaMantra}</blockquote>
+      <h3>মা তারার ধ্যান মন্ত্র | Maa Tara dhyana mantra</h3>
+      <pre className="tara-mantra tara-dhyana" lang="bn">{taraOwnerSource.dhyanaMantra}</pre>
+      <p className="data-note">{taraOwnerSource.sourceStatus}</p>
     </section>
 
     <section className="p1-panel" aria-labelledby="tarapith-context">
@@ -64,9 +84,21 @@ export function TaraContent() {
       <p className="data-note">A scholarly source notes differing traditions about Tarapith’s pitha status; this page preserves that variation rather than deciding it.</p>
     </section>
 
-    <section className="p1-panel" aria-labelledby="tara-photo-heading" data-testid="tara-photo-pending">
+    <section className="p1-panel" aria-labelledby="tara-photo-heading" data-testid="tara-photo">
       <h2 id="tara-photo-heading">মা তারার ছবি | Maa Tara image</h2>
-      <div className="p1-gallery">The user-requested devotional photograph was not available among the files accessible to this workspace, so it has not been added. No substitute deity image is used. The original can be placed here with its aspect ratio, alt text and attribution once it is uploaded into the project.</div>
+      <figure className="tara-photo">
+        <img
+          src="/visuals/maa-tara-devotional-user.webp"
+          alt="A front-facing devotional image identified by the user as Maa Tara, with an ornate silver-toned crown, white flowers and red offerings; the specific shrine is unverified."
+          width="467"
+          height="980"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>
+          User-supplied devotional photograph identified as Maa Tara. It is not verified as an image from Tarapith or a particular shrine. Photographer and broader publication rights remain unknown/pending; the original upload is preserved unchanged.
+        </figcaption>
+      </figure>
     </section>
   </div>;
 }

@@ -51,7 +51,10 @@ test('all named detail pages expose six individually labelled source states and 
       expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
       path,
     );
-    assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
+    if (path === '/dash-mahavidya/tara') {
+      assert.match(html, /<img[^>]+alt="A front-facing devotional image identified by the user as Maa Tara/);
+      assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
+    } else assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }
 });
 

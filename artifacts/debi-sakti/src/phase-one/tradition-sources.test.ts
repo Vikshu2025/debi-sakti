@@ -37,7 +37,7 @@ test('all researched claims have retrieved source metadata, evidence and uniquel
   assert.deepEqual(traditionFields('/unrelated'),{});
 });
 
-test('Tara page presents bilingual source-backed context and does not invent unavailable image or requested traditions', () => {
+test('Tara page presents limited citations, user-supplied Bengali text and the exact uploaded devotional image', () => {
   const html = render('/dash-mahavidya/tara');
   const location = editorialRecords['/dash-mahavidya/tara'].fields.location;
   const significance = editorialRecords['/dash-mahavidya/tara'].fields.significance;
@@ -53,11 +53,19 @@ test('Tara page presents bilingual source-backed context and does not invent una
   assert.match(html, /From Bauddha/);
   assert.match(html, /classification as a Shakta pitha remains contested/);
   assert.match(html, /Google|place-name map search/);
-  assert.match(html, /not available among the files accessible/);
-  assert.match(html, /eight forms/);
-  assert.match(html, /বীজ মন্ত্র/);
+  assert.match(html, /eight forms named in the supplied notes/i);
+  assert.match(html, /উগ্র তারা/);
+  assert.match(html, /কামেশ্বরী তারা/);
+  assert.match(html, /ওঁ হ্রীং স্ত্রীং হুঁ ফট/);
+  assert.match(html, /প্রত্যালীঢ়পদাং ঘোরাং/);
+  assert.match(html, /পিঙ্গোগ্রৈকজটাং ধ্যায়েমৌলাবক্ষোভ্যভূষিতাম্/);
+  assert.match(html, /Transcribed from the owner-uploaded one-page Bengali PDF/);
+  assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
+  assert.match(html, /alt="A front-facing devotional image identified by the user as Maa Tara/);
+  assert.match(html, /specific shrine is unverified/);
   assert.match(html, /neither is presented here as independently established history/);
-  assert.doesNotMatch(html, /<img|24\.11|87\.80/);
+  assert.match(html, /<img/);
+  assert.doesNotMatch(html, /24\.11|87\.80/);
   assert.equal(traditionContext('/dash-mahavidya/tara').length, 3);
 });
 
@@ -84,7 +92,11 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     assert.match(html,/not exhaustive doctrinal definitions/);
     assert.match(html,/claim /);
     assert.match(html,/Content\/source verification pending/);
-    assert.doesNotMatch(html,/<img/);
+    if (form.slug === 'tara') {
+      assert.match(html,/src="\/visuals\/maa-tara-devotional-user\.webp"/);
+    } else {
+      assert.doesNotMatch(html,/<img/);
+    }
     if (form.slug === 'tara') assert.match(html,/maps\/search/);
     else assert.doesNotMatch(html,/maps\/search|maps\/dir/);
     assert.ok(landing.includes(`href="${path}"`));
@@ -138,7 +150,7 @@ test('Peetha facts remain source-attributed, with no body-part mapping and no ne
     const html=render(path);
     assert.equal((html.match(/data-source-state="verified"/g)??[]).length,3);
     assert.match(html,/Classification pending|Classification is source-dependent/);
-    assert.match(html,/No images yet/);
+    assert.match(html,/No verified or licensed images are approved for this gallery/);
     assert.doesNotMatch(html,/<img/);
     const record=editorialRecords[path];
     assert.equal(record.fields.other.state,'review-needed');

@@ -44,7 +44,7 @@ export function retrieveEditorial(query: string) {
   const tokens = query.toLocaleLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(t=>t.length>1);
   const selectedNames = retrieveKnowledge(query).map(k=>k.title.toLowerCase());
   const rows = editorialSnapshot.records.map((r,index)=>({r,index,score:
-    tokens.reduce((n,t)=>n+(`${r.title} ${r.url}`.toLowerCase().includes(t)?2:0),0) +
+    tokens.reduce((n,t)=>n+(`${r.title} ${r.url} ${r.fields.map(f=>`${f.name} ${f.text}`).join(' ')}`.toLocaleLowerCase().includes(t)?2:0),0) +
     (selectedNames.includes(r.title.toLowerCase())?3:0)}))
     .filter(x=>x.score>0).sort((a,b)=>b.score-a.score || a.index-b.index).slice(0,4);
   const sources: {id:string;title:string;url:string;text:string;kind:'approved'|'external'}[] = [];

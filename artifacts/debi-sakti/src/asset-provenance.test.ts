@@ -48,7 +48,7 @@ test('generic imagery is illustrative with unknown provenance, never a verified 
   assert.equal(assetManifest.find(asset=>asset.filename==='/favicon.svg')?.usage,'placeholder');
 });
 test('owner-supplied banner photographs have scoped permission without invented photographer or venue claims', () => {
-  const photos = assetManifest.filter(asset => asset.assetType === 'photo');
+  const photos = assetManifest.filter(asset => asset.assetType === 'photo' && asset.permittedPages.includes('/: devotional banner only'));
   assert.equal(photos.length, 2);
   for (const photo of photos) {
     assert.equal(photo.verification, 'pending');
@@ -59,6 +59,21 @@ test('owner-supplied banner photographs have scoped permission without invented 
     assert.match(photo.attribution, /not the DEBI SAKTI event venue/);
     assert.deepEqual(photo.permittedPages, ['/: devotional banner only']);
   }
+});
+test('Tara devotional photo is shown only on Tara and remains rights/site-pending', () => {
+  const photo = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.webp')!;
+  assert.ok(photo);
+  assert.equal(photo.assetType, 'photo');
+  assert.equal(photo.usage, 'illustrative');
+  assert.equal(photo.verification, 'pending');
+  assert.equal(photo.creator, null);
+  assert.equal(photo.location, null);
+  assert.match(photo.permission, /explicitly requested/);
+  assert.match(photo.permission, /broader publication licence\/rights remain unknown\/pending/);
+  assert.match(photo.source, /Original upload remains unchanged/);
+  assert.match(photo.alt, /identified by the user as Maa Tara/);
+  assert.deepEqual(photo.permittedPages, ['/dash-mahavidya/tara: devotional image only']);
+  assert.deepEqual(photo.pixels, { width: 467, height: 980 });
 });
 test('verification matrix covers current fields, preserves gaps and matches registered citations exactly', () => {
   assert.equal(editorialVerificationMatrix.length,Object.keys(editorialRecords).length*6);
