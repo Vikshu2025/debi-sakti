@@ -15,16 +15,16 @@ const render = (path: string) => renderToStaticMarkup(createElement(Router,{ssrP
   createElement(path.startsWith('/dash-mahavidya') ? MahavidyaPage : PhaseOnePage,{path})));
 
 test('all researched claims have retrieved source metadata, evidence and uniquely scoped citations', () => {
-  assert.equal(traditionSources.length,9);
-  assert.equal(traditionClaims.length,23);
-  assert.equal(new Set(traditionClaims.map(claim=>claim.id)).size,23);
-  assert.equal(traditionClaims.filter(claim=>claim.field!=='context').length,20);
-  assert.equal(traditionClaims.filter(claim=>claim.kind==='traditional-belief').length,6);
+  assert.equal(traditionSources.length,12);
+  assert.equal(traditionClaims.length,27);
+  assert.equal(new Set(traditionClaims.map(claim=>claim.id)).size,27);
+  assert.equal(traditionClaims.filter(claim=>claim.field!=='context').length,21);
+  assert.equal(traditionClaims.filter(claim=>claim.kind==='traditional-belief').length,7);
   for(const claim of traditionClaims){
     const source=traditionSources.find(source=>source.id===claim.sourceId);
     assert.ok(source);
     assert.ok(source.scope&&source.limitations&&claim.locator&&claim.evidence.length);
-    assert.equal(source.reviewedAt,'2026-10-21');
+    assert.ok(source.reviewedAt);
     assert.equal(new URL(source.url).protocol,'https:');
     if(claim.field!=='context'){
       const field=editorialRecords[claim.path].fields[claim.field];
@@ -37,6 +37,30 @@ test('all researched claims have retrieved source metadata, evidence and uniquel
   assert.deepEqual(traditionFields('/unrelated'),{});
 });
 
+test('Tara page presents bilingual source-backed context and does not invent unavailable image or requested traditions', () => {
+  const html = render('/dash-mahavidya/tara');
+  const location = editorialRecords['/dash-mahavidya/tara'].fields.location;
+  const significance = editorialRecords['/dash-mahavidya/tara'].fields.significance;
+  assert.equal(location.state, 'verified');
+  assert.equal(location.citations?.[0].claimId, 'TARA-LOCATION');
+  assert.match(location.text, /Dwaraka River/);
+  assert.match(location.text, /Rampurhat/);
+  assert.equal(significance.state, 'user-supplied');
+  assert.match(significance.text, /Guidance and protection/);
+  assert.match(mahavidyas.find(form => form.slug === 'tara')!.description, /Guidance and protection/);
+  assert.match(html, /মা তারা/);
+  assert.match(html, /Maa Tara/);
+  assert.match(html, /From Bauddha/);
+  assert.match(html, /classification as a Shakta pitha remains contested/);
+  assert.match(html, /Google|place-name map search/);
+  assert.match(html, /not available among the files accessible/);
+  assert.match(html, /eight forms/);
+  assert.match(html, /বীজ মন্ত্র/);
+  assert.match(html, /neither is presented here as independently established history/);
+  assert.doesNotMatch(html, /<img|24\.11|87\.80/);
+  assert.equal(traditionContext('/dash-mahavidya/tara').length, 3);
+});
+
 test('ten approved introductions stay verbatim, provided and explicitly non-exhaustive', () => {
   const landing=render('/dash-mahavidya');
   assert.match(landing,/introductory devotional summaries/);
@@ -45,17 +69,24 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     const path=`/dash-mahavidya/${form.slug}`;
     const record=editorialRecords[path];
     assert.equal(record.fields.significance.text,form.description);
-    assert.equal(record.fields.significance.state,'user-supplied');
+    if (form.slug === 'tara') {
+      assert.equal(record.fields.significance.state,'user-supplied');
+      assert.equal(record.fields.significance.text,form.description);
+    } else {
+      assert.equal(record.fields.significance.state,'user-supplied');
+    }
     assert.equal(usableCitations(record.fields.significance).length,0);
     assert.equal(record.fields.association.state,'unavailable');
-    assert.equal(record.fields.location.state,'unavailable');
+    assert.equal(record.fields.location.state,form.slug === 'tara' ? 'verified' : 'unavailable');
     assert.equal(record.fields.gallery.state,'unavailable');
     const html=render(path);
     assert.match(html,/introductory devotional summaries/);
     assert.match(html,/not exhaustive doctrinal definitions/);
     assert.match(html,/claim /);
     assert.match(html,/Content\/source verification pending/);
-    assert.doesNotMatch(html,/<img|maps\/search|maps\/dir/);
+    assert.doesNotMatch(html,/<img/);
+    if (form.slug === 'tara') assert.match(html,/maps\/search/);
+    else assert.doesNotMatch(html,/maps\/search|maps\/dir/);
     assert.ok(landing.includes(`href="${path}"`));
   }
 });
@@ -76,7 +107,8 @@ test('religious interpretations are visibly attributed, without universal doctri
   for(const claim of traditionClaims.filter(claim=>claim.kind==='traditional-belief')){
     const html=render(claim.path);
     assert.match(html,/Traditional belief — source attributed/);
-    assert.match(html,/Devadatta Kali/);
+    const publisher = traditionSources.find(source => source.id === claim.sourceId)!.publisher;
+    assert.ok(html.includes(publisher), `${claim.id} should display its actual source attribution`);
     assert.match(html,/not proof that the belief or spiritual event is historical fact/);
   }
   const landing=render('/dash-mahavidya');

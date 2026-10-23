@@ -6,6 +6,7 @@ import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './Edi
 import { editorialRecords } from './editorial';
 import { mahavidyas, mahavidyaMeta } from './mahavidya-content';
 import { traditionContext } from './tradition-sources';
+import { TaraContent } from './TaraContent';
 import './phase-one.css';
 
 const Hero = ({ title, intro }: { title: string; intro: string }) => (
@@ -37,6 +38,10 @@ export function MahavidyaPage({ path }: { path: string }) {
           <Link className="btn-quiet" href="/dash-mahavidya" data-testid="link-back-mahavidya">All Dash Mahavidya <ArrowRight size={14} /></Link>
         </aside>
       </div>
+      {v.slug === 'tara' && <>
+        <ContextSourceNotes notes={traditionContext('/dash-mahavidya/tara')}/>
+        <TaraContent />
+      </>}
     </Sec>
   </>;
 

@@ -950,10 +950,18 @@ export const editorialSnapshot = {
         },
         {
           "name": "location",
-          "state": "unavailable",
-          "text": "No sufficiently sourced location or map destination is available.",
-          "claimType": "editorial",
-          "citations": []
+          "state": "verified",
+          "text": "Birbhum District places Tarapith near the Dwaraka River in Birbhum, about 80 km from Bolpur, and identifies Rampurhat as the nearest railway station. Its page also lists general travel approaches; verify current transport separately.",
+          "claimType": "source-description",
+          "citations": [
+            {
+              "title": "Rampurhat — How to Reach",
+              "url": "https://birbhum.gov.in/tourist-place/rampurhat/",
+              "claimId": "TARA-LOCATION",
+              "reviewedAt": "2026-10-23",
+              "attribution": "Birbhum District Administration, Government of West Bengal · source checked 2026-10-23 · claim TARA-LOCATION"
+            }
+          ]
         },
         {
           "name": "history",
@@ -2201,6 +2209,63 @@ export const editorialSnapshot = {
           ]
         }
       ]
+    },
+    {
+      "title": "/dash-mahavidya/tara",
+      "url": "/dash-mahavidya/tara",
+      "fields": [
+        {
+          "name": "context",
+          "state": "verified",
+          "text": "Birbhum District describes Tarapith as a Tara-worship temple town with an adjacent crematorium and says that, in Hindu belief, the temple and crematorium are sacred pilgrimage places.",
+          "claimType": "traditional-belief",
+          "citations": [
+            {
+              "title": "Tarapith",
+              "url": "https://birbhum.gov.in/gallery/tarapith/",
+              "attribution": "Birbhum District Administration, Government of West Bengal. The page does not establish the specific Sati-body-part, Vashistha, Jibita Kund, temple-building, ritual, image, or Bamakhepa claims requested in the project brief. Its account of sacredness is explicitly a statement about Hindu belief."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "/dash-mahavidya/tara",
+      "url": "/dash-mahavidya/tara",
+      "fields": [
+        {
+          "name": "context",
+          "state": "verified",
+          "text": "Joel Bordeaux’s 2024 Journal of Hindu Studies article examines the historical interpretation of Bengal’s Buddhist heritage and the placement of Tārā within Śākta pīṭha geography. The article’s indexed text describes Tārā as the second of the ten Mahāvidyās. This supports a nuanced account of historical interaction, not a simple, proven one-way claim that Buddhist Tārā became Hindu Tārā.",
+          "claimType": "source-description",
+          "citations": [
+            {
+              "title": "From Bauddha Deśa to Śākta Pīṭha: Re/Locating the Hindu Goddess Tārā",
+              "url": "https://academic.oup.com/jhs/article/17/2/175/7635536",
+              "attribution": "Joel Bordeaux, The Journal of Hindu Studies, 17(2), 2024, pp. 175–199. The full article could not be retrieved in this review. Claims here are limited to the publisher metadata and accessible indexed abstract/excerpts; no detailed chronology, origin theory or doctrinal conclusion is inferred."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "/dash-mahavidya/tara",
+      "url": "/dash-mahavidya/tara",
+      "fields": [
+        {
+          "name": "context",
+          "state": "verified",
+          "text": "Bordeaux’s article notes that Tarapith’s status as a Śākta pīṭha remains contested even among devotees. This is a scholarly report of variation, not a ruling against local devotional understandings.",
+          "claimType": "source-description",
+          "citations": [
+            {
+              "title": "From Bauddha Deśa to Śākta Pīṭha: Re/Locating the Hindu Goddess Tārā",
+              "url": "https://academic.oup.com/jhs/article/17/2/175/7635536",
+              "attribution": "Joel Bordeaux, The Journal of Hindu Studies, 17(2), 2024, pp. 175–199. The full article could not be retrieved in this review. Claims here are limited to the publisher metadata and accessible indexed abstract/excerpts; no detailed chronology, origin theory or doctrinal conclusion is inferred."
+            }
+          ]
+        }
+      ]
     }
   ],
   "hashes": {
@@ -2209,6 +2274,6 @@ export const editorialSnapshot = {
     "../debi-sakti/src/phase-one/editorial.ts": "5dd200a9e0a9d50df584ed3bbc3cff7e7e977d471e1cc45fc1c9aa06f373d192",
     "../debi-sakti/src/phase-one/mahavidya-content.ts": "b572b66ca41d11e6587048d6eaa557a68d01e2c69d760788d8a57f048ce691db",
     "../debi-sakti/src/phase-one/temple-sources.ts": "df8b76bfdc259bbee31826b62857528e5e6823f1da676df84cc5dc402777259a",
-    "../debi-sakti/src/phase-one/tradition-sources.ts": "7433402af1803d2c824b959f28b08037b05b5c6d4d3a1fcb10e441b6c50de245"
+    "../debi-sakti/src/phase-one/tradition-sources.ts": "d5a5c82391a079c9eb99ae7eb5fc3fe2dfbffb7bd4d62c9cf5e52316147ac51e"
   }
 };

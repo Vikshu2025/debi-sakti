@@ -35,7 +35,7 @@ Map searches are navigation aids, not citations. No coordinates were added.
 | Records | Available origin | Still pending |
 | --- | --- | --- |
 | Pancha Debta | Provided five-name selection; Shiva–Tarakeswar, Vishnu–Puri Jagannath and Debi Shakti–Peethas links | Ganesha/Surya temples; sourced histories, significance, photographs |
-| Ten Dash Mahavidyas | Exact user-provided names/descriptions, unchanged | All temple associations/locations; histories; independent significance sources; licensed images |
+| Ten Dash Mahavidyas | Exact user-provided names/descriptions, unchanged; selected sources for Tara's artwork, scholarship, local belief and visitor orientation | Other temple associations/locations and requested Tara legends/mantras; licensed image for Tara |
 | Debis, including preserved legacy destinations | Requested ordered selection; supplied Adya Maa–Adyapeath association and description; Kali/Tara supplied introductions where names match | No Neel Saraswati–Tara or Lalita–Shodashi equivalence is inferred; other fields await sources |
 | Adyapeath | Supplied spelling, deity, description and Dakshineswar, Kolkata, West Bengal locality | History, institutional sources, visiting details, photos/licences; remains distinct from Dakshineshwar Kali Temple |
 | Nabagraha | Brief-supplied Chitrachal/Chitrasal Hill, Guwahati, Assam locality | Preferred spelling/source, history, significance and photographs |
@@ -124,6 +124,43 @@ all ten. Do not infer temples or shared identities from a similar name.
 | Bagalamukhi | Stillness and control; she silences negativity and neutralizes adversaries. |
 | Matangi | Expression and wisdom; she governs speech, music, and creative power. |
 | Kamala | Abundance and grace; she grants both spiritual and material prosperity. |
+
+### Tara and Tarapith — source-backed claims and outstanding material
+
+The `/dash-mahavidya/tara` route keeps the owner-approved introductory description
+and now adds bilingual Bengali/English context. The page distinguishes the
+following source-backed, limited claims:
+
+| Claim ID | Claim presented | Source and locator | Scope / limitation |
+| --- | --- | --- | --- |
+| `TARA-LOCATION` | Tarapith is near the Dwaraka River in Birbhum, about 80 km from Bolpur; Rampurhat is identified as the nearest railway station. | [Birbhum District Administration — Rampurhat](https://birbhum.gov.in/tourist-place/rampurhat/), “How to Reach” | Visitor orientation, not live transit information. Does not verify coordinates, schedules, current hours, prices or access conditions. |
+| `TARA-SITE-BELIEF` | The district describes a temple town near Rampurhat, a crematorium beside the temple, and says that in Hindu belief these are sacred pilgrimage places. | [Birbhum District Administration — Tarapith](https://birbhum.gov.in/gallery/tarapith/), overview | The source itself labels this as Hindu belief; it does not establish a supernatural claim or the specific legends below. |
+| `TARA-SCHOLARSHIP` | Joel Bordeaux's article studies historical re-interpretations of Bengal's Buddhist heritage and Tārā's location in Śākta pīṭha geography; its indexed excerpt describes her as second among the ten Mahāvidyās. | [The Journal of Hindu Studies (2024)](https://academic.oup.com/jhs/article/17/2/175/7635536), article record and indexed excerpts | Full article was inaccessible in this review. No detailed chronology, origin theory or simple one-way Buddhist-to-Hindu derivation is inferred. |
+| `TARA-PEETHA-STATUS` | The same article reports that Tarapith's Śākta pīṭha classification remains contested among devotees. | [The Journal of Hindu Studies (2024)](https://academic.oup.com/jhs/article/17/2/175/7635536), indexed excerpt | Reports variation; it is not a ruling against local devotional understanding. |
+
+The Met's already registered object claims `TARA-HIST` and `TARA-ICON` remain
+narrow: one Calcutta lithograph is dated ca. 1880–85 and its specific depiction
+is described as dark blue with a white lotus. That is an artwork date and
+iconography, not the origin/history of Tarapith, a universal image, or permission
+to reproduce the artwork.
+
+The requested accounts of Tara's name/meaning and eight forms; Sati's third
+eye/Nayan Tara; Sage Vashistha; nursing Shiva after halahala; Jibita Kund,
+healing beliefs and the fish/merchant legend; Kojaagari observance and offerings;
+reported animal sacrifice; the inner stone and outer metal images; architectural
+chronology; Chandra Chur Shiva Temple; detailed Mahashmashan/Tantric practice;
+and Bamakhepa's life/dates remain **content/source verification pending**. The
+page names these gaps without retelling them as established facts or providing
+ritual instructions. The requested conflicting temple chronology is not reduced
+to one date. The exact Bengali source passage, eight-form list, bija mantra and
+dhyana mantra were not available in the workspace attachments; they have not
+been reconstructed or translated from memory.
+
+The uploaded Maa Tara photograph could not be found in `/mnt/data` or
+`attached_assets`. It is not in the public asset manifest and has not been
+copied, renamed, cropped, or replaced. The page retains an explicit empty-image
+state until the user supplies an accessible project upload with attribution and
+permission details. No district-site image or generic visual is substituted.
 
 ### Places, Peethas and selection criteria
 

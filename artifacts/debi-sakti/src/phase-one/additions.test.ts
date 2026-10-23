@@ -50,7 +50,9 @@ test('all ten detail shells work with required fields and no invented temples, m
     for (const field of ['Associated temples', 'Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources']) assert.ok(html.includes(field), `${path}: ${field}`);
     assert.match(html, /Content\/source verification pending/);
     assert.match(html, /href="\/dash-mahavidya"/);
-    assert.doesNotMatch(html, /google\.com\/maps|<img/);
+    if (m.slug === 'tara') assert.match(html, /google\.com\/maps/);
+    else assert.doesNotMatch(html, /google\.com\/maps/);
+    assert.doesNotMatch(html, /<img/);
     assert.ok(searchIndex.some(item => item.href === path));
   }
 });

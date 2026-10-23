@@ -21,3 +21,14 @@
 .p1-btn-off{opacity:.55;cursor:not-allowed;pointer-events:none}
 @media(max-width:850px){.p1-two{grid-template-columns:1fr}}
 @media(max-width:560px){.p1-offers{grid-template-columns:repeat(2,1fr)}}
+.tara-content{display:grid;gap:16px;margin-top:24px}
+.tara-content h2{font:500 1.35rem/1.35 var(--app-font-serif);color:#421a2e;margin:0 0 12px}
+.tara-content p,.tara-content li{font-size:.92rem;line-height:1.8;color:#5d5053}
+.tara-content p{margin:10px 0}
+.tara-content a{color:#74173e;text-decoration:underline;text-underline-offset:3px}
+.tara-content a:focus-visible{outline:3px solid #b09463;outline-offset:3px;border-radius:3px}
+.tara-label{display:inline-block;margin-top:8px;color:#765d32;font-size:.78rem;font-weight:700}
+.tara-pending{background:#faf5ea;border-style:dashed;border-color:#b09463}
+.tara-pending ul{padding-left:22px;display:grid;gap:12px}
+.tara-pending li strong{color:#4b2938}
+@media(max-width:560px){.tara-content .p1-panel{padding:18px}}

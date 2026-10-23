@@ -14,9 +14,10 @@ import { mahavidyaPaths } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { navItems, deviTiles } from '../data';
 import { selectedTempleSlugs } from './temple-sources';
-import { traditionClaims } from './tradition-sources';
+import { traditionClaims, traditionContext } from './tradition-sources';
 const researchedPaths = new Set(selectedTempleSlugs.map(slug => `/temples/${slug}`));
-const expectedCitations = (path: string) => researchedPaths.has(path) ? 4 : traditionClaims.filter(claim => claim.path === path && claim.field !== 'context').length;
+const expectedCitations = (path: string) =>
+  researchedPaths.has(path) ? 4 : traditionClaims.filter(claim => claim.path === path && claim.field !== 'context').length;
 
 function render(path: string) {
   const route = resolveInformationalRoute(path);
@@ -42,10 +43,14 @@ test('all named detail pages expose six individually labelled source states and 
     assert.deepEqual(Object.keys(record.fields), Object.keys(fieldNames), path);
     const html = render(path);
     assert.equal((html.match(/data-editorial-field="/g) ?? []).length, 6, path);
-    assert.equal((html.match(/data-source-state="/g) ?? []).length, 6, path);
+    assert.equal((html.match(/data-source-state="/g) ?? []).length, 6 + traditionContext(path).length, path);
     assert.match(html, /Sources and attribution/);
     assert.match(html, /Content\/source verification pending/);
-    assert.equal((html.match(/data-source-state="verified"/g) ?? []).length, expectedCitations(path), path);
+    assert.equal(
+      (html.match(/data-source-state="verified"/g) ?? []).length,
+      expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
+      path,
+    );
     assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }
 });

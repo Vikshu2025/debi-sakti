@@ -10,6 +10,7 @@ export type TraditionClaim = {
   kind: 'source-description' | 'traditional-belief'; locator: string; evidence: string[];
 };
 const reviewedAt = '2026-10-21';
+const taraReviewedAt = '2026-10-23';
 export const traditionSources: TraditionSource[] = [
   {
     id: 'uc-kinsley', title: 'Tantric Visions of the Divine Feminine — The Ten Mahavidyas',
@@ -24,6 +25,33 @@ export const traditionSources: TraditionSource[] = [
     url: 'https://www.metmuseum.org/art/collection/search/849496', reviewedAt,
     scope: 'Object description and Artwork Details; ca. 1880–85 Calcutta lithograph.',
     limitations: 'A particular artwork, not a universal Tara image, a temple location or the origin date of Tara worship. No image permission or asset adopted.',
+  },
+  {
+    id: 'bordeaux-tara', title: 'From Bauddha Deśa to Śākta Pīṭha: Re/Locating the Hindu Goddess Tārā',
+    publisher: 'Joel Bordeaux, The Journal of Hindu Studies, 17(2), 2024, pp. 175–199',
+    type: 'academic-publisher',
+    url: 'https://academic.oup.com/jhs/article/17/2/175/7635536',
+    reviewedAt: taraReviewedAt,
+    scope: 'Article metadata and indexed abstract/excerpts were reviewed. The article examines changing historical interpretations of Bengal’s Buddhist heritage and Tārā’s place in Śākta geography; its indexed text describes her as the second Mahāvidyā and notes that Tarapith’s Śākta pīṭha status is contested.',
+    limitations: 'The full article could not be retrieved in this review. Claims here are limited to the publisher metadata and accessible indexed abstract/excerpts; no detailed chronology, origin theory or doctrinal conclusion is inferred.',
+  },
+  {
+    id: 'birbhum-tarapith', title: 'Tarapith',
+    publisher: 'Birbhum District Administration, Government of West Bengal',
+    type: 'government',
+    url: 'https://birbhum.gov.in/gallery/tarapith/',
+    reviewedAt: taraReviewedAt,
+    scope: 'District page describes the temple town near Rampurhat, Tara worship, an adjacent crematorium and the site’s sacred-pilgrimage significance in Hindu belief.',
+    limitations: 'The page does not establish the specific Sati-body-part, Vashistha, Jibita Kund, temple-building, ritual, image, or Bamakhepa claims requested in the project brief. Its account of sacredness is explicitly a statement about Hindu belief.',
+  },
+  {
+    id: 'birbhum-rampurhat', title: 'Rampurhat — How to Reach',
+    publisher: 'Birbhum District Administration, Government of West Bengal',
+    type: 'government',
+    url: 'https://birbhum.gov.in/tourist-place/rampurhat/',
+    reviewedAt: taraReviewedAt,
+    scope: 'District visitor information says Tarapith is near the Dwaraka River in Birbhum, about 80 km from Bolpur, identifies Rampurhat as the nearest railway station, and describes general train, road and air approaches.',
+    limitations: 'General orientation only. It is not a live transport or accessibility update and does not provide verified coordinates, current schedules, temple hours, fees or current access arrangements.',
   },
   {
     id: 'met-bhuvanesvari', title: 'Bhuvanesvari/Bagala, object 2012.523.3',
@@ -100,6 +128,18 @@ export const traditionClaims: TraditionClaim[] = [
   entry('TARA-ICON', '/dash-mahavidya/tara', 'other',
     'The Met describes this Tara print with a dark-blue complexion and white lotus. Its comparison with Kali concerns this depiction, not an identity rule for every tradition.',
     'met-tara', 'Object description', ['dark blue complexion', 'a white lotus']),
+  entry('TARA-LOCATION', '/dash-mahavidya/tara', 'location',
+    'Birbhum District places Tarapith near the Dwaraka River in Birbhum, about 80 km from Bolpur, and identifies Rampurhat as the nearest railway station. Its page also lists general travel approaches; verify current transport separately.',
+    'birbhum-rampurhat', 'Rampurhat / How to Reach', ['near the Dwaraka River in Birbhum', '80 km from Bolpur', 'nearest railway station is Rampurhat']),
+  entry('TARA-SITE-BELIEF', '/dash-mahavidya/tara', 'context',
+    'Birbhum District describes Tarapith as a Tara-worship temple town with an adjacent crematorium and says that, in Hindu belief, the temple and crematorium are sacred pilgrimage places.',
+    'birbhum-tarapith', 'Tarapith overview', ['temple town located near Rampurhat', 'crematorium adjacent to the temple', 'In Hindu belief, this temple and crematorium is a sacred place of pilgrimage'], 'traditional-belief'),
+  entry('TARA-SCHOLARSHIP', '/dash-mahavidya/tara', 'context',
+    'Joel Bordeaux’s 2024 Journal of Hindu Studies article examines the historical interpretation of Bengal’s Buddhist heritage and the placement of Tārā within Śākta pīṭha geography. The article’s indexed text describes Tārā as the second of the ten Mahāvidyās. This supports a nuanced account of historical interaction, not a simple, proven one-way claim that Buddhist Tārā became Hindu Tārā.',
+    'bordeaux-tara', 'Article abstract and indexed excerpts; full text not retrieved', ['second of the Ten Mahāvidyās', 're-evaluation of Bengal’s Buddhist heritage', 're-locating the Hindu Goddess Tārā']),
+  entry('TARA-PEETHA-STATUS', '/dash-mahavidya/tara', 'context',
+    'Bordeaux’s article notes that Tarapith’s status as a Śākta pīṭha remains contested even among devotees. This is a scholarly report of variation, not a ruling against local devotional understandings.',
+    'bordeaux-tara', 'Article abstract and indexed excerpts; full text not retrieved', ['status of Tarapith as a śakti pīṭha remains contested even among the faithful']),
   entry('TRIPURA-ICON', '/dash-mahavidya/tripura-sundari', 'other',
     'Devadatta Kali interprets Tripurasundari’s sugarcane bow and flower arrows through mind and perception. This is an attributed devotional reading, not an exhaustive definition.',
     'vedanta-one', 'Tripurasundari', ['one made of sugarcane', 'are made of flowers'], 'traditional-belief'),
@@ -158,8 +198,8 @@ export function fieldForTraditionClaim(claim: TraditionClaim): EditorialField {
   return {
     state: 'verified', text: claim.text, claimType: claim.kind,
     citations: [{
-      title: source.title, url: source.url, claimId: claim.id, reviewedAt,
-      attribution: `${source.publisher} · source checked ${reviewedAt} · claim ${claim.id}`,
+      title: source.title, url: source.url, claimId: claim.id, reviewedAt: source.reviewedAt,
+      attribution: `${source.publisher} · source checked ${source.reviewedAt} · claim ${claim.id}`,
     }],
   };
 }
@@ -170,6 +210,6 @@ export function traditionFields(path: string): Partial<Record<FieldKey, Editoria
   }
   return fields;
 }
-export function traditionContext(path: '/dash-mahavidya' | '/debi-peethas') {
+export function traditionContext(path: string) {
   return traditionClaims.filter(claim => claim.path === path && claim.field === 'context').map(fieldForTraditionClaim);
 }
