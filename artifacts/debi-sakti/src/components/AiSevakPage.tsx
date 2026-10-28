@@ -76,7 +76,7 @@ export default function AiSevakPage() {
       <h1>{t.title}</h1>
       <p>{t.lead}</p>
       <div className="sevak__notice" data-testid="notice-ai-sevak">
-        Sevak is DEBI SAKTI's devotee-facing AI agent. AI Sevak is not a priest and not a temple authority, nor is it the human operational Sadhak or a specialist Practitioner. A Sadhak coordinates or executes human operations; a Practitioner provides an approved specialist service such as Vedic, Tantrik or Jyotish. One person may eventually hold Sadhak and one or more Practitioner roles under one identity, but that capability does not exist yet. AI Sevak cannot make bookings, take payments or give guarantees. Do not enter personal, contact, financial or medical details.
+        Sevak is DEBI SAKTI's devotee-facing AI agent. AI Sevak is not a priest or temple authority, nor is it the human operational Sadhak or a specialist Acharya. A Sadhak coordinates or executes human operations; an Acharya is the specialist service-provider role. One person may eventually hold the Sadhak role and one or more Acharya specialisations under one identity, but that capability does not exist yet. AI Sevak cannot make bookings, take payments or give guarantees. Do not enter personal, contact, financial or medical details.
         <ul>
           <li>This conversation is kept only in this page and disappears when you navigate away.</li>
           <li>Messages go to the configured AI provider; provider retention is pending owner review.</li>

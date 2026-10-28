@@ -4,8 +4,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { AcharyaSpecialisationChoices, PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
-import { acharyaSpecialisations, debtas, meta, peethaCategories, roles, temples } from './content';
-import { navItems, entities, phaseOneDirectory } from '../data';
+import { acharyaSpecialisations, debtas, meta, peethaCategories, temples } from './content';
+import { navItems, entities, phaseOneDirectory, searchIndex } from '../data';
 import { ServicePreview } from '../components/ServicePreview';
 import { LivePreview } from '../components/LivePreview';
 import { FestivalCalendar } from '../components/FestivalCalendar';
@@ -26,7 +26,7 @@ test('all Phase One routes render content and have a title and description', () 
   }
 });
 
-test('five primary sections are navigable and existing practitioner profiles are retained', () => {
+test('Kriya & Acharya shows only its five approved specialisations on canonical and legacy routes', () => {
   assert.equal(phaseOneDirectory.length, 5);
   for (const section of phaseOneDirectory) {
     assert.ok(phaseOnePaths.includes(section.href));
@@ -34,14 +34,22 @@ test('five primary sections are navigable and existing practitioner profiles are
   }
   assert.ok(navItems.some(([label, href]) => label === 'Kriya & Acharya' && href === '/practice-practitioner'));
   assert.ok(!navItems.some(([label]) => label === 'Practice & Practitioner'));
-  const html = renderPage('/practice-practitioner');
-  assert.match(plain(html), /<h1>Kriya & Acharya<\/h1>/);
+  const canonical = plain(renderPage('/practice-practitioner'));
+  const legacyAlias = plain(renderPage('/practitioners'));
+  assert.equal(canonical, legacyAlias);
+  assert.match(canonical, /<h1>Kriya & Acharya<\/h1>/);
+  assert.equal((canonical.match(/data-testid="acharya-specialisation"/g) ?? []).length, 5);
   assert.equal(meta['/practice-practitioner'].title, 'Kriya & Acharya — DEBI SAKTI');
-  for (const profile of entities.practitioners) assert.ok(html.includes(profile.href));
-  for (const role of roles) assert.ok(plain(html).includes(role.key));
-  assert.match(html, /REQUEST · COMING SOON/);
-  assert.match(html, /Tantra Kriya/);
-  assert.match(html, /non-consensual/);
+  for (const legacyLabel of ['Pujari', 'Pandit', 'Sebayat', 'Panda', 'Practitioners', 'Yoga Guru', 'Tantrik', 'Astrologer']) {
+    assert.ok(!canonical.includes(legacyLabel), `Retired label still appears: ${legacyLabel}`);
+  }
+  assert.deepEqual(entities.practitioners, []);
+  for (const retiredProfile of ['Sample Pujari', 'Sample Sebayet', 'Sample Devi Upasak']) {
+    assert.ok(!searchIndex.some(item => item.name === retiredProfile || item.href.includes(retiredProfile.toLowerCase().replaceAll(' ', '-'))));
+    assert.ok(!canonical.includes(retiredProfile));
+  }
+  assert.match(canonical, /Tantra Kriya/);
+  assert.match(canonical, /non-consensual/);
 });
 
 test('Acharya provides exactly five informational specialisations and keeps Yoga planned', () => {
@@ -64,7 +72,6 @@ test('Acharya provides exactly five informational specialisations and keeps Yoga
   assert.match(choicesHtml, /Yogacharya is planned for a later stage/);
   assert.match(choicesHtml, /Planned for a later stage · not live or bookable/);
   assert.doesNotMatch(choicesHtml, /REQUEST|SCHEDULE|Sample profile/);
-  assert.match(plain(renderPage('/practice-practitioner')), /data-testid="button-category-acharya"/);
 });
 
 test('deities link to correct temples; unselected temples are not invented', () => {

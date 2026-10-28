@@ -33,6 +33,11 @@ test('Bengali/Hindi retrieval and contextual follow-up retain relevant approved 
   assert.ok(retrieveKnowledge('काली पूजा तारीख').some(k=>k.id==='event'));
   assert.equal(knowledge.find(k=>k.id==='practitioners')?.title,'Kriya & Acharya');
   assert.equal(knowledge.find(k=>k.id==='practitioners')?.url,'/practice-practitioner');
+  const kriyaKnowledge=knowledge.find(k=>k.id==='practitioners')!;
+  assert.match(kriyaKnowledge.text,/exactly five informational Acharya specialisations/);
+  assert.match(kriyaKnowledge.text,/Yogacharya is planned only; it is not live or bookable/);
+  assert.doesNotMatch(kriyaKnowledge.text,/Pujari|Pandit|Sebayat|Panda|Yoga Guru|Tantrik|Astrologer/);
+  assert.match(kriyaKnowledge.aliases,/pujari.*pandit/i);
   assert.ok(retrieveEditorial('Tarakeswar').some(s=>s.kind==='external' && s.url.includes('hooghly.nic.in')));
 });
 test('AI Sevak retrieval includes user-supplied Tara forms and mantra with its pending verification label',()=>{

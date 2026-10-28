@@ -30,16 +30,6 @@ export const debtas = [
   { slug: 'debi-shakti', name: 'Debi Shakti', temple: 'Debi Peethas', href: '/debi-peethas' },
 ];
 
-export const roles = [
-  { key: 'Puja / Sadhana', roles: 'Pujari, Pandit, Sebayat, Panda', note: 'Temple and household worship, service and personal discipline.' },
-  { key: 'Japa / Yajna / Homa', roles: 'Practitioners', note: 'Mantra repetition and fire-offering practice. Sadhak is reserved here for the human operational coordinator role.' },
-  { key: 'Yoga', roles: 'Yoga Guru', note: 'Teachers of yoga as a living discipline.' },
-  { key: 'Tantra', roles: 'Tantrik', note: 'Tantra Kriya is held to strict consent and safeguarding rules; see the notice on this page.' },
-  { key: 'Jyotis', roles: 'Astrologer', note: 'Traditional astrology. No guaranteed outcomes.' },
-  { key: 'Registered devotee service', roles: 'Sebak / Sebika', note: 'A proposed registered devotee service role, distinct from the AI Sevak and the operational Sadhak. Registration, identity review and authorization are not available yet; no service is assigned or performed here.' },
-  { key: 'Acharya', roles: 'Specialist service providers', note: 'Informational specialisation choices only; provider verification and service requests are not available.' },
-];
-
 export const acharyaSpecialisations = [
   { name: 'Vedacharya', description: 'Specialists in Vedic traditions and practices.' },
   { name: 'Vaishnavacharya', description: 'Specialists in Vaishnava traditions and practices.' },
@@ -63,8 +53,8 @@ export const meta: Record<string, { title: string; desc: string }> = {
   '/debi-peethas/upa-peethas': { title: 'Upa Peethas — DEBI SAKTI', desc: 'Upa Peethas, with source-dependent membership.' },
   '/debi-peethas/kamakhya': { title: 'Kamakhya, Guwahati — DEBI SAKTI', desc: 'Kamakhya in Guwahati, Assam. Classification pending.' },
   '/debi-peethas/vimala': { title: 'Vimala, Puri — DEBI SAKTI', desc: 'Vimala in Puri, Odisha. Classification pending.' },
-  '/practice-practitioner': { title: 'Kriya & Acharya — DEBI SAKTI', desc: 'Seven informational practice categories and specialist roles. Requests are coming soon.' },
-  '/practitioners': { title: 'Kriya & Acharya — DEBI SAKTI', desc: 'Browse practice categories and sample practitioner profiles.' },
+  '/practice-practitioner': { title: 'Kriya & Acharya — DEBI SAKTI', desc: 'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.' },
+  '/practitioners': { title: 'Kriya & Acharya — DEBI SAKTI', desc: 'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.' },
   '/daan-viksha-sahayata': { title: 'Daan, Viksha & Sahayata — DEBI SAKTI', desc: 'Informational page on giving and support. No payments are taken.' },
   '/sacred-temples': { title: 'Sacred Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },
   '/temples': { title: 'Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },

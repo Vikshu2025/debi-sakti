@@ -152,7 +152,7 @@ const descriptors: Record<string,{title:string;intro:string;items?:typeof direct
   '/devis':{title:'Devi traditions',intro:'Explore regional traditions and the many names and forms of Devi. Content is sample and source-aware.',items:deviTiles},
   '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:directory.filter(x=>x.type==='Sacred Site')},
   '/temples':{title:'Temple network',intro:'Discover temple listings as distinct entities from sacred sites. Sample profiles are not official institutional listings.',items:entities.temples},
-  '/practitioners':{title:'Kriya & Acharya',intro:'Explore roles and traditions. Profiles are unverified previews; requests and scheduling are coming soon.',items:entities.practitioners},
+  '/practitioners':{title:'Kriya & Acharya',intro:'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.',items:entities.practitioners},
   '/puja-seva':{title:'Puja & Seva',intro:'Explore sample temple puja, personal spiritual services and traditional practices. No guaranteed outcomes are claimed.',items:entities.services},
   '/events':{title:'Festivals & events',intro:'Gatherings, seasonal events and festival traditions from communities near and far.',items:[directory[3],{name:'Durga Puja',subtitle:'Bengal and beyond · Explore regional traditions',href:'/events',type:'Festival'}, {name:'Navaratri',subtitle:'Many regions, many ways of gathering',href:'/events',type:'Festival'}]},
   '/gallery':{title:'Stories & gallery',intro:'An editorial collection of places, practices, festival moments and community memories.',items:[...entities.stories,directory[1],directory[3]]},
@@ -184,6 +184,7 @@ function DetailPage({path}:{path:string}) {
   const isTarakeswar=path.endsWith('tarakeswar');
   const isKalighatTemple=path.endsWith('kalighat-temple');
   const profile=entities.practitioners.find(item=>item.href===path);
+  const profileUnavailable=practitioner&&!profile;
   const title=site?'Kalighat':temple?(isTarakeswar?'Tarakeswar Temple':'Kalighat Temple'):devi?(isDurga?'Durga':slugTitle):practitioner?(profile?.name||slugTitle):'Tradition detail';
   const savedKind=site?'Sacred Site':temple?'Temple':practitioner?'Practitioner':'Devi';
   const [saved,setSaved]=useState(()=>readSavedRecords().some(item=>item.href===path));
@@ -193,6 +194,7 @@ function DetailPage({path}:{path:string}) {
     localStorage.setItem('debi-saved-items',JSON.stringify(next));
     setSaved(!saved);
   };
+  if(profileUnavailable) return <><PageIntro title="Profile unavailable" intro="This legacy demo profile is no longer listed. No provider profile or verified service is available here."/><section className="section"><div className="wrap"><Link className="btn btn-outline" href="/practice-practitioner">Explore Kriya & Acharya</Link></div></section></>;
   const intro=site?'A sacred site in Kalighat, Kolkata. Traditional accounts and classifications are presented with context.':isTarakeswar?'A sample parent temple record with a historic Kali Temple within its complex.':isKalighatTemple?'A sample temple record within The Hindu Mission premises, distinct from the Kalighat sacred-site record.':practitioner?'A sample practitioner profile. Demo verification does not imply government certification or institutional endorsement.':temple?'A sample temple profile, presented separately from related sacred-site records.':'Explore this tradition through overview, regional practice and related places.';
   return <><PageIntro title={title} intro={intro}/>
     {path==='/devis/adya-maa'&&<section className="section"><div className="wrap"><h2>Associated temple</h2><p>User-supplied association: Adya Maa — a divine form of Maa Kali. Additional content/source verification pending.</p><Link className="btn btn-outline" href="/temples/adyapeath">Adyapeath · Dakshineswar, Kolkata, West Bengal</Link></div></section>}
@@ -311,7 +313,7 @@ function LivePage() {
 function SearchPage() {
   const [query,setQuery]=useState('');
   const [category,setCategory]=useState('All');
-  const categoryTypes:Record<string,string[]>={'Devis':['Devi'],'Sacred Sites':['Sacred Site'],'Temples':['Temple'],'Puja & Seva':['Service'],'Practitioners':['Pujari','Sebayet','Devi Upasak'],'Festivals & Events':['Event','Festival'],'Gallery':['Story','Reading'],'Shop':['Puja Essentials','Books & Knowledge','Traditional & Cultural']};
+  const categoryTypes:Record<string,string[]>={'Devis':['Devi'],'Sacred Sites':['Sacred Site'],'Temples':['Temple'],'Puja & Seva':['Service'],'Kriya & Acharya':['Kriya & Acharya'],'Festivals & Events':['Event','Festival'],'Gallery':['Story','Reading'],'Shop':['Puja Essentials','Books & Knowledge','Traditional & Cultural']};
   const results=searchIndex.filter(item=>(item.name+' '+item.subtitle+' '+item.type).toLowerCase().includes(query.toLowerCase())&&(category==='All'||categoryTypes[category]?.includes(item.type)));
   return <><PageIntro title="Search DEBI SAKTI" intro="Search across Devi traditions, sacred sites, temples, services, events and stories. Results use local sample data."/><section className="section"><div className="wrap" style={{maxWidth:900}}><div style={{position:'relative'}}><Search style={{position:'absolute',left:15,top:15,color:'#8d174c'}}/><input className="field" style={{paddingLeft:46,fontSize:'1.05rem'}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="What are you looking for?" data-testid="input-global-search"/></div><div className="section-head" style={{marginTop:26}}><span className="eyebrow">{results.length} matching sample results</span><select className="select-field" style={{maxWidth:200}} value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-search-category"><option value="All">All categories</option>{categories.filter(x=>x!=='Discover').map(x=><option key={x}>{x}</option>)}</select></div>{results.length?<Listing items={results}/>:<div className="story-card"><h3>No results yet</h3><p>Try a different phrase or browse the directories.</p><Link className="btn" href="/discover">DISCOVER</Link></div>}</div></section></>;
 }
@@ -319,7 +321,7 @@ function SearchPage() {
 function GalleryPage() {
   const [category,setCategory]=useState('All');
   const items=galleryItems.filter(item=>category==='All'||item.type===category);
-  return <><PageIntro title="Stories & gallery" intro="An editorial collection of places, practices, festival moments and community memories."/><section className="section"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Curated visual stories</span><h2>Moments held in culture and place</h2></div><label>Explore by category<select className="select-field" value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-gallery-category"><option>All</option>{['Devis','Temples','Sacred Sites','Festivals','Events','Practitioners'].map(x=><option key={x}>{x}</option>)}</select></label></div><Listing items={items}/></div></section></>;
+  return <><PageIntro title="Stories & gallery" intro="An editorial collection of places, practices, festival moments and community memories."/><section className="section"><div className="wrap"><div className="section-head"><div><span className="eyebrow">Curated visual stories</span><h2>Moments held in culture and place</h2></div><label>Explore by category<select className="select-field" value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-gallery-category"><option>All</option>{['Devis','Temples','Sacred Sites','Festivals','Events','Kriya & Acharya'].map(x=><option key={x}>{x}</option>)}</select></label></div><Listing items={items}/></div></section></>;
 }
 
 function EventListPage(){ return <><FestivalCalendar/><DirectoryPage path="/events"/></>; }
@@ -408,7 +410,7 @@ function SimplePage({path}:{path:string}) {
 }
 
 type AdminRecord={id:string;name:string;status:string};
-const adminModules=['Overview','Devis','Sacred Sites','Temples','Practitioners','Services / Puja / Viksha','Festivals','Events','Bookings','Payments','Media','Users / Roles','Verification','Content / Stories','Marketplace','Community / Moderation','Notifications','Support','Analytics','Settings'];
+const adminModules=['Overview','Devis','Sacred Sites','Temples','Kriya & Acharya','Services / Puja / Viksha','Festivals','Events','Bookings','Payments','Media','Users / Roles','Verification','Content / Stories','Marketplace','Community / Moderation','Notifications','Support','Analytics','Settings'];
 const approvalStatuses=['Draft','Under Review','More Information Required','Approved','Rejected','Verified','Published','Archived'];
 const initialAdminRecords=()=>Object.fromEntries(adminModules.slice(1).map((module,index)=>[module,[{id:`sample-${index}`,name:`${module} sample record`,status:approvalStatuses[index%approvalStatuses.length]}]])) as Record<string,AdminRecord[]>;
 

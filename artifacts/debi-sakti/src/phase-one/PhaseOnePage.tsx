@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'wouter';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { entities } from '../data';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { SavedPlace } from './SavedPlace';
-import { PENDING, acharyaSpecialisations, debtas, meta, peethaCategories, peethas, roles, temples } from './content';
+import { PENDING, acharyaSpecialisations, debtas, meta, peethaCategories, peethas, temples } from './content';
 import type { Place } from './content';
 import './phase-one.css';
 import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
@@ -83,7 +83,7 @@ function PanchaDebta({ path }: { path: string }) {
 export function AcharyaSpecialisationChoices() {
   return <div data-testid="acharya-specialisation-choices">
     <div className="notice" style={{ marginBottom: 22 }}>
-      These are informational specialisation choices, not verified provider listings or bookable services. Yogacharya is planned for a later stage.
+      These five specialisations are informational only, not verified provider listings or bookable services. Yogacharya is planned for a later stage.
     </div>
     <div className="p1-grid">
       {acharyaSpecialisations.map(specialisation => <article key={specialisation.name} className="p1-panel" data-testid="acharya-specialisation">
@@ -96,24 +96,17 @@ export function AcharyaSpecialisationChoices() {
   </div>;
 }
 
-function Practitioners() {
-  const [cat, setCat] = useState('All');
-  const shown = useMemo(() => roles.filter(r => cat === 'All' || r.key === cat), [cat]);
-  return <><Hero title="Kriya & Acharya" intro="Seven practice categories. Services, location, experience and verification are interface concepts only; nothing here is verified." />
+function KriyaAcharya() {
+  return <><Hero title="Kriya & Acharya" intro="Explore five informational Acharya specialisations. No provider profiles, assignments, service requests or bookings are available." />
     <Sec>
       <div className="p1-panel" style={{ marginBottom: 24 }} data-testid="notice-role-terminology">
         <span className="eyebrow">Role terminology · future capability</span>
-        <p><strong>Sevak</strong> is the devotee-facing AI agent. <strong>Sadhak</strong> is the human operational coordinator/executor. <strong>Acharya</strong> is the specialist service-provider role; its specialisations are informational here, and Yogacharya is planned for a later stage.</p>
-        <p>One person may eventually hold the Sadhak role and one or more specialist service-provider roles, including Acharya, under one identity. That multi-role identity capability does not exist yet; no coordinator is assigned and no service is available through this preview.</p>
+        <p><strong>Sevak</strong> is the devotee-facing AI agent. <strong>Sadhak</strong> is the human operational coordinator/executor. <strong>Acharya</strong> is the specialist service-provider role; only the five informational specialisations below are shown, and Yogacharya is planned for a later stage.</p>
+        <p>One person may eventually hold the Sadhak role and one or more specialist service-provider roles, including Acharya, under one identity. That multi-role identity capability does not exist yet.</p>
       </div>
-      <div className="p1-chips" role="group" aria-label="Filter by category">{['All', ...roles.map(r => r.key)].map(k => <button key={k} className="p1-chip" aria-pressed={cat === k} onClick={() => setCat(k)} data-testid={`button-category-${k.toLowerCase().replace(/\W+/g, '-')}`}>{k}</button>)}</div>
-      {cat === 'Acharya' ? <AcharyaSpecialisationChoices /> : <div className="p1-grid">{shown.map(r => <div key={r.key} className="p1-panel" data-testid={`panel-category-${r.key.toLowerCase().replace(/\W+/g, '-')}`}><span className="eyebrow">{r.key}</span><h3>{r.roles}</h3><p>{r.note}</p><span className="tag">Verification: not available</span>
-        <div className="mini-actions"><button className="btn p1-btn-off" disabled>REQUEST · COMING SOON</button><button className="btn btn-outline p1-btn-off" disabled>SCHEDULE · COMING SOON</button></div></div>)}</div>}
-      {cat !== 'Acharya' && <div style={{ marginTop: 34 }}><span className="eyebrow">Sample profiles</span>
-        <div className="p1-grid" style={{ marginTop: 12 }}>{entities.practitioners.map(p => <Link key={p.href} href={p.href} className="card"><div className="card-body"><span className="eyebrow">{p.type}</span><h3>{p.name}</h3><p>{p.subtitle}</p><span className="tag">Sample, unverified</span></div></Link>)}</div></div>
-      }
+      <AcharyaSpecialisationChoices />
       <div className="p1-panel" style={{ marginTop: 30 }}><span className="eyebrow">Consent, privacy and safeguarding</span><h3>Practice with care</h3>
-        <p>Every practice must be consensual, lawful and safe. This platform does not support unsafe, unlawful, coercive or non-consensual practices, and this applies with particular weight to Tantra Kriya. No outcome is guaranteed and nothing here is medical advice. Personal details are not collected on this page. Sebak / Sebika registration and authorization are not yet available, and no requests, bookings or completed rituals are simulated.</p></div>
+        <p>Every practice must be consensual, lawful and safe. This platform does not support unsafe, unlawful, coercive or non-consensual practices, and this applies with particular weight to Tantra Kriya. No outcome is guaranteed and nothing here is medical advice. Personal details are not collected on this page. No service requests, bookings or completed rituals are simulated.</p></div>
       <ShareAndDevotion title="Kriya & Acharya" />
     </Sec></>;
 }
@@ -140,7 +133,7 @@ export function PhaseOnePage({ path }: { path: string }) {
   if (p.startsWith('/pancha-debta')) return <PanchaDebta path={p} />;
   if (p === '/debi-peethas/kamakhya' || p === '/debi-peethas/vimala') return <PlaceDetail place={peethas.find(x => p.endsWith(x.slug))!} kind="Debi Peetha · classification pending" back={['/debi-peethas', 'All Debi Peethas']} />;
   if (p.startsWith('/debi-peethas')) return <Peethas path={p} />;
-  if (p === '/practice-practitioner' || p === '/practitioners') return <Practitioners />;
+  if (p === '/practice-practitioner' || p === '/practitioners') return <KriyaAcharya />;
   if (p === '/daan-viksha-sahayata') return <Daan />;
   if (p === '/significant-temples') return <SignificantTemples />;
   if (p === '/sacred-temples' || p === '/temples') return <Temples />;

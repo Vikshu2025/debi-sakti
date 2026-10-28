@@ -16,7 +16,7 @@ export const navItems = [
 export const phaseOneDirectory: DirectoryItem[] = [
   { name: 'Pancha Debta', subtitle: 'Ganesha, Shiva, Vishnu, Surya and Debi Shakti', href: '/pancha-debta', type: 'Pancha Debta', tag: 'Explore traditions' },
   { name: 'Debi Peethas', subtitle: 'Maha Shakti Peethas, Shakti Peethas and Upa Peethas · source-aware classifications', href: '/debi-peethas', type: 'Debi Peethas', tag: 'Editorial verification in progress' },
-  { name: 'Kriya & Acharya', subtitle: 'Roles, traditions, services and sample profiles · scheduling coming soon', href: '/practice-practitioner', type: 'Kriya & Acharya', tag: 'Profiles are previews' },
+  { name: 'Kriya & Acharya', subtitle: 'Five informational Acharya specialisations · Yogacharya planned, no bookings', href: '/practice-practitioner', type: 'Kriya & Acharya', tag: 'No services are active' },
   { name: 'Daan / Viksha / Sahayata', subtitle: 'Contribution and assistance information · no payments collected', href: '/daan-viksha-sahayata', type: 'Daan / Viksha / Sahayata', tag: 'Information only' },
   { name: 'Sacred Temples', subtitle: 'Dakshineshwar, Nabagraha Mandir and connected temple records', href: '/sacred-temples', type: 'Sacred Temples', tag: 'Explore places' },
 ];
@@ -44,11 +44,7 @@ export const entities = {
     { name: 'Tarakeswar Temple', subtitle: 'Tarakeswar, Hooghly, West Bengal', href: '/temples/tarakeswar', type: 'Temple', image: '/visuals/hero-temple.jpg', tag: 'Sample listing' },
     { name: 'Kalighat Temple', subtitle: 'Kalighat, Kolkata, West Bengal', href: '/temples/kalighat-temple', type: 'Temple', image: '/visuals/temple-corridor.jpg', tag: 'Sample listing' },
   ],
-  practitioners: [
-    { name: 'Sample Pujari', subtitle: 'Bengali · Kolkata, West Bengal', href: '/practitioners/sample-pujari', type: 'Pujari', tag: 'Demo profile' },
-    { name: 'Sample Sebayet', subtitle: 'Temple service · West Bengal', href: '/practitioners/sample-sebayet', type: 'Sebayet', tag: 'Demo profile' },
-    { name: 'Sample Devi Upasak', subtitle: 'Regional tradition · Bengali, Hindi', href: '/practitioners/sample-devi-upasak', type: 'Devi Upasak', tag: 'Demo profile' },
-  ],
+  practitioners: [] as DirectoryItem[],
   services: [
     ...serviceDirectoryItems,
   ],
