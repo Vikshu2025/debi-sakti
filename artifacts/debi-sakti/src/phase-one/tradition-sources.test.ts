@@ -51,7 +51,7 @@ test('Tara page presents limited citations, user-supplied Bengali text and the e
   assert.match(html, /মা তারা/);
   assert.match(html, /Maa Tara/);
   assert.match(html, /From Bauddha/);
-  assert.match(html, /classification as a Shakta pitha remains contested/);
+  assert.match(html, /status as a Śākta pīṭha remains contested/);
   assert.match(html, /Google|place-name map search/);
   assert.match(html, /eight forms named in the supplied notes/i);
   assert.match(html, /উগ্র তারা/);
@@ -66,6 +66,12 @@ test('Tara page presents limited citations, user-supplied Bengali text and the e
   assert.match(html, /neither is presented here as independently established history/);
   assert.match(html, /<img/);
   assert.doesNotMatch(html, /24\.11|87\.80/);
+  assert.deepEqual(
+    [...html.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
+    ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
+  );
+  assert.doesNotMatch(html, /data-editorial-field=/);
+  assert.match(html, /href="\/puja-seva"/);
   assert.equal(traditionContext('/dash-mahavidya/tara').length, 3);
 });
 
@@ -88,8 +94,13 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     assert.equal(record.fields.location.state,form.slug === 'tara' ? 'verified' : 'unavailable');
     assert.equal(record.fields.gallery.state,'unavailable');
     const html=render(path);
-    assert.match(html,/introductory devotional summaries/);
-    assert.match(html,/not exhaustive doctrinal definitions/);
+    if (form.slug === 'tara') {
+      assert.match(html,/introductory devotional summary/);
+      assert.match(html,/not an exhaustive doctrine/);
+    } else {
+      assert.match(html,/introductory devotional summaries/);
+      assert.match(html,/not exhaustive doctrinal definitions/);
+    }
     assert.match(html,/claim /);
     assert.match(html,/Content\/source verification pending/);
     if (form.slug === 'tara') {

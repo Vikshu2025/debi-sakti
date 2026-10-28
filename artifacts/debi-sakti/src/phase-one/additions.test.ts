@@ -39,24 +39,36 @@ test('Dash Mahavidya has exactly the supplied ten names and introductions in ord
   }
 });
 
-test('all ten detail shells work with required fields and no invented temples, maps or images', () => {
+test('all ten detail routes keep their appropriate informational structure without invented content', () => {
   assert.equal(new Set(mahavidyaPaths).size, 11);
   for (const m of mahavidyas) {
     const path = `/dash-mahavidya/${m.slug}`;
     assert.ok(mahavidyaPaths.includes(path) && mahavidyaMeta[path]?.desc);
     const html = render(path, true);
-    assert.ok(html.includes(`<h1>${m.name}</h1>`));
     assert.ok(html.includes(m.description));
-    for (const field of ['Associated temples', 'Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources']) assert.ok(html.includes(field), `${path}: ${field}`);
-    assert.match(html, /Content\/source verification pending/);
     assert.match(html, /href="\/dash-mahavidya"/);
-    if (m.slug === 'tara') assert.match(html, /google\.com\/maps/);
-    else assert.doesNotMatch(html, /google\.com\/maps/);
     if (m.slug === 'tara') {
+      assert.ok(html.includes('<h1>Maa Tara</h1>'));
+      assert.deepEqual(
+        [...html.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
+        ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
+      );
+      for (const heading of ['Deity Identity', 'Temple History', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
+        assert.ok(html.includes(heading), `${path}: ${heading}`);
+      }
+      assert.match(html, /google\.com\/maps/);
+      assert.match(html, /href="\/puja-seva"/);
+      assert.match(html, /catalogue preview/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
       assert.match(html, /width="467" height="980"/);
       assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
-    } else assert.doesNotMatch(html, /<img/);
+    } else {
+      assert.ok(html.includes(`<h1>${m.name}</h1>`));
+      for (const field of ['Associated temples', 'Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources']) assert.ok(html.includes(field), `${path}: ${field}`);
+      assert.match(html, /Content\/source verification pending/);
+      assert.doesNotMatch(html, /google\.com\/maps/);
+      assert.doesNotMatch(html, /<img/);
+    }
     assert.ok(searchIndex.some(item => item.href === path));
   }
 });

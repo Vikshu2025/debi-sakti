@@ -13,6 +13,7 @@ import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyaPaths } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { navItems, deviTiles } from '../data';
+import { assetManifest } from '../asset-provenance';
 import { selectedTempleSlugs } from './temple-sources';
 import { traditionClaims, traditionContext } from './tradition-sources';
 const researchedPaths = new Set(selectedTempleSlugs.map(slug => `/temples/${slug}`));
@@ -42,9 +43,10 @@ test('all named detail pages expose six individually labelled source states and 
   for (const [path, record] of Object.entries(editorialRecords)) {
     assert.deepEqual(Object.keys(record.fields), Object.keys(fieldNames), path);
     const html = render(path);
-    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, 6, path);
-    assert.equal((html.match(/data-source-state="/g) ?? []).length, 6 + traditionContext(path).length, path);
-    assert.match(html, /Sources and attribution/);
+    const isTara = path === '/dash-mahavidya/tara';
+    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara ? 0 : 6, path);
+    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara ? 8 : 6 + traditionContext(path).length, path);
+    if (!isTara) assert.match(html, /Sources and attribution/);
     assert.match(html, /Content\/source verification pending/);
     assert.equal(
       (html.match(/data-source-state="verified"/g) ?? []).length,
@@ -90,9 +92,12 @@ test('verified status requires attributable safe citations, confined to explicit
 });
 
 test('source links and every internal detail link have existing destinations; navigation order is untouched', () => {
-  const known = new Set(['/', '/devis', '/sacred-sites', ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
+  const known = new Set(['/', '/devis', '/sacred-sites', '/puja-seva', ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
+  const knownAssets = new Set(assetManifest.map(asset => asset.filename));
   for (const path of Object.keys(editorialRecords)) {
-    for (const match of render(path).matchAll(/href="(\/[^"]*)"/g)) assert.ok(known.has(match[1]), `${path}: ${match[1]}`);
+    for (const match of render(path).matchAll(/href="(\/[^"]*)"/g)) {
+      assert.ok(known.has(match[1]) || knownAssets.has(match[1]), `${path}: ${match[1]}`);
+    }
   }
   assert.equal(navItems.find(([name]) => name === 'Dash Mahavidya')?.[1], deviTiles.find(tile => tile.name === 'Dash Mahavidya')?.href);
   const sacred = navItems.findIndex(([, href]) => href === '/sacred-temples');

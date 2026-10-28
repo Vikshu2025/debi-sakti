@@ -25,6 +25,7 @@ export function MahavidyaPage({ path }: { path: string }) {
   }, [p]);
 
   const v = mahavidyas.find(x => p === `/dash-mahavidya/${x.slug}`);
+  if (v?.slug === 'tara') return <TaraContent />;
   if (v) return <>
     <Hero title={v.name} intro={v.description} />
     <Sec>
@@ -38,10 +39,6 @@ export function MahavidyaPage({ path }: { path: string }) {
           <Link className="btn-quiet" href="/dash-mahavidya" data-testid="link-back-mahavidya">All Dash Mahavidya <ArrowRight size={14} /></Link>
         </aside>
       </div>
-      {v.slug === 'tara' && <>
-        <ContextSourceNotes notes={traditionContext('/dash-mahavidya/tara')}/>
-        <TaraContent />
-      </>}
     </Sec>
   </>;
 

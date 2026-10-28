@@ -62,3 +62,9 @@ Keep the ten owner-approved Mahavidya short descriptions verbatim as introductor
 **Why:** The owner explicitly distinguishes approved introductory copy from source-backed historical/iconographic notes and tradition-specific interpretations.
 
 **How to apply:** Attribute each added note to its actual source and scope. A museum object's date is not a deity's origin date; a publisher catalogue is not proof that the full book was reviewed. Peetha counts/mappings require named texts and editions, not inferred equivalences.
+
+Keep each deity/temple experience split between Page A operational services and Page B “Know Your Deity” information. Page A owns package/service choice, Arpan/Seva, bill calculation, booking and payment; Page B is a continuous informational page and must not duplicate transaction controls.
+
+**Why:** The owner approved this two-page architecture to separate devotional/editorial content from operational transactions.
+
+**How to apply:** Link between the experiences only through existing, accurately labelled destinations. If the operational route is still a preview, say so; do not make the informational page imply a live booking, payment, or service.
