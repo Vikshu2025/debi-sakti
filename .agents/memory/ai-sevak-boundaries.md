@@ -29,30 +29,33 @@ claim that configured AI credentials also configure web research, or that a
 workspace MCP tool is automatically an application search integration.
 
 Role terminology is fixed: **Sevak** is the devotee-facing AI agent; **Sadhak**
-is the human operational coordinator/executor; **Practitioner** is a specialist
-service provider (for example Vedic, Tantrik or Jyotish where approved). One
-person may eventually hold the Sadhak role and one or more Practitioner roles
-under one identity, but that capability does not currently exist. Do not use
-Sadhak/Sadhika as the Japa/Yajna/Homa practitioner category.
+is the human operational coordinator/executor; **Acharya** is the specialist
+service-provider role. One person may eventually hold the Sadhak role and one
+or more Acharya specialisations under one identity, but that capability does
+not currently exist. Do not use Sadhak/Sadhika as a Japa/Yajna/Homa provider
+category.
 
 **Why:** The owner finalized these meanings to distinguish the AI help desk,
-human operations and specialist service providers.
+human operations and specialist service providers; the later Kriya & Acharya
+decision makes Acharya the user-facing specialist role.
 
-**How to apply:** Keep this distinction in Practice & Practitioner copy and AI
-Sevak knowledge. Describe multi-role identity as future-only until secure
-identity and authorization exist.
+**How to apply:** Use the approved role names in Kriya & Acharya and AI Sevak
+copy. Describe multi-role identity as future-only until secure identity and
+authorization exist.
 
-Within the existing Practice & Practitioner catalogue, **Acharya** is the
-specialist service-provider category, with Vedacharya, Vaishnavacharya,
-Tantracharya, Jyotishacharya and Yogacharya specialisations. Yogacharya is
-planned for a later stage and must not be described as live or bookable.
+The **Kriya & Acharya** interface contains exactly five specialisations:
+Vedacharya, Vaishnavacharya, Tantracharya, Jyotishacharya and Yogacharya. The
+first four lead to listings filtered to that exact specialisation, and only
+records marked both registered and approved may appear. Yogacharya is planned
+only and must not be discoverable or bookable.
 
 **Why:** The owner supplied these five exact specialisation labels and
-descriptions, while explicitly deferring Yoga services.
+descriptions and explicitly deferred Yoga services and provider discovery.
 
-**How to apply:** Keep Acharya choices informational until provider verification
-and service activation are separately approved; preserve Yogacharya in the
-catalogue with its planned status.
+**How to apply:** Never invent or seed provider profiles. If no registered and
+approved records exist for a specialization, show a clear empty state. The
+current prototype has no connected provider registration or verification
+source, so its Acharya listings must remain empty.
 
 Managed AI proxy transport can be internal HTTP even when an external custom
 provider must use HTTPS.

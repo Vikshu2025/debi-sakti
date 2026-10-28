@@ -4,8 +4,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { AcharyaSpecialisationChoices, PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
-import { acharyaSpecialisations, debtas, meta, peethaCategories, temples } from './content';
-import { navItems, entities, phaseOneDirectory, searchIndex } from '../data';
+import { acharyaListingPaths, acharyaSpecialisations, acharyaSpecialisationPath, activeAcharyaSpecialisations, debtas, meta, peethaCategories, temples } from './content';
+import { approvedAcharyaRecords, navItems, entities, phaseOneDirectory, searchIndex, getApprovedAcharyasForSpecialisation } from '../data';
+import type { AcharyaProviderRecord } from '../data';
 import { ServicePreview } from '../components/ServicePreview';
 import { LivePreview } from '../components/LivePreview';
 import { FestivalCalendar } from '../components/FestivalCalendar';
@@ -38,7 +39,8 @@ test('Kriya & Acharya shows only its five approved specialisations on canonical 
   const legacyAlias = plain(renderPage('/practitioners'));
   assert.equal(canonical, legacyAlias);
   assert.match(canonical, /<h1>Kriya & Acharya<\/h1>/);
-  assert.equal((canonical.match(/data-testid="acharya-specialisation"/g) ?? []).length, 5);
+  assert.equal((canonical.match(/data-testid="acharya-specialisation"/g) ?? []).length, 1);
+  assert.equal((canonical.match(/data-testid="acharya-specialisation-link"/g) ?? []).length, 4);
   assert.equal(meta['/practice-practitioner'].title, 'Kriya & Acharya — DEBI SAKTI');
   for (const legacyLabel of ['Pujari', 'Pandit', 'Sebayat', 'Panda', 'Practitioners', 'Yoga Guru', 'Tantrik', 'Astrologer']) {
     assert.ok(!canonical.includes(legacyLabel), `Retired label still appears: ${legacyLabel}`);
@@ -63,15 +65,64 @@ test('Acharya provides exactly five informational specialisations and keeps Yoga
   assert.deepEqual(acharyaSpecialisations.map(({ name, description }) => ({ name, description })), expected);
   assert.equal(acharyaSpecialisations.filter(specialisation => specialisation.planned).map(specialisation => specialisation.name).join(','), 'Yogacharya');
 
-  const choicesHtml = plain(renderToStaticMarkup(createElement(AcharyaSpecialisationChoices)));
-  assert.equal((choicesHtml.match(/data-testid="acharya-specialisation"/g) ?? []).length, 5);
+  const choicesHtml = plain(renderToStaticMarkup(
+    createElement(Router, { ssrPath: '/practice-practitioner' }, createElement(AcharyaSpecialisationChoices)),
+  ));
+  assert.equal((choicesHtml.match(/data-testid="acharya-specialisation"/g) ?? []).length, 1);
+  assert.equal((choicesHtml.match(/data-testid="acharya-specialisation-link"/g) ?? []).length, 4);
   for (const { name, description } of expected) {
     assert.ok(choicesHtml.includes(name));
     assert.ok(choicesHtml.includes(description));
   }
   assert.match(choicesHtml, /Yogacharya is planned for a later stage/);
-  assert.match(choicesHtml, /Planned for a later stage · not live or bookable/);
+  assert.match(choicesHtml, /Planned · not live · not bookable/);
+  for (const specialisation of activeAcharyaSpecialisations) {
+    assert.match(choicesHtml, new RegExp(`href="${acharyaSpecialisationPath(specialisation.name)}"`));
+  }
+  assert.doesNotMatch(choicesHtml, /href="[^"]*yogacharya/);
   assert.doesNotMatch(choicesHtml, /REQUEST|SCHEDULE|Sample profile/);
+});
+
+test('specialisation listings show only matching registered and approved records', () => {
+  assert.deepEqual(approvedAcharyaRecords, []);
+  for (const specialisation of activeAcharyaSpecialisations) {
+    const path = acharyaSpecialisationPath(specialisation.name);
+    assert.ok(acharyaListingPaths.includes(path));
+    assert.ok(phaseOnePaths.includes(path));
+    assert.ok(meta[path]);
+    const html = plain(renderPage(path));
+    assert.match(html, new RegExp(`<h1>${specialisation.name} Acharyas</h1>`));
+    assert.match(html, /No verified Acharyas are currently listed in this category/);
+    assert.match(html, /no connected provider registration or verification records/i);
+    assert.doesNotMatch(html, /Sample Pujari|Sample Sebayet|Sample Devi Upasak/);
+  }
+
+  const record = (
+    name: string,
+    specialisation: AcharyaProviderRecord['specialisation'],
+    registrationStatus: AcharyaProviderRecord['registrationStatus'],
+    verificationStatus: AcharyaProviderRecord['verificationStatus'],
+  ): AcharyaProviderRecord => ({
+    name,
+    subtitle: 'test fixture only',
+    href: `/practitioners/test-${name.toLowerCase().replaceAll(' ', '-')}`,
+    type: 'Kriya & Acharya',
+    specialisation,
+    registrationStatus,
+    verificationStatus,
+  });
+  const testOnlyRecords = [
+    record('TEST registered approved Vedacharya', 'Vedacharya', 'registered', 'approved'),
+    record('TEST pending registration', 'Vedacharya', 'pending', 'approved'),
+    record('TEST pending verification', 'Vedacharya', 'registered', 'pending'),
+    record('TEST different specialization', 'Vaishnavacharya', 'registered', 'approved'),
+    record('TEST planned Yogacharya', 'Yogacharya', 'registered', 'approved'),
+  ];
+  assert.deepEqual(
+    getApprovedAcharyasForSpecialisation('Vedacharya', testOnlyRecords).map(item => item.name),
+    ['TEST registered approved Vedacharya'],
+  );
+  assert.deepEqual(getApprovedAcharyasForSpecialisation('Yogacharya', testOnlyRecords), []);
 });
 
 test('deities link to correct temples; unselected temples are not invented', () => {

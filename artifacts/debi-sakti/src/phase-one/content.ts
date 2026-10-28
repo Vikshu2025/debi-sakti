@@ -38,6 +38,22 @@ export const acharyaSpecialisations = [
   { name: 'Yogacharya', description: 'Specialists in Yoga traditions and practices.', planned: true },
 ];
 
+export type AcharyaSpecialisationName = typeof acharyaSpecialisations[number]['name'];
+export const activeAcharyaSpecialisations = acharyaSpecialisations.filter(specialisation => !specialisation.planned);
+export const acharyaSpecialisationPath = (name: AcharyaSpecialisationName) =>
+  `/practice-practitioner/acharya/${name.toLowerCase()}`;
+export const acharyaListingPaths = activeAcharyaSpecialisations.map(specialisation =>
+  acharyaSpecialisationPath(specialisation.name));
+const acharyaListingMetadata: Record<string, { title: string; desc: string }> = Object.fromEntries(
+  activeAcharyaSpecialisations.map(specialisation => [
+    acharyaSpecialisationPath(specialisation.name),
+    {
+      title: `${specialisation.name} Acharyas — DEBI SAKTI`,
+      desc: `Approved ${specialisation.name} provider listings. Only registered and approved Acharyas are shown; none are currently connected.`,
+    },
+  ]),
+);
+
 export const meta: Record<string, { title: string; desc: string }> = {
   '/significant-temples': { title: 'Significant Temples — DEBI SAKTI', desc: 'Content being curated. A significant-temple selection has not yet been editorially confirmed.' },
   '/temples/adyapeath': { title: 'Adyapeath — DEBI SAKTI', desc: 'Adya Maa, a divine form of Maa Kali. Dakshineswar, Kolkata, West Bengal. Additional content/source verification pending.' },
@@ -55,6 +71,7 @@ export const meta: Record<string, { title: string; desc: string }> = {
   '/debi-peethas/vimala': { title: 'Vimala, Puri — DEBI SAKTI', desc: 'Vimala in Puri, Odisha. Classification pending.' },
   '/practice-practitioner': { title: 'Kriya & Acharya — DEBI SAKTI', desc: 'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.' },
   '/practitioners': { title: 'Kriya & Acharya — DEBI SAKTI', desc: 'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.' },
+  ...acharyaListingMetadata,
   '/daan-viksha-sahayata': { title: 'Daan, Viksha & Sahayata — DEBI SAKTI', desc: 'Informational page on giving and support. No payments are taken.' },
   '/sacred-temples': { title: 'Sacred Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },
   '/temples': { title: 'Temples — DEBI SAKTI', desc: 'Temple listings including Kalighat, Tarakeswar, Puri Jagannath, Dakshineshwar and Nabagraha.' },

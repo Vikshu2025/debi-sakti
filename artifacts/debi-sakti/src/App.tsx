@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ArrowRight, Menu, Search, MapPin, CalendarDays, Play, Heart, ShieldCheck, X, Check, Globe2 } from 'lucide-react';
-import { categories, directory, deviTiles, entities, galleryItems, navItems, searchIndex } from './data';
+import { approvedAcharyaRecords, categories, directory, deviTiles, entities, galleryItems, navItems, searchIndex } from './data';
 import { FestivalCalendar } from './components/FestivalCalendar';
 import { kaliPujaEvent } from './event-calendar';
 import { PhaseOnePage, phaseOnePaths } from './phase-one/PhaseOnePage';
@@ -152,7 +152,7 @@ const descriptors: Record<string,{title:string;intro:string;items?:typeof direct
   '/devis':{title:'Devi traditions',intro:'Explore regional traditions and the many names and forms of Devi. Content is sample and source-aware.',items:deviTiles},
   '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:directory.filter(x=>x.type==='Sacred Site')},
   '/temples':{title:'Temple network',intro:'Discover temple listings as distinct entities from sacred sites. Sample profiles are not official institutional listings.',items:entities.temples},
-  '/practitioners':{title:'Kriya & Acharya',intro:'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.',items:entities.practitioners},
+  '/practitioners':{title:'Kriya & Acharya',intro:'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.',items:approvedAcharyaRecords},
   '/puja-seva':{title:'Puja & Seva',intro:'Explore sample temple puja, personal spiritual services and traditional practices. No guaranteed outcomes are claimed.',items:entities.services},
   '/events':{title:'Festivals & events',intro:'Gatherings, seasonal events and festival traditions from communities near and far.',items:[directory[3],{name:'Durga Puja',subtitle:'Bengal and beyond · Explore regional traditions',href:'/events',type:'Festival'}, {name:'Navaratri',subtitle:'Many regions, many ways of gathering',href:'/events',type:'Festival'}]},
   '/gallery':{title:'Stories & gallery',intro:'An editorial collection of places, practices, festival moments and community memories.',items:[...entities.stories,directory[1],directory[3]]},
@@ -183,7 +183,7 @@ function DetailPage({path}:{path:string}) {
   const slugTitle=(path.split('/').pop()||'tradition').split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');
   const isTarakeswar=path.endsWith('tarakeswar');
   const isKalighatTemple=path.endsWith('kalighat-temple');
-  const profile=entities.practitioners.find(item=>item.href===path);
+  const profile=approvedAcharyaRecords.find(item=>item.href===path);
   const profileUnavailable=practitioner&&!profile;
   const title=site?'Kalighat':temple?(isTarakeswar?'Tarakeswar Temple':'Kalighat Temple'):devi?(isDurga?'Durga':slugTitle):practitioner?(profile?.name||slugTitle):'Tradition detail';
   const savedKind=site?'Sacred Site':temple?'Temple':practitioner?'Practitioner':'Devi';
@@ -195,6 +195,7 @@ function DetailPage({path}:{path:string}) {
     setSaved(!saved);
   };
   if(profileUnavailable) return <><PageIntro title="Profile unavailable" intro="This legacy demo profile is no longer listed. No provider profile or verified service is available here."/><section className="section"><div className="wrap"><Link className="btn btn-outline" href="/practice-practitioner">Explore Kriya & Acharya</Link></div></section></>;
+  if(practitioner&&profile) return <><PageIntro title={profile.name} intro={profile.specialisation}/><section className="section"><div className="wrap p1-stack"><span className="tag">Registered · approved</span><p>This listing is shown from a provider record marked registered and approved.</p><Link className="btn btn-outline" href="/practice-practitioner">Back to Kriya & Acharya</Link></div></section></>;
   const intro=site?'A sacred site in Kalighat, Kolkata. Traditional accounts and classifications are presented with context.':isTarakeswar?'A sample parent temple record with a historic Kali Temple within its complex.':isKalighatTemple?'A sample temple record within The Hindu Mission premises, distinct from the Kalighat sacred-site record.':practitioner?'A sample practitioner profile. Demo verification does not imply government certification or institutional endorsement.':temple?'A sample temple profile, presented separately from related sacred-site records.':'Explore this tradition through overview, regional practice and related places.';
   return <><PageIntro title={title} intro={intro}/>
     {path==='/devis/adya-maa'&&<section className="section"><div className="wrap"><h2>Associated temple</h2><p>User-supplied association: Adya Maa — a divine form of Maa Kali. Additional content/source verification pending.</p><Link className="btn btn-outline" href="/temples/adyapeath">Adyapeath · Dakshineswar, Kolkata, West Bengal</Link></div></section>}

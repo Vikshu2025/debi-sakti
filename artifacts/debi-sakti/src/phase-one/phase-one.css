@@ -5,7 +5,12 @@
 .p1-panel{border:1px solid #e7ded2;background:#fffdf8;border-radius:13px;padding:22px}
 .p1-panel h3{font:500 1.3rem/1.3 var(--app-font-serif);color:#421a2e;margin:6px 0 8px}
 .p1-panel p,.p1-panel li{color:#6e6063;line-height:1.7;font-size:.9rem}
+.acharya-specialisation-link{display:block;color:inherit;text-decoration:none;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.acharya-specialisation-link:hover{border-color:#b09463;box-shadow:0 8px 22px rgb(66 26 46 / 10%);transform:translateY(-2px)}
+.acharya-specialisation-link:focus-visible{outline:3px solid #b09463;outline-offset:3px}
+.acharya-specialisation-link__action{display:inline-flex;align-items:center;gap:8px;color:#74173e;font-size:.82rem;font-weight:800;margin-top:8px}
 .p1-pending{border:1px dashed #b09463;background:#f8f1e4;border-radius:10px;padding:14px 16px;color:#5a4a3a;font-size:.85rem;line-height:1.6}
+.p1-pending h2{font:500 1.25rem/1.4 var(--app-font-serif);color:#421a2e;margin:0 0 8px}
 .p1-stack{display:grid;gap:18px}
 .p1-share{border:1px solid #e0d2c3;background:#f4eee5;border-radius:14px;padding:22px;margin-top:26px}
 .p1-offers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}

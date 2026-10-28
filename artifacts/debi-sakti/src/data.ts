@@ -1,7 +1,14 @@
 import { mahavidyas } from './phase-one/mahavidya-content';
+import { acharyaSpecialisations } from './phase-one/content';
+import type { AcharyaSpecialisationName } from './phase-one/content';
 import { serviceCatalog, toServiceDirectoryItem } from './service-catalog';
 
 export type DirectoryItem = { name: string; subtitle: string; href: string; type: string; image?: string; tag?: string };
+export type AcharyaProviderRecord = DirectoryItem & {
+  specialisation: AcharyaSpecialisationName;
+  registrationStatus: 'registered' | 'pending' | 'unregistered';
+  verificationStatus: 'approved' | 'pending' | 'rejected' | 'unverified';
+};
 export const serviceDirectoryItems: DirectoryItem[] = serviceCatalog.map(toServiceDirectoryItem);
 
 export const devis = ['Durga', 'Dash Mahavidya', 'Neel Saraswati', 'Adya Maa', 'Annapurna', 'Ganga', 'Lakshmi', 'Saraswati', 'Jagaddhatri', 'Manasha'];
@@ -44,7 +51,7 @@ export const entities = {
     { name: 'Tarakeswar Temple', subtitle: 'Tarakeswar, Hooghly, West Bengal', href: '/temples/tarakeswar', type: 'Temple', image: '/visuals/hero-temple.jpg', tag: 'Sample listing' },
     { name: 'Kalighat Temple', subtitle: 'Kalighat, Kolkata, West Bengal', href: '/temples/kalighat-temple', type: 'Temple', image: '/visuals/temple-corridor.jpg', tag: 'Sample listing' },
   ],
-  practitioners: [] as DirectoryItem[],
+  practitioners: [] as AcharyaProviderRecord[],
   services: [
     ...serviceDirectoryItems,
   ],
@@ -60,6 +67,23 @@ export const entities = {
   ],
 };
 
+const activeAcharyaNames = new Set(
+  acharyaSpecialisations.filter(specialisation => !specialisation.planned).map(specialisation => specialisation.name),
+);
+export function isRegisteredApprovedAcharya(record: AcharyaProviderRecord) {
+  return activeAcharyaNames.has(record.specialisation)
+    && record.registrationStatus === 'registered'
+    && record.verificationStatus === 'approved';
+}
+export const approvedAcharyaRecords = entities.practitioners.filter(isRegisteredApprovedAcharya);
+export function getApprovedAcharyasForSpecialisation(
+  specialisation: AcharyaSpecialisationName,
+  records: readonly AcharyaProviderRecord[] = approvedAcharyaRecords,
+) {
+  if (!activeAcharyaNames.has(specialisation)) return [];
+  return records.filter(record => isRegisteredApprovedAcharya(record) && record.specialisation === specialisation);
+}
+
 export const galleryItems: DirectoryItem[] = [
   { name: 'Devi traditions', subtitle: 'A visual introduction to living practices', href: '/devis', type: 'Devis', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
   { name: 'Temple spaces', subtitle: 'Architecture and places of worship', href: '/temples', type: 'Temples', image: '/visuals/hero-temple.jpg', tag: 'Sample image' },
@@ -72,7 +96,7 @@ export const galleryItems: DirectoryItem[] = [
 export const searchIndex: DirectoryItem[] = [
   ...mahavidyas.map(m => ({ name: m.name, subtitle: m.description, href: `/dash-mahavidya/${m.slug}`, type: 'Dash Mahavidya' })),
   ...directory,
-  ...entities.practitioners,
+  ...approvedAcharyaRecords,
   ...entities.products,
   ...['Ganesha', 'Shiva', 'Vishnu', 'Surya', 'Debi Shakti'].map(name => ({ name, subtitle: 'Pancha Debta · source-aware introduction', href: `/pancha-debta/${name.toLowerCase().replaceAll(' ', '-')}`, type: 'Pancha Debta' })),
   { name: 'Kamakhya', subtitle: 'Guwahati, Assam · classification awaiting source verification', href: '/debi-peethas/kamakhya', type: 'Debi Peethas' },

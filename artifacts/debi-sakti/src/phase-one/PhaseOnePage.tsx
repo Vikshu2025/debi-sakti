@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { Link } from 'wouter';
 import { ArrowRight, MapPin } from 'lucide-react';
-import { entities } from '../data';
+import { entities, getApprovedAcharyasForSpecialisation } from '../data';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { SavedPlace } from './SavedPlace';
-import { PENDING, acharyaSpecialisations, debtas, meta, peethaCategories, peethas, temples } from './content';
+import { PENDING, acharyaListingPaths, acharyaSpecialisationPath, acharyaSpecialisations, activeAcharyaSpecialisations, debtas, meta, peethaCategories, peethas, temples } from './content';
+import type { AcharyaSpecialisationName } from './content';
 import type { Place } from './content';
 import './phase-one.css';
 import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
@@ -15,7 +16,7 @@ const peethaPaths = ['/debi-peethas', ...peethaCategories.map(c => `/debi-peetha
 export const phaseOnePaths: string[] = [
   '/pancha-debta', ...debtas.map(d => `/pancha-debta/${d.slug}`),
   ...peethaPaths,
-  '/practice-practitioner', '/practitioners', '/daan-viksha-sahayata',
+  '/practice-practitioner', '/practitioners', ...acharyaListingPaths, '/daan-viksha-sahayata',
   '/sacred-temples', '/significant-temples', '/temples', ...temples.map(t => `/temples/${t.slug}`),
 ];
 
@@ -83,21 +84,56 @@ function PanchaDebta({ path }: { path: string }) {
 export function AcharyaSpecialisationChoices() {
   return <div data-testid="acharya-specialisation-choices">
     <div className="notice" style={{ marginBottom: 22 }}>
-      These five specialisations are informational only, not verified provider listings or bookable services. Yogacharya is planned for a later stage.
+      Open a specialisation to view its approved provider listing. Only registered and approved Acharyas can appear; Yogacharya is planned for a later stage.
     </div>
     <div className="p1-grid">
-      {acharyaSpecialisations.map(specialisation => <article key={specialisation.name} className="p1-panel" data-testid="acharya-specialisation">
-        <span className="eyebrow">Acharya specialisation</span>
-        <h3>{specialisation.name}</h3>
-        <p>{specialisation.description}</p>
-        {specialisation.planned && <span className="tag">Planned for a later stage · not live or bookable</span>}
-      </article>)}
+      {acharyaSpecialisations.map(specialisation => {
+        const tile = <>
+          <span className="eyebrow">Acharya specialisation</span>
+          <h3>{specialisation.name}</h3>
+          <p>{specialisation.description}</p>
+        </>;
+        return specialisation.planned
+          ? <article key={specialisation.name} className="p1-panel" data-testid="acharya-specialisation">
+              {tile}<span className="tag">Planned · not live · not bookable</span>
+            </article>
+          : <Link key={specialisation.name} className="p1-panel acharya-specialisation-link" href={acharyaSpecialisationPath(specialisation.name)} data-testid="acharya-specialisation-link">
+              {tile}<span className="acharya-specialisation-link__action">View approved {specialisation.name} Acharyas <ArrowRight size={15} aria-hidden="true" /></span>
+            </Link>;
+      })}
     </div>
   </div>;
 }
 
-function KriyaAcharya() {
-  return <><Hero title="Kriya & Acharya" intro="Explore five informational Acharya specialisations. No provider profiles, assignments, service requests or bookings are available." />
+function AcharyaDirectory({ specialisation }: { specialisation: AcharyaSpecialisationName }) {
+  const records = getApprovedAcharyasForSpecialisation(specialisation);
+  return <><Hero title={`${specialisation} Acharyas`} intro={`Registered and approved ${specialisation} providers only.`} />
+    <Sec>
+      <div className="p1-stack">
+        {records.length === 0
+          ? <div className="p1-pending" role="status" data-testid="acharya-empty-state">
+              <h2>No verified Acharyas are currently listed in this category</h2>
+              <p>The prototype has no connected provider registration or verification records. No sample or pending profiles are shown.</p>
+            </div>
+          : <div className="p1-grid" data-testid="approved-acharya-list">
+              {records.map(record => <Link key={record.href} className="p1-panel acharya-specialisation-link" href={record.href}>
+                <span className="eyebrow">{record.specialisation}</span>
+                <h3>{record.name}</h3>
+                <span className="tag">Registered · approved</span>
+              </Link>)}
+            </div>}
+        <Link className="btn-quiet" href="/practice-practitioner"><ArrowRight size={14} aria-hidden="true" /> All Kriya & Acharya specialisations</Link>
+      </div>
+    </Sec>
+  </>;
+}
+
+function KriyaAcharya({ path }: { path: string }) {
+  const selected = acharyaSpecialisations.find(specialisation =>
+    !specialisation.planned && acharyaSpecialisationPath(specialisation.name) === path,
+  );
+  if (selected) return <AcharyaDirectory specialisation={selected.name} />;
+  return <><Hero title="Kriya & Acharya" intro="Explore five informational Acharya specialisations. Provider discovery shows only registered and approved records; service requests and bookings are not available." />
     <Sec>
       <div className="p1-panel" style={{ marginBottom: 24 }} data-testid="notice-role-terminology">
         <span className="eyebrow">Role terminology · future capability</span>
@@ -133,7 +169,7 @@ export function PhaseOnePage({ path }: { path: string }) {
   if (p.startsWith('/pancha-debta')) return <PanchaDebta path={p} />;
   if (p === '/debi-peethas/kamakhya' || p === '/debi-peethas/vimala') return <PlaceDetail place={peethas.find(x => p.endsWith(x.slug))!} kind="Debi Peetha · classification pending" back={['/debi-peethas', 'All Debi Peethas']} />;
   if (p.startsWith('/debi-peethas')) return <Peethas path={p} />;
-  if (p === '/practice-practitioner' || p === '/practitioners') return <KriyaAcharya />;
+  if (p === '/practice-practitioner' || p === '/practitioners' || acharyaListingPaths.includes(p)) return <KriyaAcharya path={p} />;
   if (p === '/daan-viksha-sahayata') return <Daan />;
   if (p === '/significant-temples') return <SignificantTemples />;
   if (p === '/sacred-temples' || p === '/temples') return <Temples />;
