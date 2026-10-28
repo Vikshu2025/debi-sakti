@@ -57,6 +57,12 @@ A source check can establish that an institution reports a belief; it cannot pro
 
 **How to apply:** Check the exact passage before citing it. Label institutional histories as attributed accounts and legends/spiritual experiences as tradition, not proven events. Do not automatically extend a temple's source check to related deity pages or image rights.
 
+The owner supplies and approves informational-page content, wording, order, images and captions. Do not research, compose, summarize, rewrite, expand, or editorially select devotional or factual page copy without explicit approval; use a neutral not-yet-provided state for gaps.
+
+**Why:** The owner explicitly reserved content authority to themselves and corrected a page after agent-authored research material was presented as public copy.
+
+**How to apply:** Keep any existing source or verification metadata in its editorial-governance role, not as prominent research-page content. Preserve approved wording and assets verbatim; add only neutral empty states where the approved material does not populate a section.
+
 Keep the ten owner-approved Mahavidya short descriptions verbatim as introductory devotional summaries, not exhaustive doctrine or guaranteed outcomes. Add scholarship and named interpretations separately rather than replacing those introductions.
 
 **Why:** The owner explicitly distinguishes approved introductory copy from source-backed historical/iconographic notes and tradition-specific interpretations.

@@ -58,7 +58,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       }
       assert.match(html, /google\.com\/maps/);
       assert.match(html, /href="\/puja-seva"/);
-      assert.match(html, /catalogue preview/);
+       assert.match(html, /Puja &amp; Seva/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
       assert.match(html, /width="467" height="980"/);
       assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);

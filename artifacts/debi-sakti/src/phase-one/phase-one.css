@@ -37,6 +37,7 @@
 .tara-section a:focus-visible{outline:3px solid #b09463;outline-offset:3px;border-radius:3px}
 .tara-opening{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);align-items:start;gap:32px}
 .tara-opening__copy{min-width:0}
+.tara-empty-state{margin:0;padding:12px 0;color:#756a68;font-size:.9rem;line-height:1.6}
 .tara-opening__copy h1{font:500 clamp(2.5rem,6vw,3.6rem)/1.05 var(--app-font-serif);color:#421a2e;margin:12px 0}
 .tara-opening__copy h2{margin:20px 0 8px}
 .tara-opening__copy .tara-intro{font-size:1.08rem;line-height:1.55;color:#59484f}
@@ -47,16 +48,9 @@
 .tara-photo figcaption{max-width:420px;color:#6e6063;font-size:.8rem;line-height:1.6}
 .tara-breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;color:#6e6063;font-size:.82rem}
 .tara-copy-block{display:grid;gap:10px;padding-top:16px;border-top:1px solid #e9e0d6}
-.tara-label{display:inline-block;margin-top:8px;color:#765d32;font-size:.78rem;font-weight:700}
-.tara-pending{background:#faf5ea;border:1px dashed #b09463;border-radius:10px;padding:16px;color:#5a4a3a}
-.tara-pending ul{padding-left:22px;display:grid;gap:12px;margin:8px 0}
-.tara-pending li strong{color:#4b2938}
-.tara-empty-gallery{min-height:100px;border:1px dashed #cdb89a;border-radius:10px;display:grid;place-items:center;text-align:center;padding:20px;color:#7a6a5a;font-size:.9rem;line-height:1.65;background:#faf5ea}
 .tara-forms{padding-left:24px;display:grid;gap:8px}
 .tara-section blockquote.tara-mantra,.tara-section pre.tara-mantra{margin:6px 0 12px;padding:14px 16px;border-left:3px solid #b09463;background:#faf5ea;color:#4b2938;border-radius:4px;font:500 1rem/1.9 var(--app-font-serif);white-space:pre-wrap;overflow-wrap:anywhere}
 .tara-section pre.tara-dhyana{font-size:.94rem}
-.tara-page-a-note{padding:18px;border:1px solid #e7ded2;border-radius:12px;background:#f4eee5}
-.tara-page-a-note .btn-quiet{display:inline-flex;margin-top:10px}
 @media(max-width:760px){.tara-opening{grid-template-columns:minmax(0,1fr) minmax(145px,34%);gap:18px}.tara-photo img{max-height:min(340px,48vh)}}
-@media(max-width:560px){.tara-page{gap:14px;padding-top:16px;padding-bottom:calc(var(--bottom-nav-total) + 30px)}.tara-section{gap:14px;padding:18px}.tara-opening{grid-template-columns:minmax(0,1fr) minmax(112px,34%);gap:12px}.tara-opening__copy h1{font-size:2.25rem}.tara-opening__copy h2{font-size:1.25rem;margin-top:14px}.tara-opening__copy .tara-intro{font-size:.98rem}.tara-photo img{max-width:100%;max-height:min(300px,42vh)}.tara-photo figcaption{font-size:.72rem}.tara-section p,.tara-section li{font-size:.86rem;line-height:1.65}}
-@media(max-width:359px){.tara-page{padding-left:10px;padding-right:10px}.tara-section{padding:14px}.tara-opening{grid-template-columns:minmax(0,1fr) 98px;gap:10px}.tara-opening__copy h1{font-size:2rem}.tara-opening__copy h2{font-size:1.12rem;margin-top:10px}.tara-opening__copy .tara-intro{font-size:.9rem;line-height:1.5}.tara-opening__photo{justify-items:center}.tara-photo img{max-height:min(240px,34vh);max-width:98px}.tara-photo figcaption{font-size:.66rem;line-height:1.45}}
+@media(max-width:560px){.tara-page{gap:14px;padding-top:12px;padding-bottom:calc(var(--bottom-nav-total) + 40px)}.tara-section{gap:14px;padding:16px}.tara-opening{grid-template-columns:minmax(0,1fr);gap:10px}.tara-opening__copy h1{font-size:2.25rem;margin:6px 0 8px}.tara-opening__copy h2{font-size:1.25rem;margin:8px 0 4px}.tara-opening__copy .tara-intro{font-size:.98rem}.tara-photo img{max-width:min(100%,180px);max-height:190px}.tara-photo figcaption{max-width:320px;font-size:.75rem}.tara-breadcrumb{margin-top:8px}.tara-section p,.tara-section li{font-size:.9rem;line-height:1.65}}
+@media(max-width:359px){.tara-page{padding-left:10px;padding-right:10px;padding-bottom:calc(var(--bottom-nav-total) + 48px)}.tara-section{padding:14px}.tara-opening{grid-template-columns:minmax(0,1fr);gap:14px}.tara-opening__copy h1{font-size:2rem}.tara-opening__copy h2{font-size:1.12rem;margin-top:10px}.tara-opening__copy .tara-intro{font-size:.95rem;line-height:1.55}.tara-opening__photo{justify-items:center}.tara-photo img{max-height:200px;max-width:min(100%,180px)}.tara-photo figcaption{max-width:260px;font-size:.72rem;line-height:1.5}}

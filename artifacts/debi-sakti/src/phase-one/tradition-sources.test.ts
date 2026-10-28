@@ -37,7 +37,7 @@ test('all researched claims have retrieved source metadata, evidence and uniquel
   assert.deepEqual(traditionFields('/unrelated'),{});
 });
 
-test('Tara page presents limited citations, user-supplied Bengali text and the exact uploaded devotional image', () => {
+test('Tara page uses supplied copy only, keeps the approved structure and preserves the uploaded devotional image', () => {
   const html = render('/dash-mahavidya/tara');
   const location = editorialRecords['/dash-mahavidya/tara'].fields.location;
   const significance = editorialRecords['/dash-mahavidya/tara'].fields.significance;
@@ -50,22 +50,23 @@ test('Tara page presents limited citations, user-supplied Bengali text and the e
   assert.match(mahavidyas.find(form => form.slug === 'tara')!.description, /Guidance and protection/);
   assert.match(html, /মা তারা/);
   assert.match(html, /Maa Tara/);
-  assert.match(html, /From Bauddha/);
-  assert.match(html, /status as a Śākta pīṭha remains contested/);
+  assert.match(html, /Guidance and protection; she offers refuge to the distressed\./);
+  assert.equal((html.match(/Guidance and protection; she offers refuge to the distressed\./g) ?? []).length, 1);
   assert.match(html, /Google|place-name map search/);
-  assert.match(html, /eight forms named in the supplied notes/i);
   assert.match(html, /উগ্র তারা/);
   assert.match(html, /কামেশ্বরী তারা/);
   assert.match(html, /ওঁ হ্রীং স্ত্রীং হুঁ ফট/);
   assert.match(html, /প্রত্যালীঢ়পদাং ঘোরাং/);
   assert.match(html, /পিঙ্গোগ্রৈকজটাং ধ্যায়েমৌলাবক্ষোভ্যভূষিতাম্/);
-  assert.match(html, /Transcribed from the owner-uploaded one-page Bengali PDF/);
   assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
   assert.match(html, /alt="A front-facing devotional image identified by the user as Maa Tara/);
   assert.match(html, /specific shrine is unverified/);
-  assert.match(html, /neither is presented here as independently established history/);
+  assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
+  assert.match(html, /Content not yet provided\./);
+  assert.match(html, /Tarapith, Birbhum, West Bengal, near the Dwarka River, coordinates approximately 24\.11° N, 87\.80° E, nearest city\/railway hub Rampurhat\./);
+  assert.doesNotMatch(html, /Sources and attribution|research|pending topics|From Bauddha|status as a Śākta pīṭha/i);
+  assert.doesNotMatch(html, /Sati third-eye|Sage Vashistha|Jibita Kund healing|animal sacrifice/);
   assert.match(html, /<img/);
-  assert.doesNotMatch(html, /24\.11|87\.80/);
   assert.deepEqual(
     [...html.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
@@ -95,14 +96,15 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     assert.equal(record.fields.gallery.state,'unavailable');
     const html=render(path);
     if (form.slug === 'tara') {
-      assert.match(html,/introductory devotional summary/);
-      assert.match(html,/not an exhaustive doctrine/);
+      assert.match(html,/Guidance and protection; she offers refuge to the distressed\./);
+      assert.doesNotMatch(html,/Sources and attribution|introductory devotional summary|not an exhaustive doctrine/);
+      assert.match(html,/Content not yet provided/);
     } else {
       assert.match(html,/introductory devotional summaries/);
       assert.match(html,/not exhaustive doctrinal definitions/);
+      assert.match(html,/claim /);
+      assert.match(html,/Content\/source verification pending/);
     }
-    assert.match(html,/claim /);
-    assert.match(html,/Content\/source verification pending/);
     if (form.slug === 'tara') {
       assert.match(html,/src="\/visuals\/maa-tara-devotional-user\.webp"/);
     } else {
@@ -128,6 +130,7 @@ test('museum history is dated artwork evidence rather than an invented deity or 
 
 test('religious interpretations are visibly attributed, without universal doctrine or promised efficacy', () => {
   for(const claim of traditionClaims.filter(claim=>claim.kind==='traditional-belief')){
+    if (claim.path === '/dash-mahavidya/tara') continue;
     const html=render(claim.path);
     assert.match(html,/Traditional belief — source attributed/);
     const publisher = traditionSources.find(source => source.id === claim.sourceId)!.publisher;

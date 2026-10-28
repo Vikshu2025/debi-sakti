@@ -45,12 +45,13 @@ test('all named detail pages expose six individually labelled source states and 
     const html = render(path);
     const isTara = path === '/dash-mahavidya/tara';
     assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara ? 0 : 6, path);
-    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara ? 8 : 6 + traditionContext(path).length, path);
+    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara ? 0 : 6 + traditionContext(path).length, path);
     if (!isTara) assert.match(html, /Sources and attribution/);
-    assert.match(html, /Content\/source verification pending/);
+    if (isTara) assert.match(html, /Content not yet provided/);
+    else assert.match(html, /Content\/source verification pending/);
     assert.equal(
       (html.match(/data-source-state="verified"/g) ?? []).length,
-      expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
+      isTara ? 0 : expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
       path,
     );
     if (path === '/dash-mahavidya/tara') {
