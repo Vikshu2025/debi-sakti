@@ -99,7 +99,7 @@ export function AcharyaSpecialisationChoices() {
 function Practitioners() {
   const [cat, setCat] = useState('All');
   const shown = useMemo(() => roles.filter(r => cat === 'All' || r.key === cat), [cat]);
-  return <><Hero title="Practice & Practitioner" intro="Seven practice categories. Services, location, experience and verification are interface concepts only; nothing here is verified." />
+  return <><Hero title="Kriya & Acharya" intro="Seven practice categories. Services, location, experience and verification are interface concepts only; nothing here is verified." />
     <Sec>
       <div className="p1-panel" style={{ marginBottom: 24 }} data-testid="notice-role-terminology">
         <span className="eyebrow">Role terminology · future capability</span>
@@ -114,7 +114,7 @@ function Practitioners() {
       }
       <div className="p1-panel" style={{ marginTop: 30 }}><span className="eyebrow">Consent, privacy and safeguarding</span><h3>Practice with care</h3>
         <p>Every practice must be consensual, lawful and safe. This platform does not support unsafe, unlawful, coercive or non-consensual practices, and this applies with particular weight to Tantra Kriya. No outcome is guaranteed and nothing here is medical advice. Personal details are not collected on this page. Sebak / Sebika registration and authorization are not yet available, and no requests, bookings or completed rituals are simulated.</p></div>
-      <ShareAndDevotion title="Practice & Practitioner" />
+      <ShareAndDevotion title="Kriya & Acharya" />
     </Sec></>;
 }
 

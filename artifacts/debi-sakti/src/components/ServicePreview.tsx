@@ -4,7 +4,7 @@ import { entities } from '../data';
 export function ServicePreview({ slug }: { slug: string }) {
   const service = entities.services.find(item => item.href.endsWith(`/${slug}`));
   return <><div className="page-hero"><div className="wrap">
-    <span className="eyebrow">Practice & Practitioner · service preview</span>
+    <span className="eyebrow">Kriya & Acharya · service preview</span>
     <h1>{service?.name || 'Puja & Seva'}</h1>
     <p>Explore practice and service concepts. No practitioner is assigned and no ritual is performed through this preview.</p>
   </div></div><section className="section"><div className="wrap grid grid-2">
@@ -15,7 +15,7 @@ export function ServicePreview({ slug }: { slug: string }) {
     </div><div className="story-card"><h2 className="serif">Consent and care</h2>
       <p>No unsafe, unlawful, coercive or non-consensual practices are supported, including Tantra Kriya. No guaranteed outcome, medical benefit or completed ritual is claimed.</p>
       <p>No booking reference, payment or confirmation is generated.</p>
-      <Link className="btn btn-outline" href="/practice-practitioner">EXPLORE PRACTICE & PRACTITIONER</Link>
+      <Link className="btn btn-outline" href="/practice-practitioner">EXPLORE KRIYA & ACHARYA</Link>
     </div>
   </div></section></>;
 }

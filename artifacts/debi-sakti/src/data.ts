@@ -5,16 +5,16 @@ export type DirectoryItem = { name: string; subtitle: string; href: string; type
 export const devis = ['Durga', 'Dash Mahavidya', 'Neel Saraswati', 'Adya Maa', 'Annapurna', 'Ganga', 'Lakshmi', 'Saraswati', 'Jagaddhatri', 'Manasha'];
 export const deviHref = (name: string) => name === 'Dash Mahavidya' ? '/dash-mahavidya' : `/devis/${name.toLowerCase().replaceAll(' ', '-')}`;
 export const deviTiles: DirectoryItem[] = devis.map(name => ({ name, subtitle: name === 'Dash Mahavidya' ? 'Ten forms · user-supplied introductions' : 'Devi tradition · editorial verification pending', href: deviHref(name), type: 'Devi' }));
-export const categories = ['Discover', 'Pancha Debta', 'Dash Mahavidya', 'Debi Peethas', 'Sacred Temples', 'Significant Temples', 'Practice & Practitioner', 'Daan / Viksha / Sahayata', 'Devis', 'Sacred Sites', 'Puja & Seva', 'Festivals & Events', 'Gallery', 'Shop'];
+export const categories = ['Discover', 'Pancha Debta', 'Dash Mahavidya', 'Debi Peethas', 'Sacred Temples', 'Significant Temples', 'Kriya & Acharya', 'Daan / Viksha / Sahayata', 'Devis', 'Sacred Sites', 'Puja & Seva', 'Festivals & Events', 'Gallery', 'Shop'];
 export const navItems = [
   ['Pancha Debta', '/pancha-debta'], ['Dash Mahavidya', '/dash-mahavidya'], ['Debi Peethas', '/debi-peethas'],
-  ['Practice & Practitioner', '/practice-practitioner'], ['Daan / Viksha / Sahayata', '/daan-viksha-sahayata'],
+  ['Kriya & Acharya', '/practice-practitioner'], ['Daan / Viksha / Sahayata', '/daan-viksha-sahayata'],
   ['Sacred Temples', '/sacred-temples'], ['Significant Temples', '/significant-temples'], ['Festivals & Events', '/events'], ['Search', '/search'],
 ];
 export const phaseOneDirectory: DirectoryItem[] = [
   { name: 'Pancha Debta', subtitle: 'Ganesha, Shiva, Vishnu, Surya and Debi Shakti', href: '/pancha-debta', type: 'Pancha Debta', tag: 'Explore traditions' },
   { name: 'Debi Peethas', subtitle: 'Maha Shakti Peethas, Shakti Peethas and Upa Peethas · source-aware classifications', href: '/debi-peethas', type: 'Debi Peethas', tag: 'Editorial verification in progress' },
-  { name: 'Practice & Practitioner', subtitle: 'Roles, traditions, services and sample profiles · scheduling coming soon', href: '/practice-practitioner', type: 'Practice & Practitioner', tag: 'Profiles are previews' },
+  { name: 'Kriya & Acharya', subtitle: 'Roles, traditions, services and sample profiles · scheduling coming soon', href: '/practice-practitioner', type: 'Kriya & Acharya', tag: 'Profiles are previews' },
   { name: 'Daan / Viksha / Sahayata', subtitle: 'Contribution and assistance information · no payments collected', href: '/daan-viksha-sahayata', type: 'Daan / Viksha / Sahayata', tag: 'Information only' },
   { name: 'Sacred Temples', subtitle: 'Dakshineshwar, Nabagraha Mandir and connected temple records', href: '/sacred-temples', type: 'Sacred Temples', tag: 'Explore places' },
 ];
@@ -70,7 +70,7 @@ export const galleryItems: DirectoryItem[] = [
   { name: 'Sacred geographies', subtitle: 'Places held in regional accounts', href: '/sacred-sites/kalighat', type: 'Sacred Sites', image: '/visuals/temple-corridor.jpg', tag: 'Traditional account' },
   { name: 'Festival preparations', subtitle: 'A cultural moment before the gathering', href: '/events', type: 'Festivals', image: '/visuals/event-lights.jpg', tag: 'Sample image' },
   { name: 'DEBI SAKTI KALI PUJA 2026', subtitle: '8 November 2026 · The Hindu Mission, Kalighat', href: '/events/debi-sakti-kali-puja-2026', type: 'Events', image: '/visuals/event-lights.jpg', tag: 'Programme unconfirmed · illustrative image' },
-  { name: 'Practices in community', subtitle: 'People and traditions, presented with care', href: '/practice-practitioner', type: 'Practice & Practitioner', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
+  { name: 'Practices in community', subtitle: 'People and traditions, presented with care', href: '/practice-practitioner', type: 'Kriya & Acharya', image: '/visuals/temple-corridor.jpg', tag: 'Editorial selection' },
 ];
 
 export const searchIndex: DirectoryItem[] = [

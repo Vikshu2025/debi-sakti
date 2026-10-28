@@ -32,7 +32,11 @@ test('five primary sections are navigable and existing practitioner profiles are
     assert.ok(phaseOnePaths.includes(section.href));
     assert.ok(navItems.some(([, href]) => href === section.href));
   }
+  assert.ok(navItems.some(([label, href]) => label === 'Kriya & Acharya' && href === '/practice-practitioner'));
+  assert.ok(!navItems.some(([label]) => label === 'Practice & Practitioner'));
   const html = renderPage('/practice-practitioner');
+  assert.match(plain(html), /<h1>Kriya & Acharya<\/h1>/);
+  assert.equal(meta['/practice-practitioner'].title, 'Kriya & Acharya — DEBI SAKTI');
   for (const profile of entities.practitioners) assert.ok(html.includes(profile.href));
   for (const role of roles) assert.ok(plain(html).includes(role.key));
   assert.match(html, /REQUEST · COMING SOON/);
@@ -114,6 +118,8 @@ test('symbolic gestures are private previews with name opt-in unchecked', () => 
 test('service and live previews cannot submit requests or claim an active stream', () => {
   const service = renderToStaticMarkup(createElement(Router, { ssrPath: '/puja-seva/devi-puja' }, createElement(ServicePreview, { slug: 'devi-puja' })));
   assert.match(service, /disabled/);
+  assert.match(service, /Kriya &amp; Acharya · service preview/);
+  assert.match(service, /EXPLORE KRIYA &amp; ACHARYA/);
   assert.match(service, /No booking reference, payment or confirmation is generated/);
   assert.doesNotMatch(service, /<form/);
   const live = renderToStaticMarkup(createElement(Router, { ssrPath: `${kaliPujaEvent.href}/live` }, createElement(LivePreview)));
