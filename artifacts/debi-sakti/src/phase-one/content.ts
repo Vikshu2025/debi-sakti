@@ -48,7 +48,7 @@ const acharyaListingMetadata: Record<string, { title: string; desc: string }> = 
   activeAcharyaSpecialisations.map(specialisation => [
     acharyaSpecialisationPath(specialisation.name),
     {
-      title: `${specialisation.name} Acharyas — DEBI SAKTI`,
+      title: `${specialisation.name} — DEBI SAKTI`,
       desc: `Approved ${specialisation.name} provider listings. Only registered and approved Acharyas are shown; none are currently connected.`,
     },
   ]),

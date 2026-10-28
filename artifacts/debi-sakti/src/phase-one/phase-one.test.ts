@@ -78,6 +78,7 @@ test('Acharya provides exactly five informational specialisations and keeps Yoga
   assert.match(choicesHtml, /Planned · not live · not bookable/);
   for (const specialisation of activeAcharyaSpecialisations) {
     assert.match(choicesHtml, new RegExp(`href="${acharyaSpecialisationPath(specialisation.name)}"`));
+    assert.doesNotMatch(choicesHtml, new RegExp(`View approved ${specialisation.name} Acharyas`));
   }
   assert.doesNotMatch(choicesHtml, /href="[^"]*yogacharya/);
   assert.doesNotMatch(choicesHtml, /REQUEST|SCHEDULE|Sample profile/);
@@ -91,7 +92,8 @@ test('specialisation listings show only matching registered and approved records
     assert.ok(phaseOnePaths.includes(path));
     assert.ok(meta[path]);
     const html = plain(renderPage(path));
-    assert.match(html, new RegExp(`<h1>${specialisation.name} Acharyas</h1>`));
+    assert.match(html, new RegExp(`<h1>${specialisation.name}</h1>`));
+    assert.doesNotMatch(html, new RegExp(`${specialisation.name} Acharyas`));
     assert.match(html, /No verified Acharyas are currently listed in this category/);
     assert.match(html, /no connected provider registration or verification records/i);
     assert.doesNotMatch(html, /Sample Pujari|Sample Sebayet|Sample Devi Upasak/);

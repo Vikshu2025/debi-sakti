@@ -98,7 +98,7 @@ export function AcharyaSpecialisationChoices() {
               {tile}<span className="tag">Planned · not live · not bookable</span>
             </article>
           : <Link key={specialisation.name} className="p1-panel acharya-specialisation-link" href={acharyaSpecialisationPath(specialisation.name)} data-testid="acharya-specialisation-link">
-              {tile}<span className="acharya-specialisation-link__action">View approved {specialisation.name} Acharyas <ArrowRight size={15} aria-hidden="true" /></span>
+              {tile}<span className="acharya-specialisation-link__action">{specialisation.name} <ArrowRight size={15} aria-hidden="true" /></span>
             </Link>;
       })}
     </div>
@@ -107,7 +107,7 @@ export function AcharyaSpecialisationChoices() {
 
 function AcharyaDirectory({ specialisation }: { specialisation: AcharyaSpecialisationName }) {
   const records = getApprovedAcharyasForSpecialisation(specialisation);
-  return <><Hero title={`${specialisation} Acharyas`} intro={`Registered and approved ${specialisation} providers only.`} />
+  return <><Hero title={specialisation} intro={`Registered and approved ${specialisation} providers only.`} />
     <Sec>
       <div className="p1-stack">
         {records.length === 0
