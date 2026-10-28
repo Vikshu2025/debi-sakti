@@ -85,6 +85,11 @@ function Practitioners() {
   const shown = useMemo(() => roles.filter(r => cat === 'All' || r.key === cat), [cat]);
   return <><Hero title="Practice & Practitioner" intro="Six practice categories. Services, location, experience and verification are interface concepts only; nothing here is verified." />
     <Sec>
+      <div className="p1-panel" style={{ marginBottom: 24 }} data-testid="notice-role-terminology">
+        <span className="eyebrow">Role terminology · future capability</span>
+        <p><strong>Sevak</strong> is the devotee-facing AI agent. <strong>Sadhak</strong> is the human operational coordinator/executor. A <strong>Practitioner</strong> is a specialist service provider, such as Vedic, Tantrik or Jyotish where the relevant service is approved.</p>
+        <p>One person may eventually hold the Sadhak role and one or more Practitioner roles under one identity. That multi-role identity capability does not exist yet; no coordinator is assigned and no service is available through this preview.</p>
+      </div>
       <div className="p1-chips" role="group" aria-label="Filter by category">{['All', ...roles.map(r => r.key)].map(k => <button key={k} className="p1-chip" aria-pressed={cat === k} onClick={() => setCat(k)} data-testid={`button-category-${k.toLowerCase().replace(/\W+/g, '-')}`}>{k}</button>)}</div>
       <div className="p1-grid">{shown.map(r => <div key={r.key} className="p1-panel" data-testid={`panel-category-${r.key.toLowerCase().replace(/\W+/g, '-')}`}><span className="eyebrow">{r.key}</span><h3>{r.roles}</h3><p>{r.note}</p><span className="tag">Verification: not available</span>
         <div className="mini-actions"><button className="btn p1-btn-off" disabled>REQUEST · COMING SOON</button><button className="btn btn-outline p1-btn-off" disabled>SCHEDULE · COMING SOON</button></div></div>)}</div>

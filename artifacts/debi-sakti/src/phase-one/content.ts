@@ -32,11 +32,11 @@ export const debtas = [
 
 export const roles = [
   { key: 'Puja / Sadhana', roles: 'Pujari, Pandit, Sebayat, Panda', note: 'Temple and household worship, service and personal discipline.' },
-  { key: 'Japa / Yajna / Homa', roles: 'Sadhak / Sadhika', note: 'Mantra repetition and fire-offering practice.' },
+  { key: 'Japa / Yajna / Homa', roles: 'Practitioners', note: 'Mantra repetition and fire-offering practice. Sadhak is reserved here for the human operational coordinator role.' },
   { key: 'Yoga', roles: 'Yoga Guru', note: 'Teachers of yoga as a living discipline.' },
   { key: 'Tantra', roles: 'Tantrik', note: 'Tantra Kriya is held to strict consent and safeguarding rules; see the notice on this page.' },
   { key: 'Jyotis', roles: 'Astrologer', note: 'Traditional astrology. No guaranteed outcomes.' },
-  { key: 'Sebak / Sebika', roles: 'Registered devotee role', note: 'Registered devotees may eventually perform devotional services on behalf of a remote user, with explicit consent. Registration, identity review and authorization are not available yet; no service is assigned or performed here.' },
+  { key: 'Registered devotee service', roles: 'Sebak / Sebika', note: 'A proposed registered devotee service role, distinct from the AI Sevak and the operational Sadhak. Registration, identity review and authorization are not available yet; no service is assigned or performed here.' },
 ];
 
 export const meta: Record<string, { title: string; desc: string }> = {

@@ -28,6 +28,20 @@ registration or community posting tools without separate authorization. Do not
 claim that configured AI credentials also configure web research, or that a
 workspace MCP tool is automatically an application search integration.
 
+Role terminology is fixed: **Sevak** is the devotee-facing AI agent; **Sadhak**
+is the human operational coordinator/executor; **Practitioner** is a specialist
+service provider (for example Vedic, Tantrik or Jyotish where approved). One
+person may eventually hold the Sadhak role and one or more Practitioner roles
+under one identity, but that capability does not currently exist. Do not use
+Sadhak/Sadhika as the Japa/Yajna/Homa practitioner category.
+
+**Why:** The owner finalized these meanings to distinguish the AI help desk,
+human operations and specialist service providers.
+
+**How to apply:** Keep this distinction in Practice & Practitioner copy and AI
+Sevak knowledge. Describe multi-role identity as future-only until secure
+identity and authorization exist.
+
 Managed AI proxy transport can be internal HTTP even when an external custom
 provider must use HTTPS.
 
