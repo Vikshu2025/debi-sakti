@@ -42,6 +42,18 @@ human operations and specialist service providers.
 Sevak knowledge. Describe multi-role identity as future-only until secure
 identity and authorization exist.
 
+Within the existing Practice & Practitioner catalogue, **Acharya** is the
+specialist service-provider category, with Vedacharya, Vaishnavacharya,
+Tantracharya, Jyotishacharya and Yogacharya specialisations. Yogacharya is
+planned for a later stage and must not be described as live or bookable.
+
+**Why:** The owner supplied these five exact specialisation labels and
+descriptions, while explicitly deferring Yoga services.
+
+**How to apply:** Keep Acharya choices informational until provider verification
+and service activation are separately approved; preserve Yogacharya in the
+catalogue with its planned status.
+
 Managed AI proxy transport can be internal HTTP even when an external custom
 provider must use HTTPS.
 

@@ -4,7 +4,7 @@ import { ArrowRight, MapPin } from 'lucide-react';
 import { entities } from '../data';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { SavedPlace } from './SavedPlace';
-import { PENDING, debtas, meta, peethaCategories, peethas, roles, temples } from './content';
+import { PENDING, acharyaSpecialisations, debtas, meta, peethaCategories, peethas, roles, temples } from './content';
 import type { Place } from './content';
 import './phase-one.css';
 import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
@@ -80,21 +80,38 @@ function PanchaDebta({ path }: { path: string }) {
     <Sec><div className="p1-two"><EditorialFields record={editorialRecords[`/pancha-debta/${d.slug}`]}/><aside aria-label={`${d.name} page actions`}><Link className="btn-quiet" href="/pancha-debta">All Pancha Debta <ArrowRight size={14} /></Link><ShareAndDevotion title={`${d.name} · Pancha Debta`} attribution="Associations supplied in the project brief; independent source verification pending."/></aside></div></Sec></>;
 }
 
+export function AcharyaSpecialisationChoices() {
+  return <div data-testid="acharya-specialisation-choices">
+    <div className="notice" style={{ marginBottom: 22 }}>
+      These are informational specialisation choices, not verified provider listings or bookable services. Yogacharya is planned for a later stage.
+    </div>
+    <div className="p1-grid">
+      {acharyaSpecialisations.map(specialisation => <article key={specialisation.name} className="p1-panel" data-testid="acharya-specialisation">
+        <span className="eyebrow">Acharya specialisation</span>
+        <h3>{specialisation.name}</h3>
+        <p>{specialisation.description}</p>
+        {specialisation.planned && <span className="tag">Planned for a later stage · not live or bookable</span>}
+      </article>)}
+    </div>
+  </div>;
+}
+
 function Practitioners() {
   const [cat, setCat] = useState('All');
   const shown = useMemo(() => roles.filter(r => cat === 'All' || r.key === cat), [cat]);
-  return <><Hero title="Practice & Practitioner" intro="Six practice categories. Services, location, experience and verification are interface concepts only; nothing here is verified." />
+  return <><Hero title="Practice & Practitioner" intro="Seven practice categories. Services, location, experience and verification are interface concepts only; nothing here is verified." />
     <Sec>
       <div className="p1-panel" style={{ marginBottom: 24 }} data-testid="notice-role-terminology">
         <span className="eyebrow">Role terminology · future capability</span>
-        <p><strong>Sevak</strong> is the devotee-facing AI agent. <strong>Sadhak</strong> is the human operational coordinator/executor. A <strong>Practitioner</strong> is a specialist service provider, such as Vedic, Tantrik or Jyotish where the relevant service is approved.</p>
-        <p>One person may eventually hold the Sadhak role and one or more Practitioner roles under one identity. That multi-role identity capability does not exist yet; no coordinator is assigned and no service is available through this preview.</p>
+        <p><strong>Sevak</strong> is the devotee-facing AI agent. <strong>Sadhak</strong> is the human operational coordinator/executor. <strong>Acharya</strong> is the specialist service-provider role; its specialisations are informational here, and Yogacharya is planned for a later stage.</p>
+        <p>One person may eventually hold the Sadhak role and one or more specialist service-provider roles, including Acharya, under one identity. That multi-role identity capability does not exist yet; no coordinator is assigned and no service is available through this preview.</p>
       </div>
       <div className="p1-chips" role="group" aria-label="Filter by category">{['All', ...roles.map(r => r.key)].map(k => <button key={k} className="p1-chip" aria-pressed={cat === k} onClick={() => setCat(k)} data-testid={`button-category-${k.toLowerCase().replace(/\W+/g, '-')}`}>{k}</button>)}</div>
-      <div className="p1-grid">{shown.map(r => <div key={r.key} className="p1-panel" data-testid={`panel-category-${r.key.toLowerCase().replace(/\W+/g, '-')}`}><span className="eyebrow">{r.key}</span><h3>{r.roles}</h3><p>{r.note}</p><span className="tag">Verification: not available</span>
-        <div className="mini-actions"><button className="btn p1-btn-off" disabled>REQUEST · COMING SOON</button><button className="btn btn-outline p1-btn-off" disabled>SCHEDULE · COMING SOON</button></div></div>)}</div>
-      <div style={{ marginTop: 34 }}><span className="eyebrow">Sample profiles</span>
+      {cat === 'Acharya' ? <AcharyaSpecialisationChoices /> : <div className="p1-grid">{shown.map(r => <div key={r.key} className="p1-panel" data-testid={`panel-category-${r.key.toLowerCase().replace(/\W+/g, '-')}`}><span className="eyebrow">{r.key}</span><h3>{r.roles}</h3><p>{r.note}</p><span className="tag">Verification: not available</span>
+        <div className="mini-actions"><button className="btn p1-btn-off" disabled>REQUEST · COMING SOON</button><button className="btn btn-outline p1-btn-off" disabled>SCHEDULE · COMING SOON</button></div></div>)}</div>}
+      {cat !== 'Acharya' && <div style={{ marginTop: 34 }}><span className="eyebrow">Sample profiles</span>
         <div className="p1-grid" style={{ marginTop: 12 }}>{entities.practitioners.map(p => <Link key={p.href} href={p.href} className="card"><div className="card-body"><span className="eyebrow">{p.type}</span><h3>{p.name}</h3><p>{p.subtitle}</p><span className="tag">Sample, unverified</span></div></Link>)}</div></div>
+      }
       <div className="p1-panel" style={{ marginTop: 30 }}><span className="eyebrow">Consent, privacy and safeguarding</span><h3>Practice with care</h3>
         <p>Every practice must be consensual, lawful and safe. This platform does not support unsafe, unlawful, coercive or non-consensual practices, and this applies with particular weight to Tantra Kriya. No outcome is guaranteed and nothing here is medical advice. Personal details are not collected on this page. Sebak / Sebika registration and authorization are not yet available, and no requests, bookings or completed rituals are simulated.</p></div>
       <ShareAndDevotion title="Practice & Practitioner" />

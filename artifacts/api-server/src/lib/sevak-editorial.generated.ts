@@ -2283,7 +2283,7 @@ export const editorialSnapshot = {
   ],
   "hashes": {
     "../debi-sakti/src/data.ts": "5fcf538adf66d0d044b51520bdc52e6681588d0129f04b83c2f99015ba50491f",
-    "../debi-sakti/src/phase-one/content.ts": "c4685b39a88e148f701d2b3552b1733c4b72632c830dc372afc0d2257160292b",
+    "../debi-sakti/src/phase-one/content.ts": "c225af2d52772dfe389ee9f1a706005f426aee8dedaafcc6b8cd5aad921a0c96",
     "../debi-sakti/src/phase-one/editorial.ts": "5dd200a9e0a9d50df584ed3bbc3cff7e7e977d471e1cc45fc1c9aa06f373d192",
     "../debi-sakti/src/phase-one/mahavidya-content.ts": "b572b66ca41d11e6587048d6eaa557a68d01e2c69d760788d8a57f048ce691db",
     "../debi-sakti/src/phase-one/tara-source-content.ts": "7ace00b1a9561974ed173dd9ac87f72dfd42ce709179cb208200e904b11ba8ff",

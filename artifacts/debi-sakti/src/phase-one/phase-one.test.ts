@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
-import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
-import { debtas, meta, peethaCategories, roles, temples } from './content';
+import { AcharyaSpecialisationChoices, PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
+import { acharyaSpecialisations, debtas, meta, peethaCategories, roles, temples } from './content';
 import { navItems, entities, phaseOneDirectory } from '../data';
 import { ServicePreview } from '../components/ServicePreview';
 import { LivePreview } from '../components/LivePreview';
@@ -38,6 +38,29 @@ test('five primary sections are navigable and existing practitioner profiles are
   assert.match(html, /REQUEST · COMING SOON/);
   assert.match(html, /Tantra Kriya/);
   assert.match(html, /non-consensual/);
+});
+
+test('Acharya provides exactly five informational specialisations and keeps Yoga planned', () => {
+  const expected = [
+    { name: 'Vedacharya', description: 'Specialists in Vedic traditions and practices.' },
+    { name: 'Vaishnavacharya', description: 'Specialists in Vaishnava traditions and practices.' },
+    { name: 'Tantracharya', description: 'Specialists in Tantra traditions and practices.' },
+    { name: 'Jyotishacharya', description: 'Specialists in Jyotish and traditional astrological practices.' },
+    { name: 'Yogacharya', description: 'Specialists in Yoga traditions and practices.' },
+  ];
+  assert.deepEqual(acharyaSpecialisations.map(({ name, description }) => ({ name, description })), expected);
+  assert.equal(acharyaSpecialisations.filter(specialisation => specialisation.planned).map(specialisation => specialisation.name).join(','), 'Yogacharya');
+
+  const choicesHtml = plain(renderToStaticMarkup(createElement(AcharyaSpecialisationChoices)));
+  assert.equal((choicesHtml.match(/data-testid="acharya-specialisation"/g) ?? []).length, 5);
+  for (const { name, description } of expected) {
+    assert.ok(choicesHtml.includes(name));
+    assert.ok(choicesHtml.includes(description));
+  }
+  assert.match(choicesHtml, /Yogacharya is planned for a later stage/);
+  assert.match(choicesHtml, /Planned for a later stage · not live or bookable/);
+  assert.doesNotMatch(choicesHtml, /REQUEST|SCHEDULE|Sample profile/);
+  assert.match(plain(renderPage('/practice-practitioner')), /data-testid="button-category-acharya"/);
 });
 
 test('deities link to correct temples; unselected temples are not invented', () => {
