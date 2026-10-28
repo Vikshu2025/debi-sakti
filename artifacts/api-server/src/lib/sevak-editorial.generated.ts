@@ -2282,12 +2282,13 @@ export const editorialSnapshot = {
     }
   ],
   "hashes": {
-    "../debi-sakti/src/data.ts": "5fcf538adf66d0d044b51520bdc52e6681588d0129f04b83c2f99015ba50491f",
-    "../debi-sakti/src/phase-one/content.ts": "c225af2d52772dfe389ee9f1a706005f426aee8dedaafcc6b8cd5aad921a0c96",
+    "../debi-sakti/src/data.ts": "881a40db854d933918ac094099f70868ed7b45eac74269d58821750800d1708e",
+    "../debi-sakti/src/phase-one/content.ts": "e1e617d3f6c57a52024b88eda70bd3925bc879b0cb0edf49c1228bdb0762741f",
     "../debi-sakti/src/phase-one/editorial.ts": "5dd200a9e0a9d50df584ed3bbc3cff7e7e977d471e1cc45fc1c9aa06f373d192",
     "../debi-sakti/src/phase-one/mahavidya-content.ts": "b572b66ca41d11e6587048d6eaa557a68d01e2c69d760788d8a57f048ce691db",
     "../debi-sakti/src/phase-one/tara-source-content.ts": "7ace00b1a9561974ed173dd9ac87f72dfd42ce709179cb208200e904b11ba8ff",
     "../debi-sakti/src/phase-one/temple-sources.ts": "df8b76bfdc259bbee31826b62857528e5e6823f1da676df84cc5dc402777259a",
-    "../debi-sakti/src/phase-one/tradition-sources.ts": "4ef3410fc1887e72830fa2b8871364e46d4a23309ebfb04cc8c86417ba225f78"
+    "../debi-sakti/src/phase-one/tradition-sources.ts": "4ef3410fc1887e72830fa2b8871364e46d4a23309ebfb04cc8c86417ba225f78",
+    "../debi-sakti/src/service-catalog.ts": "09ed437d66e286ed17c2596803d0e145bd2b348fc70fcf9e16be69e8218bd65b"
   }
 };

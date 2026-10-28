@@ -1,6 +1,8 @@
 import { mahavidyas } from './phase-one/mahavidya-content';
+import { serviceCatalog, toServiceDirectoryItem } from './service-catalog';
 
 export type DirectoryItem = { name: string; subtitle: string; href: string; type: string; image?: string; tag?: string };
+export const serviceDirectoryItems: DirectoryItem[] = serviceCatalog.map(toServiceDirectoryItem);
 
 export const devis = ['Durga', 'Dash Mahavidya', 'Neel Saraswati', 'Adya Maa', 'Annapurna', 'Ganga', 'Lakshmi', 'Saraswati', 'Jagaddhatri', 'Manasha'];
 export const deviHref = (name: string) => name === 'Dash Mahavidya' ? '/dash-mahavidya' : `/devis/${name.toLowerCase().replaceAll(' ', '-')}`;
@@ -23,7 +25,7 @@ export const directory: DirectoryItem[] = [
   { name: 'Kalighat', subtitle: 'A sacred site in Kolkata, West Bengal', href: '/sacred-sites/kalighat', type: 'Sacred Site', image: '/visuals/temple-corridor.jpg', tag: 'Traditional account' },
   { name: 'Tarakeswar Temple', subtitle: 'Tarakeswar, Hooghly, West Bengal', href: '/temples/tarakeswar', type: 'Temple', image: '/visuals/hero-temple.jpg', tag: 'Sample listing' },
   { name: 'DEBI SAKTI KALI PUJA 2026', subtitle: '8 November 2026 · The Hindu Mission, Kalighat, Kolkata', href: '/events/debi-sakti-kali-puja-2026', type: 'Event', image: '/visuals/event-lights.jpg', tag: 'Approved event facts · programme unconfirmed' },
-  { name: 'Puja at Kalighat', subtitle: 'A traditional Devi puja service', href: '/puja-seva/devi-puja', type: 'Service', tag: 'Demo service' },
+  ...serviceDirectoryItems,
   { name: 'Stories of Shakti', subtitle: 'Living traditions, told with care', href: '/gallery', type: 'Story', image: '/visuals/temple-corridor.jpg' },
   ...['Kali', 'Tara', 'Chandi', 'Jagaddhatri', 'Annapurna', 'Lakshmi', 'Saraswati', 'Parvati', 'Lalita'].map((name) => ({
     name,
@@ -48,9 +50,7 @@ export const entities = {
     { name: 'Sample Devi Upasak', subtitle: 'Regional tradition · Bengali, Hindi', href: '/practitioners/sample-devi-upasak', type: 'Devi Upasak', tag: 'Demo profile' },
   ],
   services: [
-    { name: 'Devi Puja', subtitle: 'Traditional puja · At temple · 45 minutes', href: '/puja-seva/devi-puja', type: 'Service', tag: 'Demo price ₹1,501' },
-    { name: 'Sankalp & Archana', subtitle: 'A personal devotional practice · 30 minutes', href: '/puja-seva/sankalp-archana', type: 'Service', tag: 'Demo price ₹751' },
-    { name: 'Havan / Yagya', subtitle: 'Traditional fire ritual · Enquire for details', href: '/puja-seva/havan-yagya', type: 'Service', tag: 'Demo price ₹2,501' },
+    ...serviceDirectoryItems,
   ],
   products: [
     { name: 'Puja Essentials', subtitle: 'Sample devotional offering · ₹451', href: '/shop/puja-essentials', type: 'Puja Essentials', tag: 'Sample catalogue' },
@@ -77,7 +77,6 @@ export const searchIndex: DirectoryItem[] = [
   ...mahavidyas.map(m => ({ name: m.name, subtitle: m.description, href: `/dash-mahavidya/${m.slug}`, type: 'Dash Mahavidya' })),
   ...directory,
   ...entities.practitioners,
-  ...entities.services,
   ...entities.products,
   ...['Ganesha', 'Shiva', 'Vishnu', 'Surya', 'Debi Shakti'].map(name => ({ name, subtitle: 'Pancha Debta · source-aware introduction', href: `/pancha-debta/${name.toLowerCase().replaceAll(' ', '-')}`, type: 'Pancha Debta' })),
   { name: 'Kamakhya', subtitle: 'Guwahati, Assam · classification awaiting source verification', href: '/debi-peethas/kamakhya', type: 'Debi Peethas' },

@@ -31,6 +31,8 @@ test('owner-approved event and all ten devotional summaries remain first-class k
 test('Bengali/Hindi retrieval and contextual follow-up retain relevant approved facts',()=>{
   assert.ok(retrieveKnowledge('কালী পূজা কবে').some(k=>k.id==='event'));
   assert.ok(retrieveKnowledge('काली पूजा तारीख').some(k=>k.id==='event'));
+  assert.equal(knowledge.find(k=>k.id==='practitioners')?.title,'Kriya & Acharya');
+  assert.equal(knowledge.find(k=>k.id==='practitioners')?.url,'/practice-practitioner');
   assert.ok(retrieveEditorial('Tarakeswar').some(s=>s.kind==='external' && s.url.includes('hooghly.nic.in')));
 });
 test('AI Sevak retrieval includes user-supplied Tara forms and mantra with its pending verification label',()=>{
