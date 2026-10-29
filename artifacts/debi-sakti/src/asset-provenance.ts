@@ -99,7 +99,7 @@ export const assetManifest: AssetProvenance[] = [
       '/puja-seva/tara: operational page opening image only',
       '/dash-mahavidya/tara/know-your-deity: informational page image only',
     ],
-    alt: 'User-supplied devotional portrait identified by the user as Maa Tara, showing an ornate crown, white flower garlands, red hibiscus and yellow flowers; the specific shrine is unverified.',
+    alt: 'Maa Tara devotional image with an ornate crown, white flower garlands, red hibiscus and yellow flowers.',
     pixels: { width: 1086, height: 1448 },
   },
   {

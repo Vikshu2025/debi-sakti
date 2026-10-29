@@ -55,7 +55,7 @@ test('all named detail pages expose six individually labelled source states and 
       path,
     );
     if (path === taraKnowYourDeityPath) {
-      assert.match(html, /<img[^>]+alt="User-supplied devotional portrait identified by the user as Maa Tara/);
+      assert.match(html, /<img[^>]+alt="Maa Tara devotional image with an ornate crown/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
     } else assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }

@@ -30,7 +30,6 @@ export function TaraContent() {
       </div>
       <div className="tara-identity-copy">
         <p lang="bn">দেবী তারা (সংস্কৃত: तारा) হলেন মহাশক্তির একটি বিশিষ্ট রূপ। দেবী তাঁরা দশমহাবিদ্যার দ্বিতীয় মহাবিদ্যা। যিনি তারণ (রক্ষা) করেন, তিনি তারা। বিশ্বের উৎস হিরণ্যগর্ভের শক্তি এবং মহাশূন্যের প্রতীক। তাঁর বাম চরণ শবরূপী শিবের হৃদয়ে স্থাপিত। তাঁরা মায়ের আটটি রূপ হল- ১. উগ্র তারা, ২. মহোগ্রা তারা, ৩. একজটা তারা, ৪. বজ্র তারা, ৫. নীলসরস্বতী তারা, ৬. নিত্যা তারা, ৭. তারিণী তারা, ৮. কামেশ্বরী তারা।</p>
-        <p className="data-note">Photographer and broader publication rights remain unknown/pending; the original upload is preserved unchanged.</p>
       </div>
     </section>
 

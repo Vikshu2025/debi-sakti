@@ -80,6 +80,7 @@ test('all ten detail routes keep their appropriate informational structure witho
   assert.match(pageB, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
   assert.doesNotMatch(pageB, /Deity Identity|DEBI SAKTI ·|<\/figcaption>/);
   assert.doesNotMatch(pageB, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);
+  assert.doesNotMatch(pageB, /Photographer and broader publication rights remain unknown\/pending|specific shrine is unverified/);
   assert.doesNotMatch(pageB, /Location and Visitor Information/);
   assert.match(pageB, /class="tara-map-placeholder"/);
   assert.match(pageB, /Exact temple pin not verified; map preview pending location verification\./);
