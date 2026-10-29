@@ -52,7 +52,9 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /data-tara-section="identity"/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
       assert.match(html, /width="1086" height="1448"/);
-      assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
+       assert.match(html, /<figcaption>Maa Tara<\/figcaption>/);
+       assert.doesNotMatch(html, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);
+       assert.doesNotMatch(html, /Photographer and broader publication rights remain unknown\/pending/);
     } else {
       assert.ok(html.includes(m.description));
       assert.match(html, /href="\/dash-mahavidya"/);
@@ -74,6 +76,13 @@ test('all ten detail routes keep their appropriate informational structure witho
   for (const heading of ['Deity Identity', 'History / Mythology', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
     assert.ok(pageB.includes(heading), `Page B: ${heading}`);
   }
+  const spiritualSection = pageB
+    .split('data-tara-section="spiritual-significance"')[1]
+    .split('data-tara-section="gallery"')[0];
+  const decodedSpiritualSection = spiritualSection.replaceAll('&quot;', '"');
+  const suppliedSignificance = 'বাংলায় দেবী তারা বা মা তারা হিন্দু ধর্ম, বিশেষ করে তান্ত্রিক সাধনা এবং শাক্তধর্মে এক অত্যন্ত গুরুত্বপূর্ণ ও প্রভাবশালী শক্তিপীঠের দেবী। হিন্দু ধর্মে দশমহাবিদ্যার দ্বিতীয় রূপ হলেন দেবী তারা। কালীর মতোই তিনি উগ্রা, প্রক্ষোভহীন এবং মহাশক্তির প্রতীক। তান্ত্রিক সাধনায় তাঁকে জ্ঞানের দেবী বলা হয়, যিনি ভক্তদের সংসারের অন্ধকার ও মায়া থেকে মুক্ত করেন। "তারিণী" অর্থ যিনি উদ্ধার করেন; সেই অনুসারে তিনি বিপদ ও সংসার সাগর থেকে উদ্ধারকর্ত্রী। দেবী তাঁর ভক্তদের যেকোনো উগ্র বা ভীষণ বিপদ থেকে রক্ষা করেন, তাই তাঁর আরেক নাম উগ্রতারা।';
+  assert.ok(decodedSpiritualSection.includes(`<p lang="bn">${suppliedSignificance}</p>`));
+  assert.doesNotMatch(decodedSpiritualSection, /Content not yet provided/);
   assert.match(pageB, /google\.com\/maps/);
   assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
 });

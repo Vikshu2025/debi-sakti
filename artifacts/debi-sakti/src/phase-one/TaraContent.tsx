@@ -48,7 +48,7 @@ export function TaraContent() {
 
     <section className="tara-section" id="tara-spiritual-significance" data-tara-section="spiritual-significance" aria-labelledby="tara-spiritual-significance-heading">
       <h2 id="tara-spiritual-significance-heading">Spiritual Significance</h2>
-      <p className="tara-empty-state">Content not yet provided.</p>
+      <p lang="bn">বাংলায় দেবী তারা বা মা তারা হিন্দু ধর্ম, বিশেষ করে তান্ত্রিক সাধনা এবং শাক্তধর্মে এক অত্যন্ত গুরুত্বপূর্ণ ও প্রভাবশালী শক্তিপীঠের দেবী। হিন্দু ধর্মে দশমহাবিদ্যার দ্বিতীয় রূপ হলেন দেবী তারা। কালীর মতোই তিনি উগ্রা, প্রক্ষোভহীন এবং মহাশক্তির প্রতীক। তান্ত্রিক সাধনায় তাঁকে জ্ঞানের দেবী বলা হয়, যিনি ভক্তদের সংসারের অন্ধকার ও মায়া থেকে মুক্ত করেন। "তারিণী" অর্থ যিনি উদ্ধার করেন; সেই অনুসারে তিনি বিপদ ও সংসার সাগর থেকে উদ্ধারকর্ত্রী। দেবী তাঁর ভক্তদের যেকোনো উগ্র বা ভীষণ বিপদ থেকে রক্ষা করেন, তাই তাঁর আরেক নাম উগ্রতারা।</p>
     </section>
 
     <section className="tara-section" id="tara-gallery" data-tara-section="gallery" aria-labelledby="tara-gallery-heading">
