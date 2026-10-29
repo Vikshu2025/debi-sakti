@@ -61,7 +61,7 @@ test('owner-supplied banner photographs have scoped permission without invented 
   }
 });
 test('Tara devotional photo is shown only on Tara and remains rights/site-pending', () => {
-  const photo = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.webp')!;
+  const photo = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.jpg')!;
   assert.ok(photo);
   assert.equal(photo.assetType, 'photo');
   assert.equal(photo.usage, 'illustrative');
@@ -70,14 +70,19 @@ test('Tara devotional photo is shown only on Tara and remains rights/site-pendin
   assert.equal(photo.location, null);
   assert.match(photo.permission, /explicitly requested/);
   assert.match(photo.permission, /broader publication licence\/rights remain unknown\/pending/);
-  assert.match(photo.source, /Original upload remains unchanged/);
+  assert.match(photo.source, /byte-for-byte identical to the original JPEG at 1086×1448/);
+  assert.match(photo.source, /no crop, retouch, format conversion, or metadata change/);
+  assert.deepEqual(
+    readFileSync(`${root}/public${photo.filename}`),
+    readFileSync('attached_assets/0_13448_1793272044017.jpg'),
+  );
   assert.match(photo.alt, /identified by the user as Maa Tara/);
   assert.deepEqual(photo.permittedPages, [
     '/dash-mahavidya/tara: primary service-page entry image only',
     '/puja-seva/tara: operational page opening image only',
     '/dash-mahavidya/tara/know-your-deity: informational page image only',
   ]);
-  assert.deepEqual(photo.pixels, { width: 467, height: 980 });
+  assert.deepEqual(photo.pixels, { width: 1086, height: 1448 });
 });
 test('Maa Tara strip promotion remains user-supplied artwork with limited use and pending rights', () => {
   const promo = assetManifest.find(asset => asset.filename === '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg')!;

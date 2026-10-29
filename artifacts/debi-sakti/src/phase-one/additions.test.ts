@@ -50,8 +50,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /Know Your Deity/);
       assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
       assert.doesNotMatch(html, /data-tara-section="identity"/);
-      assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
-      assert.match(html, /width="467" height="980"/);
+      assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+      assert.match(html, /width="1086" height="1448"/);
       assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
     } else {
       assert.ok(html.includes(m.description));
@@ -75,7 +75,7 @@ test('all ten detail routes keep their appropriate informational structure witho
     assert.ok(pageB.includes(heading), `Page B: ${heading}`);
   }
   assert.match(pageB, /google\.com\/maps/);
-  assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
+  assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
 });
 
 test('Debis order is exact and main-menu and tile share the canonical Dash Mahavidya route', () => {

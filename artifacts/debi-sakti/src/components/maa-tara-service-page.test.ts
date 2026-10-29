@@ -18,7 +18,7 @@ const render = () => renderToStaticMarkup(
 
 test('Maa Tara Page A is separate from Page B and uses the approved image with existing caveats', () => {
   const html = render();
-  const image = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.webp');
+  const image = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.jpg');
   assert.ok(image);
   assert.match(html, /<h1 id="tara-service-title">Maa Tara<\/h1>/);
   assert.match(html, /Know Your Deity/);
@@ -26,6 +26,7 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.ok(html.includes(`src="${image.filename}"`));
   assert.ok(html.includes(`alt="${image.alt}"`));
   assert.ok(html.includes(image.attribution));
+  assert.ok(html.includes(`width="${image.pixels.width}" height="${image.pixels.height}"`));
   assert.match(html, /Photographer and broader publication rights remain unknown\/pending/);
   assert.match(image.permittedPages.join(' '), /\/puja-seva\/tara/);
   assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));

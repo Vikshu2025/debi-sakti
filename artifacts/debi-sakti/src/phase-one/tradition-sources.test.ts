@@ -63,8 +63,8 @@ test('Tara page uses supplied copy only, keeps the approved structure and preser
   assert.match(html, /ওঁ হ্রীং স্ত্রীং হুঁ ফট/);
   assert.match(html, /প্রত্যালীঢ়পদাং ঘোরাং/);
   assert.match(html, /পিঙ্গোগ্রৈকজটাং ধ্যায়েমৌলাবক্ষোভ্যভূষিতাম্/);
-  assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
-  assert.match(html, /alt="A front-facing devotional image identified by the user as Maa Tara/);
+  assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+  assert.match(html, /alt="User-supplied devotional portrait identified by the user as Maa Tara/);
   assert.match(html, /specific shrine is unverified/);
   assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
   assert.match(html, /Content not yet provided\./);
@@ -124,7 +124,7 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
       assert.match(html,/Content\/source verification pending/);
     }
     if (form.slug === 'tara') {
-      assert.match(html,/src="\/visuals\/maa-tara-devotional-user\.webp"/);
+      assert.match(html,/src="\/visuals\/maa-tara-devotional-user\.jpg"/);
     } else {
       assert.doesNotMatch(html,/<img/);
     }

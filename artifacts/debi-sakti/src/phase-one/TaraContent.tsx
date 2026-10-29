@@ -2,9 +2,12 @@ import { Link } from 'wouter';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { editorialRecords } from './editorial';
 import { taraOwnerSource } from './tara-source-content';
+import { assetManifest } from '../asset-provenance';
 import './phase-one.css';
 
 const taraRecord = editorialRecords['/dash-mahavidya/tara/know-your-deity'];
+const taraImage = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.jpg')!;
+if (!taraImage) throw new Error('Maa Tara image provenance is missing.');
 
 export function TaraContent() {
   return <div className="tara-page" data-testid="tara-editorial-content">
@@ -18,15 +21,15 @@ export function TaraContent() {
         </div>
         <figure className="tara-photo tara-opening__photo">
           <img
-            src="/visuals/maa-tara-devotional-user.webp"
-            alt="A front-facing devotional image identified by the user as Maa Tara, with an ornate silver-toned crown, white flowers and red offerings; the specific shrine is unverified."
-            width="467"
-            height="980"
+            src={taraImage.filename}
+            alt={taraImage.alt}
+            width={taraImage.pixels.width}
+            height={taraImage.pixels.height}
             loading="eager"
             decoding="async"
           />
           <figcaption>
-            User-supplied devotional photograph identified as Maa Tara; not verified as an image from Tarapith or a particular shrine.
+            {taraImage.attribution}
           </figcaption>
         </figure>
       </div>

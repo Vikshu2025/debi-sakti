@@ -7,7 +7,7 @@ import './maa-tara-service-page.css';
 import { taraKnowYourDeityPath } from '../phase-one/mahavidya-content';
 
 export const maaTaraServicePath = '/puja-seva/tara';
-const taraImage = '/visuals/maa-tara-devotional-user.webp';
+const taraImage = '/visuals/maa-tara-devotional-user.jpg';
 const taraImageInfo = assetManifest.find(asset => asset.filename === taraImage)!;
 const promotionArtworkPath = '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg';
 const promotionArtwork = assetManifest.find(asset => asset.filename === promotionArtworkPath)!;
@@ -37,8 +37,8 @@ export function MaaTaraServicePage() {
           <img
             src={taraImage}
             alt={taraImageInfo.alt}
-            width="467"
-            height="980"
+            width={taraImageInfo.pixels.width}
+            height={taraImageInfo.pixels.height}
             decoding="async"
           />
           <figcaption>{taraImageInfo.attribution}</figcaption>
