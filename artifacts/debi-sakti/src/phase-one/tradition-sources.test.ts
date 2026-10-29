@@ -76,6 +76,18 @@ test('Tara page uses supplied copy only, keeps the approved structure and preser
     [...html.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
+  const historySection = html.split('data-tara-section="temple-history"')[1].split('data-tara-section="spiritual-significance"')[0];
+  assert.match(historySection, /<h2 id="tara-temple-history-heading">History \/ Mythology<\/h2>/);
+  const decodedHistorySection = historySection.replaceAll('&quot;', '"');
+  for (const passage of [
+    'কিংবদন্তি অনুসারে:\nশিবের স্ত্রী সতী তার পিতা দক্ষের "শিবহীন" যজ্ঞ সম্পাদনার ঘটনায় অপমানিত বোধ করে। স্বামীনিন্দা সহ্য করতে না পেরে তিনি যজ্ঞস্থলেই আত্মাহুতি দেন। এই ঘটনায় শিব ক্রুদ্ধ হয়ে সতীর দেহ কাঁধে নিয়ে প্রলয়নৃত্য শুরু করেন। তখন বিষ্ণু শিবের ক্রোধ শান্ত করতে সুদর্শন চক্র দ্বারা সতীর দেহ খণ্ডবিখণ্ড করে দেন। সতীর দেহ একান্নটি খণ্ডে ছিন্ন হয়ে পৃথিবীর নানা স্থানে পতিত হয়। এইসকল স্থান "শক্তিপীঠ" হিসেবে পরিগনিত হয় । সতীর তৃতীয় নয়ন বা নয়নতারা তারাপুর গ্রামে পড়ে এবং প্রস্তরীভূত হয়ে যায় এবং তারাপীঠ নামে প্রসিদ্ধি লাভ করে।',
+    'অপর একটি কিংবদন্তি অনুসারে:\nসমুদ্র মন্থনের সময় উত্থিত হলাহল বিষ পান করার পর বিষের জ্বালায় শিবের কণ্ঠ জ্বলতে শুরু করে। এই সময় তারাদেবী শিবকে আপন স্তন্য পান করিয়ে তার জ্বালা নিবারণ করেন। স্থানীয় কিংবদন্তি অনুসারে, বশিষ্ঠ তারাপীঠ নামে প্রসিদ্ধ এই তীর্থে দেবী সতীর পূজা শুরু করেন। পীঠস্থানগুলির মধ্যে তারাপীঠ একটি "সিদ্ধপীঠ", অর্থাৎ এখানে সাধনা করলে সাধক জ্ঞান, আনন্দ ও সিদ্ধি বা অলৌকিক ক্ষমতা প্রাপ্ত হন।',
+    'লোকমুখে প্রচারিত অপর একটি কিংবদন্তি অনুসারে : বশিষ্ঠ এখানে তারাদেবীর তপস্যা করেছিলেন। কিন্তু তিনি অসফল হন। তখন তিনি তিব্বতে গিয়ে বিষ্ণুর অবতার বুদ্ধের সঙ্গে সাক্ষাৎ করেন। বুদ্ধ তাকে বামমার্গে পঞ্চমকার সহ তারাদেবীর পূজা করতে বলেন।  বুদ্ধের উপদেশক্রমে বশিষ্ঠ তারাপীঠে এসে ৩ লক্ষ বার তারা মন্ত্র জপ করেন। তারাদেবী প্রীত হয়ে বশিষ্ঠকে দর্শন দেন।',
+  ]) {
+    assert.ok(decodedHistorySection.includes(`<p lang="bn"`), 'History / Mythology passages must be marked as Bengali');
+    assert.ok(decodedHistorySection.includes(passage), 'History / Mythology must retain the supplied Bengali wording verbatim');
+  }
+  assert.equal((historySection.match(/<p lang="bn"/g) ?? []).length, 3);
   assert.doesNotMatch(html, /data-editorial-field=/);
   assert.match(html, /href="\/puja-seva"/);
   assert.equal(traditionContext(taraKnowYourDeityPath).length, 3);

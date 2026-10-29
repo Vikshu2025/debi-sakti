@@ -71,7 +71,7 @@ test('all ten detail routes keep their appropriate informational structure witho
     [...pageB.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  for (const heading of ['Deity Identity', 'Temple History', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
+  for (const heading of ['Deity Identity', 'History / Mythology', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
     assert.ok(pageB.includes(heading), `Page B: ${heading}`);
   }
   assert.match(pageB, /google\.com\/maps/);
