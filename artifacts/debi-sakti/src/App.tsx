@@ -13,6 +13,7 @@ import { PhaseOnePage, phaseOnePaths } from './phase-one/PhaseOnePage';
 import { ShareAndDevotion } from './phase-one/ShareAndDevotion';
 import { PageMetadata } from './components/PageMetadata';
 import { ServicePreview } from './components/ServicePreview';
+import { MaaTaraServicePage, maaTaraServicePath } from './components/MaaTaraServicePage';
 import { LivePreview } from './components/LivePreview';
 import { MahavidyaPage } from './phase-one/MahavidyaPage';
 import { mahavidyaPaths } from './phase-one/mahavidya-content';
@@ -153,7 +154,7 @@ const descriptors: Record<string,{title:string;intro:string;items?:typeof direct
   '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:directory.filter(x=>x.type==='Sacred Site')},
   '/temples':{title:'Temple network',intro:'Discover temple listings as distinct entities from sacred sites. Sample profiles are not official institutional listings.',items:entities.temples},
   '/practitioners':{title:'Kriya & Acharya',intro:'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.',items:approvedAcharyaRecords},
-  '/puja-seva':{title:'Puja & Seva',intro:'Explore sample temple puja, personal spiritual services and traditional practices. No guaranteed outcomes are claimed.',items:entities.services},
+  '/puja-seva':{title:'Puja & Seva',intro:'Explore sample temple puja, personal spiritual services and traditional practices. No guaranteed outcomes are claimed.',items:[{name:'Maa Tara · service page',subtitle:'Operational page preview · Maa Tara packages are not configured.',href:maaTaraServicePath,type:'Service page',tag:'Not configured'},...entities.services]},
   '/events':{title:'Festivals & events',intro:'Gatherings, seasonal events and festival traditions from communities near and far.',items:[directory[3],{name:'Durga Puja',subtitle:'Bengal and beyond · Explore regional traditions',href:'/events',type:'Festival'}, {name:'Navaratri',subtitle:'Many regions, many ways of gathering',href:'/events',type:'Festival'}]},
   '/gallery':{title:'Stories & gallery',intro:'An editorial collection of places, practices, festival moments and community memories.',items:[...entities.stories,directory[1],directory[3]]},
   '/shop':{title:'Curated offerings',intro:'A secondary marketplace prototype for devotional, cultural and knowledge-based products.',items:entities.products},
@@ -481,6 +482,7 @@ function RouteView({path}:{path:string}) {
   if(path==='/ai-sevak') return <AiSevakPage/>;
   if(informationPagePaths.some(route=>route===path)) return <InformationPage path={path}/>;
   if(path===eventPath) return <EventPage/>;
+   if(path===maaTaraServicePath) return <MaaTaraServicePage/>;
   if(path===`${eventPath}/live`) return <LivePreview/>;
   if(path==='/search') return <SearchPage/>;
   if(path==='/events') return <EventListPage/>;
@@ -512,7 +514,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/ai-sevak','/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/ai-sevak','/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja',maaTaraServicePath,'/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();

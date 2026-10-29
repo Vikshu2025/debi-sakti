@@ -94,7 +94,10 @@ export const assetManifest: AssetProvenance[] = [
     permission: 'Owner explicitly requested its use on the Maa Tara informational page in this prototype. Photographer and broader publication licence/rights remain unknown/pending.',
     attribution: 'User-supplied devotional photograph identified as Maa Tara; specific shrine, photographer and broader publication rights pending.',
     verification: 'pending',
-    permittedPages: ['/dash-mahavidya/tara: devotional image only'],
+    permittedPages: [
+      '/dash-mahavidya/tara: devotional image only',
+      '/puja-seva/tara: operational page opening image only',
+    ],
     alt: 'A front-facing devotional image identified by the user as Maa Tara, with an ornate silver-toned crown, white flowers and red offerings; the specific shrine is unverified.',
     pixels: { width: 467, height: 980 },
   },
