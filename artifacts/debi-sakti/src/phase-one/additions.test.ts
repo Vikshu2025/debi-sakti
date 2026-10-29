@@ -74,9 +74,12 @@ test('all ten detail routes keep their appropriate informational structure witho
     [...pageB.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  for (const heading of ['Deity Identity', 'History / Mythology', 'Spiritual Significance', 'Gallery', 'Location', 'Other Relevant Information']) {
+  for (const heading of ['History / Mythology', 'Spiritual Significance', 'Gallery', 'Location', 'Other Relevant Information']) {
     assert.ok(pageB.includes(heading), `Page B: ${heading}`);
   }
+  assert.match(pageB, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
+  assert.doesNotMatch(pageB, /Deity Identity|DEBI SAKTI ·|<\/figcaption>/);
+  assert.doesNotMatch(pageB, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);
   assert.doesNotMatch(pageB, /Location and Visitor Information/);
   assert.match(pageB, /class="tara-map-placeholder"/);
   assert.match(pageB, /Exact temple pin not verified; map preview pending location verification\./);

@@ -11,12 +11,10 @@ if (!taraImage) throw new Error('Maa Tara image provenance is missing.');
 
 export function TaraContent() {
   return <div className="tara-page" data-testid="tara-editorial-content">
-    <section className="tara-section tara-identity" data-tara-section="identity" aria-labelledby="tara-section-deity-heading">
+    <section className="tara-section tara-identity" data-tara-section="identity" aria-labelledby="tara-opening-title">
       <div className="tara-opening">
         <div className="tara-opening__copy">
-          <span className="eyebrow">DEBI SAKTI · <Link href="/dash-mahavidya">Dash Mahavidya</Link></span>
-          <h1>Maa Tara</h1>
-          <h2 id="tara-section-deity-heading">Deity Identity</h2>
+          <h1 id="tara-opening-title">Maa Tara</h1>
           <p className="tara-intro">Guidance and protection; she offers refuge to the distressed.</p>
         </div>
         <figure className="tara-photo tara-opening__photo">
@@ -28,9 +26,6 @@ export function TaraContent() {
             loading="eager"
             decoding="async"
           />
-          <figcaption>
-            {taraImage.attribution}
-          </figcaption>
         </figure>
       </div>
       <div className="tara-identity-copy">
