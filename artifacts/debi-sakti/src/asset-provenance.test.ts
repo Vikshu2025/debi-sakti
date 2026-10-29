@@ -99,6 +99,27 @@ test('Maa Tara strip promotion remains user-supplied artwork with limited use an
     '/promotions/kali-puja-mahalakshmi: promotion details shell',
   ]);
 });
+test('second Maa Tara strip promotion is a distinct unchanged user upload with its own details route', () => {
+  const promo = assetManifest.find(asset => asset.filename === '/visuals/debi-sakti-promo-specimen-2-user.jpg')!;
+  assert.ok(promo);
+  assert.equal(promo.assetType, 'illustration');
+  assert.equal(promo.usage, 'illustrative');
+  assert.equal(promo.verification, 'pending');
+  assert.equal(promo.creator, null);
+  assert.match(promo.subject, /owner as a Maa Bagalamukhi/);
+  assert.match(promo.alt, /identified by the owner as Maa Bagalamukhi/);
+  assert.match(promo.source, /Original image is preserved unchanged/);
+  assert.match(promo.permission, /Broader publication rights remain unknown\/pending/);
+  assert.deepEqual(promo.pixels, { width: 1600, height: 900 });
+  assert.deepEqual(promo.permittedPages, [
+    '/dash-mahavidya/tara: second top promotion strip specimen',
+    '/promotions/specimen-two: promotion details shell',
+  ]);
+  assert.deepEqual(
+    readFileSync(`${root}/public${promo.filename}`),
+    readFileSync('attached_assets/0_13452_1793274961578.jpg'),
+  );
+});
 test('verification matrix covers current fields, preserves gaps and matches registered citations exactly', () => {
   assert.equal(editorialVerificationMatrix.length,Object.keys(editorialRecords).length*6);
   for(const [page,record] of Object.entries(editorialRecords)){

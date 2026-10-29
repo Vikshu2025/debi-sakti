@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { MaaTaraServicePage, maaTaraServicePath } from './MaaTaraServicePage';
 import { PromotionSlot } from './PromotionSlot';
-import { PromotionDetailsPage, kaliPujaPromotionPath } from './PromotionDetailsPage';
+import { PromotionDetailsPage, SecondPromotionDetailsPage, kaliPujaPromotionPath, secondPromotionPath } from './PromotionDetailsPage';
 import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
 import { MahavidyaPage } from '../phase-one/MahavidyaPage';
@@ -32,6 +32,12 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
   assert.ok(html.includes(`href="${kaliPujaPromotionPath}"`));
   assert.ok(html.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
+  assert.ok(html.includes(`href="${secondPromotionPath}"`));
+  assert.ok(html.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
+  assert.match(html, /View details for the user-supplied Maa Bagalamukhi promotion/);
+  assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
+  const appRoutes = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(appRoutes, new RegExp(`kaliPujaPromotionPath,secondPromotionPath`));
   assert.match(html, /Bengali wording about Kali Puja and Mahalakshmi/);
   assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
@@ -137,7 +143,7 @@ test('promotion detail destination stays neutral and booking-disabled until conf
   ));
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
   assert.match(app, new RegExp(`if\\(path===kaliPujaPromotionPath\\) return <PromotionDetailsPage\\/>`));
-  assert.match(app, new RegExp(`kaliPujaPromotionPath,'/events'`));
+  assert.match(app, new RegExp(`kaliPujaPromotionPath,secondPromotionPath,'/events'`));
   assert.match(html, /Promotion details/);
   assert.match(html, /Details not yet configured/);
   assert.match(html, /not a verified or approved Maa Tara service/);
@@ -147,6 +153,25 @@ test('promotion detail destination stays neutral and booking-disabled until conf
   assert.match(html, /<button[^>]*disabled="">Booking unavailable<\/button>/);
   assert.match(html, /Return to Maa Tara Page A/);
   assert.doesNotMatch(html, /Know Your Deity|\/dash-mahavidya\/tara\/know-your-deity/);
+});
+
+test('second promotion has a separate neutral destination and booking remains disabled', () => {
+  const html = renderToStaticMarkup(createElement(
+    Router,
+    { ssrPath: secondPromotionPath },
+    createElement(SecondPromotionDetailsPage),
+  ));
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(app, new RegExp(`if\\(path===secondPromotionPath\\) return <SecondPromotionDetailsPage\\/>`));
+  assert.match(html, /Details not yet configured/);
+  assert.match(html, /separate promotion specimen in the Maa Tara Page A strip/);
+  assert.match(html, /<h1>Maa Bagalamukhi promotion<\/h1>/);
+  assert.match(html, /does not confirm an approved or active service/);
+  assert.match(html, /No associated service details, dates, prices, availability, or booking are configured/);
+  assert.match(html, /src="\/visuals\/debi-sakti-promo-specimen-2-user\.jpg"/);
+  assert.match(html, /<button[^>]*disabled="">Booking unavailable<\/button>/);
+  assert.match(html, /Return to Maa Tara Page A/);
+  assert.doesNotMatch(html, /Advertisement|Sponsored|Know Your Deity/);
 });
 
 test('promotion strip is the first page element, horizontally scrollable, and 13% of viewport height', () => {

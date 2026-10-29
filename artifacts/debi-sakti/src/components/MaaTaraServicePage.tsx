@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
 import { PromotionSlot } from './PromotionSlot';
-import { kaliPujaPromotionPath } from './PromotionDetailsPage';
+import { kaliPujaPromotionPath, secondPromotionPath } from './PromotionDetailsPage';
 import './maa-tara-service-page.css';
 import { taraKnowYourDeityPath } from '../phase-one/mahavidya-content';
 
@@ -11,8 +11,11 @@ const taraImage = '/visuals/maa-tara-devotional-user.jpg';
 const taraImageInfo = assetManifest.find(asset => asset.filename === taraImage)!;
 const promotionArtworkPath = '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg';
 const promotionArtwork = assetManifest.find(asset => asset.filename === promotionArtworkPath)!;
+const secondPromotionArtworkPath = '/visuals/debi-sakti-promo-specimen-2-user.jpg';
+const secondPromotionArtwork = assetManifest.find(asset => asset.filename === secondPromotionArtworkPath)!;
 if (!taraImageInfo) throw new Error('Maa Tara image provenance is missing.');
 if (!promotionArtwork) throw new Error('Promotion artwork provenance is missing.');
+if (!secondPromotionArtwork) throw new Error('Second promotion artwork provenance is missing.');
 
 export function MaaTaraServicePage() {
   const taraSpecificServices = serviceCatalog.filter(
@@ -21,17 +24,30 @@ export function MaaTaraServicePage() {
 
   return (
     <main className="tara-service-page" data-testid="maa-tara-service-page">
-      <PromotionSlot promotions={[{
-        title: 'View details for the user-supplied promotional artwork',
-        description: '',
-        href: kaliPujaPromotionPath,
-        image: {
-          src: promotionArtworkPath,
-          alt: promotionArtwork.alt,
-          width: promotionArtwork.pixels.width,
-          height: promotionArtwork.pixels.height,
+      <PromotionSlot promotions={[
+        {
+          title: 'View details for the existing user-supplied promotional artwork',
+          description: '',
+          href: kaliPujaPromotionPath,
+          image: {
+            src: promotionArtworkPath,
+            alt: promotionArtwork.alt,
+            width: promotionArtwork.pixels.width,
+            height: promotionArtwork.pixels.height,
+          },
         },
-      }]} />
+        {
+          title: 'View details for the user-supplied Maa Bagalamukhi promotion',
+          description: '',
+          href: secondPromotionPath,
+          image: {
+            src: secondPromotionArtworkPath,
+            alt: secondPromotionArtwork.alt,
+            width: secondPromotionArtwork.pixels.width,
+            height: secondPromotionArtwork.pixels.height,
+          },
+        },
+      ]} />
       <section className="tara-service-hero" aria-labelledby="tara-service-title">
         <figure className="tara-service-hero__image">
           <img
