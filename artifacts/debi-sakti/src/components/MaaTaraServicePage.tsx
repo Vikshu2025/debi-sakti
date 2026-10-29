@@ -57,13 +57,9 @@ export function MaaTaraServicePage() {
             height={taraImageInfo.pixels.height}
             decoding="async"
           />
-          <figcaption>{taraImageInfo.attribution}</figcaption>
-          <p className="tara-service-image-rights">
-            Photographer and broader publication rights remain unknown/pending; the original upload is preserved unchanged.
-          </p>
+          <figcaption>Maa Tara</figcaption>
         </figure>
         <div className="tara-service-hero__content">
-          <span className="eyebrow">Puja &amp; Seva · service page</span>
           <h1 id="tara-service-title">Maa Tara</h1>
           <h2>Service options</h2>
           <p>

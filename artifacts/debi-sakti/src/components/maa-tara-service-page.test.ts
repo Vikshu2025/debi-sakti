@@ -25,9 +25,11 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
   assert.ok(html.includes(`src="${image.filename}"`));
   assert.ok(html.includes(`alt="${image.alt}"`));
-  assert.ok(html.includes(image.attribution));
+  assert.match(html, /<figcaption>Maa Tara<\/figcaption>/);
   assert.ok(html.includes(`width="${image.pixels.width}" height="${image.pixels.height}"`));
-  assert.match(html, /Photographer and broader publication rights remain unknown\/pending/);
+  assert.doesNotMatch(html, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);
+  assert.doesNotMatch(html, /Photographer and broader publication rights remain unknown\/pending; the original upload is preserved unchanged/);
+  assert.doesNotMatch(html, /Puja &amp; Seva · service page/);
   assert.match(image.permittedPages.join(' '), /\/puja-seva\/tara/);
   assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
   assert.ok(html.includes(`href="${kaliPujaPromotionPath}"`));
