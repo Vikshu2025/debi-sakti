@@ -95,8 +95,9 @@ export const assetManifest: AssetProvenance[] = [
     attribution: 'User-supplied devotional photograph identified as Maa Tara; specific shrine, photographer and broader publication rights pending.',
     verification: 'pending',
     permittedPages: [
-      '/dash-mahavidya/tara: devotional image only',
+      '/dash-mahavidya/tara: primary service-page entry image only',
       '/puja-seva/tara: operational page opening image only',
+      '/dash-mahavidya/tara/know-your-deity: informational page image only',
     ],
     alt: 'A front-facing devotional image identified by the user as Maa Tara, with an ornate silver-toned crown, white flowers and red offerings; the specific shrine is unverified.',
     pixels: { width: 467, height: 980 },

@@ -127,8 +127,10 @@ all ten. Do not infer temples or shared identities from a similar name.
 
 ### Tara and Tarapith — source-backed claims and outstanding material
 
-The `/dash-mahavidya/tara` route keeps the owner-approved introductory description
-and now adds bilingual Bengali/English context. The page distinguishes the
+The primary `/dash-mahavidya/tara` entry opens the operational Page A service
+preview. Page B remains the separate informational page at
+`/dash-mahavidya/tara/know-your-deity`, with its owner-approved content unchanged.
+The page distinguishes the
 following source-backed, limited claims:
 
 | Claim ID | Claim presented | Source and locator | Scope / limitation |
@@ -238,7 +240,7 @@ used as photographic evidence of a named temple, deity depiction, person or even
 | `visuals/event-lights.jpg` | 1024×1024; creator, source, event identity, capture/generation method and licence unknown/pending | Home featured-event panel; Discover/Search event listing; Gallery “Festival preparations” and approved event card; decorative about panel on the preserved event page. Not evidence of the approved 2026 event or venue |
 | `visuals/kolkata-durga-puja-pandal-user.webp` | 1920×893; user identifies as a red-and-gold Kolkata Durga Puja pandal exterior with visitors; exact pandal, capture date, photographer and broader licence unknown/pending | Home rotating devotional banner only; user-supplied Kolkata Puja photo, not the DEBI SAKTI venue or verified temple documentation |
 | `visuals/kolkata-durga-puja-idols-user.webp` | 1920×1272; user identifies as Durga with accompanying deities against a red backdrop; exact pandal, capture date, photographer and broader licence unknown/pending | Home rotating devotional banner only; user-supplied Kolkata Puja photo, not the DEBI SAKTI venue or verified temple documentation |
-| `visuals/maa-tara-devotional-user.webp` | 467×980; owner-identified devotional image of Maa Tara; specific shrine/murti, photographer and broader publication rights unknown/pending | `/dash-mahavidya/tara` only; user-supplied devotional image, not verified as a Tarapith or other named-temple photograph; original preserved, lossless WebP display copy without metadata, no crop/retouch |
+| `visuals/maa-tara-devotional-user.webp` | 467×980; owner-identified devotional image of Maa Tara; specific shrine/murti, photographer and broader publication rights unknown/pending | `/dash-mahavidya/tara` and `/puja-seva/tara` Page A openings, and `/dash-mahavidya/tara/know-your-deity` Page B; user-supplied devotional image, not verified as a Tarapith or other named-temple photograph; original preserved, lossless WebP display copy without metadata, no crop/retouch |
 | `favicon.svg` | SVG with 180×180 viewBox; plain orange rounded square; creator/source/licence unknown/pending | Browser tab favicon from `index.html`. Existing unapproved placeholder, **not** the approved emblem. Left unchanged; owner must approve a technical identity variant separately |
 
 `data.ts` also declares generic images on temple entity records reused in home

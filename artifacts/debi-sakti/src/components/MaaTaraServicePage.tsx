@@ -3,6 +3,7 @@ import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
 import { PromotionSlot } from './PromotionSlot';
 import './maa-tara-service-page.css';
+import { taraKnowYourDeityPath } from '../phase-one/mahavidya-content';
 
 export const maaTaraServicePath = '/puja-seva/tara';
 const taraImage = '/visuals/maa-tara-devotional-user.webp';
@@ -16,6 +17,7 @@ export function MaaTaraServicePage() {
 
   return (
     <main className="tara-service-page" data-testid="maa-tara-service-page">
+      <PromotionSlot />
       <section className="tara-service-hero" aria-labelledby="tara-service-title">
         <figure className="tara-service-hero__image">
           <img
@@ -38,11 +40,9 @@ export function MaaTaraServicePage() {
             Service selection and booking are not available until Maa Tara-specific
             catalogue details and secure transaction support are configured.
           </p>
-          <Link className="btn btn-outline" href="/dash-mahavidya/tara">Know Your Deity</Link>
+          <Link className="btn btn-outline" href={taraKnowYourDeityPath}>Know Your Deity</Link>
         </div>
       </section>
-
-      <PromotionSlot />
 
       <section className="tara-service-panel" aria-labelledby="tara-service-options-title">
         <div className="tara-service-section-heading">
@@ -128,7 +128,7 @@ export function MaaTaraServicePage() {
       </section>
 
       <nav className="tara-service-related" aria-label="Related Maa Tara pages">
-        <Link href="/dash-mahavidya/tara">Know Your Deity: Maa Tara</Link>
+        <Link href={taraKnowYourDeityPath}>Know Your Deity: Maa Tara</Link>
         <Link href="/puja-seva">Browse the general Puja &amp; Seva catalogue preview</Link>
       </nav>
     </main>

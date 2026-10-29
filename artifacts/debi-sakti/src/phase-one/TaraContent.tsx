@@ -4,7 +4,7 @@ import { editorialRecords } from './editorial';
 import { taraOwnerSource } from './tara-source-content';
 import './phase-one.css';
 
-const taraRecord = editorialRecords['/dash-mahavidya/tara'];
+const taraRecord = editorialRecords['/dash-mahavidya/tara/know-your-deity'];
 
 export function TaraContent() {
   return <div className="tara-page" data-testid="tara-editorial-content">

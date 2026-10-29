@@ -13,9 +13,18 @@ export const mahavidyas: Mahavidya[] = [
   { slug: 'kamala', name: 'Kamala', description: 'Abundance and grace; she grants both spiritual and material prosperity.' },
 ];
 
-export const mahavidyaPaths: string[] = ['/dash-mahavidya', ...mahavidyas.map(m => `/dash-mahavidya/${m.slug}`)];
+export const taraKnowYourDeityPath = '/dash-mahavidya/tara/know-your-deity';
+export const mahavidyaPaths: string[] = [
+  '/dash-mahavidya',
+  ...mahavidyas.map(m => `/dash-mahavidya/${m.slug}`),
+  taraKnowYourDeityPath,
+];
 
 export const mahavidyaMeta: Record<string, { title: string; desc: string }> = {
   '/dash-mahavidya': { title: 'Dash Mahavidya | DEBI SAKTI', desc: 'The ten Mahavidyas, listed with short introductions. Histories and temples are pending verification.' },
   ...Object.fromEntries(mahavidyas.map(m => [`/dash-mahavidya/${m.slug}`, { title: `${m.name} | Dash Mahavidya | DEBI SAKTI`, desc: `${m.name} — ${m.description}` }])),
+  [taraKnowYourDeityPath]: {
+    title: 'Maa Tara | Know Your Deity | DEBI SAKTI',
+    desc: 'Maa Tara informational page.',
+  },
 };

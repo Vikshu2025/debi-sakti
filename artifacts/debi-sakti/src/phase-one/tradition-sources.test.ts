@@ -7,6 +7,7 @@ import { traditionClaims, traditionSources, traditionContext, traditionFields } 
 import { editorialRecords, usableCitations } from './editorial';
 import { mahavidyas } from './mahavidya-content';
 import { MahavidyaPage } from './MahavidyaPage';
+import { taraKnowYourDeityPath } from './mahavidya-content';
 import { PhaseOnePage } from './PhaseOnePage';
 import { peethaCategories } from './content';
 import { navItems, deviTiles } from '../data';
@@ -38,9 +39,9 @@ test('all researched claims have retrieved source metadata, evidence and uniquel
 });
 
 test('Tara page uses supplied copy only, keeps the approved structure and preserves the uploaded devotional image', () => {
-  const html = render('/dash-mahavidya/tara');
-  const location = editorialRecords['/dash-mahavidya/tara'].fields.location;
-  const significance = editorialRecords['/dash-mahavidya/tara'].fields.significance;
+  const html = render(taraKnowYourDeityPath);
+  const location = editorialRecords[taraKnowYourDeityPath].fields.location;
+  const significance = editorialRecords[taraKnowYourDeityPath].fields.significance;
   assert.equal(location.state, 'verified');
   assert.equal(location.citations?.[0].claimId, 'TARA-LOCATION');
   assert.match(location.text, /Dwaraka River/);
@@ -73,7 +74,7 @@ test('Tara page uses supplied copy only, keeps the approved structure and preser
   );
   assert.doesNotMatch(html, /data-editorial-field=/);
   assert.match(html, /href="\/puja-seva"/);
-  assert.equal(traditionContext('/dash-mahavidya/tara').length, 3);
+  assert.equal(traditionContext(taraKnowYourDeityPath).length, 3);
 });
 
 test('ten approved introductions stay verbatim, provided and explicitly non-exhaustive', () => {
@@ -130,7 +131,7 @@ test('museum history is dated artwork evidence rather than an invented deity or 
 
 test('religious interpretations are visibly attributed, without universal doctrine or promised efficacy', () => {
   for(const claim of traditionClaims.filter(claim=>claim.kind==='traditional-belief')){
-    if (claim.path === '/dash-mahavidya/tara') continue;
+    if (claim.path === taraKnowYourDeityPath) continue;
     const html=render(claim.path);
     assert.match(html,/Traditional belief — source attributed/);
     const publisher = traditionSources.find(source => source.id === claim.sourceId)!.publisher;

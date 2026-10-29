@@ -1,5 +1,5 @@
 import { debtas, peethas, temples } from './content';
-import { mahavidyas } from './mahavidya-content';
+import { mahavidyas, taraKnowYourDeityPath } from './mahavidya-content';
 import { deviTiles, directory } from '../data';
 import { selectedTempleSlugs, sourceFieldsForTemple } from './temple-sources';
 import { traditionFields } from './tradition-sources';
@@ -98,7 +98,8 @@ for (const debta of debtas) {
 for (const form of mahavidyas) {
   const fields = emptyFields();
   fields.significance = provided(form.description);
-  editorialRecords[`/dash-mahavidya/${form.slug}`] = { title: form.name, fields };
+  const path = form.slug === 'tara' ? taraKnowYourDeityPath : `/dash-mahavidya/${form.slug}`;
+  editorialRecords[path] = { title: form.name, fields };
 }
 // Preserve every existing named Devi destination, not only the reordered tiles.
 export const deviEntries = [...deviTiles, ...directory.filter(item => item.type === 'Devi')]
@@ -129,7 +130,10 @@ for (const slug of selectedTempleSlugs) {
 }
 // Reviewed notes augment only the requested Mahavidya/Peetha detail routes.
 // The owner-approved significance summaries and all unrelated records stay intact.
-for (const path of [...mahavidyas.map(form => `/dash-mahavidya/${form.slug}`), ...peethas.map(place => `/debi-peethas/${place.slug}`)]) {
+for (const path of [
+  ...mahavidyas.map(form => form.slug === 'tara' ? taraKnowYourDeityPath : `/dash-mahavidya/${form.slug}`),
+  ...peethas.map(place => `/debi-peethas/${place.slug}`),
+]) {
   const updates = traditionFields(path);
   for (const key of Object.keys(fieldNames) as FieldKey[]) {
     const field = updates[key];

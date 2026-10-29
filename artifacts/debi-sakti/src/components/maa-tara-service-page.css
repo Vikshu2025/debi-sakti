@@ -1,4 +1,4 @@
-.tara-service-page{box-sizing:border-box;width:min(100%,1120px);margin-inline:auto;display:grid;gap:18px;padding:24px clamp(14px,4vw,28px) calc(var(--bottom-nav-total) + 36px);color:#421a2e}
+.tara-service-page{box-sizing:border-box;width:min(100%,1120px);margin-inline:auto;display:grid;gap:18px;padding:0 clamp(14px,4vw,28px) calc(var(--bottom-nav-total) + 36px);color:#421a2e}
 .tara-service-hero,.tara-service-panel{min-width:0;border:1px solid #e7ded2;border-radius:16px;background:#fffdf8}
 .tara-service-hero{display:grid;grid-template-columns:minmax(220px,34%) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,42px);padding:clamp(18px,3vw,32px)}
 .tara-service-hero__image{margin:0;display:grid;justify-items:center;gap:10px}
@@ -36,4 +36,4 @@
 .tara-service-related{display:flex;flex-wrap:wrap;gap:14px}
 .tara-service-safety{margin:0}
 @media(max-width:700px){.tara-service-hero{grid-template-columns:minmax(0,1fr);gap:16px}.tara-service-hero__image img{max-height:290px}.tara-service-hero__content h1{font-size:2.5rem}}
-@media(max-width:480px){.tara-service-page{gap:13px;padding:12px 12px calc(var(--bottom-nav-total) + 44px)}.tara-service-hero,.tara-service-panel{padding:16px}.tara-service-hero__image img{max-height:235px}.tara-service-fields,.tara-service-optional-grid,.tara-service-journey{grid-template-columns:minmax(0,1fr)}.tara-service-fields__wide{grid-column:auto}.tara-service-total{grid-template-columns:1fr}.tara-service-total p{grid-column:auto}}
+@media(max-width:480px){.tara-service-page{gap:13px;padding:0 12px calc(var(--bottom-nav-total) + 44px)}.tara-service-hero,.tara-service-panel{padding:16px}.tara-service-hero__image img{max-height:235px}.tara-service-fields,.tara-service-optional-grid,.tara-service-journey{grid-template-columns:minmax(0,1fr)}.tara-service-fields__wide{grid-column:auto}.tara-service-total{grid-template-columns:1fr}.tara-service-total p{grid-column:auto}}

@@ -10,7 +10,7 @@ import { resolveInformationalRoute } from './informational-routes';
 import { DeviInformationPage } from './DeviInformationPage';
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { MahavidyaPage } from './MahavidyaPage';
-import { mahavidyaPaths } from './mahavidya-content';
+import { mahavidyaPaths, taraKnowYourDeityPath } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { navItems, deviTiles } from '../data';
 import { assetManifest } from '../asset-provenance';
@@ -43,7 +43,7 @@ test('all named detail pages expose six individually labelled source states and 
   for (const [path, record] of Object.entries(editorialRecords)) {
     assert.deepEqual(Object.keys(record.fields), Object.keys(fieldNames), path);
     const html = render(path);
-    const isTara = path === '/dash-mahavidya/tara';
+    const isTara = path === taraKnowYourDeityPath;
     assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara ? 0 : 6, path);
     assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara ? 0 : 6 + traditionContext(path).length, path);
     if (!isTara) assert.match(html, /Sources and attribution/);
@@ -54,7 +54,7 @@ test('all named detail pages expose six individually labelled source states and 
       isTara ? 0 : expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
       path,
     );
-    if (path === '/dash-mahavidya/tara') {
+    if (path === taraKnowYourDeityPath) {
       assert.match(html, /<img[^>]+alt="A front-facing devotional image identified by the user as Maa Tara/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
     } else assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);

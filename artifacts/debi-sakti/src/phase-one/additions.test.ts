@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { MahavidyaPage } from './MahavidyaPage';
-import { mahavidyas, mahavidyaPaths, mahavidyaMeta } from './mahavidya-content';
+import { mahavidyas, mahavidyaPaths, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { devis, deviTiles, navItems, directory, searchIndex } from '../data';
 
@@ -40,29 +40,22 @@ test('Dash Mahavidya has exactly the supplied ten names and introductions in ord
 });
 
 test('all ten detail routes keep their appropriate informational structure without invented content', () => {
-  assert.equal(new Set(mahavidyaPaths).size, 11);
+  assert.equal(new Set(mahavidyaPaths).size, 12);
   for (const m of mahavidyas) {
     const path = `/dash-mahavidya/${m.slug}`;
     assert.ok(mahavidyaPaths.includes(path) && mahavidyaMeta[path]?.desc);
     const html = render(path, true);
-    assert.ok(html.includes(m.description));
-    assert.match(html, /href="\/dash-mahavidya"/);
     if (m.slug === 'tara') {
-      assert.ok(html.includes('<h1>Maa Tara</h1>'));
-      assert.deepEqual(
-        [...html.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
-        ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
-      );
-      for (const heading of ['Deity Identity', 'Temple History', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
-        assert.ok(html.includes(heading), `${path}: ${heading}`);
-      }
-      assert.match(html, /google\.com\/maps/);
-      assert.match(html, /href="\/puja-seva"/);
-       assert.match(html, /Puja &amp; Seva/);
+      assert.match(html, /data-testid="maa-tara-service-page"/);
+      assert.match(html, /Know Your Deity/);
+      assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
+      assert.doesNotMatch(html, /data-tara-section="identity"/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
       assert.match(html, /width="467" height="980"/);
       assert.match(html, /photographer and broader publication rights remain unknown\/pending/i);
     } else {
+      assert.ok(html.includes(m.description));
+      assert.match(html, /href="\/dash-mahavidya"/);
       assert.ok(html.includes(`<h1>${m.name}</h1>`));
       for (const field of ['Associated temples', 'Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources']) assert.ok(html.includes(field), `${path}: ${field}`);
       assert.match(html, /Content\/source verification pending/);
@@ -71,6 +64,18 @@ test('all ten detail routes keep their appropriate informational structure witho
     }
     assert.ok(searchIndex.some(item => item.href === path));
   }
+
+  const pageB = render(taraKnowYourDeityPath, true);
+  assert.ok(mahavidyaMeta[taraKnowYourDeityPath]?.desc);
+  assert.deepEqual(
+    [...pageB.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
+    ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
+  );
+  for (const heading of ['Deity Identity', 'Temple History', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
+    assert.ok(pageB.includes(heading), `Page B: ${heading}`);
+  }
+  assert.match(pageB, /google\.com\/maps/);
+  assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.webp"/);
 });
 
 test('Debis order is exact and main-menu and tile share the canonical Dash Mahavidya route', () => {

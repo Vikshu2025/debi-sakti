@@ -4,9 +4,10 @@ import { ArrowRight } from 'lucide-react';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
 import { editorialRecords } from './editorial';
-import { mahavidyas, mahavidyaMeta } from './mahavidya-content';
+import { mahavidyas, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
 import { traditionContext } from './tradition-sources';
 import { TaraContent } from './TaraContent';
+import { MaaTaraServicePage } from '../components/MaaTaraServicePage';
 import './phase-one.css';
 
 const Hero = ({ title, intro }: { title: string; intro: string }) => (
@@ -24,8 +25,12 @@ export function MahavidyaPage({ path }: { path: string }) {
     el.setAttribute('content', m.desc);
   }, [p]);
 
-  const v = mahavidyas.find(x => p === `/dash-mahavidya/${x.slug}`);
-  if (v?.slug === 'tara') return <TaraContent />;
+  const v = mahavidyas.find(x =>
+    p === `/dash-mahavidya/${x.slug}` || (x.slug === 'tara' && p === taraKnowYourDeityPath),
+  );
+  if (v?.slug === 'tara') {
+    return p === taraKnowYourDeityPath ? <TaraContent /> : <MaaTaraServicePage />;
+  }
   if (v) return <>
     <Hero title={v.name} intro={v.description} />
     <Sec>

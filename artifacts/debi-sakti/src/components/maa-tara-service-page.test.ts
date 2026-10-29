@@ -7,6 +7,8 @@ import { MaaTaraServicePage, maaTaraServicePath } from './MaaTaraServicePage';
 import { PromotionSlot } from './PromotionSlot';
 import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
+import { MahavidyaPage } from '../phase-one/MahavidyaPage';
+import { taraKnowYourDeityPath } from '../phase-one/mahavidya-content';
 
 const render = () => renderToStaticMarkup(
   createElement(Router, { ssrPath: maaTaraServicePath }, createElement(MaaTaraServicePage)),
@@ -18,12 +20,13 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.ok(image);
   assert.match(html, /<h1 id="tara-service-title">Maa Tara<\/h1>/);
   assert.match(html, /Know Your Deity/);
-  assert.match(html, /href="\/dash-mahavidya\/tara"/);
+  assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
   assert.ok(html.includes(`src="${image.filename}"`));
   assert.ok(html.includes(`alt="${image.alt}"`));
   assert.ok(html.includes(image.attribution));
   assert.match(html, /Photographer and broader publication rights remain unknown\/pending/);
   assert.match(image.permittedPages.join(' '), /\/puja-seva\/tara/);
+  assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
 });
 
 test('unconfigured Maa Tara journey is visibly unavailable and cannot submit a transaction', () => {
@@ -51,8 +54,46 @@ test('Maa Tara service page does not misrepresent generic catalogue records as T
 
 test('promotion slot is labelled, empty by default, and never presented as a service choice', () => {
   const html = renderToStaticMarkup(createElement(PromotionSlot));
-  assert.match(html, /aria-label="Advertisement"/);
+  assert.match(html, /aria-label="Advertisement and sponsored promotions"/);
   assert.match(html, />Advertisement<\/span>/);
   assert.match(html, /No promotion configured/);
+  assert.match(html, /promotion-strip__track/);
+  assert.match(html, /role="listitem"/);
   assert.doesNotMatch(html, /href=|service option|<button/);
+});
+
+test('primary Dash Mahavidya Tara entry opens Page A; Page B is secondary and unchanged at its new route', () => {
+  const primary = renderToStaticMarkup(createElement(
+    Router,
+    { ssrPath: '/dash-mahavidya/tara' },
+    createElement(MahavidyaPage, { path: '/dash-mahavidya/tara' }),
+  ));
+  assert.match(primary, /data-testid="maa-tara-service-page"/);
+  assert.match(primary, /Booking &amp; payment · unavailable/);
+  assert.doesNotMatch(primary, /data-tara-section="identity"/);
+
+  const pageB = renderToStaticMarkup(createElement(
+    Router,
+    { ssrPath: taraKnowYourDeityPath },
+    createElement(MahavidyaPage, { path: taraKnowYourDeityPath }),
+  ));
+  assert.match(pageB, /data-tara-section="identity"/);
+  assert.match(pageB, /Deity Identity/);
+  assert.match(pageB, /Other Relevant Information/);
+  assert.match(pageB, /href="\/puja-seva"/);
+  assert.doesNotMatch(pageB, /tara-service-page/);
+});
+
+test('promotion strip supports multiple horizontally arranged, correctly labelled tiles', () => {
+  const html = renderToStaticMarkup(createElement(PromotionSlot, {
+    promotions: [
+      { label: 'Advertisement', title: 'Approved ad one', description: 'Owner-configured item.' },
+      { label: 'Sponsored', title: 'Approved ad two', description: 'Another owner-configured item.' },
+    ],
+  }));
+  assert.equal((html.match(/class="promotion-strip__tile"/g) ?? []).length, 2);
+  assert.match(html, />Advertisement<\/span>/);
+  assert.match(html, />Sponsored<\/span>/);
+  assert.match(html, /Approved ad one/);
+  assert.match(html, /Approved ad two/);
 });

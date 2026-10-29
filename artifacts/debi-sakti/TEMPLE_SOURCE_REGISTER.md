@@ -231,7 +231,7 @@ previously listed as pending.
 
 | Record | Supplied material | Page treatment and status |
 | --- | --- | --- |
-| TARA-OWNER-FORMS | `attached_assets/0_Doc_1792745738097.pdf`, one-page Bengali PDF; the eight names printed in that document | Transcribed on `/dash-mahavidya/tara` in Bengali with a clearly labelled roman rendering. User-supplied; author, lineage, publication details, named text and external edition were not provided. Not an independently verified or universal list |
+| TARA-OWNER-FORMS | `attached_assets/0_Doc_1792745738097.pdf`, one-page Bengali PDF; the eight names printed in that document | Transcribed on `/dash-mahavidya/tara/know-your-deity` in Bengali with a clearly labelled roman rendering. User-supplied; author, lineage, publication details, named text and external edition were not provided. Not an independently verified or universal list |
 | TARA-OWNER-BIJA | The PDF's Maa Tara bija-mantra line | Transcribed as displayed in the upload. User-supplied and not independently verified; no translation, ritual instruction or claim of universal/lineage authority is added |
 | TARA-OWNER-DHYANA | The PDF's Maa Tara dhyana text | Bengali text and source sequence retained; line breaks are set for readability. User-supplied and not independently verified; spelling/recension and lineage review remain pending |
 
@@ -244,7 +244,7 @@ not substantiate the Tarapith legends, temple chronology, customs or biographies
 listed in the outstanding editorial matrix.
 
 The shared AI Sevak editorial snapshot includes the transcription as a
-`user-supplied` public record linked to `/dash-mahavidya/tara`. Retrieval must
+`user-supplied` public record linked to `/dash-mahavidya/tara/know-your-deity`. Retrieval must
 preserve that state and the no-independent-verification caveat; it is not an
 external citation or a claim that the mantra is suitable for every tradition.
 

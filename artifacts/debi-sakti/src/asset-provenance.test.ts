@@ -72,7 +72,11 @@ test('Tara devotional photo is shown only on Tara and remains rights/site-pendin
   assert.match(photo.permission, /broader publication licence\/rights remain unknown\/pending/);
   assert.match(photo.source, /Original upload remains unchanged/);
   assert.match(photo.alt, /identified by the user as Maa Tara/);
-  assert.deepEqual(photo.permittedPages, ['/dash-mahavidya/tara: devotional image only']);
+  assert.deepEqual(photo.permittedPages, [
+    '/dash-mahavidya/tara: primary service-page entry image only',
+    '/puja-seva/tara: operational page opening image only',
+    '/dash-mahavidya/tara/know-your-deity: informational page image only',
+  ]);
   assert.deepEqual(photo.pixels, { width: 467, height: 980 });
 });
 test('verification matrix covers current fields, preserves gaps and matches registered citations exactly', () => {
