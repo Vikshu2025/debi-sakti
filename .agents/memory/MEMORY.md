@@ -1,4 +1,4 @@
 - [DEBI SAKTI brand](debi-sakti-brand.md) — the approved master logo is frozen; style the surrounding interface, never the mark.
-- [Launch and editorial boundaries](launch-editorial-boundaries.md) — informational first; approved event facts are distinct from unverified schedules, sources and service claims.
+- [Launch and editorial boundaries](launch-editorial-boundaries.md) — approved event facts, source limits, service-specific promotions, paid-ad labels, and transaction gates.
 - [Workflow process ownership](workflow-process-ownership.md) — a failed managed launch can coexist with an older same-app listener; verify ownership before stopping anything.
 - [AI Sevak boundaries](ai-sevak-boundaries.md) — faith-sensitive, approved-content-first informational assistance; respect is not permission to invent facts or promise outcomes.

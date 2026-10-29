@@ -74,3 +74,9 @@ Keep each deity/temple experience split between Page A operational services and 
 **Why:** The owner approved this two-page architecture to separate devotional/editorial content from operational transactions.
 
 **How to apply:** Link between the experiences only through existing, accurately labelled destinations. If the operational route is still a preview, say so; do not make the informational page imply a live booking, payment, or service.
+
+Promotional artwork placed on a deity's service page does not establish that the depicted deity or subject is an approved service there. Keep unconfigured promotion details neutral, disable booking until the service is approved and supported, and label an item “Advertisement” or “Sponsored” only when its paid status is confirmed.
+
+**Why:** The owner explicitly approved a Kali Puja/Mahalakshmi specimen creative on Maa Tara Page A while prohibiting any claim that it is a verified Maa Tara service or a paid ad without confirmation.
+
+**How to apply:** Preserve the supplied creative unchanged, record its provenance/rights status, clearly state when associated service details are not configured, and do not infer prices, dates, availability, or booking from the artwork.

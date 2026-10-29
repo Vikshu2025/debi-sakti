@@ -79,6 +79,21 @@ test('Tara devotional photo is shown only on Tara and remains rights/site-pendin
   ]);
   assert.deepEqual(photo.pixels, { width: 467, height: 980 });
 });
+test('Maa Tara strip promotion remains user-supplied artwork with limited use and pending rights', () => {
+  const promo = assetManifest.find(asset => asset.filename === '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg')!;
+  assert.ok(promo);
+  assert.equal(promo.assetType, 'illustration');
+  assert.equal(promo.usage, 'illustrative');
+  assert.equal(promo.verification, 'pending');
+  assert.equal(promo.creator, null);
+  assert.match(promo.source, /Original image is preserved unchanged/);
+  assert.match(promo.permission, /Broader publication rights remain unknown\/pending/);
+  assert.deepEqual(promo.pixels, { width: 1600, height: 900 });
+  assert.deepEqual(promo.permittedPages, [
+    '/dash-mahavidya/tara: top promotion strip specimen',
+    '/promotions/kali-puja-mahalakshmi: promotion details shell',
+  ]);
+});
 test('verification matrix covers current fields, preserves gaps and matches registered citations exactly', () => {
   assert.equal(editorialVerificationMatrix.length,Object.keys(editorialRecords).length*6);
   for(const [page,record] of Object.entries(editorialRecords)){

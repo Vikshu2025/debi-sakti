@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { MaaTaraServicePage, maaTaraServicePath } from './MaaTaraServicePage';
 import { PromotionSlot } from './PromotionSlot';
+import { PromotionDetailsPage, kaliPujaPromotionPath } from './PromotionDetailsPage';
 import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
 import { MahavidyaPage } from '../phase-one/MahavidyaPage';
@@ -28,6 +29,10 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.match(html, /Photographer and broader publication rights remain unknown\/pending/);
   assert.match(image.permittedPages.join(' '), /\/puja-seva\/tara/);
   assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
+  assert.ok(html.includes(`href="${kaliPujaPromotionPath}"`));
+  assert.ok(html.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
+  assert.match(html, /Bengali wording about Kali Puja and Mahalakshmi/);
+  assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
 
 test('unconfigured Maa Tara journey is visibly unavailable and cannot submit a transaction', () => {
@@ -53,13 +58,13 @@ test('Maa Tara service page does not misrepresent generic catalogue records as T
   assert.match(render(), /Existing catalogue entries are illustrative and are not identified as Maa Tara services/);
 });
 
-test('promotion slot is labelled, empty by default, and never presented as a service choice', () => {
+test('empty promotion slot is neutral, and never presented as an advertisement or service choice', () => {
   const html = renderToStaticMarkup(createElement(PromotionSlot));
-  assert.match(html, /aria-label="Advertisement and sponsored promotions"/);
-  assert.match(html, />Advertisement<\/span>/);
+  assert.match(html, /aria-label="Promotional items"/);
   assert.match(html, /No promotion configured/);
   assert.match(html, /promotion-strip__track/);
   assert.match(html, /role="listitem"/);
+  assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
   assert.doesNotMatch(html, /href=|service option|<button/);
 });
 
@@ -97,6 +102,50 @@ test('promotion strip supports multiple horizontally arranged, correctly labelle
   assert.match(html, />Sponsored<\/span>/);
   assert.match(html, /Approved ad one/);
   assert.match(html, /Approved ad two/);
+});
+
+test('user-supplied specimen artwork is clickable without an unverified paid-ad label', () => {
+  const html = renderToStaticMarkup(createElement(
+    Router,
+    { ssrPath: '/dash-mahavidya/tara' },
+    createElement(PromotionSlot, {
+      promotions: [{
+        title: 'View details for the user-supplied promotional artwork',
+        description: '',
+        href: kaliPujaPromotionPath,
+        image: {
+          src: '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg',
+          alt: 'User-supplied DEBI SAKTI promotional artwork.',
+          width: 1600,
+          height: 900,
+        },
+      }],
+    }),
+  ));
+  assert.match(html, new RegExp(`href="${kaliPujaPromotionPath}"`));
+  assert.match(html, /<img[^>]+width="1600"[^>]+height="900"/);
+  assert.match(html, /alt="User-supplied DEBI SAKTI promotional artwork\."/);
+  assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
+});
+
+test('promotion detail destination stays neutral and booking-disabled until configured', () => {
+  const html = renderToStaticMarkup(createElement(
+    Router,
+    { ssrPath: kaliPujaPromotionPath },
+    createElement(PromotionDetailsPage),
+  ));
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(app, new RegExp(`if\\(path===kaliPujaPromotionPath\\) return <PromotionDetailsPage\\/>`));
+  assert.match(app, new RegExp(`kaliPujaPromotionPath,'/events'`));
+  assert.match(html, /Promotion details/);
+  assert.match(html, /Details not yet configured/);
+  assert.match(html, /not a verified or approved Maa Tara service/);
+  assert.match(html, /No associated service details, dates, prices, availability, or booking are configured/);
+  assert.match(html, new RegExp(`src="${assetManifest.find(asset => asset.filename.includes('kali-puja-mahalakshmi-promo-user'))!.filename}"`));
+  assert.match(html, /Photographer|creator and broader publication rights unknown\/pending/);
+  assert.match(html, /<button[^>]*disabled="">Booking unavailable<\/button>/);
+  assert.match(html, /Return to Maa Tara Page A/);
+  assert.doesNotMatch(html, /Know Your Deity|\/dash-mahavidya\/tara\/know-your-deity/);
 });
 
 test('promotion strip is the first page element, horizontally scrollable, and 13% of viewport height', () => {

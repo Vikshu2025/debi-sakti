@@ -2,13 +2,17 @@ import { Link } from 'wouter';
 import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
 import { PromotionSlot } from './PromotionSlot';
+import { kaliPujaPromotionPath } from './PromotionDetailsPage';
 import './maa-tara-service-page.css';
 import { taraKnowYourDeityPath } from '../phase-one/mahavidya-content';
 
 export const maaTaraServicePath = '/puja-seva/tara';
 const taraImage = '/visuals/maa-tara-devotional-user.webp';
 const taraImageInfo = assetManifest.find(asset => asset.filename === taraImage)!;
+const promotionArtworkPath = '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg';
+const promotionArtwork = assetManifest.find(asset => asset.filename === promotionArtworkPath)!;
 if (!taraImageInfo) throw new Error('Maa Tara image provenance is missing.');
+if (!promotionArtwork) throw new Error('Promotion artwork provenance is missing.');
 
 export function MaaTaraServicePage() {
   const taraSpecificServices = serviceCatalog.filter(
@@ -17,7 +21,17 @@ export function MaaTaraServicePage() {
 
   return (
     <main className="tara-service-page" data-testid="maa-tara-service-page">
-      <PromotionSlot />
+      <PromotionSlot promotions={[{
+        title: 'View details for the user-supplied promotional artwork',
+        description: '',
+        href: kaliPujaPromotionPath,
+        image: {
+          src: promotionArtworkPath,
+          alt: promotionArtwork.alt,
+          width: promotionArtwork.pixels.width,
+          height: promotionArtwork.pixels.height,
+        },
+      }]} />
       <section className="tara-service-hero" aria-labelledby="tara-service-title">
         <figure className="tara-service-hero__image">
           <img
