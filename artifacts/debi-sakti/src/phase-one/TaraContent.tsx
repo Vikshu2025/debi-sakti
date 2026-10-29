@@ -57,9 +57,15 @@ export function TaraContent() {
     </section>
 
     <section className="tara-section" id="tara-location" data-tara-section="location" aria-labelledby="tara-location-heading">
-      <h2 id="tara-location-heading">Location and Visitor Information</h2>
+      <h2 id="tara-location-heading">Location</h2>
       <p>Tarapith, Birbhum, West Bengal, near the Dwarka River, coordinates approximately 24.11° N, 87.80° E, nearest city/railway hub Rampurhat.</p>
-      <p><a href="https://www.google.com/maps/search/?api=1&query=Tarapith%2C+Birbhum%2C+West+Bengal" target="_blank" rel="noopener noreferrer">Open a place-name map search for Tarapith (opens in a new tab)</a></p>
+      <div className="tara-map-placeholder" role="group" aria-label="Tarapith map preview">
+        <div className="tara-map-placeholder__surface" aria-hidden="true">
+          <span>Map preview</span>
+        </div>
+        <p>Exact temple pin not verified; map preview pending location verification.</p>
+        <a href="https://www.google.com/maps/search/?api=1&query=Tarapith%2C+Birbhum%2C+West+Bengal" target="_blank" rel="noopener noreferrer">Search Tarapith on a map (place-name search; opens in a new tab)</a>
+      </div>
     </section>
 
     <section className="tara-section" id="tara-other-information" data-tara-section="other-information" aria-labelledby="tara-other-information-heading">

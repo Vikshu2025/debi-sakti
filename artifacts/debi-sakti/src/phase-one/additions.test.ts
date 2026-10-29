@@ -73,9 +73,14 @@ test('all ten detail routes keep their appropriate informational structure witho
     [...pageB.matchAll(/data-tara-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'temple-history', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  for (const heading of ['Deity Identity', 'History / Mythology', 'Spiritual Significance', 'Gallery', 'Location and Visitor Information', 'Other Relevant Information']) {
+  for (const heading of ['Deity Identity', 'History / Mythology', 'Spiritual Significance', 'Gallery', 'Location', 'Other Relevant Information']) {
     assert.ok(pageB.includes(heading), `Page B: ${heading}`);
   }
+  assert.doesNotMatch(pageB, /Location and Visitor Information/);
+  assert.match(pageB, /class="tara-map-placeholder"/);
+  assert.match(pageB, /Exact temple pin not verified; map preview pending location verification\./);
+  assert.match(pageB, /Map preview/);
+  assert.match(pageB, /Search Tarapith on a map \(place-name search; opens in a new tab\)/);
   const spiritualSection = pageB
     .split('data-tara-section="spiritual-significance"')[1]
     .split('data-tara-section="gallery"')[0];
