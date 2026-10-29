@@ -9,6 +9,17 @@ const taraRecord = editorialRecords['/dash-mahavidya/tara/know-your-deity'];
 const taraImage = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.jpg')!;
 if (!taraImage) throw new Error('Maa Tara image provenance is missing.');
 
+const taraGalleryItems: Array<{ filename: string; title: string; generated: boolean; contain?: boolean }> = [
+  { filename: '/visuals/debi-tara-gallery-entrance.jpg', title: 'Temple exterior / entrance', generated: true },
+  { filename: taraImage.filename, title: 'Maa Tara / deity', generated: false, contain: true },
+  { filename: '/visuals/debi-tara-gallery-sanctum.jpg', title: 'Temple sanctum', generated: true },
+  { filename: '/visuals/debi-tara-gallery-offerings.jpg', title: 'Puja and offerings', generated: true },
+  { filename: '/visuals/debi-tara-gallery-courtyard.jpg', title: 'Temple premises / courtyard', generated: true },
+  { filename: '/visuals/debi-tara-gallery-ceremony.jpg', title: 'Religious ceremony', generated: true },
+  { filename: '/visuals/debi-tara-gallery-pilgrims.jpg', title: 'Pilgrims / devotees', generated: true },
+  { filename: '/visuals/debi-tara-gallery-surroundings.jpg', title: 'Temple surroundings', generated: true },
+];
+
 export function TaraContent() {
   return <div className="tara-page" data-testid="tara-editorial-content">
     <section className="tara-section tara-identity" data-tara-section="identity" aria-labelledby="tara-opening-title">
@@ -47,7 +58,28 @@ export function TaraContent() {
 
     <section className="tara-section" id="tara-gallery" data-tara-section="gallery" aria-labelledby="tara-gallery-heading">
       <h2 id="tara-gallery-heading">Gallery</h2>
-      <p className="tara-empty-state">Content not yet provided.</p>
+      <p className="tara-gallery-note">Temporary gallery visuals for layout review only. Generated scenes are illustrative concepts; none of these images are verified photographs of Tarapith.</p>
+      <div className="tara-gallery-grid" data-testid="tara-gallery-grid">
+        {taraGalleryItems.map(item => {
+          const asset = assetManifest.find(record => record.filename === item.filename);
+          if (!asset) throw new Error(`Gallery asset provenance is missing: ${item.filename}`);
+          return <figure className="tara-gallery-item" key={item.title} data-testid={`tara-gallery-${item.title.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`}>
+            <img
+              src={asset.filename}
+              alt={asset.alt}
+              width={asset.pixels.width}
+              height={asset.pixels.height}
+              loading="lazy"
+              decoding="async"
+              className={item.contain ? 'tara-gallery-image tara-gallery-image--contain' : 'tara-gallery-image'}
+            />
+            <figcaption>
+              <span className="tara-gallery-item__title">{item.title}</span>
+              <span className="tara-gallery-item__badge">{item.generated ? 'Temporary illustration' : 'Temporary gallery image'}</span>
+            </figcaption>
+          </figure>;
+        })}
+      </div>
     </section>
 
     <section className="tara-section" id="tara-location" data-tara-section="location" aria-labelledby="tara-location-heading">

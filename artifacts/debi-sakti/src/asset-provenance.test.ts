@@ -76,13 +76,28 @@ test('Tara devotional photo is shown only on Tara and remains rights/site-pendin
     readFileSync(`${root}/public${photo.filename}`),
     readFileSync('attached_assets/0_13448_1793272044017.jpg'),
   );
-  assert.match(photo.alt, /identified by the user as Maa Tara/);
+  assert.match(photo.alt, /Maa Tara devotional image with an ornate crown/);
+  assert.doesNotMatch(photo.alt, /specific shrine is unverified|photographer|publication rights/i);
   assert.deepEqual(photo.permittedPages, [
     '/dash-mahavidya/tara: primary service-page entry image only',
     '/puja-seva/tara: operational page opening image only',
-    '/dash-mahavidya/tara/know-your-deity: informational page image only',
+    '/dash-mahavidya/tara/know-your-deity: profile image and temporary Maa Tara gallery tile; not location evidence',
   ]);
   assert.deepEqual(photo.pixels, { width: 1086, height: 1448 });
+});
+test('temporary Tara gallery artwork is clearly generated concept art rather than Tarapith documentation', () => {
+  const galleryAssets = assetManifest.filter(asset =>
+    asset.permittedPages.includes('/dash-mahavidya/tara/know-your-deity: temporary gallery placeholder only'),
+  );
+  assert.equal(galleryAssets.length, 7);
+  for (const asset of galleryAssets) {
+    assert.equal(asset.assetType, 'generated-concept');
+    assert.equal(asset.usage, 'placeholder');
+    assert.equal(asset.verification, 'pending');
+    assert.equal(asset.location, null);
+    assert.match(asset.source, /not a depiction of Tarapith|not documentation of Tarapith/);
+    assert.match(asset.attribution, /not a verified Tarapith photograph/);
+  }
 });
 test('Maa Tara strip promotion remains user-supplied artwork with limited use and pending rights', () => {
   const promo = assetManifest.find(asset => asset.filename === '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg')!;

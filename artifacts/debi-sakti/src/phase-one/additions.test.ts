@@ -77,10 +77,12 @@ test('all ten detail routes keep their appropriate informational structure witho
   for (const heading of ['History / Mythology', 'Spiritual Significance', 'Gallery', 'Location', 'Other Relevant Information']) {
     assert.ok(pageB.includes(heading), `Page B: ${heading}`);
   }
-  assert.match(pageB, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
-  assert.doesNotMatch(pageB, /Deity Identity|DEBI SAKTI ·|<\/figcaption>/);
-  assert.doesNotMatch(pageB, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);
-  assert.doesNotMatch(pageB, /Photographer and broader publication rights remain unknown\/pending|specific shrine is unverified/);
+  const identitySection = pageB
+    .split('data-tara-section="identity"')[1]
+    .split('data-tara-section="temple-history"')[0];
+  assert.match(identitySection, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
+  assert.doesNotMatch(identitySection, /Deity Identity|DEBI SAKTI ·|<figcaption|User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith|Photographer and broader publication rights remain unknown\/pending|specific shrine is unverified/);
+  assert.doesNotMatch(pageB, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith|Photographer and broader publication rights remain unknown\/pending|specific shrine is unverified/);
   assert.doesNotMatch(pageB, /Location and Visitor Information/);
   assert.match(pageB, /class="tara-map-placeholder"/);
   assert.match(pageB, /Exact temple pin not verified; map preview pending location verification\./);
@@ -103,6 +105,22 @@ test('all ten detail routes keep their appropriate informational structure witho
   const suppliedSignificance = 'বাংলায় দেবী তারা বা মা তারা হিন্দু ধর্ম, বিশেষ করে তান্ত্রিক সাধনা এবং শাক্তধর্মে এক অত্যন্ত গুরুত্বপূর্ণ ও প্রভাবশালী শক্তিপীঠের দেবী। হিন্দু ধর্মে দশমহাবিদ্যার দ্বিতীয় রূপ হলেন দেবী তারা। কালীর মতোই তিনি উগ্রা, প্রক্ষোভহীন এবং মহাশক্তির প্রতীক। তান্ত্রিক সাধনায় তাঁকে জ্ঞানের দেবী বলা হয়, যিনি ভক্তদের সংসারের অন্ধকার ও মায়া থেকে মুক্ত করেন। "তারিণী" অর্থ যিনি উদ্ধার করেন; সেই অনুসারে তিনি বিপদ ও সংসার সাগর থেকে উদ্ধারকর্ত্রী। দেবী তাঁর ভক্তদের যেকোনো উগ্র বা ভীষণ বিপদ থেকে রক্ষা করেন, তাই তাঁর আরেক নাম উগ্রতারা।';
   assert.ok(decodedSpiritualSection.includes(`<p lang="bn">${suppliedSignificance}</p>`));
   assert.doesNotMatch(decodedSpiritualSection, /Content not yet provided/);
+  const gallerySection = pageB
+    .split('data-tara-section="gallery"')[1]
+    .split('data-tara-section="location"')[0];
+  assert.equal((gallerySection.match(/class="tara-gallery-item"/g) ?? []).length, 8);
+  for (const title of [
+    'Temple exterior / entrance',
+    'Maa Tara / deity',
+    'Temple sanctum',
+    'Puja and offerings',
+    'Temple premises / courtyard',
+    'Religious ceremony',
+    'Pilgrims / devotees',
+    'Temple surroundings',
+  ]) assert.ok(gallerySection.includes(title), `Missing gallery tile: ${title}`);
+  assert.match(gallerySection, /Temporary gallery visuals for layout review only/);
+  assert.match(gallerySection, /not verified photographs of Tarapith/);
   assert.match(pageB, /google\.com\/maps/);
   assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
 });
