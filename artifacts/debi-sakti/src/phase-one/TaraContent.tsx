@@ -71,11 +71,6 @@ export function TaraContent() {
     <section className="tara-section" id="tara-other-information" data-tara-section="other-information" aria-labelledby="tara-other-information-heading">
       <h2 id="tara-other-information-heading">Other Relevant Information</h2>
       <div className="tara-copy-block">
-        <ol className="tara-forms" lang="bn">{taraOwnerSource.eightForms.map(form =>
-          <li key={form}>{form}</li>)}</ol>
-      </div>
-
-      <div className="tara-copy-block">
         <h3 lang="bn">মা তারার বীজ মন্ত্র</h3>
         <blockquote className="tara-mantra" lang="bn">{taraOwnerSource.bijaMantra}</blockquote>
         <h3 lang="bn">মা তারার ধ্যান মন্ত্র</h3>

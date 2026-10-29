@@ -7,6 +7,7 @@ import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyas, mahavidyaPaths, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { devis, deviTiles, navItems, directory, searchIndex } from '../data';
+import { taraOwnerSource } from './tara-source-content';
 
 const render = (path: string, mahavidya = false) => renderToStaticMarkup(
   createElement(Router, { ssrPath: path }, createElement(mahavidya ? MahavidyaPage : PhaseOnePage, { path })),
@@ -81,6 +82,16 @@ test('all ten detail routes keep their appropriate informational structure witho
   assert.match(pageB, /Exact temple pin not verified; map preview pending location verification\./);
   assert.match(pageB, /Map preview/);
   assert.match(pageB, /Search Tarapith on a map \(place-name search; opens in a new tab\)/);
+  const otherInformationSection = pageB
+    .split('data-tara-section="other-information"')[1]
+    .split('</section>')[0];
+  assert.ok(otherInformationSection.includes('<h3 lang="bn">মা তারার বীজ মন্ত্র</h3>'));
+  assert.ok(otherInformationSection.includes(`<blockquote class="tara-mantra" lang="bn">${taraOwnerSource.bijaMantra}</blockquote>`));
+  assert.ok(otherInformationSection.includes('<h3 lang="bn">মা তারার ধ্যান মন্ত্র</h3>'));
+  assert.ok(otherInformationSection.includes(`<pre class="tara-mantra tara-dhyana" lang="bn">${taraOwnerSource.dhyanaMantra}</pre>`));
+  for (const form of taraOwnerSource.eightForms) {
+    assert.ok(!otherInformationSection.includes(form), `Retired form list item remains: ${form}`);
+  }
   const spiritualSection = pageB
     .split('data-tara-section="spiritual-significance"')[1]
     .split('data-tara-section="gallery"')[0];
