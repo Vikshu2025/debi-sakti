@@ -25,6 +25,6 @@ export const mahavidyaMeta: Record<string, { title: string; desc: string }> = {
   ...Object.fromEntries(mahavidyas.map(m => [`/dash-mahavidya/${m.slug}`, { title: `${m.name} | Dash Mahavidya | DEBI SAKTI`, desc: `${m.name} — ${m.description}` }])),
   [taraKnowYourDeityPath]: {
     title: 'Maa Tara | Know Your Deity | DEBI SAKTI',
-    desc: 'Maa Tara informational page.',
+    desc: 'Tara — Guidance and protection; she offers refuge to the distressed.',
   },
 };

@@ -30,7 +30,7 @@ function render(path: string) {
 test('every known informational route resolves to its actual renderer with one main title', () => {
   for (const path of [...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths, '/sacred-sites/kalighat']) {
     const html = render(path);
-    assert.equal((html.match(/<h1>/g) ?? []).length, 1, path);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
     assert.ok(html.length > 500);
   }
   assert.equal(resolveInformationalRoute('/dash-mahavidya/not-a-form'), null);

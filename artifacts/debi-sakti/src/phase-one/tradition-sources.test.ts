@@ -83,7 +83,8 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
   assert.match(landing,/not exhaustive doctrinal definitions or guarantees/);
   for(const form of mahavidyas){
     const path=`/dash-mahavidya/${form.slug}`;
-    const record=editorialRecords[path];
+    const pagePath=form.slug === 'tara' ? taraKnowYourDeityPath : path;
+    const record=editorialRecords[pagePath];
     assert.equal(record.fields.significance.text,form.description);
     if (form.slug === 'tara') {
       assert.equal(record.fields.significance.state,'user-supplied');
@@ -95,7 +96,7 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     assert.equal(record.fields.association.state,'unavailable');
     assert.equal(record.fields.location.state,form.slug === 'tara' ? 'verified' : 'unavailable');
     assert.equal(record.fields.gallery.state,'unavailable');
-    const html=render(path);
+    const html=render(pagePath);
     if (form.slug === 'tara') {
       assert.match(html,/Guidance and protection; she offers refuge to the distressed\./);
       assert.doesNotMatch(html,/Sources and attribution|introductory devotional summary|not an exhaustive doctrine/);

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
@@ -96,4 +97,14 @@ test('promotion strip supports multiple horizontally arranged, correctly labelle
   assert.match(html, />Sponsored<\/span>/);
   assert.match(html, /Approved ad one/);
   assert.match(html, /Approved ad two/);
+});
+
+test('promotion strip is the first page element, horizontally scrollable, and 13% of viewport height', () => {
+  const html = render();
+  const styles = readFileSync('artifacts/debi-sakti/src/components/promotion-slot.css', 'utf8');
+  assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
+  assert.match(styles, /height:13vh;height:13dvh/);
+  assert.match(styles, /overflow-x:auto/);
+  assert.match(styles, /scroll-snap-type:x mandatory/);
+  assert.doesNotMatch(styles, /promotion-strip\{[^}]*min-height:\s*[1-9]/);
 });

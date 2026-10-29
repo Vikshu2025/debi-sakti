@@ -354,7 +354,8 @@ not as a visible UI label or an API/schema field.
 - Both the main menu and Debis tile reached the same `/dash-mahavidya` route,
   with exactly ten form links. Keyboard Tab/Enter opened Tara's correct detail.
 - Skip-to-main, cards and menu links had visible 3px gold keyboard-focus outlines.
-- `/devis`, `/dash-mahavidya`, `/dash-mahavidya/tara`, `/temples/adyapeath` and
+- `/devis`, `/dash-mahavidya`, `/dash-mahavidya/tara` (Page A),
+  `/dash-mahavidya/tara/know-your-deity` (Page B), `/temples/adyapeath` and
   `/significant-temples` had no horizontal document overflow at 320px or 1440px.
 - Adyapeath's user-supplied labels, Tara's pending/no-image fields, Significant
   Temples' curated empty state and `/events`' Panjika caveat were confirmed.
