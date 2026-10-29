@@ -155,8 +155,7 @@ test('religious interpretations are visibly attributed, without universal doctri
     assert.match(html,/not proof that the belief or spiritual event is historical fact/);
   }
   const landing=render('/dash-mahavidya');
-  assert.match(landing,/not the full book/);
-  assert.match(landing,/individual temple associations remain pending/);
+  assert.doesNotMatch(landing,/not the full book|individual temple associations remain pending/);
   assert.equal(traditionContext('/dash-mahavidya').length,2);
 });
 

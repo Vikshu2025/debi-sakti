@@ -1,5 +1,8 @@
 export type Mahavidya = { slug: string; name: string; description: string };
 
+export const dashMahavidyaIntroduction =
+  'পরমব্রহ্মের দুর্লভ তত্ত্ব যে সকল মহামন্ত্রের মধ্যে সমাহিত, যা তাঁর চৈতন্যময়ী কুলকুণ্ডলিনী স্বরূপের শব্দময়ী মূর্তি, সেই মন্ত্রসকলই মহাবিদ্যা। মহাবিদ্যা বা দশমহাবিদ্যা সনাতন ধর্মে দেবী অর্থাৎ দিব্য জননী নিরাকার আদ্যাশক্তি পার্বতীর সাকার দশটি বিশেষ রূপের সমষ্টিগত নাম। এই দশটি রূপ হল দেবী পার্বতীর দশটি স্বরূপ। দেবীত্বের এই ক্রমবিকাশে একদিকে যেমন রয়েছেন ভয়ংকরী দেবীমূর্তি, তেমনই অন্য প্রান্তে রয়েছেন অপরূপা সুন্দরী দেবীপ্রতিমা। মুণ্ডমালা তন্ত্র অনুসারে দশমহাবিদ্যা হলেন কালী, তারা, ষোড়শী, ভুবনেশ্বরী, ভৈরবী, ছিন্নমস্তা, ধূমাবতী, বগলামুখী, মাতঙ্গী ও কমলা।';
+
 export const mahavidyas: Mahavidya[] = [
   { slug: 'kali', name: 'Kali', description: 'Time and transformation; she cuts through ego and illusion.' },
   { slug: 'tara', name: 'Tara', description: 'Guidance and protection; she offers refuge to the distressed.' },

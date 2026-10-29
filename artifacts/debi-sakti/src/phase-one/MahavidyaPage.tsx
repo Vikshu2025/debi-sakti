@@ -2,16 +2,15 @@ import { useEffect } from 'react';
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { ShareAndDevotion } from './ShareAndDevotion';
-import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
+import { EditorialFields } from './EditorialFields';
 import { editorialRecords } from './editorial';
-import { mahavidyas, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
-import { traditionContext } from './tradition-sources';
+import { dashMahavidyaIntroduction, mahavidyas, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
 import { TaraContent } from './TaraContent';
 import { MaaTaraServicePage } from '../components/MaaTaraServicePage';
 import './phase-one.css';
 
-const Hero = ({ title, intro }: { title: string; intro: string }) => (
-  <div className="page-hero"><div className="wrap"><div className="eyebrow">DEBI SAKTI · Dash Mahavidya</div><h1>{title}</h1><p>{intro}</p><span className="data-note">Owner-approved introductory devotional summaries — not exhaustive doctrinal definitions or guarantees. Selected sourced notes are labelled by author and scope; temple associations, unsupported history and image rights remain pending.</span></div></div>
+const Hero = ({ title, intro, lang }: { title: string; intro: string; lang?: string }) => (
+  <div className="page-hero"><div className="wrap"><div className="eyebrow">DEBI SAKTI · Dash Mahavidya</div><h1>{title}</h1><p lang={lang}>{intro}</p><span className="data-note">Owner-approved introductory devotional summaries — not exhaustive doctrinal definitions or guarantees. Selected sourced notes are labelled by author and scope; temple associations, unsupported history and image rights remain pending.</span></div></div>
 );
 const Sec = ({ children }: { children: React.ReactNode }) => <section className="section"><div className="wrap">{children}</div></section>;
 
@@ -48,14 +47,12 @@ export function MahavidyaPage({ path }: { path: string }) {
   </>;
 
   return <>
-    <Hero title="Dash Mahavidya" intro="Ten forms with owner-approved introductory devotional summaries. Textual, regional and interpretive differences must be considered; no single short summary defines a whole tradition." />
+    <Hero title="Dash Mahavidya" intro={dashMahavidyaIntroduction} lang="bn" />
     <Sec>
       <nav aria-label="Breadcrumb" className="data-note" style={{ marginBottom: 18 }}><Link href="/devis" data-testid="link-breadcrumb-devis">Devis</Link> / Dash Mahavidya</nav>
-      <CollectionSourceNote provided/>
-      <ContextSourceNotes notes={traditionContext('/dash-mahavidya')}/>
       <div className="p1-grid">{mahavidyas.map(m => (
-        <Link key={m.slug} href={`/dash-mahavidya/${m.slug}`} aria-label={`Explore ${m.name}`} className="card" data-testid={`card-mahavidya-${m.slug}`}>
-          <div className="card-body"><span className="eyebrow">Mahavidya · Owner-provided devotional introduction</span><h2>{m.name}</h2><p>{m.name} — {m.description}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div>
+        <Link key={m.slug} href={`/dash-mahavidya/${m.slug}`} aria-label={`Explore ${m.slug === 'kali' ? 'Debi Kali' : m.slug === 'tara' ? 'Maa Tara' : m.name}`} className="card" data-testid={`card-mahavidya-${m.slug}`}>
+          <div className="card-body"><span className="eyebrow">Mahavidya · Owner-provided devotional introduction</span><h2>{m.slug === 'kali' ? 'Debi Kali' : m.slug === 'tara' ? 'Maa Tara' : m.name}</h2><p>{m.name} — {m.description}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div>
         </Link>))}</div>
       <ShareAndDevotion title="Dash Mahavidya" />
     </Sec>
