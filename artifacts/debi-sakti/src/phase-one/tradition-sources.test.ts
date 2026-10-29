@@ -40,6 +40,8 @@ test('all researched claims have retrieved source metadata, evidence and uniquel
 
 test('Tara page uses supplied copy only, keeps the approved structure and preserves the uploaded devotional image', () => {
   const html = render(taraKnowYourDeityPath);
+  const suppliedIdentity = 'দেবী তারা (সংস্কৃত: तारा) হলেন মহাশক্তির একটি বিশিষ্ট রূপ। দেবী তাঁরা দশমহাবিদ্যার দ্বিতীয় মহাবিদ্যা। যিনি তারণ (রক্ষা) করেন, তিনি তারা। বিশ্বের উৎস হিরণ্যগর্ভের শক্তি এবং মহাশূন্যের প্রতীক। তাঁর বাম চরণ শবরূপী শিবের হৃদয়ে স্থাপিত। তাঁরা মায়ের আটটি রূপ হল- ১. উগ্র তারা, ২. মহোগ্রা তারা, ৩. একজটা তারা, ৪. বজ্র তারা, ৫. নীলসরস্বতী তারা, ৬. নিত্যা তারা, ৭. তারিণী তারা, ৮. কামেশ্বরী তারা।';
+  const identitySection = html.split('data-tara-section="identity"')[1].split('data-tara-section="temple-history"')[0];
   const location = editorialRecords[taraKnowYourDeityPath].fields.location;
   const significance = editorialRecords[taraKnowYourDeityPath].fields.significance;
   assert.equal(location.state, 'verified');
@@ -51,6 +53,8 @@ test('Tara page uses supplied copy only, keeps the approved structure and preser
   assert.match(mahavidyas.find(form => form.slug === 'tara')!.description, /Guidance and protection/);
   assert.match(html, /মা তারা/);
   assert.match(html, /Maa Tara/);
+  assert.ok(identitySection.includes(`<p lang="bn">${suppliedIdentity}</p>`));
+  assert.equal(html.split(suppliedIdentity).length - 1, 1);
   assert.match(html, /Guidance and protection; she offers refuge to the distressed\./);
   assert.equal((html.match(/Guidance and protection; she offers refuge to the distressed\./g) ?? []).length, 1);
   assert.match(html, /Google|place-name map search/);
