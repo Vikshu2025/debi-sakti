@@ -66,7 +66,7 @@ test('Tara page uses supplied copy only, keeps the approved structure and preser
   assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
   assert.match(html, /alt="Maa Tara devotional image with an ornate crown, white flower garlands, red hibiscus and yellow flowers\."/);
   assert.doesNotMatch(html, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith|specific shrine is unverified|Photographer and broader publication rights remain unknown\/pending/i);
-  assert.match(html, /Content not yet provided\./);
+  assert.match(html, /Temporary gallery visuals for layout review only/);
   assert.match(html, /Tarapith, Birbhum, West Bengal, near the Dwarka River, coordinates approximately 24\.11° N, 87\.80° E, nearest city\/railway hub Rampurhat\./);
   assert.doesNotMatch(html, /Sources and attribution|research|pending topics|From Bauddha|status as a Śākta pīṭha/i);
   assert.doesNotMatch(html, /Sati third-eye|Sage Vashistha|Jibita Kund healing|animal sacrifice/);
@@ -115,7 +115,7 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     if (form.slug === 'tara') {
       assert.match(html,/Guidance and protection; she offers refuge to the distressed\./);
       assert.doesNotMatch(html,/Sources and attribution|introductory devotional summary|not an exhaustive doctrine/);
-      assert.match(html,/Content not yet provided/);
+      assert.match(html,/Temporary gallery visuals for layout review only/);
     } else {
       assert.match(html,/introductory devotional summaries/);
       assert.match(html,/not exhaustive doctrinal definitions/);

@@ -47,7 +47,7 @@ test('all named detail pages expose six individually labelled source states and 
     assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara ? 0 : 6, path);
     assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara ? 0 : 6 + traditionContext(path).length, path);
     if (!isTara) assert.match(html, /Sources and attribution/);
-    if (isTara) assert.match(html, /Content not yet provided/);
+    if (isTara) assert.match(html, /Temporary gallery visuals for layout review only/);
     else assert.match(html, /Content\/source verification pending/);
     assert.equal(
       (html.match(/data-source-state="verified"/g) ?? []).length,

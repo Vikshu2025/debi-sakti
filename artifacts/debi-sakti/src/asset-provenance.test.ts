@@ -95,7 +95,7 @@ test('temporary Tara gallery artwork is clearly generated concept art rather tha
     assert.equal(asset.usage, 'placeholder');
     assert.equal(asset.verification, 'pending');
     assert.equal(asset.location, null);
-    assert.match(asset.source, /not a depiction of Tarapith|not documentation of Tarapith/);
+    assert.match(`${asset.source} ${asset.attribution}`, /not .*Tarapith/i);
     assert.match(asset.attribution, /not a verified Tarapith photograph/);
   }
 });

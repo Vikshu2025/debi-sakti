@@ -45,6 +45,12 @@ Generic prototype imagery must not be assigned as verified photography of a name
 
 **How to apply:** Require identity, creator/source and permission review separately. Owner approval of the frozen logo establishes the approved identity, not a general licence for unrelated images.
 
+Generated concept art may appear in a gallery only when the owner explicitly requests temporary visualization. Label it in the UI as illustrative and register it as generated concept/placeholder; never imply the depicted temple, ritual or people are documentary.
+
+**Why:** Temporary art is useful for layout review only when viewers can distinguish it from verified devotional or temple photography.
+
+**How to apply:** Keep concept art separate from approved devotional assets, use accurate alt text, and retain clear on-page and manifest provenance until approved imagery replaces it.
+
 The owner identifies the supplied pandal-exterior and idol-group photographs as Kolkata Durga Puja imagery, not documentation of the DEBI SAKTI event, its venue or a named temple. Treat these as undated editorial devotional features, not evidence that Durga Puja is occurring on the viewer's current date.
 
 **Why:** The owner explicitly authorized these actual photographs for the rotating banner but supplied no confirmed pandal identity, calendar source or general publication licence.

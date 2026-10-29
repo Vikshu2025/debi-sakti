@@ -69,7 +69,7 @@ export function TaraContent() {
               alt={asset.alt}
               width={asset.pixels.width}
               height={asset.pixels.height}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               className={item.contain ? 'tara-gallery-image tara-gallery-image--contain' : 'tara-gallery-image'}
             />

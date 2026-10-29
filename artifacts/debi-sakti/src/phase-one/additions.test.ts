@@ -109,6 +109,8 @@ test('all ten detail routes keep their appropriate informational structure witho
     .split('data-tara-section="gallery"')[1]
     .split('data-tara-section="location"')[0];
   assert.equal((gallerySection.match(/class="tara-gallery-item"/g) ?? []).length, 8);
+  assert.equal((gallerySection.match(/<img\b/g) ?? []).length, 8);
+  assert.equal((gallerySection.match(/loading="eager"/g) ?? []).length, 8);
   for (const title of [
     'Temple exterior / entrance',
     'Maa Tara / deity',
@@ -120,7 +122,7 @@ test('all ten detail routes keep their appropriate informational structure witho
     'Temple surroundings',
   ]) assert.ok(gallerySection.includes(title), `Missing gallery tile: ${title}`);
   assert.match(gallerySection, /Temporary gallery visuals for layout review only/);
-  assert.match(gallerySection, /not verified photographs of Tarapith/);
+  assert.match(gallerySection, /none of these images are verified photographs of Tarapith/);
   assert.match(pageB, /google\.com\/maps/);
   assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
 });
