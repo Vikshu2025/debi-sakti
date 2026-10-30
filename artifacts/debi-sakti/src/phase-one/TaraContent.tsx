@@ -28,7 +28,7 @@ export function TaraContent() {
           <h1 id="tara-opening-title">Maa Tara</h1>
           <p className="tara-intro">Guidance and protection; she offers refuge to the distressed.</p>
         </div>
-        <figure className="tara-photo tara-opening__photo">
+        <figure className="tara-photo tara-opening__photo tara-profile-image">
           <img
             src={taraImage.filename}
             alt={taraImage.alt}

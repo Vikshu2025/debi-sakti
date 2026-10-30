@@ -23,6 +23,7 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.match(html, /<h1 id="tara-service-title">Maa Tara<\/h1>/);
   assert.match(html, /Know Your Deity/);
   assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
+  assert.match(html, /class="tara-service-hero__image tara-profile-image"/);
   assert.ok(html.includes(`src="${image.filename}"`));
   assert.ok(html.includes(`alt="${image.alt}"`));
   assert.match(html, /<figcaption>Maa Tara<\/figcaption>/);
@@ -42,6 +43,9 @@ test('Maa Tara Page A is separate from Page B and uses the approved image with e
   assert.match(appRoutes, new RegExp(`kaliPujaPromotionPath,secondPromotionPath`));
   assert.match(html, /Bengali wording about Kali Puja and Mahalakshmi/);
   assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
+  const pageStyles = readFileSync('artifacts/debi-sakti/src/components/maa-tara-service-page.css', 'utf8');
+  assert.match(pageStyles, /\.tara-service-hero__image\.tara-profile-image img,\.tara-service-hero__image\.bhavatarini-service-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\);object-fit:contain\}/);
+  assert.match(pageStyles, /@media\(max-width:700px\)\{\.tara-service-hero__image\.tara-profile-image img\{max-height:min\(340px,48vh\)\}\.tara-service-hero__image\.bhavatarini-service-profile-image img\{max-height:min\(440px,52vh\)\}\}/);
 });
 
 test('unconfigured Maa Tara journey is visibly unavailable and cannot submit a transaction', () => {

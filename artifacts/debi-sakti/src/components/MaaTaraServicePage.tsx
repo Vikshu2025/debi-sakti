@@ -20,7 +20,7 @@ export function MaaTaraServicePage() {
     <main className="tara-service-page" data-testid="maa-tara-service-page">
       <PromotionSlot promotions={specimenPromotions} />
       <section className="tara-service-hero" aria-labelledby="tara-service-title">
-        <figure className="tara-service-hero__image">
+        <figure className="tara-service-hero__image tara-profile-image">
           <img
             src={taraImage}
             alt={taraImageInfo.alt}

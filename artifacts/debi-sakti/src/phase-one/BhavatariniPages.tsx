@@ -16,7 +16,7 @@ export function BhavatariniServicePage() {
     <main className="tara-service-page" data-testid="bhavatarini-service-page">
       <PromotionSlot />
       <section className="tara-service-hero" aria-labelledby="bhavatarini-service-title">
-        <figure className="tara-service-hero__image">
+        <figure className="tara-service-hero__image bhavatarini-service-profile-image">
           <img
             src={profileImage.filename}
             alt={profileImage.alt}

@@ -60,6 +60,7 @@ test('all named detail pages expose six individually labelled source states and 
     if (path === taraKnowYourDeityPath) {
       assert.match(html, /<img[^>]+alt="Maa Tara devotional image with an ornate crown/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+      assert.match(html, /class="tara-photo tara-opening__photo tara-profile-image"/);
     } else if (isKali) {
       assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
     } else if (isBhavatarini) {
@@ -131,6 +132,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   const pageA = render(bhavatariniServicePath);
   assert.match(pageA, /data-testid="bhavatarini-service-page"/);
   assert.match(pageA, /<h1 id="bhavatarini-service-title">Maa Bhavatarini<\/h1>/);
+  assert.match(pageA, /class="tara-service-hero__image bhavatarini-service-profile-image"/);
   assert.match(pageA, /Know Your Deity/);
   assert.ok(pageA.includes(`href="${bhavatariniKnowYourDeityPath}"`));
   assert.match(pageA, /No approved Maa Bhavatarini service, package, price or availability is configured/);
@@ -167,6 +169,11 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   assert.match(identitySection, /class="tara-photo tara-opening__photo bhavatarini-profile-image"/);
   const bhavatariniStyles = readFileSync('artifacts/debi-sakti/src/phase-one/phase-one.css', 'utf8');
   assert.match(bhavatariniStyles, /\.tara-opening \.bhavatarini-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\);object-fit:contain\}/);
+  assert.match(bhavatariniStyles, /\.tara-opening \.tara-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\);object-fit:contain\}/);
+  assert.match(bhavatariniStyles, /@media\(max-width:760px\)\{\.tara-opening \.tara-profile-image img\{max-height:min\(340px,48vh\)\}\}/);
+  const serviceStyles = readFileSync('artifacts/debi-sakti/src/components/maa-tara-service-page.css', 'utf8');
+  assert.match(serviceStyles, /\.tara-service-hero__image\.tara-profile-image img,\.tara-service-hero__image\.bhavatarini-service-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\);object-fit:contain\}/);
+  assert.match(serviceStyles, /@media\(max-width:700px\)\{\.tara-service-hero__image\.tara-profile-image img\{max-height:min\(340px,48vh\)\}\.tara-service-hero__image\.bhavatarini-service-profile-image img\{max-height:min\(440px,52vh\)\}\}/);
   assert.equal((pageB.match(/<img\b/g) ?? []).length, 1);
   assert.match(pageB, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
   assert.match(pageB, /href="\/devis\/bhavatarini">Maa Bhavatarini · Page A/);
