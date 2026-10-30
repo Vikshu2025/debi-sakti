@@ -150,7 +150,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     [...pageB.matchAll(/data-bhavatarini-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 5);
+  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 4);
   const introductionParagraphs = [
     "মা ভবতারিণী হলেন দেবী কালীর একটি অত্যন্ত করুণাময়ী এবং জাগ্রত রূপ, যাঁর আরাধনা মূলত পশ্চিমবঙ্গ তথা সমগ্র বাঙালি সনাতন ধর্মে গভীর ভক্তিভরে করা হয়। 'ভবতারিণী' নামের অর্থ হলো—‘যিনি তাঁর সন্তানদের এই মায়াময় ভবসংসারের (জন্ম ও মৃত্যুর চক্র) দুঃখ-কষ্ট থেকে পার করেন বা মুক্তি দেন’।",
     " ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।",
@@ -162,6 +162,17 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     text.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"'),
   );
   assert.deepEqual(renderedIntroduction, introductionParagraphs);
+  const historicalParagraphs = [
+    `১৮৪৭ সালে কলকাতার জানবাজারের বিখ্যাত জমিদার ও দানশীলা নারী রানী রাসমণি এক বিশাল নৌবহর নিয়ে বারাণসী (কাশী) তীর্থযাত্রার প্রস্তুতি নিচ্ছিলেন। যাত্রার ঠিক আগের রাতে মা কালী তাকে স্বপ্নে দেখা দেন এবং বলেন—"কাশী যাওয়ার কোনো প্রয়োজন নেই। গঙ্গার তীরেই আমার মন্দির তৈরি করে সেখানে মূর্তিপূজার ব্যবস্থা করো, আমি এই মূর্তিতেই প্রকট হয়ে তোমার পূজা গ্রহণ করব।" স্বপ্নে আদেশ পেয়ে রানী রাসমণি কাশীযাত্রা বাতিল করেন। তিনি উত্তর কলকাতার গঙ্গার পূর্ব পাড়ে দক্ষিণেশ্বর গ্রামে জমি ক্রয় করেন। ১৮৪৭ সালে মন্দিরের নির্মাণকাজ শুরু হয় এবং ১৮৫৫ সালে প্রায় ৯ লক্ষ টাকা খরচে সম্পন্ন হয়।`,
+    `১৮৫৫ সালের ৩১ মে (১২৬২ বঙ্গাব্দের ৮ই জ্যৈষ্ঠ) স্নানযাত্রার পুণ্য তিথিতে মহাসমারোহে মন্দিরের গর্ভগৃহে দেবীমূর্তি প্রতিষ্ঠা করা হয়। দেবী কালীর এই বিশেষ রূপটির নাম দেওয়া হয় 'ভবতারিণী', যার অর্থ—"যিনি তাঁর ভক্তদের এই সংসার-সমুদ্র (ভব) থেকে মুক্তি বা ত্রাণ করেন।" মা ভবতারিণীর মূর্তিটি কষ্টিপাথরের তৈরি। তিনি একটি হাজার-পাপড়ির রুপোর পদ্মের ওপর শায়িত মহাদেবের (শিব) বুকের ওপর দণ্ডায়মান।`,
+    `মন্দির প্রতিষ্ঠার পর রানী রাসমণি ও তাঁর জামাতা মথুরবাবু রামকুমার চট্টোপাধ্যায়কে প্রধান পূজারী হিসেবে নিযুক্ত করেন। কিছুদিনের মধ্যেই তাঁর অনুজ গদাধর চট্টোপাধ্যায়—যিনি পরবর্তীকালে শ্রীরামকৃষ্ণ পরমহংসদেব নামে পরিচিত হন—মন্দিরের পূজার কাজ শুরু করেন। দক্ষিণেশ্বর মন্দির প্রাঙ্গণই ছিল শ্রীরামকৃষ্ণের কঠোর আধ্যাত্মিক সাধনা ও মা কালীর প্রত্যক্ষ দর্শনের প্রধান কেন্দ্র। তাঁর উপস্থিতির কারণে দক্ষিণেশ্বর একটি সাধারণ পারিবারিক জমিদারী মন্দির থেকে বিশ্ববিখ্যাত আধ্যাত্মিক তীর্থক্ষেত্রে পরিণত হয়। শ্রীরামকৃষ্ণের সহধর্মিণী ও আধ্যাত্মিক সঙ্গী শ্রীশ্রী মা সারদা দেবীও এখানকার 'নাহাবতখানায়' অবস্থান করে সাধনা করেছিলেন।`,
+  ];
+  const historySection = pageB.match(/data-bhavatarini-section="history-mythology"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const historyHtml = historySection.match(/<div class="bhavatarini-history">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const renderedHistory = [...historyHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(([, text]) =>
+    text.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"'),
+  );
+  assert.deepEqual(renderedHistory, historicalParagraphs);
   const headingPosition = identitySection.indexOf('Maa Bhavatarini');
   const imagePosition = identitySection.indexOf('/visuals/bhavatarini-profile-user.jpg');
   const introductionPosition = identitySection.indexOf('bhavatarini-introduction');
