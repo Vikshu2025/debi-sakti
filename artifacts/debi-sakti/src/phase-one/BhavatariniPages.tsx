@@ -83,13 +83,8 @@ export function BhavatariniContent() {
         <div className="tara-opening">
           <div className="tara-opening__copy">
             <h1 id="bhavatarini-opening-title">Maa Bhavatarini</h1>
-            <div className="bhavatarini-introduction">
-              <p>মা ভবতারিণী হলেন দেবী কালীর একটি অত্যন্ত করুণাময়ী এবং জাগ্রত রূপ, যাঁর আরাধনা মূলত পশ্চিমবঙ্গ তথা সমগ্র বাঙালি সনাতন ধর্মে গভীর ভক্তিভরে করা হয়। 'ভবতারিণী' নামের অর্থ হলো—‘যিনি তাঁর সন্তানদের এই মায়াময় ভবসংসারের (জন্ম ও মৃত্যুর চক্র) দুঃখ-কষ্ট থেকে পার করেন বা মুক্তি দেন’।</p>
-              <p>{' '}ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।</p>
-              <p>ঊনবিংশ শতাব্দীর মহান সাধক শ্রী রামকৃষ্ণ পরমহংসদেবের সাধনপীঠ হিসেবে এই মন্দির বিশ্বজুড়ে আধ্যাত্মিক পরিচিতি লাভ করে।</p>
-            </div>
           </div>
-          <figure className="tara-photo tara-opening__photo">
+          <figure className="tara-photo tara-opening__photo bhavatarini-profile-image">
             <img
               src={profileImage.filename}
               alt={profileImage.alt}
@@ -99,6 +94,11 @@ export function BhavatariniContent() {
               decoding="async"
             />
           </figure>
+        </div>
+        <div className="bhavatarini-introduction">
+          <p>মা ভবতারিণী হলেন দেবী কালীর একটি অত্যন্ত করুণাময়ী এবং জাগ্রত রূপ, যাঁর আরাধনা মূলত পশ্চিমবঙ্গ তথা সমগ্র বাঙালি সনাতন ধর্মে গভীর ভক্তিভরে করা হয়। 'ভবতারিণী' নামের অর্থ হলো—‘যিনি তাঁর সন্তানদের এই মায়াময় ভবসংসারের (জন্ম ও মৃত্যুর চক্র) দুঃখ-কষ্ট থেকে পার করেন বা মুক্তি দেন’।</p>
+          <p>{' '}ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।</p>
+          <p>ঊনবিংশ শতাব্দীর মহান সাধক শ্রী রামকৃষ্ণ পরমহংসদেবের সাধনপীঠ হিসেবে এই মন্দির বিশ্বজুড়ে আধ্যাত্মিক পরিচিতি লাভ করে।</p>
         </div>
       </section>
       <section className="tara-section" data-bhavatarini-section="history-mythology" aria-labelledby="bhavatarini-history-heading">

@@ -154,14 +154,19 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     " ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।",
     'ঊনবিংশ শতাব্দীর মহান সাধক শ্রী রামকৃষ্ণ পরমহংসদেবের সাধনপীঠ হিসেবে এই মন্দির বিশ্বজুড়ে আধ্যাত্মিক পরিচিতি লাভ করে।',
   ];
-  const introductionHtml = pageB.match(/<div class="bhavatarini-introduction">([\s\S]*?)<\/div>/)?.[1] ?? '';
-  const decodedIntroduction = introductionHtml.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
-  const introductionPositions = introductionParagraphs.map(paragraph => decodedIntroduction.indexOf(paragraph));
-  assert.ok(introductionPositions.every(position => position >= 0));
-  assert.ok(introductionPositions[0] < introductionPositions[1]);
-  assert.ok(introductionPositions[1] < introductionPositions[2]);
-  assert.ok(pageB.indexOf('bhavatarini-introduction') < pageB.indexOf('data-bhavatarini-section="history-mythology"'));
-  assert.equal((introductionHtml.match(/<p>/g) ?? []).length, 3);
+  const identitySection = pageB.match(/data-bhavatarini-section="identity"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const introductionHtml = identitySection.match(/<div class="bhavatarini-introduction">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const renderedIntroduction = [...introductionHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(([, text]) =>
+    text.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"'),
+  );
+  assert.deepEqual(renderedIntroduction, introductionParagraphs);
+  const headingPosition = identitySection.indexOf('Maa Bhavatarini');
+  const imagePosition = identitySection.indexOf('/visuals/bhavatarini-profile-user.jpg');
+  const introductionPosition = identitySection.indexOf('bhavatarini-introduction');
+  assert.ok(headingPosition >= 0 && headingPosition < imagePosition && imagePosition < introductionPosition);
+  assert.match(identitySection, /class="tara-photo tara-opening__photo bhavatarini-profile-image"/);
+  const bhavatariniStyles = readFileSync('artifacts/debi-sakti/src/phase-one/phase-one.css', 'utf8');
+  assert.match(bhavatariniStyles, /\.tara-opening \.bhavatarini-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\);object-fit:contain\}/);
   assert.equal((pageB.match(/<img\b/g) ?? []).length, 1);
   assert.match(pageB, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
   assert.match(pageB, /href="\/devis\/bhavatarini">Maa Bhavatarini · Page A/);
