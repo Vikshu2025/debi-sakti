@@ -150,7 +150,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     [...pageB.matchAll(/data-bhavatarini-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 4);
+  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 3);
   const introductionParagraphs = [
     "মা ভবতারিণী হলেন দেবী কালীর একটি অত্যন্ত করুণাময়ী এবং জাগ্রত রূপ, যাঁর আরাধনা মূলত পশ্চিমবঙ্গ তথা সমগ্র বাঙালি সনাতন ধর্মে গভীর ভক্তিভরে করা হয়। 'ভবতারিণী' নামের অর্থ হলো—‘যিনি তাঁর সন্তানদের এই মায়াময় ভবসংসারের (জন্ম ও মৃত্যুর চক্র) দুঃখ-কষ্ট থেকে পার করেন বা মুক্তি দেন’।",
     " ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।",
@@ -173,6 +173,18 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     text.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"'),
   );
   assert.deepEqual(renderedHistory, historicalParagraphs);
+  const significanceParagraphs = [
+    `সংস্কৃতে 'ভব' শব্দের অর্থ পার্থিব সংসার বা জন্ম-মৃত্যুর চক্র, এবং 'তারিণী' শব্দের অর্থ যিনি পার করে দেন বা নিস্তার দেন। ভক্তরা ভবতারিণী মাকে ভয়ংকর রূপের বিপরীতে, মন্দিরে অত্যন্ত শান্ত এবং স্নেহের এক উজ্জ্বল মহিমায় আরাধনা করেন । বিশ্বাস করা হয় যে, তিনি মানুষের অহংকার, মায়া ও মোহ দূর করে জীবাত্মাকে পরমাত্মার দিকে এগিয়ে নিয়ে যান।`,
+    `দক্ষিণাকালী রূপের বৈশিষ্ট্য অনুযায়ী মা ভবতারিণীর ডান পা ভগবান শিবের বুকের ওপর স্থাপিত। দেবীর ডান দিকের দুটি হাত 'অভয়' মুদ্রা (ভয় দূর করার ভঙ্গি) এবং 'বর' মুদ্রায় (আশীর্বাদ ও বর দেওয়ার ভঙ্গি) দীপ্তমান। এটি প্রমাণ করে যে মা তাঁর শরণাগত সন্তানকে সর্বদা রক্ষা করেন।`,
+    `শ্রীরামকৃষ্ণ এই বিগ্রহকে কোনো জড় পাথরের মূর্তি মনে করতেন না, বরং এক পরম জীবন্ত ও জাগ্রত সত্তা হিসেবে দেখতেন। তিনি মায়ের সাথে কথা বলতেন, নিজের হাতে অন্ন খাইয়ে দিতেন এবং মায়ের ভাবে বিভোর হয়ে থাকতেন। তাঁর এই ব্যাকুলতা সনাতন ধর্মে মাতৃসাধনার এক নতুন দিগন্ত উন্মোচন করেছিল।`,
+    `স্বামী বিবেকানন্দ (পূর্বাশ্রমের নাম নরেন্দ্রনাথ দত্ত) । ১৮৮১ সালে তিনি প্রথম দক্ষিণেশ্বর কালীবাড়িতে শ্রীরামকৃষ্ণ পরমহংসদেবের সাথে পরিচিত হন। স্বামী বিবেকানন্দ পরবর্তীকালে উল্লেখ করেছিলেন যে, দক্ষিণেশ্বরেই তিনি ঈশ্বরকে মানুষেরূপে এবং অনুভূতির স্তরে প্রত্যক্ষ করেছিলেন।`,
+  ];
+  const significanceSection = pageB.match(/data-bhavatarini-section="spiritual-significance"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const significanceHtml = significanceSection.match(/<div class="bhavatarini-significance">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const renderedSignificance = [...significanceHtml.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(([, text]) =>
+    text.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"'),
+  );
+  assert.deepEqual(renderedSignificance, significanceParagraphs);
   const headingPosition = identitySection.indexOf('Maa Bhavatarini');
   const imagePosition = identitySection.indexOf('/visuals/bhavatarini-profile-user.jpg');
   const introductionPosition = identitySection.indexOf('bhavatarini-introduction');
