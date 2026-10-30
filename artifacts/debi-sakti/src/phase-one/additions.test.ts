@@ -8,7 +8,7 @@ import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraK
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { devis, deviTiles, navItems, directory, searchIndex } from '../data';
 import { taraOwnerSource } from './tara-source-content';
-import { kaliIntroduction } from './KaliPages';
+import { kaliHistoryMythology, kaliIntroduction, kaliSpiritualSignificance } from './KaliPages';
 
 const render = (path: string, mahavidya = false) => renderToStaticMarkup(
   createElement(Router, { ssrPath: path }, createElement(mahavidya ? MahavidyaPage : PhaseOnePage, { path })),
@@ -95,7 +95,29 @@ test('all ten detail routes keep their appropriate informational structure witho
     [...kaliPageB.matchAll(/data-kali-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 5);
+  const suppliedKaliHistory = `​প্রাক-বৈদিক ও আদিবাসী সংস্কৃতি থেকে শুরু করে পৌরাণিক কাল পর্যন্ত দেবীর রূপের বিবর্তন লক্ষ্য করা যায়।
+​প্রাক-বৈদিক মূল: বৈদিক সাহিত্যে (যেমন অথর্ববেদ-এ) 'কালী' নামটি অগ্নির সপ্ত জিহ্বার একটি হিসেবে উল্লিখিত হলেও, স্বতন্ত্র দেবী হিসেবে তাঁর প্রকাশ ঘটে পরবর্তীতে। গবেষকদের মতে, দক্ষিণ এশিয়ার প্রাক-আর্য ও আদিবাসী সংস্কৃতির মধ্যেই এই দেবীর আদি রূপের ধারণা নিহিত ছিল।
+​পৌরাণিক গ্রন্থে আত্মপ্রকাশ: পঞ্চম থেকে ষষ্ঠ শতাব্দীর বিখ্যাত গ্রন্থ দেবী মাহাত্ম্যম্ (শ্রীশ্রীচণ্ডী)-এ দেবীর উগ্র রূপ সুপ্রতিষ্ঠিত হয়।
+মহাকালী রূপ : অসুর মধু ও কৈটভ বধের সময় বিষ্ণুর যোগনিদ্রা ভঙ্গ করতে মহাকালী রূপের প্রকাশ ঘটে।
+কালিকা রূপ: চণ্ড ও মুণ্ড নামক দুই অসুর সেনাপতিকে বধ করতে দেবী কৌশিকীর (দুর্গা) ললাট বা ভ্রুকুটি থেকে এক উগ্র দেবীর জন্ম হয়, যিনি চামুণ্ডা বা কালিকা নামে পরিচিত। পরবর্তীতে তিনি রক্তবীজ নামক অসুরের রক্ত মাটিতে পড়ার আগেই তা পান করে তাকে ধ্বংস করেন।
+ পরবর্তীতে কালিকা পুরাণ, মহানির্বাণ তন্ত্র এবং বিভিন্ন শাক্ত দর্শন গ্রন্থে দেবীর পূজা পদ্ধতি ও তাত্ত্বিক রূপ বিস্তারিতভাবে ব্যাখ্যা করা হয়েছে।
+ঐতিহাসিক ও ভাষাবিদদের মতে, 'কলকাতা' নামটির উৎপত্তি মূলত 'কালীক্ষেত্র' বা 'কালীঘাট' শব্দ থেকেই হয়েছে।`;
+  const suppliedKaliSignificance = `মহাবিদ্যা হিসেবে কালী হলেন জ্ঞান শক্তির প্রতীক। তিনি ভক্তকে কেবল সাময়িক পার্থিব সুখ দেন না, বরং তাঁর জ্ঞানের খড়্গ দিয়ে মানুষের সমস্ত দুঃখের মূল কারণ—'অহংকার' ও 'ভয়' কেটে ফেলেন। কালীর সাধনা করলে মানুষ মৃত্যুর ভয়কে জয় করতে পারে, সুখ-দুঃখের দ্বৈততা থেকে মুক্ত হয় এবং জন্ম-মৃত্যুর চক্র থেকে মুক্তি বা মোক্ষ লাভ করে।
+দেবী কালিকা (যিনি কালী, মহাকালী বা দক্ষিণ কালিকা নামেও পরিচিত) হলেন হিন্দুধর্মের অন্যতম প্রধান এবং অত্যন্ত শক্তিশালী এক দেবী। তিনি সময়, পরিবর্তন, সৃষ্টি এবং অহংকার ও অজ্ঞানতার সংহারকারী রূপের প্রতীক।
+শাক্ত ঐতিহ্য অনুযায়ী, তিনি কেবল সংহারকর্ত্রী নন; তিনি হলেন মহাজাগতিক শক্তির উৎস (আদ্যাশক্তি) এবং পরম করুণাময়ী জননী। তিনি তাঁর ভক্তদের সব রকমের ভয় ও নেতিবাচকতা থেকে মুক্ত করে মোক্ষ বা মুক্তি প্রদান করেন।`;
+  assert.equal(kaliHistoryMythology, suppliedKaliHistory);
+  assert.equal(kaliSpiritualSignificance, suppliedKaliSignificance);
+  const kaliHistorySection = kaliPageB
+    .split('data-kali-section="history-mythology"')[1]
+    .split('data-kali-section="spiritual-significance"')[0];
+  const kaliSignificanceSection = kaliPageB
+    .split('data-kali-section="spiritual-significance"')[1]
+    .split('data-kali-section="gallery"')[0];
+  const decodedKaliHistorySection = kaliHistorySection.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&#39;', "'");
+  const decodedKaliSignificanceSection = kaliSignificanceSection.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&#39;', "'");
+  assert.ok(decodedKaliHistorySection.includes(suppliedKaliHistory));
+  assert.ok(decodedKaliSignificanceSection.includes(suppliedKaliSignificance));
+  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 3);
   assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction|<img|maps\/search/);
   assert.match(kaliPageB, /href="\/dash-mahavidya\/kali">Kali Page A/);
   assert.equal(mahavidyaMeta[kaliKnowYourDeityPath]?.title, 'Kali | Know Your Deity | DEBI SAKTI');
