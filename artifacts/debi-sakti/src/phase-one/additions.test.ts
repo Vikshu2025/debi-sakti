@@ -8,7 +8,7 @@ import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraK
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { devis, deviTiles, navItems, directory, searchIndex } from '../data';
 import { taraOwnerSource } from './tara-source-content';
-import { kaliHistoryMythology, kaliIntroduction, kaliSpiritualSignificance } from './KaliPages';
+import { kaliHistoryMythology, kaliIntroduction, kaliLocationDescription, kaliSpiritualSignificance } from './KaliPages';
 
 const render = (path: string, mahavidya = false) => renderToStaticMarkup(
   createElement(Router, { ssrPath: path }, createElement(mahavidya ? MahavidyaPage : PhaseOnePage, { path })),
@@ -117,8 +117,20 @@ test('all ten detail routes keep their appropriate informational structure witho
   const decodedKaliSignificanceSection = kaliSignificanceSection.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&#39;', "'");
   assert.ok(decodedKaliHistorySection.includes(suppliedKaliHistory));
   assert.ok(decodedKaliSignificanceSection.includes(suppliedKaliSignificance));
-  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 3);
-  assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction|<img|maps\/search/);
+  const suppliedKaliLocation = `কালীঘাট হলো ভারতের পশ্চিমবঙ্গ রাজ্যের দক্ষিণ কলকাতার একটি অন্যতম ঐতিহাসিক এবং ঘনবসতিপূর্ণ এলাকা। এটি বিশ্ববিখ্যাত কালীঘাট কালী মন্দিরের জন্য পরিচিত। এই মন্দির আদি গঙ্গার (হুগলি নদীর আদি প্রবাহ) তীরে অবস্থিত।
+পিনকোড: কালীঘাট এলাকার প্রধান পিনকোড হলো ৭০০০২৬ (পার্শ্ববর্তী এলাকাভেদে ৭০০০২৫ এবং ৭০০০২৯-ও প্রযোজ্য)।`;
+  assert.equal(kaliLocationDescription, suppliedKaliLocation);
+  const kaliLocationSection = kaliPageB
+    .split('data-kali-section="location"')[1]
+    .split('data-kali-section="other-information"')[0]
+    .replaceAll('&amp;', '&');
+  assert.ok(kaliLocationSection.includes(suppliedKaliLocation));
+  assert.match(kaliLocationSection, /Kalighat Kali Temple at coordinates 22\.52034° N, 88\.34342° E\./);
+  assert.match(kaliLocationSection, /openstreetmap\.org\/export\/embed\.html\?bbox=88\.33842%2C22\.51534%2C88\.34842%2C22\.52534&layer=mapnik&marker=22\.52034%2C88\.34342/);
+  assert.match(kaliLocationSection, /href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=22\.52034%2C88\.34342"/);
+  assert.match(kaliLocationSection, /aria-label="Open Kalighat Kali Temple in Google Maps at 22\.52034° N, 88\.34342° E \(opens in a new tab\)"/);
+  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 2);
+  assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction|<img/);
   assert.match(kaliPageB, /href="\/dash-mahavidya\/kali">Kali Page A/);
   assert.equal(mahavidyaMeta[kaliKnowYourDeityPath]?.title, 'Kali | Know Your Deity | DEBI SAKTI');
 

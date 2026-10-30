@@ -20,6 +20,13 @@ export const kaliSpiritualSignificance = `মহাবিদ্যা হিস�
 দেবী কালিকা (যিনি কালী, মহাকালী বা দক্ষিণ কালিকা নামেও পরিচিত) হলেন হিন্দুধর্মের অন্যতম প্রধান এবং অত্যন্ত শক্তিশালী এক দেবী। তিনি সময়, পরিবর্তন, সৃষ্টি এবং অহংকার ও অজ্ঞানতার সংহারকারী রূপের প্রতীক।
 শাক্ত ঐতিহ্য অনুযায়ী, তিনি কেবল সংহারকর্ত্রী নন; তিনি হলেন মহাজাগতিক শক্তির উৎস (আদ্যাশক্তি) এবং পরম করুণাময়ী জননী। তিনি তাঁর ভক্তদের সব রকমের ভয় ও নেতিবাচকতা থেকে মুক্ত করে মোক্ষ বা মুক্তি প্রদান করেন।`;
 
+export const kaliLocationDescription = `কালীঘাট হলো ভারতের পশ্চিমবঙ্গ রাজ্যের দক্ষিণ কলকাতার একটি অন্যতম ঐতিহাসিক এবং ঘনবসতিপূর্ণ এলাকা। এটি বিশ্ববিখ্যাত কালীঘাট কালী মন্দিরের জন্য পরিচিত। এই মন্দির আদি গঙ্গার (হুগলি নদীর আদি প্রবাহ) তীরে অবস্থিত।
+পিনকোড: কালীঘাট এলাকার প্রধান পিনকোড হলো ৭০০০২৬ (পার্শ্ববর্তী এলাকাভেদে ৭০০০২৫ এবং ৭০০০২৯-ও প্রযোজ্য)।`;
+
+const kaliTempleCoordinates = '22.52034° N, 88.34342° E';
+const kaliMapSearchUrl = 'https://www.google.com/maps/search/?api=1&query=22.52034%2C88.34342';
+const kaliMapEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=88.33842%2C22.51534%2C88.34842%2C22.52534&layer=mapnik&marker=22.52034%2C88.34342';
+
 const pending = <p className="tara-empty-state">Content not yet provided.</p>;
 
 export function KaliServicePage() {
@@ -102,7 +109,31 @@ export function KaliContent() {
         <h2 id="kali-gallery-heading">Gallery</h2>{pending}
       </section>
       <section className="tara-section" data-kali-section="location" aria-labelledby="kali-location-heading">
-        <h2 id="kali-location-heading">Location</h2>{pending}
+        <h2 id="kali-location-heading">Location</h2>
+        <p lang="bn" style={{ whiteSpace: 'pre-line' }}>{kaliLocationDescription}</p>
+        <div className="tara-map-placeholder" role="group" aria-label="Kalighat Kali Temple map preview">
+          <div className="kali-map-preview">
+            <iframe
+              title={`Map preview for Kalighat Kali Temple at ${kaliTempleCoordinates}`}
+              src={kaliMapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+            <a
+              className="kali-map-preview__open"
+              href={kaliMapSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open Kalighat Kali Temple in Google Maps at ${kaliTempleCoordinates} (opens in a new tab)`}
+            >
+              <span>Kalighat Kali Temple</span>
+              <span>Tap to open map · {kaliTempleCoordinates}</span>
+            </a>
+          </div>
+          <p>Kalighat Kali Temple at coordinates {kaliTempleCoordinates}.</p>
+        </div>
       </section>
       <section className="tara-section" data-kali-section="other-information" aria-labelledby="kali-other-heading">
         <h2 id="kali-other-heading">Other Relevant Information</h2>{pending}
