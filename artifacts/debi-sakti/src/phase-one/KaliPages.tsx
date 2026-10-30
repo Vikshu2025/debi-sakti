@@ -23,6 +23,16 @@ export const kaliSpiritualSignificance = `মহাবিদ্যা হিস�
 export const kaliLocationDescription = `কালীঘাট হলো ভারতের পশ্চিমবঙ্গ রাজ্যের দক্ষিণ কলকাতার একটি অন্যতম ঐতিহাসিক এবং ঘনবসতিপূর্ণ এলাকা। এটি বিশ্ববিখ্যাত কালীঘাট কালী মন্দিরের জন্য পরিচিত। এই মন্দির আদি গঙ্গার (হুগলি নদীর আদি প্রবাহ) তীরে অবস্থিত।
 পিনকোড: কালীঘাট এলাকার প্রধান পিনকোড হলো ৭০০০২৬ (পার্শ্ববর্তী এলাকাভেদে ৭০০০২৫ এবং ৭০০০২৯-ও প্রযোজ্য)।`;
 
+export const kaliOtherInformationHeading = 'দশমহাবিদ্যায় কালীর গূঢ় আধ্যাত্মিক প্রতীক :';
+
+export const kaliOtherInformationParagraphs = [
+  'পৌরাণিক কাহিনীতে কালীকে যুদ্ধের ময়দানের উগ্র দেবী হিসেবে দেখানো হলেও, দশমহাবিদ্যা ঐতিহ্যে তাঁর রূপের পেছনে অত্যন্ত গভীর ও সূক্ষ্ম তান্ত্রিক তত্ত্ব লুকিয়ে রয়েছে:',
+  'ঘন কৃষ্ণবর্ণ গায়ের রং: এটি অনন্ত মহাজাগতিক শূন্যতার প্রতীক, যা মহাপ্রলয়ের সময় সমগ্র সৃষ্টিকে নিজের মধ্যে গুটিয়ে নেয়। যেভাবে সমস্ত রং কালো রঙের মধ্যে মিশে যায়, ঠিক তেমনই জগতের সমস্ত নাম ও রূপ দেবী কালীর মধ্যে বিলীন হয়ে যায়।',
+  'দিগম্বরী রূপ (বস্ত্রহীন): এর অর্থ হল দেবী মায়ার আবরণ মুক্ত। তিনি কোনো সামাজিক সংস্কার, জাগতিক কন্ডিশনিং বা কৃত্রিমতার ঊর্ধ্বে—তিনিই পরম ও নগ্ন সত্য।',
+  'বাহান্নটি নরমুণ্ডের মালা: এই মুণ্ডগুলো আসলে সংস্কৃত বর্ণমালার (মাতৃকা) প্রতীক। এটি বোঝায় যে তিনি শব্দ, কম্পন এবং সমস্ত বিদ্যার মূল উৎস, এবং তিনিই মানুষের মিথ্যা অহংকার ও পরিচিতির সংহারক।',
+  'শিবের বুকে চণ্ডী: ভগবান শিব হলেন নিষ্ক্রিয়, পরম চেতনা (Consciousness) এবং দেবী কালী হলেন গতিশীল, সক্রিয় আদি শক্তি (Energy)। শিবের স্থির দেহের ওপর কালীর নৃত্য দেখায় যে, শক্তির স্পর্শ ছাড়া চেতনা নিজে নিষ্ক্রিয় বা জড়বৎ থাকে।',
+] as const;
+
 const kaliTempleCoordinates = '22.52034° N, 88.34342° E';
 const kaliMapSearchUrl = 'https://www.google.com/maps/search/?api=1&query=22.52034%2C88.34342';
 const kaliMapEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=88.33842%2C22.51534%2C88.34842%2C22.52534&layer=mapnik&marker=22.52034%2C88.34342';
@@ -136,7 +146,11 @@ export function KaliContent() {
         </div>
       </section>
       <section className="tara-section" data-kali-section="other-information" aria-labelledby="kali-other-heading">
-        <h2 id="kali-other-heading">Other Relevant Information</h2>{pending}
+        <h2 id="kali-other-heading">Other Relevant Information</h2>
+        <h3 lang="bn">{kaliOtherInformationHeading}</h3>
+        <div className="tara-copy-block">
+          {kaliOtherInformationParagraphs.map((paragraph) => <p lang="bn" key={paragraph}>{paragraph}</p>)}
+        </div>
         <nav className="tara-service-related" aria-label="Related Kali pages">
           <Link href="/dash-mahavidya/kali">Kali Page A · Service options</Link>
           <Link href="/dash-mahavidya">All Dash Mahavidya</Link>

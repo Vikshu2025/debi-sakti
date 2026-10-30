@@ -8,7 +8,14 @@ import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraK
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { devis, deviTiles, navItems, directory, searchIndex } from '../data';
 import { taraOwnerSource } from './tara-source-content';
-import { kaliHistoryMythology, kaliIntroduction, kaliLocationDescription, kaliSpiritualSignificance } from './KaliPages';
+import {
+  kaliHistoryMythology,
+  kaliIntroduction,
+  kaliLocationDescription,
+  kaliOtherInformationHeading,
+  kaliOtherInformationParagraphs,
+  kaliSpiritualSignificance,
+} from './KaliPages';
 
 const render = (path: string, mahavidya = false) => renderToStaticMarkup(
   createElement(Router, { ssrPath: path }, createElement(mahavidya ? MahavidyaPage : PhaseOnePage, { path })),
@@ -129,7 +136,26 @@ test('all ten detail routes keep their appropriate informational structure witho
   assert.match(kaliLocationSection, /openstreetmap\.org\/export\/embed\.html\?bbox=88\.33842%2C22\.51534%2C88\.34842%2C22\.52534&layer=mapnik&marker=22\.52034%2C88\.34342/);
   assert.match(kaliLocationSection, /href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=22\.52034%2C88\.34342"/);
   assert.match(kaliLocationSection, /aria-label="Open Kalighat Kali Temple in Google Maps at 22\.52034° N, 88\.34342° E \(opens in a new tab\)"/);
-  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 2);
+  const suppliedKaliOtherInformationHeading = 'দশমহাবিদ্যায় কালীর গূঢ় আধ্যাত্মিক প্রতীক :';
+  const suppliedKaliOtherInformationParagraphs = [
+    'পৌরাণিক কাহিনীতে কালীকে যুদ্ধের ময়দানের উগ্র দেবী হিসেবে দেখানো হলেও, দশমহাবিদ্যা ঐতিহ্যে তাঁর রূপের পেছনে অত্যন্ত গভীর ও সূক্ষ্ম তান্ত্রিক তত্ত্ব লুকিয়ে রয়েছে:',
+    'ঘন কৃষ্ণবর্ণ গায়ের রং: এটি অনন্ত মহাজাগতিক শূন্যতার প্রতীক, যা মহাপ্রলয়ের সময় সমগ্র সৃষ্টিকে নিজের মধ্যে গুটিয়ে নেয়। যেভাবে সমস্ত রং কালো রঙের মধ্যে মিশে যায়, ঠিক তেমনই জগতের সমস্ত নাম ও রূপ দেবী কালীর মধ্যে বিলীন হয়ে যায়।',
+    'দিগম্বরী রূপ (বস্ত্রহীন): এর অর্থ হল দেবী মায়ার আবরণ মুক্ত। তিনি কোনো সামাজিক সংস্কার, জাগতিক কন্ডিশনিং বা কৃত্রিমতার ঊর্ধ্বে—তিনিই পরম ও নগ্ন সত্য।',
+    'বাহান্নটি নরমুণ্ডের মালা: এই মুণ্ডগুলো আসলে সংস্কৃত বর্ণমালার (মাতৃকা) প্রতীক। এটি বোঝায় যে তিনি শব্দ, কম্পন এবং সমস্ত বিদ্যার মূল উৎস, এবং তিনিই মানুষের মিথ্যা অহংকার ও পরিচিতির সংহারক।',
+    'শিবের বুকে চণ্ডী: ভগবান শিব হলেন নিষ্ক্রিয়, পরম চেতনা (Consciousness) এবং দেবী কালী হলেন গতিশীল, সক্রিয় আদি শক্তি (Energy)। শিবের স্থির দেহের ওপর কালীর নৃত্য দেখায় যে, শক্তির স্পর্শ ছাড়া চেতনা নিজে নিষ্ক্রিয় বা জড়বৎ থাকে।',
+  ];
+  assert.equal(kaliOtherInformationHeading, suppliedKaliOtherInformationHeading);
+  assert.deepEqual(kaliOtherInformationParagraphs, suppliedKaliOtherInformationParagraphs);
+  const kaliOtherInformationSection = kaliPageB
+    .split('data-kali-section="other-information"')[1]
+    .split('</section>')[0];
+  assert.ok(kaliOtherInformationSection.includes(`<h3 lang="bn">${suppliedKaliOtherInformationHeading}</h3>`));
+  for (const paragraph of suppliedKaliOtherInformationParagraphs) {
+    assert.ok(kaliOtherInformationSection.includes(`<p lang="bn">${paragraph}</p>`));
+  }
+  assert.equal((kaliOtherInformationSection.match(/<p lang="bn"/g) ?? []).length, 5);
+  assert.doesNotMatch(kaliOtherInformationSection, /Content not yet provided/);
+  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 1);
   assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction|<img/);
   assert.match(kaliPageB, /href="\/dash-mahavidya\/kali">Kali Page A/);
   assert.equal(mahavidyaMeta[kaliKnowYourDeityPath]?.title, 'Kali | Know Your Deity | DEBI SAKTI');
