@@ -7,7 +7,7 @@ import { traditionClaims, traditionSources, traditionContext, traditionFields } 
 import { editorialRecords, usableCitations } from './editorial';
 import { mahavidyas } from './mahavidya-content';
 import { MahavidyaPage } from './MahavidyaPage';
-import { taraKnowYourDeityPath } from './mahavidya-content';
+import { kaliKnowYourDeityPath, taraKnowYourDeityPath } from './mahavidya-content';
 import { PhaseOnePage } from './PhaseOnePage';
 import { peethaCategories } from './content';
 import { navItems, deviTiles } from '../data';
@@ -112,7 +112,16 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     assert.equal(record.fields.location.state,form.slug === 'tara' ? 'verified' : 'unavailable');
     assert.equal(record.fields.gallery.state,'unavailable');
     const html=render(pagePath);
-    if (form.slug === 'tara') {
+    if (form.slug === 'kali') {
+      assert.match(html,/data-testid="kali-service-page"/);
+      assert.match(html,/No approved Kali-specific service is configured/);
+      assert.doesNotMatch(html,/claim KALI-|Sources and attribution|data-editorial-field=/);
+      const pageB=render(kaliKnowYourDeityPath);
+      assert.match(pageB,/<h1 id="kali-opening-title">Kali<\/h1>/);
+      assert.match(pageB,/<h2>First Mahavidya<\/h2>/);
+      assert.match(pageB,/lang="bn" style="white-space:pre-line"/);
+      assert.doesNotMatch(pageB,/Mahavidya Owner-provided Devotional Introduction/);
+    } else if (form.slug === 'tara') {
       assert.match(html,/Guidance and protection; she offers refuge to the distressed\./);
       assert.doesNotMatch(html,/Sources and attribution|introductory devotional summary|not an exhaustive doctrine/);
       assert.match(html,/Temporary gallery visuals for layout review only/);
@@ -147,7 +156,7 @@ test('museum history is dated artwork evidence rather than an invented deity or 
 
 test('religious interpretations are visibly attributed, without universal doctrine or promised efficacy', () => {
   for(const claim of traditionClaims.filter(claim=>claim.kind==='traditional-belief')){
-    if (claim.path === taraKnowYourDeityPath) continue;
+    if (claim.path === taraKnowYourDeityPath || claim.path === '/dash-mahavidya/kali') continue;
     const html=render(claim.path);
     assert.match(html,/Traditional belief — source attributed/);
     const publisher = traditionSources.find(source => source.id === claim.sourceId)!.publisher;

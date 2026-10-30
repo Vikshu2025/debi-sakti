@@ -4,10 +4,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { MahavidyaPage } from './MahavidyaPage';
-import { mahavidyas, mahavidyaPaths, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
+import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraKnowYourDeityPath } from './mahavidya-content';
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { devis, deviTiles, navItems, directory, searchIndex } from '../data';
 import { taraOwnerSource } from './tara-source-content';
+import { kaliIntroduction } from './KaliPages';
 
 const render = (path: string, mahavidya = false) => renderToStaticMarkup(
   createElement(Router, { ssrPath: path }, createElement(mahavidya ? MahavidyaPage : PhaseOnePage, { path })),
@@ -34,7 +35,8 @@ test('Dash Mahavidya has exactly the supplied ten names and introductions in ord
   assert.match(html, /<p lang="bn">পরমব্রহ্মের দুর্লভ তত্ত্ব/);
   assert.equal((html.match(/data-testid="card-mahavidya-/g) || []).length, 10);
   assert.doesNotMatch(html, /aria-label="Content source status"|aria-label="Research context and limits"/);
-  assert.match(html, /<h2>Debi Kali<\/h2>/);
+  assert.match(html, /<h2>Kali<\/h2>/);
+  assert.doesNotMatch(html, /Debi Kali/);
   assert.match(html, /<h2>Maa Tara<\/h2>/);
   assert.ok(html.indexOf('data-testid="card-mahavidya-kali"') < html.indexOf('data-testid="card-mahavidya-tara"'));
   let last = -1;
@@ -48,12 +50,18 @@ test('Dash Mahavidya has exactly the supplied ten names and introductions in ord
 });
 
 test('all ten detail routes keep their appropriate informational structure without invented content', () => {
-  assert.equal(new Set(mahavidyaPaths).size, 12);
+  assert.equal(new Set(mahavidyaPaths).size, 13);
   for (const m of mahavidyas) {
     const path = `/dash-mahavidya/${m.slug}`;
     assert.ok(mahavidyaPaths.includes(path) && mahavidyaMeta[path]?.desc);
     const html = render(path, true);
-    if (m.slug === 'tara') {
+    if (m.slug === 'kali') {
+      assert.match(html, /data-testid="kali-service-page"/);
+      assert.match(html, /Booking &amp; payment · unavailable/);
+      assert.match(html, /No approved Kali-specific service is configured/);
+      assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
+      assert.doesNotMatch(html, /<img|data-kali-section=/);
+    } else if (m.slug === 'tara') {
       assert.match(html, /data-testid="maa-tara-service-page"/);
       assert.match(html, /Know Your Deity/);
       assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
@@ -74,6 +82,23 @@ test('all ten detail routes keep their appropriate informational structure witho
     }
     assert.ok(searchIndex.some(item => item.href === path));
   }
+
+  const kaliPageB = render(kaliKnowYourDeityPath, true);
+  const kaliIntro = "তান্ত্রিক হিন্দুধর্মের পরিমণ্ডলে আদি মহাশক্তির দশটি বিশেষ রূপ 'দশমহাবিদ্যা' নামে পরিচিত, যা সাধককে পরম জ্ঞান ও আধ্যাত্মিক মুক্তির ভিন্ন ভিন্ন পথ প্রদর্শন করে। এই দশ মহাবিদার মধ্যে প্রথম ও প্রধান হলেন স্বয়ং দেবী কালী। প্রখ্যাত তান্ত্রিক শ্লোক অনুযায়ী—“কালিকা সর্ববিদ্যানাং প্রথমা পরিকীর্তিতা” অর্থাৎ, সমস্ত ঐশ্বরিক বিদ্যার মধ্যে কালিকা হলেন আদি ও প্রধান।\nকালী' শব্দটি এসেছে 'কাল' বা সময় থেকে। তন্ত্র মতে, মহাবিশ্বের সূচনা হয়েছে সময়ের স্পন্দনের সাথে। আলো ও সৃষ্টির উদ্ভবের আগে যে পরম আদিম অন্ধকার ও শূন্যতা বিদ্যমান ছিল, দেবী কালী হলেন তারই মূর্ত প্রতীক।\nনির্বাণ তন্ত্রসহ বিভিন্ন প্রধান তন্ত্রগ্রন্থে দেবীকে পরম ব্রহ্ম বা সর্বোচ্চ সত্য বলা হয়েছে। বাকি নয়জন মহাবিদ্যাকে দেবী কালীরই বিভিন্ন রূপ বা মহাজাগতিক প্রকাশ হিসেবে গণ্য করা হয়।";
+  assert.equal(kaliIntroduction, kaliIntro);
+  assert.match(kaliPageB, /<h1 id="kali-opening-title">Kali<\/h1>/);
+  assert.match(kaliPageB, /<h2>First Mahavidya<\/h2>/);
+  assert.match(kaliPageB, /<p lang="bn" style="white-space:pre-line">/);
+  assert.ok(kaliPageB.includes('তান্ত্রিক হিন্দুধর্মের পরিমণ্ডলে'));
+  assert.ok(kaliPageB.includes('বাকি নয়জন মহাবিদ্যাকে দেবী কালীরই বিভিন্ন রূপ বা মহাজাগতিক প্রকাশ হিসেবে গণ্য করা হয়।'));
+  assert.deepEqual(
+    [...kaliPageB.matchAll(/data-kali-section="([^"]+)"/g)].map(([, section]) => section),
+    ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
+  );
+  assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 5);
+  assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction|<img|maps\/search/);
+  assert.match(kaliPageB, /href="\/dash-mahavidya\/kali">Kali Page A/);
+  assert.equal(mahavidyaMeta[kaliKnowYourDeityPath]?.title, 'Kali | Know Your Deity | DEBI SAKTI');
 
   const pageB = render(taraKnowYourDeityPath, true);
   assert.ok(mahavidyaMeta[taraKnowYourDeityPath]?.desc);

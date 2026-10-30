@@ -17,9 +17,11 @@ export const mahavidyas: Mahavidya[] = [
 ];
 
 export const taraKnowYourDeityPath = '/dash-mahavidya/tara/know-your-deity';
+export const kaliKnowYourDeityPath = '/dash-mahavidya/kali/know-your-deity';
 export const mahavidyaPaths: string[] = [
   '/dash-mahavidya',
   ...mahavidyas.map(m => `/dash-mahavidya/${m.slug}`),
+  kaliKnowYourDeityPath,
   taraKnowYourDeityPath,
 ];
 
@@ -29,5 +31,9 @@ export const mahavidyaMeta: Record<string, { title: string; desc: string }> = {
   [taraKnowYourDeityPath]: {
     title: 'Maa Tara | Know Your Deity | DEBI SAKTI',
     desc: 'Tara — Guidance and protection; she offers refuge to the distressed.',
+  },
+  [kaliKnowYourDeityPath]: {
+    title: 'Kali | Know Your Deity | DEBI SAKTI',
+    desc: 'Kali — First Mahavidya.',
   },
 };

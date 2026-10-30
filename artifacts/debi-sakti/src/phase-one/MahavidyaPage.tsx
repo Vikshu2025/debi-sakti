@@ -4,9 +4,10 @@ import { ArrowRight } from 'lucide-react';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { EditorialFields } from './EditorialFields';
 import { editorialRecords } from './editorial';
-import { dashMahavidyaIntroduction, mahavidyas, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
+import { dashMahavidyaIntroduction, kaliKnowYourDeityPath, mahavidyas, mahavidyaMeta, taraKnowYourDeityPath } from './mahavidya-content';
 import { TaraContent } from './TaraContent';
 import { MaaTaraServicePage } from '../components/MaaTaraServicePage';
+import { KaliContent, KaliServicePage } from './KaliPages';
 import './phase-one.css';
 
 const Hero = ({ title, intro, lang }: { title: string; intro: string; lang?: string }) => (
@@ -25,10 +26,15 @@ export function MahavidyaPage({ path }: { path: string }) {
   }, [p]);
 
   const v = mahavidyas.find(x =>
-    p === `/dash-mahavidya/${x.slug}` || (x.slug === 'tara' && p === taraKnowYourDeityPath),
+    p === `/dash-mahavidya/${x.slug}` ||
+    (x.slug === 'tara' && p === taraKnowYourDeityPath) ||
+    (x.slug === 'kali' && p === kaliKnowYourDeityPath),
   );
   if (v?.slug === 'tara') {
     return p === taraKnowYourDeityPath ? <TaraContent /> : <MaaTaraServicePage />;
+  }
+  if (v?.slug === 'kali') {
+    return p === kaliKnowYourDeityPath ? <KaliContent /> : <KaliServicePage />;
   }
   if (v) return <>
     <Hero title={v.name} intro={v.description} />
@@ -51,8 +57,8 @@ export function MahavidyaPage({ path }: { path: string }) {
     <Sec>
       <nav aria-label="Breadcrumb" className="data-note" style={{ marginBottom: 18 }}><Link href="/devis" data-testid="link-breadcrumb-devis">Devis</Link> / Dash Mahavidya</nav>
       <div className="p1-grid">{mahavidyas.map(m => (
-        <Link key={m.slug} href={`/dash-mahavidya/${m.slug}`} aria-label={`Explore ${m.slug === 'kali' ? 'Debi Kali' : m.slug === 'tara' ? 'Maa Tara' : m.name}`} className="card" data-testid={`card-mahavidya-${m.slug}`}>
-          <div className="card-body"><span className="eyebrow">Mahavidya · Owner-provided devotional introduction</span><h2>{m.slug === 'kali' ? 'Debi Kali' : m.slug === 'tara' ? 'Maa Tara' : m.name}</h2><p>{m.name} — {m.description}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div>
+        <Link key={m.slug} href={`/dash-mahavidya/${m.slug}`} aria-label={`Explore ${m.slug === 'tara' ? 'Maa Tara' : m.name}`} className="card" data-testid={`card-mahavidya-${m.slug}`}>
+          <div className="card-body"><span className="eyebrow">Mahavidya · Owner-provided devotional introduction</span><h2>{m.slug === 'tara' ? 'Maa Tara' : m.name}</h2><p>{m.name} — {m.description}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div>
         </Link>))}</div>
       <ShareAndDevotion title="Dash Mahavidya" />
     </Sec>

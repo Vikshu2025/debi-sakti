@@ -10,7 +10,7 @@ import { resolveInformationalRoute } from './informational-routes';
 import { DeviInformationPage } from './DeviInformationPage';
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { MahavidyaPage } from './MahavidyaPage';
-import { mahavidyaPaths, taraKnowYourDeityPath } from './mahavidya-content';
+import { kaliKnowYourDeityPath, mahavidyaPaths, taraKnowYourDeityPath } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { navItems, deviTiles } from '../data';
 import { assetManifest } from '../asset-provenance';
@@ -44,14 +44,15 @@ test('all named detail pages expose six individually labelled source states and 
     assert.deepEqual(Object.keys(record.fields), Object.keys(fieldNames), path);
     const html = render(path);
     const isTara = path === taraKnowYourDeityPath;
-    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara ? 0 : 6, path);
-    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara ? 0 : 6 + traditionContext(path).length, path);
-    if (!isTara) assert.match(html, /Sources and attribution/);
+    const isKali = path === '/dash-mahavidya/kali';
+    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara || isKali ? 0 : 6, path);
+    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara || isKali ? 0 : 6 + traditionContext(path).length, path);
+    if (!isTara && !isKali) assert.match(html, /Sources and attribution/);
     if (isTara) assert.match(html, /Temporary gallery visuals for layout review only/);
-    else assert.match(html, /Content\/source verification pending/);
+    else if (!isKali) assert.match(html, /Content\/source verification pending/);
     assert.equal(
       (html.match(/data-source-state="verified"/g) ?? []).length,
-      isTara ? 0 : expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
+      isTara || isKali ? 0 : expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
       path,
     );
     if (path === taraKnowYourDeityPath) {
@@ -59,6 +60,13 @@ test('all named detail pages expose six individually labelled source states and 
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
     } else assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }
+  const kaliPageB = render(kaliKnowYourDeityPath);
+  assert.match(kaliPageB, /<h1 id="kali-opening-title">Kali<\/h1>/);
+  assert.match(kaliPageB, /<h2>First Mahavidya<\/h2>/);
+  assert.deepEqual(
+    [...kaliPageB.matchAll(/data-kali-section="([^"]+)"/g)].map(([, section]) => section),
+    ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
+  );
 });
 
 test('provided copy stays labelled, only explicitly registered history fields are source-checked and image rights remain pending', () => {
