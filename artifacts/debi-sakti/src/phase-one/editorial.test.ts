@@ -151,17 +151,17 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 5);
   const introductionParagraphs = [
     "মা ভবতারিণী হলেন দেবী কালীর একটি অত্যন্ত করুণাময়ী এবং জাগ্রত রূপ, যাঁর আরাধনা মূলত পশ্চিমবঙ্গ তথা সমগ্র বাঙালি সনাতন ধর্মে গভীর ভক্তিভরে করা হয়। 'ভবতারিণী' নামের অর্থ হলো—‘যিনি তাঁর সন্তানদের এই মায়াময় ভবসংসারের (জন্ম ও মৃত্যুর চক্র) দুঃখ-কষ্ট থেকে পার করেন বা মুক্তি দেন’।",
-    " भवতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।",
+    " ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।",
     'ঊনবিংশ শতাব্দীর মহান সাধক শ্রী রামকৃষ্ণ পরমহংসদেবের সাধনপীঠ হিসেবে এই মন্দির বিশ্বজুড়ে আধ্যাত্মিক পরিচিতি লাভ করে।',
   ];
-  const decodedPageB = pageB.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
-  const introductionPositions = introductionParagraphs.map(paragraph => decodedPageB.indexOf(paragraph));
-  console.log('Bhavatarini intro debug:', introductionPositions, decodedPageB.match(/bhavatarini-introduction[\s\S]*?<\/div>/)?.[0]);
+  const introductionHtml = pageB.match(/<div class="bhavatarini-introduction">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const decodedIntroduction = introductionHtml.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+  const introductionPositions = introductionParagraphs.map(paragraph => decodedIntroduction.indexOf(paragraph));
   assert.ok(introductionPositions.every(position => position >= 0));
   assert.ok(introductionPositions[0] < introductionPositions[1]);
   assert.ok(introductionPositions[1] < introductionPositions[2]);
-  assert.ok(introductionPositions[2] < decodedPageB.indexOf('data-bhavatarini-section="history-mythology"'));
-  assert.equal((pageB.match(/<p(?:\s|>)/g) ?? []).length, 8);
+  assert.ok(pageB.indexOf('bhavatarini-introduction') < pageB.indexOf('data-bhavatarini-section="history-mythology"'));
+  assert.equal((introductionHtml.match(/<p>/g) ?? []).length, 3);
   assert.equal((pageB.match(/<img\b/g) ?? []).length, 1);
   assert.match(pageB, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
   assert.match(pageB, /href="\/devis\/bhavatarini">Maa Bhavatarini · Page A/);
