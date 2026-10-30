@@ -4,6 +4,7 @@ import { PromotionSlot } from '../components/PromotionSlot';
 import { specimenPromotions } from '../components/specimen-promotions';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { kaliKnowYourDeityPath } from './mahavidya-content';
+import { assetManifest } from '../asset-provenance';
 import './phase-one.css';
 
 export const kaliIntroduction =
@@ -37,6 +38,9 @@ export const kaliOtherInformationParagraphs = [
 const kaliTempleCoordinates = '22.52034° N, 88.34342° E';
 const kaliMapSearchUrl = 'https://www.google.com/maps/search/?api=1&query=22.52034%2C88.34342';
 const kaliMapEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=88.33842%2C22.51534%2C88.34842%2C22.52534&layer=mapnik&marker=22.52034%2C88.34342';
+const kaliProfileImage = '/visuals/kali-profile-user.jpg';
+const kaliProfileImageInfo = assetManifest.find(asset => asset.filename === kaliProfileImage)!;
+if (!kaliProfileImageInfo) throw new Error('Kali profile image provenance is missing.');
 
 const pending = <p className="tara-empty-state">Content not yet provided.</p>;
 
@@ -45,7 +49,15 @@ export function KaliServicePage() {
     <main className="tara-service-page" data-testid="kali-service-page">
       <PromotionSlot promotions={specimenPromotions} />
       <section className="tara-service-hero" aria-labelledby="kali-service-title">
-        <div className="kali-service-image-placeholder">Image not yet provided</div>
+        <figure className="tara-service-hero__image kali-profile-image">
+          <img
+            src={kaliProfileImage}
+            alt={kaliProfileImageInfo.alt}
+            width={kaliProfileImageInfo.pixels.width}
+            height={kaliProfileImageInfo.pixels.height}
+            decoding="async"
+          />
+        </figure>
         <div className="tara-service-hero__content">
           <h1 id="kali-service-title">Kali</h1>
           <h2>Service options</h2>
@@ -103,6 +115,15 @@ export function KaliContent() {
             <h1 id="kali-opening-title">Kali</h1>
             <h2>First Mahavidya</h2>
           </div>
+          <figure className="tara-photo tara-opening__photo kali-profile-image">
+            <img
+              src={kaliProfileImage}
+              alt={kaliProfileImageInfo.alt}
+              width={kaliProfileImageInfo.pixels.width}
+              height={kaliProfileImageInfo.pixels.height}
+              decoding="async"
+            />
+          </figure>
         </div>
         <div className="tara-identity-copy">
           <p lang="bn" style={{ whiteSpace: 'pre-line' }}>{kaliIntroduction}</p>

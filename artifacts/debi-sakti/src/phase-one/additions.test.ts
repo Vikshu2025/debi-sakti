@@ -74,7 +74,11 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.ok(html.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
       assert.ok(html.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
       assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
-      assert.equal((html.match(/<img\b/g) ?? []).length, 2);
+       assert.equal((html.match(/<img\b/g) ?? []).length, 3);
+       assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
+       assert.match(html, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
+       assert.match(html, /width="1086" height="1448"/);
+       assert.ok(html.indexOf('promotion-strip') < html.indexOf('kali-profile-user.jpg'));
       assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {
       assert.match(html, /data-testid="maa-tara-service-page"/);
@@ -164,7 +168,11 @@ test('all ten detail routes keep their appropriate informational structure witho
   assert.equal((kaliOtherInformationSection.match(/<p lang="bn"/g) ?? []).length, 5);
   assert.doesNotMatch(kaliOtherInformationSection, /Content not yet provided/);
   assert.equal((kaliPageB.match(/Content not yet provided\./g) ?? []).length, 1);
-  assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction|<img/);
+   assert.doesNotMatch(kaliPageB, /Mahavidya Owner-provided Devotional Introduction/);
+   assert.equal((kaliPageB.match(/<img\b/g) ?? []).length, 1);
+   assert.match(kaliPageB, /src="\/visuals\/kali-profile-user\.jpg"/);
+   assert.match(kaliPageB, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
+   assert.match(kaliPageB, /width="1086" height="1448"/);
   assert.match(kaliPageB, /href="\/dash-mahavidya\/kali">Kali Page A/);
   assert.equal(mahavidyaMeta[kaliKnowYourDeityPath]?.title, 'Kali | Know Your Deity | DEBI SAKTI');
 

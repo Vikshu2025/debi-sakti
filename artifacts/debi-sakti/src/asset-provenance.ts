@@ -103,6 +103,21 @@ export const assetManifest: AssetProvenance[] = [
     pixels: { width: 1086, height: 1448 },
   },
   {
+    filename: '/visuals/kali-profile-user.jpg',
+    subject: 'User-supplied devotional portrait identified by the owner for the Kali profile.',
+    assetType: 'photo', usage: 'illustrative', location: null, creator: null,
+    source: 'Owner upload attached_assets/0_13512_1793362614695.jpg. The public display copy is intended to remain byte-for-byte identical; no crop, retouch, or format conversion.',
+    permission: 'Owner explicitly requested use as the Kali profile image on Page A and Page B in this prototype. Photographer and broader publication licence/rights remain unknown/pending.',
+    attribution: 'User-supplied devotional image for Kali; photographer and broader publication rights unknown/pending.',
+    verification: 'pending',
+    permittedPages: [
+      '/dash-mahavidya/kali: Page A profile image only',
+      '/dash-mahavidya/kali/know-your-deity: Page B profile image only',
+    ],
+    alt: 'User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands.',
+    pixels: { width: 1086, height: 1448 },
+  },
+  {
     filename: '/visuals/debi-tara-gallery-entrance.jpg',
     subject: 'Fictional generic temple entrance concept for the Maa Tara gallery.',
     assetType: 'generated-concept', usage: 'placeholder', location: null,
