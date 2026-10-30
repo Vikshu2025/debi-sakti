@@ -150,7 +150,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     [...pageB.matchAll(/data-bhavatarini-section="([^"]+)"/g)].map(([, section]) => section),
     ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
   );
-  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 3);
+  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 2);
   const introductionParagraphs = [
     "মা ভবতারিণী হলেন দেবী কালীর একটি অত্যন্ত করুণাময়ী এবং জাগ্রত রূপ, যাঁর আরাধনা মূলত পশ্চিমবঙ্গ তথা সমগ্র বাঙালি সনাতন ধর্মে গভীর ভক্তিভরে করা হয়। 'ভবতারিণী' নামের অর্থ হলো—‘যিনি তাঁর সন্তানদের এই মায়াময় ভবসংসারের (জন্ম ও মৃত্যুর চক্র) দুঃখ-কষ্ট থেকে পার করেন বা মুক্তি দেন’।",
     " ভবতারিণীকে 'দক্ষিণা কালী' হিসেবে পূজা করা হয় । মা কালীর অন্যান্য উগ্র রূপের তুলনায় মা ভবতারিণী একটি অত্যন্ত শান্ত, মাতৃত্বপূর্ণ ও বরদায়ী রূপ।",
@@ -185,6 +185,12 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
     text.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').replaceAll('&quot;', '"'),
   );
   assert.deepEqual(renderedSignificance, significanceParagraphs);
+  const locationSection = pageB.match(/data-bhavatarini-section="location"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(locationSection, /<p lang="bn" style="white-space:pre-line">দক্ষিণেশ্বর কালী মন্দির কলকাতার উত্তরে হুগলি নদীর পূর্ব তীরে দক্ষিণেশ্বর নামক অঞ্চলে অবস্থিত। \nঠিকানা: দক্ষিণেশ্বর, কামারহাটি, উত্তর ২৪ পরগনা জেলা, কলকাতা - ৭০০০৩৫, পশ্চিমবঙ্গ, ভারত ।<\/p>/);
+  assert.match(locationSection, /src="https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?bbox=88\.3528%2C22\.6500%2C88\.3628%2C22\.6600&amp;layer=mapnik&amp;marker=22\.6550%2C88\.3578"/);
+  assert.match(locationSection, /href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=22\.6550%2C88\.3578"/);
+  assert.match(locationSection, /aria-label="Open Dakshineswar Temple in Google Maps at 22\.6550° N, 88\.3578° E \(opens in a new tab\)"/);
+  assert.match(locationSection, /Dakshineswar Temple at coordinates 22\.6550° N, 88\.3578° E\./);
   const headingPosition = identitySection.indexOf('Maa Bhavatarini');
   const imagePosition = identitySection.indexOf('/visuals/bhavatarini-profile-user.jpg');
   const introductionPosition = identitySection.indexOf('bhavatarini-introduction');
@@ -200,7 +206,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   assert.equal((pageB.match(/<img\b/g) ?? []).length, 1);
   assert.match(pageB, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
   assert.match(pageB, /href="\/devis\/bhavatarini">Maa Bhavatarini · Page A/);
-  assert.doesNotMatch(pageB, /Maa Tara|Tarapith|Kali|Dash Mahavidya|Sati|mantra|22\./);
+  assert.doesNotMatch(pageB, /Maa Tara|Tarapith|Kali|Dash Mahavidya|Sati|mantra/);
 });
 
 test('accessible share controls have contextual names, explicit expansion and a controlled hidden text area', () => {

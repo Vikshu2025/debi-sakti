@@ -10,6 +10,10 @@ const profileImage = assetManifest.find(asset => asset.filename === profileImage
 if (!profileImage) throw new Error('Maa Bhavatarini profile image provenance is missing.');
 
 const unavailable = <p className="tara-empty-state">Content not yet provided.</p>;
+const bhavatariniLocationDescription = 'দক্ষিণেশ্বর কালী মন্দির কলকাতার উত্তরে হুগলি নদীর পূর্ব তীরে দক্ষিণেশ্বর নামক অঞ্চলে অবস্থিত। \nঠিকানা: দক্ষিণেশ্বর, কামারহাটি, উত্তর ২৪ পরগনা জেলা, কলকাতা - ৭০০০৩৫, পশ্চিমবঙ্গ, ভারত ।';
+const bhavatariniTempleCoordinates = '22.6550° N, 88.3578° E';
+const bhavatariniMapSearchUrl = 'https://www.google.com/maps/search/?api=1&query=22.6550%2C88.3578';
+const bhavatariniMapEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=88.3528%2C22.6500%2C88.3628%2C22.6600&layer=mapnik&marker=22.6550%2C88.3578';
 
 export function BhavatariniServicePage() {
   return (
@@ -122,7 +126,31 @@ export function BhavatariniContent() {
         <h2 id="bhavatarini-gallery-heading">Gallery</h2>{unavailable}
       </section>
       <section className="tara-section" data-bhavatarini-section="location" aria-labelledby="bhavatarini-location-heading">
-        <h2 id="bhavatarini-location-heading">Location</h2>{unavailable}
+        <h2 id="bhavatarini-location-heading">Location</h2>
+        <p lang="bn" style={{ whiteSpace: 'pre-line' }}>{bhavatariniLocationDescription}</p>
+        <div className="tara-map-placeholder" role="group" aria-label="Dakshineswar Temple map preview">
+          <div className="kali-map-preview">
+            <iframe
+              title={`Map preview for Dakshineswar Temple at ${bhavatariniTempleCoordinates}`}
+              src={bhavatariniMapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+            <a
+              className="kali-map-preview__open"
+              href={bhavatariniMapSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open Dakshineswar Temple in Google Maps at ${bhavatariniTempleCoordinates} (opens in a new tab)`}
+            >
+              <span>Dakshineswar Temple</span>
+              <span>Tap to open map · {bhavatariniTempleCoordinates}</span>
+            </a>
+          </div>
+          <p>Dakshineswar Temple at coordinates {bhavatariniTempleCoordinates}.</p>
+        </div>
       </section>
       <section className="tara-section" data-bhavatarini-section="other-information" aria-labelledby="bhavatarini-other-heading">
         <h2 id="bhavatarini-other-heading">Other Relevant Information</h2>
