@@ -60,7 +60,17 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   for (const text of [kaliPujaEvent.title, kaliPujaEvent.subtitle, kaliPujaEvent.supportLine, kaliPujaEvent.venue, kaliPujaEvent.panjika]) assert.ok(html.includes(text));
   assert.match(html, /distinct institutions/);
   assert.doesNotMatch(html, /<form|<input|<textarea|href="\/account"/);
-  assert.equal((html.match(/<img /g) ?? []).length, 1);
+  assert.equal((html.match(/<img /g) ?? []).length, 3);
+  const community = html
+    .split('<section class="section soft" aria-labelledby="dh-community">')[1]
+    .split('<section class="section" aria-labelledby="dh-events">')[0];
+  assert.match(community, /<h2 id="dh-community" class="dh-h2">Readings devotees return to<\/h2>/);
+  assert.equal((community.match(/promotion-strip__tile--image/g) ?? []).length, 2);
+  assert.ok(community.includes('href="/promotions/kali-puja-mahalakshmi"'));
+  assert.ok(community.includes('href="/promotions/specimen-two"'));
+  assert.ok(community.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
+  assert.ok(community.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
+  assert.doesNotMatch(community, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
 
 test('past approved event is archived rather than relabelled as an upcoming festival', () => {

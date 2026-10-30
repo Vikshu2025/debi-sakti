@@ -67,7 +67,15 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /Booking &amp; payment · unavailable/);
       assert.match(html, /No approved Kali-specific service is configured/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
-      assert.doesNotMatch(html, /<img|data-kali-section=/);
+      assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
+      assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
+      assert.ok(html.includes('href="/promotions/kali-puja-mahalakshmi"'));
+      assert.ok(html.includes('href="/promotions/specimen-two"'));
+      assert.ok(html.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
+      assert.ok(html.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
+      assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
+      assert.equal((html.match(/<img\b/g) ?? []).length, 2);
+      assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {
       assert.match(html, /data-testid="maa-tara-service-page"/);
       assert.match(html, /Know Your Deity/);

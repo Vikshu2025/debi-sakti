@@ -93,7 +93,7 @@ test('primary Dash Mahavidya Tara entry opens Page A; Page B is secondary and un
     createElement(MahavidyaPage, { path: taraKnowYourDeityPath }),
   ));
   assert.match(pageB, /data-tara-section="identity"/);
-  assert.match(pageB, /Deity Identity/);
+  assert.match(pageB, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
   assert.match(pageB, /Other Relevant Information/);
   assert.match(pageB, /href="\/puja-seva"/);
   assert.doesNotMatch(pageB, /tara-service-page/);

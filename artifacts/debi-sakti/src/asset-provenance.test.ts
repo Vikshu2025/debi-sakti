@@ -111,6 +111,8 @@ test('Maa Tara strip promotion remains user-supplied artwork with limited use an
   assert.deepEqual(promo.pixels, { width: 1600, height: 900 });
   assert.deepEqual(promo.permittedPages, [
     '/dash-mahavidya/tara: top promotion strip specimen',
+    '/: Readings devotees return to promotion strip specimen',
+    '/dash-mahavidya/kali: top promotion strip specimen only, not a Kali service',
     '/promotions/kali-puja-mahalakshmi: promotion details shell',
   ]);
 });
@@ -128,6 +130,8 @@ test('second Maa Tara strip promotion is a distinct unchanged user upload with i
   assert.deepEqual(promo.pixels, { width: 1600, height: 900 });
   assert.deepEqual(promo.permittedPages, [
     '/dash-mahavidya/tara: second top promotion strip specimen',
+    '/: Readings devotees return to promotion strip specimen',
+    '/dash-mahavidya/kali: top promotion strip specimen only, not a Kali service',
     '/promotions/specimen-two: promotion details shell',
   ]);
   assert.deepEqual(

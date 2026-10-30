@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { PromotionSlot } from '../components/PromotionSlot';
+import { specimenPromotions } from '../components/specimen-promotions';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { kaliKnowYourDeityPath } from './mahavidya-content';
 import './phase-one.css';
@@ -42,7 +43,7 @@ const pending = <p className="tara-empty-state">Content not yet provided.</p>;
 export function KaliServicePage() {
   return (
     <main className="tara-service-page" data-testid="kali-service-page">
-      <PromotionSlot />
+      <PromotionSlot promotions={specimenPromotions} />
       <section className="tara-service-hero" aria-labelledby="kali-service-title">
         <div className="kali-service-image-placeholder">Image not yet provided</div>
         <div className="tara-service-hero__content">

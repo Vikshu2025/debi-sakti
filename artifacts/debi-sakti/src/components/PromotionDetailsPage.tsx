@@ -1,9 +1,9 @@
 import { Link } from 'wouter';
 import { assetManifest } from '../asset-provenance';
+import { kaliPujaPromotionPath, secondPromotionPath } from './specimen-promotions';
 import './promotion-details-page.css';
 
-export const kaliPujaPromotionPath = '/promotions/kali-puja-mahalakshmi';
-export const secondPromotionPath = '/promotions/specimen-two';
+export { kaliPujaPromotionPath, secondPromotionPath } from './specimen-promotions';
 
 const originalArtworkPath = '/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg';
 const secondArtworkPath = '/visuals/debi-sakti-promo-specimen-2-user.jpg';

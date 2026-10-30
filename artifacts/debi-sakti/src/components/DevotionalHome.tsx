@@ -4,6 +4,8 @@ import OccasionBanner from './OccasionBanner';
 import { getDailyReflection } from '../home-content';
 import { entities } from '../data';
 import { kaliPujaEvent, daysUntilEvent } from '../event-calendar';
+import { PromotionSlot } from './PromotionSlot';
+import { specimenPromotions } from './specimen-promotions';
 import './devotional-home.css';
 
 export default function DevotionalHome({ language, now }: { language: string; now?: Date }) {
@@ -47,6 +49,7 @@ export default function DevotionalHome({ language, now }: { language: string; no
           <p className="eyebrow">Bhakta community</p>
           <h2 id="dh-community" className="dh-h2">Readings devotees return to</h2>
           <p className="data-note dh-note">Illustrative editorial samples only. These are not posts, people or live activity.</p>
+          <PromotionSlot promotions={specimenPromotions} />
           <div className="dh-grid">
             {entities.stories.map(s => (
               <Link key={s.name} className="card dh-card" href={s.href} data-testid={`link-home-story-${s.name.toLowerCase().replace(/\s+/g, '-')}`}>
