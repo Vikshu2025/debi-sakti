@@ -12,11 +12,11 @@ test('central catalogue contains only the three existing illustrative demo servi
   assert.deepEqual(serviceCatalog.map(item => item.name), [
     'Devi Puja',
     'Sankalp & Archana',
-    'Havan / Yagya',
+    'Kriya',
   ]);
-  assert.deepEqual(serviceCatalog.map(item => item.price.amount), [1501, 751, 2501]);
+  assert.deepEqual(serviceCatalog.map(item => item.price.amount), [1501, 751, null]);
   assert.ok(serviceCatalog.every(item => item.lifecycleStatus === 'demo'));
-  assert.ok(serviceCatalog.every(item => item.price.status === 'illustrative-demo'));
+  assert.deepEqual(serviceCatalog.map(item => item.price.status), ['illustrative-demo', 'illustrative-demo', 'unconfigured']);
   assert.deepEqual(serviceCatalog.map(item => item.duration.minutes), [45, 30, null]);
   assert.deepEqual(serviceCatalog.map(item => item.duration.status), [
     'illustrative-demo',
@@ -27,9 +27,10 @@ test('central catalogue contains only the three existing illustrative demo servi
 
 test('unknown Bidhi, Acharya, availability and fulfilment configuration stays empty and inactive', () => {
   for (const item of serviceCatalog) {
-    assert.equal(item.bidhi.applies, null);
+    const isKriya = item.name === 'Kriya';
+    assert.equal(item.bidhi.applies, isKriya ? true : null);
     assert.equal(item.bidhi.status, 'unconfigured');
-    assert.deepEqual(item.bidhi.allowedOptions, []);
+    assert.deepEqual(item.bidhi.allowedOptions, isKriya ? ['Vedic Bidhi', 'Tantra Bidhi'] : []);
     assert.equal(item.requiredAcharyaSpecialisation, null);
     assert.equal(item.acharyaEligibility.status, 'unconfigured');
     assert.deepEqual(item.acharyaEligibility.requirements, []);
@@ -63,9 +64,20 @@ test('listing, detail and search consumers project the same catalogue records', 
       createElement(ServicePreview, { slug: item.id }),
     ));
     assert.ok(html.replaceAll('&amp;', '&').includes(item.name));
-    assert.ok(html.includes(`₹${item.price.amount?.toLocaleString('en-IN')} · illustrative/demo, not a confirmed live price`));
-    assert.match(html, /illustrative\/demo, not a confirmed live price/);
-    assert.match(html, /Applicability unconfigured; no approved options configured/);
+    if (item.price.amount === null) {
+      assert.match(html, /Price not configured/);
+    } else {
+      assert.ok(html.includes(`₹${item.price.amount.toLocaleString('en-IN')} · illustrative/demo, not a confirmed live price`));
+      assert.match(html, /illustrative\/demo, not a confirmed live price/);
+    }
+    if (item.name === 'Kriya') {
+      assert.match(html, /Vedic Bidhi/);
+      assert.match(html, /Tantra Bidhi/);
+      assert.match(html, /not configured \/ not bookable/);
+      assert.doesNotMatch(html, /Havan \/ Yagya/);
+    } else {
+      assert.match(html, /Applicability unconfigured; no approved options configured/);
+    }
     assert.match(html, /Acharya eligibility/);
     assert.match(html, /Availability:.*unconfigured/);
     assert.match(html, /Fulfilment:.*unconfigured/);

@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -28,6 +28,7 @@ import BottomNavigation from './components/BottomNavigation';
 import AiSevakPage from './components/AiSevakPage';
 import DevotionalHome from './components/DevotionalHome';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
+import { kriyaBidhiOptions } from './service-catalog';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -115,7 +116,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
       </div>
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
-        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Puja & Seva','/puja-seva'], ['Gallery','/gallery'], ['Shop','/shop'], ['Profile','/profile'], ['Account','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
+        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Gallery','/gallery'], ['Shop','/shop'], ['Profile','/profile'], ['Account','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>
@@ -132,7 +133,7 @@ function Footer() {
     <div className="footer-grid">
       <div><img src={logo} alt="DEBI SAKTI — THE DIVINE WITHIN" style={{width:150,background:'#fffaf1',borderRadius:4}}/><p>One Shakti. Many Forms. A Living Connection.<br/>A digital cultural platform for discovering and preserving living traditions.</p><span className="data-note" style={{color:'#d9c9c9'}}>Prototype · editorial verification pending; not official institutional listings</span></div>
       <div><h4>Discover</h4><p><Link href="/pancha-debta">Pancha Debta</Link><br/><Link href="/debi-peethas">Debi Peethas</Link><br/><Link href="/sacred-temples">Sacred Temples</Link><br/><Link href="/devis">Devi traditions</Link><br/><Link href="/gallery">Stories & gallery</Link></p></div>
-      <div><h4>Participate</h4><p><Link href="/practice-practitioner">Kriya & Acharya</Link><br/><Link href="/daan-viksha-sahayata">Daan / Viksha / Sahayata</Link><br/><Link href="/puja-seva">Puja & Seva preview</Link><br/><Link href="/events">Festivals & Events</Link><br/><Link href="/shop">Curated offerings</Link></p></div>
+      <div><h4>Participate</h4><p><Link href="/practice-practitioner">Kriya & Acharya</Link><br/><Link href="/daan-viksha-sahayata">Daan / Viksha / Sahayata</Link><br/><Link href="/puja-seva">Puja & Kriya</Link><br/><Link href="/events">Festivals & Events</Link><br/><Link href="/shop">Curated offerings</Link></p></div>
       <div><h4>About</h4><p><Link href="/about">Our approach</Link><br/><Link href="/help">Help centre</Link><br/><Link href="/contact">Contact</Link><br/><Link href="/admin">Prototype admin</Link></p></div>
     </div>
     <div className="footer-bottom"><span>© 2026 DEBI SAKTI · Frontend product prototype</span><span>Respecting many traditions, sources and community experiences.</span></div>
@@ -156,7 +157,7 @@ const descriptors: Record<string,{title:string;intro:string;items?:typeof direct
   '/sacred-sites':{title:'Sacred sites',intro:'Explore sacred geographies and their living traditions. Site classification and traditional accounts may vary by source.',items:directory.filter(x=>x.type==='Sacred Site')},
   '/temples':{title:'Temple network',intro:'Discover temple listings as distinct entities from sacred sites. Sample profiles are not official institutional listings.',items:entities.temples},
   '/practitioners':{title:'Kriya & Acharya',intro:'Five informational Acharya specialisations. Yogacharya is planned only; no provider services or bookings are active.',items:approvedAcharyaRecords},
-  '/puja-seva':{title:'Puja & Seva',intro:'Explore sample temple puja, personal spiritual services and traditional practices. No guaranteed outcomes are claimed.',items:[{name:'Maa Tara · service page',subtitle:'Operational page preview · Maa Tara packages are not configured.',href:maaTaraServicePath,type:'Service page',tag:'Not configured'},...entities.services]},
+  '/puja-seva':{title:'Puja & Kriya',intro:'Explore the existing informational catalogue. Details, availability and all transactional actions require configuration; no service is live.',items:[{name:'Maa Tara · service page',subtitle:'Operational page preview · Maa Tara packages are not configured.',href:maaTaraServicePath,type:'Service page',tag:'Not configured'},...entities.services]},
   '/events':{title:'Festivals & events',intro:'Gatherings, seasonal events and festival traditions from communities near and far.',items:[directory[3],{name:'Durga Puja',subtitle:'Bengal and beyond · Explore regional traditions',href:'/events',type:'Festival'}, {name:'Navaratri',subtitle:'Many regions, many ways of gathering',href:'/events',type:'Festival'}]},
   '/gallery':{title:'Stories & gallery',intro:'An editorial collection of places, practices, festival moments and community memories.',items:[...entities.stories,directory[1],directory[3]]},
   '/shop':{title:'Curated offerings',intro:'A secondary marketplace prototype for devotional, cultural and knowledge-based products.',items:entities.products},
@@ -170,8 +171,41 @@ function DirectoryPage({path}:{path:string}) {
   const content=descriptors[path]||descriptors['/discover'];
   const [search,setSearch]=useState('');
   const [category,setCategory]=useState('All');
-  const items=useMemo(()=>content.items?.filter(item=>(item.name+' '+item.subtitle).toLowerCase().includes(search.toLowerCase())&&(category==='All'||item.type===category))||[],[content.items,search,category]);
-  return <><PageIntro title={content.title} intro={content.intro}/>{path==='/devis'&&<section className="section" style={{paddingBottom:0}}><div className="wrap"><CollectionSourceNote provided/></div></section>}<section className="section"><div className="wrap content-layout">
+  const isPujaKriya=path==='/puja-seva';
+  const [activeOffering,setActiveOffering]=useState<'Puja'|'Kriya'>('Puja');
+  const items=useMemo(()=>content.items?.filter(item=>
+    (!isPujaKriya||(activeOffering==='Kriya'?item.name==='Kriya':item.name!=='Kriya'))
+    &&(item.name+' '+item.subtitle).toLowerCase().includes(search.toLowerCase())
+    &&(category==='All'||item.type===category)
+  )||[],[content.items,search,category,isPujaKriya,activeOffering]);
+  useEffect(()=>{
+    if(!isPujaKriya)return;
+    const targetId=window.location.hash.slice(1);
+    if(targetId!=='arpan'&&targetId!=='personal-remedy')return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const target=document.getElementById(targetId);
+      if(target instanceof HTMLDetailsElement)target.open=true;
+      target?.scrollIntoView({block:'center'});
+    }));
+  },[isPujaKriya]);
+  return <><PageIntro title={content.title} intro={content.intro}/>{path==='/devis'&&<section className="section" style={{paddingBottom:0}}><div className="wrap"><CollectionSourceNote provided/></div></section>}
+  {isPujaKriya&&<section className="section" aria-label="Puja and Kriya choices"><div className="wrap">
+    <div className="mini-actions" role="group" aria-label="Puja and Kriya">
+      <button type="button" className={activeOffering==='Puja'?'btn':'btn btn-outline'} aria-pressed={activeOffering==='Puja'} onClick={()=>{setActiveOffering('Puja');setCategory('All');setSearch('');}}>Puja</button>
+      <button type="button" className={activeOffering==='Kriya'?'btn':'btn btn-outline'} aria-pressed={activeOffering==='Kriya'} onClick={()=>{setActiveOffering('Kriya');setCategory('All');setSearch('');}}>Kriya</button>
+    </div>
+    {activeOffering==='Kriya'?<div id="kriya" className="story-card" aria-labelledby="kriya-choice-title">
+      <h2 id="kriya-choice-title" className="serif">Kriya</h2>
+      <p>Details and availability are not configured. No request, booking or payment is available.</p>
+      <div className="grid grid-2" role="group" aria-label="Kriya Bidhi choices">{kriyaBidhiOptions.map(option=><article className="story-card" key={option}>
+        <h3>{option}</h3><p>Information and service configuration pending · not bookable.</p>
+      </article>)}</div>
+    </div>:<div className="grid grid-2" role="group" aria-label="Additional Puja sections">
+      <details className="story-card" id="arpan"><summary>Arpan</summary><p>Options are not configured. No offering selection or transaction is available.</p></details>
+      <details className="story-card" id="personal-remedy"><summary>Personal Remedy</summary><p>No remedy-specific information or service is configured. No request or booking is available.</p></details>
+    </div>}
+  </div></section>}
+  <section className="section"><div className="wrap content-layout">
     <aside className="filter-box"><span className="eyebrow">Refine discovery</span><label htmlFor="directory-search">Search</label><input id="directory-search" className="field" placeholder="Name, place, tradition…" value={search} onChange={e=>setSearch(e.target.value)} data-testid="input-directory-search"/><label htmlFor="directory-category">Category</label><select id="directory-category" className="select-field" value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-directory-category"><option>All</option>{[...new Set(content.items?.map(i=>i.type)||[])].map(x=><option key={x}>{x}</option>)}</select><label>Place</label><select className="select-field" data-testid="select-directory-location"><option>All locations</option><option>West Bengal</option><option>Kolkata</option></select><p className="data-note">Filters apply to sample content.</p></aside>
     <div><div className="section-head"><div><span className="eyebrow">{items.length} sample results</span><h2 style={{fontSize:'1.8rem'}}>Explore at your pace</h2></div><Link className="btn-quiet" href="/search"><Search size={15}/> Global search</Link></div>{items.length?<Listing items={items}/>:<div className="story-card"><h3>No sample listings match</h3><p>Try another search or category.</p><button className="btn-outline btn" onClick={()=>{setSearch('');setCategory('All');}}>CLEAR FILTERS</button></div>}</div>
   </div></section></>;
@@ -239,7 +273,7 @@ function DetailPage({path}:{path:string}) {
         </div>
       </div>
     </section>
-    <section className="section"><div className="wrap grid grid-3"><div className="card"><div className="card-body"><span className="eyebrow">Festivals</span><h3>Seasonal observances</h3><p>Festival details are sample and should be confirmed with relevant institutions.</p><Link className="btn-quiet" href="/events">Explore events <ArrowRight size={14}/></Link></div></div><div className="card"><div className="card-body"><span className="eyebrow">Puja & Seva</span><h3>Participate with care</h3><p>Explore sample services and demo booking journeys.</p><Link className="btn-quiet" href="/puja-seva">View services <ArrowRight size={14}/></Link></div></div><div className="card"><div className="card-body"><span className="eyebrow">Sources & references</span><h3>Source-aware content</h3><p>Traditional accounts, source-based information and community experiences should remain distinguishable.</p><span className="tag">Under review · Prototype</span></div></div></div></section>
+    <section className="section"><div className="wrap grid grid-3"><div className="card"><div className="card-body"><span className="eyebrow">Festivals</span><h3>Seasonal observances</h3><p>Festival details are sample and should be confirmed with relevant institutions.</p><Link className="btn-quiet" href="/events">Explore events <ArrowRight size={14}/></Link></div></div><div className="card"><div className="card-body"><span className="eyebrow">Puja & Kriya</span><h3>Participate with care</h3><p>Explore the informational catalogue; service requests and transactions remain disabled.</p><Link className="btn-quiet" href="/puja-seva">View services <ArrowRight size={14}/></Link></div></div><div className="card"><div className="card-body"><span className="eyebrow">Sources & references</span><h3>Source-aware content</h3><p>Traditional accounts, source-based information and community experiences should remain distinguishable.</p><span className="tag">Under review · Prototype</span></div></div></div></section>
   </>;
 }
 
@@ -317,7 +351,7 @@ function LivePage() {
 function SearchPage() {
   const [query,setQuery]=useState('');
   const [category,setCategory]=useState('All');
-  const categoryTypes:Record<string,string[]>={'Devis':['Devi'],'Sacred Sites':['Sacred Site'],'Temples':['Temple'],'Puja & Seva':['Service'],'Kriya & Acharya':['Kriya & Acharya'],'Festivals & Events':['Event','Festival'],'Gallery':['Story','Reading'],'Shop':['Puja Essentials','Books & Knowledge','Traditional & Cultural']};
+  const categoryTypes:Record<string,string[]>={'Devis':['Devi'],'Sacred Sites':['Sacred Site'],'Temples':['Temple'],'Puja & Kriya':['Service'],'Kriya & Acharya':['Kriya & Acharya'],'Festivals & Events':['Event','Festival'],'Gallery':['Story','Reading'],'Shop':['Puja Essentials','Books & Knowledge','Traditional & Cultural']};
   const results=searchIndex.filter(item=>(item.name+' '+item.subtitle+' '+item.type).toLowerCase().includes(query.toLowerCase())&&(category==='All'||categoryTypes[category]?.includes(item.type)));
   return <><PageIntro title="Search DEBI SAKTI" intro="Search across Devi traditions, sacred sites, temples, services, events and stories. Results use local sample data."/><section className="section"><div className="wrap" style={{maxWidth:900}}><div style={{position:'relative'}}><Search style={{position:'absolute',left:15,top:15,color:'#8d174c'}}/><input className="field" style={{paddingLeft:46,fontSize:'1.05rem'}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="What are you looking for?" data-testid="input-global-search"/></div><div className="section-head" style={{marginTop:26}}><span className="eyebrow">{results.length} matching sample results</span><select className="select-field" style={{maxWidth:200}} value={category} onChange={e=>setCategory(e.target.value)} data-testid="select-search-category"><option value="All">All categories</option>{categories.filter(x=>x!=='Discover').map(x=><option key={x}>{x}</option>)}</select></div>{results.length?<Listing items={results}/>:<div className="story-card"><h3>No results yet</h3><p>Try a different phrase or browse the directories.</p><Link className="btn" href="/discover">DISCOVER</Link></div>}</div></section></>;
 }

@@ -133,6 +133,8 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     }
     if (form.slug === 'tara') {
       assert.match(html,/src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+    } else if (form.slug === 'kali') {
+      assert.match(html,/src="\/visuals\/kali-profile-user\.jpg"/);
     } else {
       assert.doesNotMatch(html,/<img/);
     }

@@ -19,10 +19,10 @@ export const deviHref = (name: string) => name === 'Dash Mahavidya'
     ? bhavatariniServicePath
     : `/devis/${name.toLowerCase().replaceAll(' ', '-')}`;
 export const deviTiles: DirectoryItem[] = devis.map(name => ({ name, subtitle: name === 'Dash Mahavidya' ? 'Ten forms · user-supplied introductions' : 'Devi tradition · editorial verification pending', href: deviHref(name), type: 'Devi' }));
-export const categories = ['Discover', 'Pancha Debta', 'Dash Mahavidya', 'Debi Peethas', 'Sacred Temples', 'Significant Temples', 'Kriya & Acharya', 'Daan / Viksha / Sahayata', 'Devis', 'Sacred Sites', 'Puja & Seva', 'Festivals & Events', 'Gallery', 'Shop'];
+export const categories = ['Discover', 'Pancha Debta', 'Dash Mahavidya', 'Debi Peethas', 'Sacred Temples', 'Significant Temples', 'Kriya & Acharya', 'Puja & Kriya', 'Daan / Viksha / Sahayata', 'Devis', 'Sacred Sites', 'Festivals & Events', 'Gallery', 'Shop'];
 export const navItems = [
   ['Pancha Debta', '/pancha-debta'], ['Dash Mahavidya', '/dash-mahavidya'], ['Debi Peethas', '/debi-peethas'],
-  ['Kriya & Acharya', '/practice-practitioner'], ['Daan / Viksha / Sahayata', '/daan-viksha-sahayata'],
+  ['Kriya & Acharya', '/practice-practitioner'], ['Puja & Kriya', '/puja-seva'], ['Daan / Viksha / Sahayata', '/daan-viksha-sahayata'],
   ['Sacred Temples', '/sacred-temples'], ['Significant Temples', '/significant-temples'], ['Festivals & Events', '/events'], ['Search', '/search'],
 ];
 export const phaseOneDirectory: DirectoryItem[] = [

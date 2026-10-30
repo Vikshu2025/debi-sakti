@@ -178,7 +178,7 @@ test('symbolic gestures are private previews with name opt-in unchecked', () => 
 test('service and live previews cannot submit requests or claim an active stream', () => {
   const service = renderToStaticMarkup(createElement(Router, { ssrPath: '/puja-seva/devi-puja' }, createElement(ServicePreview, { slug: 'devi-puja' })));
   assert.match(service, /disabled/);
-  assert.match(service, /Kriya &amp; Acharya · service preview/);
+  assert.match(service, /Puja &amp; Kriya · service preview/);
   assert.match(service, /EXPLORE KRIYA &amp; ACHARYA/);
   assert.match(service, /No booking reference, payment or confirmation is generated/);
   assert.doesNotMatch(service, /<form/);

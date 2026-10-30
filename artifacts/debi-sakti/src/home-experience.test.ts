@@ -7,7 +7,7 @@ import { Router } from 'wouter';
 import { getOccasionSlides, getDailyReflection } from './home-content';
 import { kaliPujaEvent } from './event-calendar';
 import { mahavidyas } from './phase-one/mahavidya-content';
-import { entities } from './data';
+import { entities, navItems } from './data';
 import DevotionalHome from './components/DevotionalHome';
 import OccasionBanner, { BANNER_INTERVAL_MS } from './components/OccasionBanner';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
@@ -49,6 +49,7 @@ test('daily reading reuses exactly the owner-approved descriptions, with Kolkata
 test('home order is welcome/banner, daily reflection, illustrative community, approved events', () => {
   const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
   assert.equal((html.match(/<h1/g) ?? []).length, 1);
+  assert.match(html, /<h1>What are you looking for\?<\/h1>/);
   assert.match(html, /One Shakti. Many Forms. A Living Connection./);
   const positions = ['data-testid="occasion-banner"', 'id="dh-daily"', 'id="dh-community"', 'id="dh-events"'].map(marker => html.indexOf(marker));
   assert.ok(positions.every(position => position >= 0));
@@ -71,6 +72,41 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   assert.ok(community.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
   assert.ok(community.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
   assert.doesNotMatch(community, />Advertisement<\/span>|>Sponsored<\/span>/);
+});
+
+test('permanent welcome links use existing destinations and the opening sound has an autoplay fallback', () => {
+  const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
+  const choices = [
+    ['Deity', '/devis'],
+    ['Temple', '/sacred-temples'],
+    ['Puja', '/puja-seva'],
+    ['Arpan', '/puja-seva#arpan'],
+    ['Personal Remedy', '/puja-seva#personal-remedy'],
+    ['Ask Sevak', '/ai-sevak'],
+  ] as const;
+  for (const [label, href] of choices) {
+    assert.ok(html.includes(`href="${href}"`), `missing destination for ${label}`);
+    assert.ok(html.includes(`<span>${label}</span>`), `missing exact choice label ${label}`);
+  }
+  assert.ok(html.includes('audio/shankh-dhwani.wav'));
+  assert.match(html, /Play synthesized Shankh Dhwani/);
+  assert.match(readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8'), /audio\.play\(\)/);
+  assert.match(readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8'), /dh-energy-form/);
+});
+
+test('the new main navigation label uses the existing Puja route without replacing the Acharya section', () => {
+  assert.ok(navItems.some(([label, href]) => label === 'Puja & Kriya' && href === '/puja-seva'));
+  assert.ok(navItems.some(([label, href]) => label === 'Kriya & Acharya' && href === '/practice-practitioner'));
+  assert.doesNotMatch(navItems.map(([label]) => label).join('|'), /Puja & Seva/);
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  const catalog = readFileSync('artifacts/debi-sakti/src/service-catalog.ts', 'utf8');
+  assert.match(catalog, /Vedic Bidhi/);
+  assert.match(catalog, /Tantra Bidhi/);
+  assert.match(app, /kriyaBidhiOptions\.map/);
+  assert.match(app, /aria-pressed=\{activeOffering==='Kriya'\}/);
+  assert.match(app, /aria-label="Puja and Kriya"/);
+  assert.match(app, /id="arpan"/);
+  assert.match(app, /id="personal-remedy"/);
 });
 
 test('past approved event is archived rather than relabelled as an upcoming festival', () => {

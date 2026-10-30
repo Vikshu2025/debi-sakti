@@ -11,7 +11,7 @@ export type ServiceCatalogItem = {
   readonly id: string;
   readonly name: string;
   readonly href: string;
-  readonly category: 'Puja' | 'Sankalp & Archana' | 'Havan / Yagya';
+  readonly category: 'Puja' | 'Sankalp & Archana' | 'Kriya';
   readonly description: string;
   readonly setting: { readonly label: string; readonly status: 'illustrative-demo' } | null;
   readonly displayNote?: { readonly text: string; readonly status: 'illustrative-demo' };
@@ -55,6 +55,7 @@ const noBidhiOptions = [] as const;
 const noEligibilityRequirements = [] as const;
 const noAvailabilityWindows = [] as const;
 const noFulfilmentRules = [] as const;
+export const kriyaBidhiOptions = ['Vedic Bidhi', 'Tantra Bidhi'] as const;
 const disabledActions = {
   requestEnabled: false,
   bookingEnabled: false,
@@ -100,16 +101,17 @@ export const serviceCatalog = [
     actions: disabledActions,
   },
   {
+    // Keep the existing ID/URL as compatibility aliases; the visible name is
+    // now the owner-approved category and no Havan/Yagya service is implied.
     id: 'havan-yagya',
-    name: 'Havan / Yagya',
+    name: 'Kriya',
     href: '/puja-seva/havan-yagya',
-    category: 'Havan / Yagya',
-    description: 'Traditional fire ritual',
+    category: 'Kriya',
+    description: 'Kriya service details are not configured.',
     setting: null,
-    displayNote: { text: 'Enquire for details', status: 'illustrative-demo' },
-    price: { amount: 2501, currency: 'INR', status: 'illustrative-demo' },
+    price: { amount: null, currency: 'INR', status: 'unconfigured' },
     duration: { minutes: null, status: 'unconfigured' },
-    bidhi: { applies: null, status: 'unconfigured', allowedOptions: noBidhiOptions },
+    bidhi: { applies: true, status: 'unconfigured', allowedOptions: kriyaBidhiOptions },
     requiredAcharyaSpecialisation: null,
     acharyaEligibility: { status: 'unconfigured', requirements: noEligibilityRequirements },
     availability: { status: 'unconfigured', windows: noAvailabilityWindows },
