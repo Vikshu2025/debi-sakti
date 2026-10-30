@@ -15,14 +15,38 @@ function imagesIn(dir: string): string[] {
 }
 test('manifest inventories every public image and references real local files without external URLs', () => {
   assert.equal(new Set(assetManifest.map(asset => asset.filename)).size,assetManifest.length);
-  assert.deepEqual(imagesIn(`${root}/public`).map(path => path.replace(`${root}/public`,'')).sort(),assetManifest.map(asset => asset.filename).sort());
+  const publicAssets = assetManifest.filter(asset => !asset.filename.startsWith('/source/'));
+  assert.deepEqual(imagesIn(`${root}/public`).map(path => path.replace(`${root}/public`,'')).sort(),publicAssets.map(asset => asset.filename).sort());
   for(const asset of assetManifest){
-    assert.ok(existsSync(`${root}/public${asset.filename}`));
+    if (asset.filename.startsWith('/source/')) {
+      assert.ok(existsSync(asset.filename.replace('/source/', 'attached_assets/')));
+    } else {
+      assert.ok(existsSync(`${root}/public${asset.filename}`));
+    }
     assert.ok(asset.permittedPages.length && asset.permission && asset.source && asset.attribution);
     assert.ok(asset.pixels.width > 0 && asset.pixels.height > 0);
     assert.equal(asset.filename.startsWith('/'),true);
     assert.doesNotMatch(asset.filename,/https?:/);
   }
+});
+test('cosmic welcome uses the exact user upload directly and keeps its use scoped to the landing hero', () => {
+  const artwork = assetManifest.find(asset => asset.filename === '/source/0_13177_1793393733930.png')!;
+  assert.ok(artwork);
+  assert.equal(artwork.assetType, 'illustration');
+  assert.equal(artwork.usage, 'illustrative');
+  assert.equal(artwork.verification, 'pending');
+  assert.equal(artwork.creator, null);
+  assert.match(artwork.source, /Original PNG used directly; no copy, crop, retouch, format conversion, or metadata change/);
+  assert.match(artwork.permission, /explicitly requested use as the central DEBI SAKTI landing welcome artwork/);
+  assert.deepEqual(artwork.pixels, { width: 1024, height: 1536 });
+  assert.deepEqual(artwork.permittedPages, ['/: central devotional welcome artwork only']);
+  const original = readFileSync('attached_assets/0_13177_1793393733930.png');
+  assert.deepEqual([...original.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(original.readUInt32BE(16), artwork.pixels.width);
+  assert.equal(original.readUInt32BE(20), artwork.pixels.height);
+  const home = readFileSync(`${root}/src/components/DevotionalHome.tsx`, 'utf8');
+  assert.match(home, /import cosmicArtwork from '\.\.\/\.\.\/\.\.\/\.\.\/attached_assets\/0_13177_1793393733930\.png'/);
+  assert.match(home, /className="dh-cosmos__figure" data-testid="img-cosmic-welcome-artwork" src=\{cosmicArtwork\}/);
 });
 test('all current data/CSS/inline image placements are inventoried', () => {
   const known = new Set(assetManifest.map(asset => asset.filename));

@@ -61,7 +61,7 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   for (const text of [kaliPujaEvent.title, kaliPujaEvent.subtitle, kaliPujaEvent.supportLine, kaliPujaEvent.venue, kaliPujaEvent.panjika]) assert.ok(html.includes(text));
   assert.match(html, /distinct institutions/);
   assert.doesNotMatch(html, /<form|<input|<textarea|href="\/account"/);
-  assert.equal((html.match(/<img /g) ?? []).length, 3);
+  assert.equal((html.match(/<img /g) ?? []).length, 4);
   const community = html
     .split('<section class="section soft" aria-labelledby="dh-community">')[1]
     .split('<section class="section" aria-labelledby="dh-events">')[0];

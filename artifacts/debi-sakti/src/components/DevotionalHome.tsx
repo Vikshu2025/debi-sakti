@@ -7,6 +7,7 @@ import { entities } from '../data';
 import { kaliPujaEvent, daysUntilEvent } from '../event-calendar';
 import { PromotionSlot } from './PromotionSlot';
 import { specimenPromotions } from './specimen-promotions';
+import cosmicArtwork from '../../../../attached_assets/0_13177_1793393733930.png';
 import './devotional-home.css';
 
 export default function DevotionalHome({ language, now }: { language: string; now?: Date }) {
@@ -63,31 +64,13 @@ export default function DevotionalHome({ language, now }: { language: string; no
               <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" onEnded={() => setSoundPlaying(false)} />
               <p className="dh-lead">Welcome, devotee. Sit with the traditions of Devi at your own pace: sacred places, festivals and living practice, from India to the world.</p>
             </div>
-            <div className="dh-cosmos" aria-hidden="true">
+            <div className="dh-cosmos">
               <span className="dh-cosmos__orbit dh-cosmos__orbit--outer" />
               <span className="dh-cosmos__orbit dh-cosmos__orbit--inner" />
               <span className="dh-cosmos__star dh-cosmos__star--one" />
               <span className="dh-cosmos__star dh-cosmos__star--two" />
-              <svg className="dh-cosmos__figure" viewBox="0 0 440 500" fill="none" role="presentation">
-                <defs>
-                  <linearGradient id="shakti-flow" x1="220" y1="76" x2="220" y2="436" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#F5DFA9" />
-                    <stop offset=".46" stopColor="#D79D8E" />
-                    <stop offset="1" stopColor="#8F4267" />
-                  </linearGradient>
-                  <radialGradient id="shakti-core" cx="0" cy="0" r="1" gradientTransform="matrix(0 173 -134 0 220 219)" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#FFF1C8" stopOpacity=".92" />
-                    <stop offset=".54" stopColor="#EFC495" stopOpacity=".55" />
-                    <stop offset="1" stopColor="#B25D75" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <path d="M220 55c-27 41-62 66-95 89-44 31-69 73-65 119 5 54 54 73 75 112 16 29 20 54 12 83 31-20 54-42 73-72 19 30 42 52 73 72-8-29-4-54 12-83 21-39 70-58 75-112 4-46-21-88-65-119-33-23-68-48-95-89Z" fill="url(#shakti-core)" />
-                <path d="M220 61c-24 57-66 91-102 126-38 38-42 82-17 119 21 31 57 50 67 101m52-346c24 57 66 91 102 126 38 38 42 82 17 119-21 31-57 50-67 101" stroke="url(#shakti-flow)" strokeWidth="3" strokeLinecap="round" />
-                <path d="M220 89c-14 61-17 113 0 158 17-45 14-97 0-158Zm0 159c-31 35-51 76-52 126m52-126c31 35 51 76 52 126m-52-126v157" stroke="#9C5B68" strokeOpacity=".72" strokeWidth="2" strokeLinecap="round" />
-                <path d="M124 193c30 7 61 20 96 55 35-35 66-48 96-55m-225 58c43 5 87 30 129 78 42-48 86-73 129-78" stroke="#B67874" strokeOpacity=".72" strokeWidth="1.5" />
-                <circle cx="220" cy="219" r="10" fill="#FFF1C8" fillOpacity=".84" />
-              </svg>
-              <span className="dh-cosmos__caption">A living presence · beyond form</span>
+              <img className="dh-cosmos__figure" data-testid="img-cosmic-welcome-artwork" src={cosmicArtwork} alt="A many-armed universal Devi presence formed from galaxies, planets and radiant cosmic energy; not a specific deity." loading="eager" decoding="async" fetchPriority="high" />
+              <span className="dh-cosmos__caption" data-testid="text-cosmic-welcome-caption">A living presence · beyond form</span>
             </div>
           </div>
           <div className="dh-discover">

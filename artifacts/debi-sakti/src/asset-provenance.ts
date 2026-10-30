@@ -44,6 +44,18 @@ export const assetManifest: AssetProvenance[] = [
     alt: 'DEBI SAKTI — THE DIVINE WITHIN', pixels: { width: 1254, height: 1254 },
   },
   {
+    filename: '/source/0_13177_1793393733930.png',
+    subject: 'User-supplied cosmic devotional artwork depicting a many-armed divine presence among galaxies and planets.',
+    assetType: 'illustration', usage: 'illustrative', location: null, creator: null,
+    source: 'User upload attached_assets/0_13177_1793393733930.png. Original PNG used directly; no copy, crop, retouch, format conversion, or metadata change.',
+    permission: 'Owner explicitly requested use as the central DEBI SAKTI landing welcome artwork. Creator and broader publication licence/rights remain unknown/pending.',
+    attribution: 'User-supplied cosmic devotional artwork; creator and broader publication rights unknown/pending.',
+    verification: 'pending',
+    permittedPages: ['/: central devotional welcome artwork only'],
+    alt: 'A many-armed divine presence formed from galaxies, planets and radiant cosmic energy.',
+    pixels: { width: 1024, height: 1536 },
+  },
+  {
     ...unknownOrigin, filename: '/visuals/hero-temple.jpg',
     subject: 'Generic temple-architecture scene; depicted institution unidentified.',
     alt: 'Illustrative temple architecture; institution and image origin unverified.',
