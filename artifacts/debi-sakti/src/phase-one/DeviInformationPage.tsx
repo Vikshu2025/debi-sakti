@@ -3,8 +3,12 @@ import { EditorialFields } from './EditorialFields';
 import { editorialRecords } from './editorial';
 import { SavedPlace } from './SavedPlace';
 import { ShareAndDevotion } from './ShareAndDevotion';
+import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
+import { BhavatariniContent, BhavatariniServicePage } from './BhavatariniPages';
 
 export function DeviInformationPage({ path }: { path: string }) {
+  if (path === bhavatariniServicePath) return <BhavatariniServicePage />;
+  if (path === bhavatariniKnowYourDeityPath) return <BhavatariniContent />;
   const record = editorialRecords[path];
   const sacredSite = path.startsWith('/sacred-sites/');
   const parentHref = sacredSite ? '/sacred-sites' : '/devis';

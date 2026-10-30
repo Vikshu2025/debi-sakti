@@ -118,6 +118,21 @@ export const assetManifest: AssetProvenance[] = [
     pixels: { width: 1086, height: 1448 },
   },
   {
+    filename: '/visuals/bhavatarini-profile-user.jpg',
+    subject: 'User-supplied devotional portrait identified by the owner for the Maa Bhavatarini profile.',
+    assetType: 'photo', usage: 'illustrative', location: null, creator: null,
+    source: 'Owner upload attached_assets/0_13516_1793364684922.jpg. The public display copy is byte-for-byte identical; no crop, retouch, or format conversion.',
+    permission: 'Owner explicitly requested use as the Maa Bhavatarini profile image on Page A and Page B in this prototype. Photographer and broader publication licence/rights remain unknown/pending.',
+    attribution: 'User-supplied devotional image for Maa Bhavatarini; photographer and broader publication rights unknown/pending.',
+    verification: 'pending',
+    permittedPages: [
+      '/devis/bhavatarini: Page A profile image only',
+      '/devis/bhavatarini/know-your-deity: Page B profile image only',
+    ],
+    alt: 'User-supplied Maa Bhavatarini image showing a four-armed black-faced goddess with a red tongue, gold crown and ornaments, red-and-white garments, flower garlands, and an ornate shrine backdrop.',
+    pixels: { width: 1086, height: 1448 },
+  },
+  {
     filename: '/visuals/debi-tara-gallery-entrance.jpg',
     subject: 'Fictional generic temple entrance concept for the Maa Tara gallery.',
     assetType: 'generated-concept', usage: 'placeholder', location: null,

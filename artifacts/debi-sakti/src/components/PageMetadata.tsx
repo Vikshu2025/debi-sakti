@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { kaliPujaEvent } from '../event-calendar';
 import { meta } from '../phase-one/content';
 import { mahavidyaMeta } from '../phase-one/mahavidya-content';
+import { bhavatariniKnowYourDeityPath } from '../phase-one/bhavatarini-paths';
 import { editorialRecords } from '../phase-one/editorial';
 
 export function PageMetadata({ path }: { path: string }) {
@@ -10,7 +11,11 @@ export function PageMetadata({ path }: { path: string }) {
     const name = path === '/' ? 'THE DIVINE WITHIN' : (path.split('/').filter(Boolean).pop() || 'Explore')
       .replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
     const record = editorialRecords[path];
-    const entry = mahavidyaMeta[path] || meta[path] || (record ? {
+    const bhavatariniEntry = path === bhavatariniKnowYourDeityPath ? {
+      title: 'Maa Bhavatarini | Know Your Deity | DEBI SAKTI',
+      desc: 'Maa Bhavatarini profile. Deity information has not yet been provided.',
+    } : undefined;
+    const entry = bhavatariniEntry || mahavidyaMeta[path] || meta[path] || (record ? {
       title: `${record.title} — DEBI SAKTI`,
       desc: `${record.title}: temple associations, location, history, significance and gallery with explicit source status. Content/source verification pending.`,
     } : {

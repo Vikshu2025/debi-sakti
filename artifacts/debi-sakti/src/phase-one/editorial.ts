@@ -1,5 +1,6 @@
 import { debtas, peethas, temples } from './content';
 import { mahavidyas, taraKnowYourDeityPath } from './mahavidya-content';
+import { bhavatariniKnowYourDeityPath } from './bhavatarini-paths';
 import { deviTiles, directory } from '../data';
 import { selectedTempleSlugs, sourceFieldsForTemple } from './temple-sources';
 import { traditionFields } from './tradition-sources';
@@ -105,7 +106,7 @@ for (const form of mahavidyas) {
 export const deviEntries = [...deviTiles, ...directory.filter(item => item.type === 'Devi')]
   .filter(item => item.href.startsWith('/devis/'))
   .filter((item, index, entries) => entries.findIndex(other => other.href === item.href) === index);
-export const deviDetailPaths = deviEntries.map(item => item.href);
+export const deviDetailPaths = [...deviEntries.map(item => item.href), bhavatariniKnowYourDeityPath];
 for (const entry of deviEntries) {
   const fields = emptyFields();
   if (entry.name === 'Adya Maa') {

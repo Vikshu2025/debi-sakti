@@ -108,6 +108,26 @@ test('Kali profile photo is the unchanged owner upload and is used only on Kali 
   assert.match(pageStyles, /\.kali-profile-image img\{object-fit:contain\}/);
   assert.match(pageStyles, /\.tara-opening \.kali-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\)\}/);
 });
+test('Maa Bhavatarini profile photo is the unchanged upload and is limited to its two profile openings', () => {
+  const photo = assetManifest.find(asset => asset.filename === '/visuals/bhavatarini-profile-user.jpg')!;
+  assert.ok(photo);
+  assert.equal(photo.assetType, 'photo');
+  assert.equal(photo.usage, 'illustrative');
+  assert.equal(photo.verification, 'pending');
+  assert.equal(photo.creator, null);
+  assert.equal(photo.location, null);
+  assert.match(photo.permission, /explicitly requested use as the Maa Bhavatarini profile image on Page A and Page B/);
+  assert.match(photo.permission, /broader publication licence\/rights remain unknown\/pending/);
+  assert.deepEqual(
+    readFileSync(`${root}/public${photo.filename}`),
+    readFileSync('attached_assets/0_13516_1793364684922.jpg'),
+  );
+  assert.deepEqual(photo.permittedPages, [
+    '/devis/bhavatarini: Page A profile image only',
+    '/devis/bhavatarini/know-your-deity: Page B profile image only',
+  ]);
+  assert.deepEqual(photo.pixels, { width: 1086, height: 1448 });
+});
 test('temporary Tara gallery artwork is clearly generated concept art rather than Tarapith documentation', () => {
   const galleryAssets = assetManifest.filter(asset =>
     asset.permittedPages.includes('/dash-mahavidya/tara/know-your-deity: temporary gallery placeholder only'),

@@ -78,7 +78,7 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
        assert.match(html, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
        assert.match(html, /width="1086" height="1448"/);
-       assert.ok(html.indexOf('promotion-strip') < html.indexOf('kali-profile-user.jpg'));
+       assert.ok(html.indexOf('class="promotion-strip"') < html.indexOf('class="tara-service-hero"'));
       assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {
       assert.match(html, /data-testid="maa-tara-service-page"/);
@@ -236,11 +236,15 @@ test('all ten detail routes keep their appropriate informational structure witho
 });
 
 test('Debis order is exact and main-menu and tile share the canonical Dash Mahavidya route', () => {
-  assert.deepEqual(devis, ['Durga', 'Dash Mahavidya', 'Neel Saraswati', 'Adya Maa', 'Annapurna', 'Ganga', 'Lakshmi', 'Saraswati', 'Jagaddhatri', 'Manasha']);
+  assert.deepEqual(devis, ['Durga', 'Dash Mahavidya', 'Maa Bhavatarini', 'Neel Saraswati', 'Adya Maa', 'Annapurna', 'Ganga', 'Lakshmi', 'Saraswati', 'Jagaddhatri', 'Manasha']);
   assert.deepEqual(deviTiles.map(tile => tile.name), devis);
   const tile = deviTiles.find(tile => tile.name === 'Dash Mahavidya')!;
   assert.equal(tile.href, '/dash-mahavidya');
   assert.ok(navItems.some(([name, href]) => name === tile.name && href === tile.href));
+  const bhavatarini = deviTiles.find(item => item.name === 'Maa Bhavatarini')!;
+  assert.equal(bhavatarini.href, '/devis/bhavatarini');
+  assert.ok(directory.some(item => item.name === 'Maa Bhavatarini' && item.href === bhavatarini.href));
+  assert.ok(searchIndex.some(item => item.name === 'Maa Bhavatarini' && item.href === bhavatarini.href));
   for (const name of ['Durga', 'Annapurna', 'Lakshmi', 'Saraswati', 'Jagaddhatri']) {
     assert.equal(deviTiles.find(item => item.name === name)?.href, directory.find(item => item.name === name)?.href);
   }

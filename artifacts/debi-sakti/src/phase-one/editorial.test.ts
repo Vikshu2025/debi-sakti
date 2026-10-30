@@ -12,8 +12,9 @@ import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
 import { MahavidyaPage } from './MahavidyaPage';
 import { kaliKnowYourDeityPath, mahavidyaPaths, taraKnowYourDeityPath } from './mahavidya-content';
 import { ShareAndDevotion } from './ShareAndDevotion';
-import { navItems, deviTiles } from '../data';
+import { navItems, deviTiles, devis, directory, searchIndex } from '../data';
 import { assetManifest } from '../asset-provenance';
+import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
 import { selectedTempleSlugs } from './temple-sources';
 import { traditionClaims, traditionContext } from './tradition-sources';
 const researchedPaths = new Set(selectedTempleSlugs.map(slug => `/temples/${slug}`));
@@ -45,19 +46,24 @@ test('all named detail pages expose six individually labelled source states and 
     const html = render(path);
     const isTara = path === taraKnowYourDeityPath;
     const isKali = path === '/dash-mahavidya/kali';
-    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara || isKali ? 0 : 6, path);
-    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara || isKali ? 0 : 6 + traditionContext(path).length, path);
-    if (!isTara && !isKali) assert.match(html, /Sources and attribution/);
+    const isBhavatarini = path === bhavatariniServicePath;
+    assert.equal((html.match(/data-editorial-field="/g) ?? []).length, isTara || isKali || isBhavatarini ? 0 : 6, path);
+    assert.equal((html.match(/data-source-state="/g) ?? []).length, isTara || isKali || isBhavatarini ? 0 : 6 + traditionContext(path).length, path);
+    if (!isTara && !isKali && !isBhavatarini) assert.match(html, /Sources and attribution/);
     if (isTara) assert.match(html, /Temporary gallery visuals for layout review only/);
-    else if (!isKali) assert.match(html, /Content\/source verification pending/);
+    else if (!isKali && !isBhavatarini) assert.match(html, /Content\/source verification pending/);
     assert.equal(
       (html.match(/data-source-state="verified"/g) ?? []).length,
-      isTara || isKali ? 0 : expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
+      isTara || isKali || isBhavatarini ? 0 : expectedCitations(path) + traditionContext(path).filter(field => field.state === 'verified').length,
       path,
     );
     if (path === taraKnowYourDeityPath) {
       assert.match(html, /<img[^>]+alt="Maa Tara devotional image with an ornate crown/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+    } else if (isKali) {
+      assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
+    } else if (isBhavatarini) {
+      assert.match(html, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
     } else assert.doesNotMatch(html, /<img/, `${path} must not imply an unverified photo`);
   }
   const kaliPageB = render(kaliKnowYourDeityPath);
@@ -101,7 +107,7 @@ test('verified status requires attributable safe citations, confined to explicit
 });
 
 test('source links and every internal detail link have existing destinations; navigation order is untouched', () => {
-  const known = new Set(['/', '/devis', '/sacred-sites', '/puja-seva', ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
+  const known = new Set(['/', '/devis', '/sacred-sites', '/puja-seva', '/promotions/kali-puja-mahalakshmi', '/promotions/specimen-two', ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
   const knownAssets = new Set(assetManifest.map(asset => asset.filename));
   for (const path of Object.keys(editorialRecords)) {
     for (const match of render(path).matchAll(/href="(\/[^"]*)"/g)) {
@@ -111,6 +117,42 @@ test('source links and every internal detail link have existing destinations; na
   assert.equal(navItems.find(([name]) => name === 'Dash Mahavidya')?.[1], deviTiles.find(tile => tile.name === 'Dash Mahavidya')?.href);
   const sacred = navItems.findIndex(([, href]) => href === '/sacred-temples');
   assert.equal(navItems[sacred + 1][1], '/significant-temples');
+});
+
+test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Page B content', () => {
+  const dashIndex = devis.indexOf('Dash Mahavidya');
+  assert.equal(devis[dashIndex + 1], 'Maa Bhavatarini');
+  assert.equal(deviTiles[dashIndex + 1].href, bhavatariniServicePath);
+  assert.ok(deviDetailPaths.includes(bhavatariniServicePath));
+  assert.ok(deviDetailPaths.includes(bhavatariniKnowYourDeityPath));
+  assert.ok(directory.some(item => item.name === 'Maa Bhavatarini' && item.href === bhavatariniServicePath));
+  assert.ok(searchIndex.some(item => item.name === 'Maa Bhavatarini' && item.href === bhavatariniServicePath));
+
+  const pageA = render(bhavatariniServicePath);
+  assert.match(pageA, /data-testid="bhavatarini-service-page"/);
+  assert.match(pageA, /<h1 id="bhavatarini-service-title">Maa Bhavatarini<\/h1>/);
+  assert.match(pageA, /Know Your Deity/);
+  assert.ok(pageA.includes(`href="${bhavatariniKnowYourDeityPath}"`));
+  assert.match(pageA, /No approved Maa Bhavatarini service, package, price or availability is configured/);
+  assert.match(pageA, /Booking &amp; payment · unavailable/);
+  assert.equal((pageA.match(/<button[^>]*disabled=""/g) ?? []).length, 3);
+  assert.equal((pageA.match(/<img\b/g) ?? []).length, 1);
+  assert.match(pageA, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
+  assert.match(pageA, /alt="User-supplied Maa Bhavatarini image showing a four-armed black-faced goddess/);
+  assert.doesNotMatch(pageA, /debi-sakti-kali-puja|debi-sakti-promo-specimen|Maa Tara|Tarapith|Kali-specific/);
+
+  const pageB = render(bhavatariniKnowYourDeityPath);
+  assert.match(pageB, /data-testid="bhavatarini-editorial-content"/);
+  assert.match(pageB, /<h1 id="bhavatarini-opening-title">Maa Bhavatarini<\/h1>/);
+  assert.deepEqual(
+    [...pageB.matchAll(/data-bhavatarini-section="([^"]+)"/g)].map(([, section]) => section),
+    ['identity', 'history-mythology', 'spiritual-significance', 'gallery', 'location', 'other-information'],
+  );
+  assert.equal((pageB.match(/Content not yet provided\./g) ?? []).length, 6);
+  assert.equal((pageB.match(/<img\b/g) ?? []).length, 1);
+  assert.match(pageB, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
+  assert.match(pageB, /href="\/devis\/bhavatarini">Maa Bhavatarini · Page A/);
+  assert.doesNotMatch(pageB, /Maa Tara|Tarapith|Kali|Dash Mahavidya|Sati|mantra|22\./);
 });
 
 test('accessible share controls have contextual names, explicit expansion and a controlled hidden text area', () => {
