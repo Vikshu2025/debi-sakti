@@ -83,10 +83,10 @@ export default function DevotionalHome({ language, now }: { language: string; no
     }
     const questionTimer = window.setTimeout(() => {
       if (!introSkippedRef.current) setQuestionVisible(true);
-    }, 450);
+    }, 300);
     const choicesFallback = window.setTimeout(() => {
       if (!introSkippedRef.current) setChoicesVisible(true);
-    }, 2850);
+    }, 1300);
     return () => {
       window.clearTimeout(questionTimer);
       window.clearTimeout(choicesFallback);
@@ -99,7 +99,7 @@ export default function DevotionalHome({ language, now }: { language: string; no
           <img className="dh-welcome__artwork" data-testid="img-cosmic-welcome-artwork" src={cosmicArtwork} alt="A many-armed universal Devi presence formed from galaxies, planets and radiant cosmic energy; not a specific deity." loading="eager" decoding="async" fetchPriority="high" />
           <h1 className={`dh-question${questionVisible ? ' is-visible' : ''}`} aria-label="What are you looking for?" aria-live="polite" hidden={!questionVisible}>
             {Array.from('What are you looking for?').map((character, index) => (
-              <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 42}ms` }} onAnimationEnd={index === 24 ? () => setChoicesVisible(true) : undefined}>{character}</span>
+              <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 20}ms` }} onAnimationEnd={index === 24 ? () => setChoicesVisible(true) : undefined}>{character}</span>
             ))}
           </h1>
           {stageOne && <button className="dh-skip" type="button" onClick={leaveWelcome} data-testid="button-welcome-skip">Skip</button>}

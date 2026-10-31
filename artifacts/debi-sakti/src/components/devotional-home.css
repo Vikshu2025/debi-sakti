@@ -305,6 +305,14 @@
   .dh-path, .dh-path svg, .dh-sound { transition: none; }
 }
 
+@font-face {
+  font-family: 'Caveat';
+  src: url('../assets/fonts/Caveat-wght.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /* Cosmic welcome: the approved artwork remains complete and centered behind the choices. */
 .dh-welcome.dh-band {
   padding: 0 0 clamp(22px, 3vw, 38px);
@@ -345,7 +353,7 @@
   margin: 0;
   transform: translateX(-50%);
   color: #fff0dc;
-  font: 500 clamp(1.45rem, 3.8vw, 2.65rem)/1.14 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  font: 500 clamp(1.45rem, 3.8vw, 2.65rem)/1.14 'Caveat', cursive;
   letter-spacing: .005em;
   text-align: center;
   text-shadow: 0 2px 18px rgba(18, 7, 22, .9), 0 0 32px rgba(236, 172, 156, .28);
@@ -353,7 +361,7 @@
 
 .dh-question[hidden], .dh-paths[hidden] { display: none; }
 .dh-question__char { display: inline-block; white-space: pre; }
-.dh-question.is-visible .dh-question__char { animation: dh-char-arrive .22s ease both; }
+.dh-question.is-visible .dh-question__char { animation: dh-char-arrive .16s ease both; }
 
 .dh-skip {
   position: absolute;
@@ -613,7 +621,7 @@ body[data-debi-welcome="true"] .footer { display: none; }
 }
 .dh.is-stage-one .dh-question {
   z-index: 3;
-  top: clamp(132px, 17vh, 178px);
+  top: 62%;
   white-space: nowrap;
   max-width: calc(100% - 28px);
   font-size: clamp(1.35rem, 3.5vw, 2.45rem);
@@ -658,11 +666,11 @@ body[data-debi-welcome="true"] .footer { display: none; }
   bottom: calc(var(--bottom-nav-total, 6.125rem) + 10px);
   min-height: 50px;
   border: 1px solid rgba(255, 233, 207, .64);
-  background: rgba(70, 23, 52, .88);
+  background: #461734;
   box-shadow: 0 8px 28px rgba(14, 5, 19, .32);
   letter-spacing: .13em;
 }
-.dh.is-stage-one .dh-enter:hover { background: rgba(99, 31, 64, .94); }
+.dh.is-stage-one .dh-enter:hover { background: #632040; }
 .dh.is-stage-one .dh-path:focus-visible,
 .dh.is-stage-one .dh-skip:focus-visible,
 .dh.is-stage-one .dh-sound:focus-visible,
@@ -702,7 +710,7 @@ body[data-debi-welcome="true"] .bottom-nav__logo { background: transparent; }
   .dh.is-stage-one .dh-welcome__stage { min-height: 100svh; }
   .dh.is-stage-one .dh-welcome__artwork { object-position: center 43%; transform: scale(1.08); }
   .dh.is-stage-one .dh-question {
-    top: clamp(148px, 19vh, 188px);
+    top: 62%;
     font-size: clamp(1.2rem, 5.5vw, 1.75rem);
   }
   .dh.is-stage-one .dh-skip { top: max(10px, env(safe-area-inset-top, 0px)); right: 12px; }

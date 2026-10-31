@@ -100,7 +100,9 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   assert.match(html, /Play synthesized Shankh Dhwani/);
   const component = readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8');
   assert.match(component, /audio\.play\(\)/);
-  assert.match(component, /setStageOne\(false\);\s*setQuestionVisible\(false\);\s*setChoicesVisible\(true\);/);
+   assert.match(component, /setStageOne\(false\);\s*setQuestionVisible\(true\);\s*setChoicesVisible\(true\);/);
+   assert.match(component, /setTimeout\(\(\) => \{\s*if \(!introSkippedRef\.current\) setQuestionVisible\(true\);\s*\}, 300\)/);
+   assert.match(component, /animationDelay: `\$\{index \* 20\}ms`/);
   assert.match(component, /dataset\.debiWelcome = 'true'/);
   assert.match(component, /delete document\.body\.dataset\.debiWelcome/);
   assert.match(component, /onClick=\{leaveWelcome\} data-testid="button-welcome-skip"/);
@@ -108,11 +110,15 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   assert.match(component, /aria-hidden=\{!choicesVisible\} tabIndex=\{-1\} hidden=\{!choicesVisible\}/);
   const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
   assert.match(homeCss, /\.dh\.is-stage-one \.dh-welcome__artwork[\s\S]*?object-fit: cover/);
+   assert.match(homeCss, /font-family: 'Caveat'[\s\S]*?Caveat-wght\.ttf/);
+   assert.match(homeCss, /'Caveat', cursive/);
+   assert.match(homeCss, /\.dh\.is-stage-one \.dh-question \{[\s\S]*?top: 62%/);
   assert.match(homeCss, /@keyframes dh-char-arrive/);
   assert.match(homeCss, /@keyframes dh-capsule-arrive/);
   assert.match(homeCss, /grid-area: 1 \/ 1/);
   assert.match(homeCss, /grid-area: 3 \/ 3/);
   assert.match(homeCss, /\.dh-enter[\s\S]*?bottom: calc\(var\(--bottom-nav-total/);
+   assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?background: #461734/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.footer \{ display: none; \}/);
   assert.match(homeCss, /\.dh\.is-stage-one > section:not\(\.dh-welcome\) \{ display: none; \}/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);
