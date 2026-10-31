@@ -44,6 +44,17 @@ export const assetManifest: AssetProvenance[] = [
     alt: 'DEBI SAKTI — THE DIVINE WITHIN', pixels: { width: 1254, height: 1254 },
   },
   {
+    filename: '/brand/debi-sakti-landing-transparent.png',
+    subject: 'Landing-only transparent-background presentation of the approved DEBI SAKTI master logo.',
+    assetType: 'brand-artwork', usage: 'brand', location: null, creator: null,
+    source: 'Derived only for display from /brand/debi-sakti-approved-master.jpg at the owner’s request to remove the cream field; original foreground colors and master file are preserved.',
+    permission: 'Owner explicitly authorized this landing-screen presentation variant. Broader creator rights remain unknown/pending.',
+    attribution: 'Approved DEBI SAKTI master logo — THE DIVINE WITHIN.',
+    verification: 'owner-approved-identity',
+    permittedPages: ['/: welcome-screen logo display only'],
+    alt: 'DEBI SAKTI — THE DIVINE WITHIN', pixels: { width: 1254, height: 1254 },
+  },
+  {
     filename: '/source/0_13177_1793393733930.png',
     subject: 'User-supplied cosmic devotional artwork depicting a many-armed divine presence among galaxies and planets.',
     assetType: 'illustration', usage: 'illustrative', location: null, creator: null,

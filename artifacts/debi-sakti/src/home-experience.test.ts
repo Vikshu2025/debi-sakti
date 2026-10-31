@@ -118,7 +118,7 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   assert.match(homeCss, /grid-area: 3 \/ 3/);
    assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?bottom: 0;[\s\S]*?background: #461734/);
    assert.match(homeCss, /body\[data-debi-welcome="true"\] \.bottom-nav \{\s*display: none;\s*\}/);
-   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*mix-blend-mode: multiply;\s*\}/);
+   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*content: url\('\/brand\/debi-sakti-landing-transparent\.png'\);\s*\}/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.footer \{ display: none; \}/);
   assert.match(homeCss, /\.dh\.is-stage-one > section:not\(\.dh-welcome\) \{ display: none; \}/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);
