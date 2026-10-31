@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import OccasionBanner from './OccasionBanner';
 import { getDailyReflection } from '../home-content';
@@ -21,7 +21,6 @@ export default function DevotionalHome({ language, now }: { language: string; no
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const choicesRef = useRef<HTMLElement | null>(null);
   const introSkippedRef = useRef(false);
-  const [soundPlaying, setSoundPlaying] = useState(false);
   const [questionVisible, setQuestionVisible] = useState(false);
   const [choicesVisible, setChoicesVisible] = useState(false);
   const [stageOne, setStageOne] = useState(true);
@@ -36,22 +35,6 @@ export default function DevotionalHome({ language, now }: { language: string; no
     setStageOne(false);
     setQuestionVisible(true);
     setChoicesVisible(true);
-  };
-  const toggleSound = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (soundPlaying) {
-      audio.pause();
-      setSoundPlaying(false);
-      return;
-    }
-    try {
-      if (audio.ended) audio.currentTime = 0;
-      await audio.play();
-      setSoundPlaying(true);
-    } catch {
-      setSoundPlaying(false);
-    }
   };
   useLayoutEffect(() => {
     if (stageOne) {
@@ -70,7 +53,7 @@ export default function DevotionalHome({ language, now }: { language: string; no
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.24;
-    audio.play().then(() => setSoundPlaying(true)).catch(() => setSoundPlaying(false));
+    audio.play().catch(() => undefined);
     return () => {
       audio.pause();
       audio.currentTime = 0;
@@ -102,11 +85,7 @@ export default function DevotionalHome({ language, now }: { language: string; no
               <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 20}ms` }} onAnimationEnd={index === 24 ? () => setChoicesVisible(true) : undefined}>{character}</span>
             ))}
           </h1>
-          <button className="dh-sound" type="button" onClick={toggleSound} aria-label={soundPlaying ? 'Pause synthesized Shankh Dhwani' : 'Play synthesized Shankh Dhwani'} data-testid="button-shankh-audio">
-            {soundPlaying ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
-            <span>{soundPlaying ? 'Pause Shankh Dhwani' : 'Play Shankh Dhwani'}</span>
-          </button>
-          <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" onEnded={() => setSoundPlaying(false)} />
+          <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" />
           <nav ref={choicesRef} className={`dh-paths${stageOne ? '' : ' is-skipped'}`} aria-label="Devotional choices" aria-hidden={!choicesVisible} tabIndex={-1} hidden={!choicesVisible}>
             <Link className="dh-path" href="/devis" data-testid="link-home-path-deity" aria-label="Deity"><span>Deity</span></Link>
             <Link className="dh-path" href="/sacred-temples" data-testid="link-home-path-temple" aria-label="Temple"><span>Temple</span></Link>

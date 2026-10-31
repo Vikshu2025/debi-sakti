@@ -74,7 +74,7 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   assert.doesNotMatch(community, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
 
-test('cosmic welcome reveals the exact six devotional choices and retains the opening sound fallback', () => {
+test('cosmic welcome reveals the exact six devotional choices without a visible Shankh control', () => {
   const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
   const choices = [
     ['Deity', '/devis'],
@@ -97,7 +97,7 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   assert.match(html, /data-testid="button-welcome-enter"[^>]*>Enter With Devotion/);
   assert.doesNotMatch(html, /button-welcome-skip|class="dh-skip"/);
   assert.ok(html.includes('audio/shankh-dhwani.wav'));
-  assert.match(html, /Play synthesized Shankh Dhwani/);
+  assert.doesNotMatch(html, /button-shankh-audio|Play Shankh Dhwani|Pause Shankh Dhwani/);
   const component = readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8');
   assert.match(component, /audio\.play\(\)/);
    assert.match(component, /setStageOne\(false\);\s*setQuestionVisible\(true\);\s*setChoicesVisible\(true\);/);
@@ -111,14 +111,17 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   assert.match(homeCss, /\.dh\.is-stage-one \.dh-welcome__artwork[\s\S]*?object-fit: cover/);
    assert.match(homeCss, /font-family: 'Caveat'[\s\S]*?Caveat-wght\.ttf/);
    assert.match(homeCss, /'Caveat', cursive/);
-   assert.match(homeCss, /\.dh\.is-stage-one \.dh-question \{[\s\S]*?top: 62%/);
+    assert.match(homeCss, /\.dh\.is-stage-one \.dh-question \{[\s\S]*?top: 81%/);
   assert.match(homeCss, /@keyframes dh-char-arrive/);
   assert.match(homeCss, /@keyframes dh-capsule-arrive/);
   assert.match(homeCss, /grid-area: 1 \/ 1/);
   assert.match(homeCss, /grid-area: 3 \/ 3/);
    assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?bottom: 0;[\s\S]*?background: #461734/);
    assert.match(homeCss, /body\[data-debi-welcome="true"\] \.bottom-nav \{\s*display: none;\s*\}/);
-   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*content: url\('\/brand\/debi-sakti-landing-transparent\.png'\);\s*\}/);
+  assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*content: url\('\/brand\/debi-sakti-landing-white-wordmark\.png'\);\s*\}/);
+  assert.match(homeCss, /\.dh\.is-stage-one \.dh-question \{[\s\S]*?top: 81%/);
+  assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.identity-controls \{[\s\S]*?top: max\(5px, env\(safe-area-inset-top, 0px\)\)/);
+  assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.mobile-toggle \{[\s\S]*?top: max\(2px, env\(safe-area-inset-top, 0px\)\)/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.footer \{ display: none; \}/);
   assert.match(homeCss, /\.dh\.is-stage-one > section:not\(\.dh-welcome\) \{ display: none; \}/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);
