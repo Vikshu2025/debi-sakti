@@ -91,7 +91,11 @@ test('permanent welcome links use existing destinations and the opening sound ha
   assert.ok(html.includes('audio/shankh-dhwani.wav'));
   assert.match(html, /Play synthesized Shankh Dhwani/);
   assert.match(readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8'), /audio\.play\(\)/);
-  assert.match(readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8'), /dh-energy-form/);
+  const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
+  assert.match(homeCss, /dh-art-arrive/);
+  assert.match(homeCss, /@media \(max-width: 600px\)[\s\S]*?\.dh-cosmos__figure \{[\s\S]*?width: 100%;[\s\S]*?height: auto;/);
+  assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-cosmos__figure \{ animation: none !important; \}/);
+  assert.doesNotMatch(homeCss, /\.dh-cosmos__figure\s*\{[^}]*filter:/);
 });
 
 test('the new main navigation label uses the existing Puja route without replacing the Acharya section', () => {
