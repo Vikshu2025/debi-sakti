@@ -102,7 +102,6 @@ export default function DevotionalHome({ language, now }: { language: string; no
               <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 20}ms` }} onAnimationEnd={index === 24 ? () => setChoicesVisible(true) : undefined}>{character}</span>
             ))}
           </h1>
-          {stageOne && <button className="dh-skip" type="button" onClick={leaveWelcome} data-testid="button-welcome-skip">Skip</button>}
           <button className="dh-sound" type="button" onClick={toggleSound} aria-label={soundPlaying ? 'Pause synthesized Shankh Dhwani' : 'Play synthesized Shankh Dhwani'} data-testid="button-shankh-audio">
             {soundPlaying ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
             <span>{soundPlaying ? 'Pause Shankh Dhwani' : 'Play Shankh Dhwani'}</span>

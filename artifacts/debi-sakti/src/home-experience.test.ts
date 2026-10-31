@@ -91,11 +91,11 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   }
   assert.match(html, /aria-label="What are you looking for\?"/);
   assert.match(html, /class="dh-question"[^>]*hidden=""/);
-  assert.match(html, />Skip<\/button>/);
+  assert.doesNotMatch(html, />Skip<\/button>/);
   assert.match(html, /aria-label="Devotional choices"/);
   assert.match(html, /class="dh-paths"[^>]*aria-hidden="true"[^>]*hidden=""/);
   assert.match(html, /data-testid="button-welcome-enter"[^>]*>Enter With Devotion/);
-  assert.match(html, /data-testid="button-welcome-skip"[^>]*>Skip/);
+  assert.doesNotMatch(html, /button-welcome-skip|class="dh-skip"/);
   assert.ok(html.includes('audio/shankh-dhwani.wav'));
   assert.match(html, /Play synthesized Shankh Dhwani/);
   const component = readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8');
@@ -105,7 +105,6 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
    assert.match(component, /animationDelay: `\$\{index \* 20\}ms`/);
   assert.match(component, /dataset\.debiWelcome = 'true'/);
   assert.match(component, /delete document\.body\.dataset\.debiWelcome/);
-  assert.match(component, /onClick=\{leaveWelcome\} data-testid="button-welcome-skip"/);
   assert.match(component, /onClick=\{leaveWelcome\} data-testid="button-welcome-enter"/);
   assert.match(component, /aria-hidden=\{!choicesVisible\} tabIndex=\{-1\} hidden=\{!choicesVisible\}/);
   const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
@@ -117,8 +116,9 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   assert.match(homeCss, /@keyframes dh-capsule-arrive/);
   assert.match(homeCss, /grid-area: 1 \/ 1/);
   assert.match(homeCss, /grid-area: 3 \/ 3/);
-  assert.match(homeCss, /\.dh-enter[\s\S]*?bottom: calc\(var\(--bottom-nav-total/);
-   assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?background: #461734/);
+   assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?bottom: 0;[\s\S]*?background: #461734/);
+   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.bottom-nav \{\s*display: none;\s*\}/);
+   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*mix-blend-mode: multiply;\s*\}/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.footer \{ display: none; \}/);
   assert.match(homeCss, /\.dh\.is-stage-one > section:not\(\.dh-welcome\) \{ display: none; \}/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);
