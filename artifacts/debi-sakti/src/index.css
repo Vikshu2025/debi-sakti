@@ -509,7 +509,7 @@
 .nav-ai-sevak { display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:7px; padding:7px 12px; border:1px solid #9f496b; border-radius:999px; color:#791540; background:#fffaf3; font-size:.78rem; font-weight:800; white-space:nowrap; }
 .nav-ai-sevak:hover { background:#f3e3e9; }
 .nav-ai-sevak:focus-visible { outline:3px solid #8d174c; outline-offset:3px; }
-.mobile-nav { display:none; }
+.mobile-nav { display:none; max-height:calc(100svh - 8rem); overflow-y:auto; overscroll-behavior:contain; }
 .hero { overflow:hidden; position:relative; background:#efe4d5; min-height:570px; display:grid; align-items:center; }
 .hero:before { content:""; position:absolute; inset:0 0 0 48%; background:linear-gradient(90deg,#efe4d5 0%,rgba(239,228,213,.12) 35%),url('/visuals/hero-temple.jpg') center/cover no-repeat; }
 .hero:after { content:""; position:absolute; width:520px; height:520px; border:1px solid rgba(136,25,72,.18); border-radius:50%; right:4%; top:8%; box-shadow:0 0 0 32px rgba(255,255,255,.08),0 0 0 75px rgba(255,255,255,.06); }
@@ -601,7 +601,7 @@
  .navlinks,.nav-actions { display:none; } .mobile-toggle { display:grid; place-items:center; }
  .nav-utility { grid-column:2; grid-row:2; justify-self:end; }
  .mobile-nav { display:grid; gap:0; background:#faf7f0; border-top:1px solid #e9e0d4; padding:6px 18px 14px; }
- .mobile-nav a { padding:12px 4px; border-bottom:1px solid #ece2d8; font-size:.88rem; font-weight:700; }
+ .mobile-nav a { min-height:44px; display:flex; align-items:center; padding:10px 4px; border-bottom:1px solid #ece2d8; font-size:.88rem; font-weight:700; }
   .hero { min-height:600px; align-items:end; }
  .hero:before { inset:0; background:linear-gradient(0deg,#efe4d5 0%,rgba(239,228,213,.96) 28%,rgba(239,228,213,.28) 100%),url('/visuals/hero-temple.jpg') center/cover; }
  .hero:after { width:300px;height:300px;top:4%;right:-10%; }

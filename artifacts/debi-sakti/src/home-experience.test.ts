@@ -9,7 +9,7 @@ import { kaliPujaEvent } from './event-calendar';
 import { mahavidyas } from './phase-one/mahavidya-content';
 import { entities, navItems } from './data';
 import DevotionalHome from './components/DevotionalHome';
-import { launchMenuItems } from './launch-menu';
+import { welcomeChoices } from './launch-menu';
 import OccasionBanner, { BANNER_INTERVAL_MS } from './components/OccasionBanner';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 import { profileSections, accountSections, activityDistinctions, personalReadinessNotice } from './identity-content';
@@ -75,21 +75,17 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   assert.doesNotMatch(community, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
 
-test('cosmic welcome reveals the exact ordered launch menu without a visible Shankh control', () => {
+test('cosmic welcome keeps the six approved devotional shortcuts without a visible Shankh control', () => {
   const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
   const choices = [
     ['Deity', '/deity-selection'],
     ['Temple', '/sacred-temples'],
     ['Puja/Kriya', '/puja-seva'],
     ['Arpan/Dan', '/puja-seva#arpan'],
-    ['Sacred Sites', '/sacred-sites'],
-    ['Events', '/events'],
-    ['Gallery', '/gallery'],
     ['Remedy', '/puja-seva#personal-remedy'],
     ['Community', '/community'],
-    ['More', '/more'],
   ] as const;
-  assert.deepEqual(launchMenuItems.map(({ label, href }) => [label, href]), choices);
+  assert.deepEqual(welcomeChoices.map(({ label, href }) => [label, href]), choices);
   const menuPositions = choices.map(([label]) => html.indexOf(`aria-label="${label}"`));
   assert.ok(menuPositions.every((position, index) => position >= 0 && (index === 0 || position > menuPositions[index - 1])));
   for (const [label, href] of choices) {
@@ -123,8 +119,8 @@ test('cosmic welcome reveals the exact ordered launch menu without a visible Sha
   assert.match(homeCss, /@keyframes dh-char-arrive/);
   assert.match(homeCss, /@keyframes dh-capsule-arrive/);
    assert.match(homeCss, /\.dh-path:nth-child\(odd\) \{ grid-column: 1; \}/);
-   assert.match(homeCss, /\.dh-path:nth-child\(10\) \{ grid-row: 5; \}/);
-   assert.match(homeCss, /grid-template-rows: repeat\(5, minmax\(42px, 1fr\)\)/);
+    assert.match(homeCss, /\.dh-path:nth-child\(6\) \{ grid-row: 3; \}/);
+    assert.match(homeCss, /grid-template-rows: repeat\(3, minmax\(42px, 1fr\)\)/);
    assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?bottom: 0;[\s\S]*?background: #461734/);
    assert.match(homeCss, /body\[data-debi-welcome="true"\] \.bottom-nav \{\s*display: none;\s*\}/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*content: url\('\/brand\/debi-sakti-landing-white-wordmark\.png'\);\s*\}/);

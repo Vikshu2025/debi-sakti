@@ -7,7 +7,7 @@ import { entities } from '../data';
 import { kaliPujaEvent, daysUntilEvent } from '../event-calendar';
 import { PromotionSlot } from './PromotionSlot';
 import { specimenPromotions } from './specimen-promotions';
-import { launchMenuItems } from '../launch-menu';
+import { welcomeChoices } from '../launch-menu';
 import cosmicArtwork from '../../../../attached_assets/0_13177_1793393733930.png';
 import './devotional-home.css';
 
@@ -88,7 +88,7 @@ export default function DevotionalHome({ language, now }: { language: string; no
           </h1>
           <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" />
           <nav ref={choicesRef} className={`dh-paths${stageOne ? '' : ' is-skipped'}`} aria-label="Devotional choices" aria-hidden={!choicesVisible} tabIndex={-1} hidden={!choicesVisible}>
-            {launchMenuItems.map((item) => (
+            {welcomeChoices.map((item) => (
               <Link className="dh-path" href={item.href} key={item.key} data-testid={`link-home-path-${item.key}`} aria-label={item.label}>
                 <span>{item.label}</span>
               </Link>

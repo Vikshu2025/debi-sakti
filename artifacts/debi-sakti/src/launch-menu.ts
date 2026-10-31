@@ -4,7 +4,7 @@ export type LaunchMenuItem = {
   key: string;
 };
 
-/** The ordered choices shown on the full-screen welcome experience. */
+/** The ordered choices shown inside the existing hamburger menu. */
 export const launchMenuItems: LaunchMenuItem[] = [
   { label: 'Deity', href: '/deity-selection', key: 'deity' },
   { label: 'Temple', href: '/sacred-temples', key: 'temple' },
@@ -16,6 +16,16 @@ export const launchMenuItems: LaunchMenuItem[] = [
   { label: 'Remedy', href: '/puja-seva#personal-remedy', key: 'remedy' },
   { label: 'Community', href: '/community', key: 'community' },
   { label: 'More', href: '/more', key: 'more' },
+];
+
+/** The six approved devotional shortcuts shown over the welcome artwork. */
+export const welcomeChoices: LaunchMenuItem[] = [
+  { label: 'Deity', href: '/deity-selection', key: 'deity' },
+  { label: 'Temple', href: '/sacred-temples', key: 'temple' },
+  { label: 'Puja/Kriya', href: '/puja-seva', key: 'puja-kriya' },
+  { label: 'Arpan/Dan', href: '/puja-seva#arpan', key: 'arpan-dan' },
+  { label: 'Remedy', href: '/puja-seva#personal-remedy', key: 'remedy' },
+  { label: 'Community', href: '/community', key: 'community' },
 ];
 
 export const launchSelectionRoutes = ['/deity-selection', '/more'] as const;

@@ -29,7 +29,7 @@ import AiSevakPage from './components/AiSevakPage';
 import DevotionalHome from './components/DevotionalHome';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 import { kriyaBidhiOptions } from './service-catalog';
-import { launchSelectionRoutes } from './launch-menu';
+import { launchMenuItems, launchSelectionRoutes } from './launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './components/LaunchSelections';
 
 const queryClient = new QueryClient();
@@ -119,7 +119,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
-        {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Gallery','/gallery'], ['Shop','/shop'], ['Profile','/profile'], ['Account','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}
+        {launchMenuItems.map(({ label, href, key }) => <Link key={key} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${key}`}>{label}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>

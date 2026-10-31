@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { readFileSync } from 'node:fs';
 import { deviTiles } from '../data';
-import { launchSelectionRoutes, moreDeityItems } from '../launch-menu';
+import { launchMenuItems, launchSelectionRoutes, moreDeityItems } from '../launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './LaunchSelections';
 
 const render = (path: string, page: React.ReactNode) =>
@@ -36,4 +36,14 @@ test('More menu preserves the four requested deity order and links to existing P
   assert.match(app, /if\(path==='\/deity-selection'\) return <DeitySelectionPage\/>/);
   assert.match(app, /if\(path==='\/more'\) return <MoreDeitiesPage\/>/);
   assert.match(app, /\.\.\.launchSelectionRoutes/);
+  const mobileMenu = app.slice(app.indexOf('id="mobile-navigation"'), app.indexOf('</nav>', app.indexOf('id="mobile-navigation"')));
+  assert.ok(mobileMenu.includes('launchMenuItems.map'));
+  assert.ok(!mobileMenu.includes('navItems.map'));
+});
+
+test('the hamburger contains exactly the revised ten items in their approved order', () => {
+  assert.deepEqual(launchMenuItems.map(({ label }) => label), [
+    'Deity', 'Temple', 'Puja/Kriya', 'Arpan/Dan', 'Sacred Sites',
+    'Events', 'Gallery', 'Remedy', 'Community', 'More',
+  ]);
 });
