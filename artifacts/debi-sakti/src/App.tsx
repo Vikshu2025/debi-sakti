@@ -100,8 +100,6 @@ function Shell({ children }: { children: React.ReactNode }) {
   const selectLanguage = (value: string) => { setLanguage(value); localStorage.setItem('debi-language', value); };
   return <LanguageContext.Provider value={language}><div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to main content</a>
-    <div className="sevak-entry"><div className="wrap"><Link href="/ai-sevak" aria-current={currentPath==='/ai-sevak'?'page':undefined} data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak <span className="sevak-entry-note">Informational AI help desk</span></Link></div></div>
-    <div className="topline">A living cultural platform for Devi Shakti traditions · <span>Prototype sample content</span></div>
     <header className="header" onKeyDown={e=>{if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuButton.current?.focus();}}}>
       <div className="wrap navrow">
         <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt="DEBI SAKTI — The Divine Within" /></Link>
@@ -113,7 +111,10 @@ function Shell({ children }: { children: React.ReactNode }) {
           <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
           <AccountControl active={currentPath==='/account'} onNavigate={()=>setMenuOpen(false)}/>
         </nav>
-        <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
+        <div className="nav-utility">
+          <Link className="nav-ai-sevak" href="/ai-sevak" aria-current={currentPath==='/ai-sevak'?'page':undefined} data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak</Link>
+          <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
+        </div>
       </div>
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
         {[...navItems, ['Discover','/discover'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Gallery','/gallery'], ['Shop','/shop'], ['Profile','/profile'], ['Account','/account']].map(([name, href]) => <Link key={href} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}

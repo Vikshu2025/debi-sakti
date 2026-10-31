@@ -4,3 +4,4 @@
 - [Workflow process ownership](workflow-process-ownership.md) — a failed managed launch can coexist with an older same-app listener; verify ownership before stopping anything.
 - [AI Sevak boundaries](ai-sevak-boundaries.md) — faith-sensitive, approved-content-first informational assistance; respect is not permission to invent facts or promise outcomes.
 - [SSR route-test runner](ssr-route-test-runner.md) — React SSR route tests importing CSS need bundled automatic JSX and an empty CSS loader before Node's test runner.
+- [Advertising separation](advertising-separation.md) — future ad networks must remain distinct from in-house promotions and respect consent and devotional privacy.

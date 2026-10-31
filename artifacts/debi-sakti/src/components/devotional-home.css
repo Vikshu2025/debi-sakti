@@ -528,23 +528,6 @@
 
 /* First visit: the shared shell becomes a light-touch overlay on the approved art. */
 body[data-debi-welcome="true"] .app-shell { padding-bottom: 0; }
-body[data-debi-welcome="true"] .topline { display: none; }
-body[data-debi-welcome="true"] .sevak-entry {
-  position: absolute;
-  z-index: 52;
-  top: max(5px, env(safe-area-inset-top, 0px));
-  left: 0;
-  width: 100%;
-  border: 0;
-  background: transparent;
-}
-body[data-debi-welcome="true"] .sevak-entry .wrap { width: min(1200px, calc(100% - 48px)); }
-body[data-debi-welcome="true"] .sevak-entry a {
-  min-height: 38px;
-  color: #fff2e2;
-  text-shadow: 0 1px 10px rgba(24, 7, 26, .8);
-}
-body[data-debi-welcome="true"] .sevak-entry-note { display: none; }
 body[data-debi-welcome="true"] .header {
   position: absolute;
   top: 0;
@@ -566,6 +549,12 @@ body[data-debi-welcome="true"] .header .brand-img {
 body[data-debi-welcome="true"] .header .identity-controls {
   position: absolute;
   top: max(5px, env(safe-area-inset-top, 0px));
+  right: calc(max(24px, (100vw - 1200px) / 2) + 118px);
+  z-index: 52;
+}
+body[data-debi-welcome="true"] .header .nav-utility {
+  position: absolute;
+  top: max(5px, env(safe-area-inset-top, 0px));
   right: max(24px, calc((100vw - 1200px) / 2));
   z-index: 52;
 }
@@ -581,6 +570,12 @@ body[data-debi-welcome="true"] .profile-control {
   color: #fff2e2;
   background: transparent;
   text-shadow: 0 1px 8px rgba(24, 7, 26, .85);
+}
+body[data-debi-welcome="true"] .nav-ai-sevak {
+  border-color: rgba(255, 237, 215, .72);
+  color: #fff2e2;
+  background: rgba(37, 13, 37, .28);
+  text-shadow: 0 1px 10px rgba(24, 7, 26, .85);
 }
 body[data-debi-welcome="true"] .mobile-toggle {
   border-color: rgba(255, 237, 215, .72);
@@ -654,16 +649,15 @@ body[data-debi-welcome="true"] .bottom-nav {
   body[data-debi-welcome="true"] .header .identity-controls {
     position: absolute;
     top: max(5px, env(safe-area-inset-top, 0px));
-    right: 62px;
-    z-index: 52;
-  }
-  body[data-debi-welcome="true"] .header .mobile-toggle {
-    position: absolute;
-    top: max(2px, env(safe-area-inset-top, 0px));
     right: 14px;
     z-index: 52;
   }
-  body[data-debi-welcome="true"] .sevak-entry .wrap { width: calc(100% - 32px); }
+  body[data-debi-welcome="true"] .header .nav-utility {
+    position: absolute;
+    top: calc(max(5px, env(safe-area-inset-top, 0px)) + 50px);
+    right: 14px;
+    z-index: 52;
+  }
   body[data-debi-welcome="true"] .dh.is-stage-one .dh-paths {
     padding: 190px 12px calc(var(--bottom-nav-total, 6.125rem) + 78px);
     grid-template-columns: 94px minmax(0, 1fr) 94px;

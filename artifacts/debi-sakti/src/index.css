@@ -491,7 +491,6 @@
 .wrap { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
 .serif { font-family: var(--app-font-serif); }
 .eyebrow { color:#8d174c; font-size:.72rem; text-transform:uppercase; letter-spacing:.17em; font-weight:800; }
-.topline { background:#521b36; color:#f9f0e4; font-size:.73rem; letter-spacing:.04em; padding:8px 20px; text-align:center; }
 .header { background:rgba(250,247,240,.96); border-bottom:1px solid #e9e0d4; position:sticky; top:0; z-index:40; backdrop-filter:blur(12px); }
 .navrow { min-height:82px; display:flex; align-items:center; gap:28px; }
 .brand-img { width:144px; height:auto; display:block; }
@@ -506,6 +505,10 @@
 .btn-outline:hover { color:#fff8ee; }
 .btn-quiet { border:0; background:transparent; color:#78153e; padding:8px 4px; font-weight:800; }
 .mobile-toggle { display:none; border:1px solid #e5d9cd; border-radius:50%; background:transparent; width:42px; height:42px; color:#541b36; }
+.nav-utility { display:flex; flex:none; align-items:center; gap:8px; }
+.nav-ai-sevak { display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:7px; padding:7px 12px; border:1px solid #9f496b; border-radius:999px; color:#791540; background:#fffaf3; font-size:.78rem; font-weight:800; white-space:nowrap; }
+.nav-ai-sevak:hover { background:#f3e3e9; }
+.nav-ai-sevak:focus-visible { outline:3px solid #8d174c; outline-offset:3px; }
 .mobile-nav { display:none; }
 .hero { overflow:hidden; position:relative; background:#efe4d5; min-height:570px; display:grid; align-items:center; }
 .hero:before { content:""; position:absolute; inset:0 0 0 48%; background:linear-gradient(90deg,#efe4d5 0%,rgba(239,228,213,.12) 35%),url('/visuals/hero-temple.jpg') center/cover no-repeat; }
@@ -596,6 +599,7 @@
  .wrap { width:min(100% - 32px, 680px); }
  .navrow { min-height:68px; justify-content:space-between; }
  .navlinks,.nav-actions { display:none; } .mobile-toggle { display:grid; place-items:center; }
+ .nav-utility { grid-column:2; grid-row:2; justify-self:end; }
  .mobile-nav { display:grid; gap:0; background:#faf7f0; border-top:1px solid #e9e0d4; padding:6px 18px 14px; }
  .mobile-nav a { padding:12px 4px; border-bottom:1px solid #ece2d8; font-size:.88rem; font-weight:700; }
   .hero { min-height:600px; align-items:end; }
