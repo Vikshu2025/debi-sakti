@@ -46,7 +46,7 @@ test('cosmic welcome uses the exact user upload directly and keeps its use scope
   assert.equal(original.readUInt32BE(20), artwork.pixels.height);
   const home = readFileSync(`${root}/src/components/DevotionalHome.tsx`, 'utf8');
   assert.match(home, /import cosmicArtwork from '\.\.\/\.\.\/\.\.\/\.\.\/attached_assets\/0_13177_1793393733930\.png'/);
-  assert.match(home, /className="dh-cosmos__figure" data-testid="img-cosmic-welcome-artwork" src=\{cosmicArtwork\}/);
+  assert.match(home, /className="dh-welcome__artwork" data-testid="img-cosmic-welcome-artwork" src=\{cosmicArtwork\}/);
 });
 test('all current data/CSS/inline image placements are inventoried', () => {
   const known = new Set(assetManifest.map(asset => asset.filename));

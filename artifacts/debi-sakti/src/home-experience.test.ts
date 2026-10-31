@@ -49,7 +49,7 @@ test('daily reading reuses exactly the owner-approved descriptions, with Kolkata
 test('home order is welcome/banner, daily reflection, illustrative community, approved events', () => {
   const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
   assert.equal((html.match(/<h1/g) ?? []).length, 1);
-  assert.match(html, /<h1>What are you looking for\?<\/h1>/);
+  assert.match(html, /<h1[^>]*aria-label="What are you looking for\?"/);
   assert.match(html, /One Shakti. Many Forms. A Living Connection./);
   const positions = ['data-testid="occasion-banner"', 'id="dh-daily"', 'id="dh-community"', 'id="dh-events"'].map(marker => html.indexOf(marker));
   assert.ok(positions.every(position => position >= 0));
@@ -74,30 +74,41 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   assert.doesNotMatch(community, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
 
-test('permanent welcome links use existing destinations and the opening sound has an autoplay fallback', () => {
+test('cosmic welcome reveals the exact six devotional choices and retains the opening sound fallback', () => {
   const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
   const choices = [
     ['Deity', '/devis'],
     ['Temple', '/sacred-temples'],
     ['Puja', '/puja-seva'],
     ['Arpan', '/puja-seva#arpan'],
-    ['Personal Remedy', '/puja-seva#personal-remedy'],
-    ['Ask Sevak', '/ai-sevak'],
+    ['Remedy', '/puja-seva#personal-remedy'],
+    ['Sevak', '/ai-sevak'],
   ] as const;
   for (const [label, href] of choices) {
     assert.ok(html.includes(`href="${href}"`), `missing destination for ${label}`);
     assert.ok(html.includes(`<span>${label}</span>`), `missing exact choice label ${label}`);
   }
+  assert.match(html, /aria-label="What are you looking for\?"/);
+  assert.match(html, /class="dh-question"[^>]*hidden=""/);
+  assert.match(html, />Skip<\/button>/);
+  assert.match(html, /aria-label="Devotional choices"/);
+  assert.match(html, /class="dh-paths"[^>]*hidden=""/);
   assert.ok(html.includes('audio/shankh-dhwani.wav'));
   assert.match(html, /Play synthesized Shankh Dhwani/);
-  assert.match(readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8'), /audio\.play\(\)/);
+  const component = readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8');
+  assert.match(component, /audio\.play\(\)/);
+  assert.match(component, /setQuestionVisible\(false\);\s*setChoicesVisible\(true\);/);
+  assert.match(component, /currentY < previousY - 3\) setShowEnter\(true\)/);
+  assert.match(component, /scrollIntoView\(/);
   const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
-  assert.match(homeCss, /dh-art-arrive/);
-  assert.match(homeCss, /@media \(max-width: 600px\)[\s\S]*?\.dh-cosmos__figure \{[\s\S]*?width: auto;[\s\S]*?height: 100%;[\s\S]*?object-fit: contain;/);
-  assert.match(homeCss, /height: min\(150vw, calc\(100svh - 300px\)\)/);
-  assert.match(homeCss, /position: absolute;[\s\S]*?background: linear-gradient\(180deg, rgba\(24, 13, 32, \.64\), rgba\(24, 13, 32, \.86\)\)/);
-  assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-cosmos__figure \{ animation: none !important; \}/);
-  assert.doesNotMatch(homeCss, /\.dh-cosmos__figure\s*\{[^}]*filter:/);
+  assert.match(homeCss, /\.dh-welcome__artwork[\s\S]*?object-fit: contain/);
+  assert.match(homeCss, /@keyframes dh-char-arrive/);
+  assert.match(homeCss, /@keyframes dh-capsule-arrive/);
+  assert.match(homeCss, /grid-area: 1 \/ 1/);
+  assert.match(homeCss, /grid-area: 3 \/ 3/);
+  assert.match(homeCss, /\.dh-enter[\s\S]*?bottom: calc\(var\(--bottom-nav-total/);
+  assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);
+  assert.doesNotMatch(homeCss, /\.dh-welcome__stage[\s\S]*?background:[^;]*url\(/);
 });
 
 test('the new main navigation label uses the existing Puja route without replacing the Acharya section', () => {
