@@ -9,6 +9,7 @@ import { kaliPujaEvent } from './event-calendar';
 import { mahavidyas } from './phase-one/mahavidya-content';
 import { entities, navItems } from './data';
 import DevotionalHome from './components/DevotionalHome';
+import { launchMenuItems } from './launch-menu';
 import OccasionBanner, { BANNER_INTERVAL_MS } from './components/OccasionBanner';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 import { profileSections, accountSections, activityDistinctions, personalReadinessNotice } from './identity-content';
@@ -74,16 +75,23 @@ test('home order is welcome/banner, daily reflection, illustrative community, ap
   assert.doesNotMatch(community, />Advertisement<\/span>|>Sponsored<\/span>/);
 });
 
-test('cosmic welcome reveals the exact six devotional choices without a visible Shankh control', () => {
+test('cosmic welcome reveals the exact ordered launch menu without a visible Shankh control', () => {
   const html = render(createElement(DevotionalHome, { language: 'English', now: during }));
   const choices = [
-    ['Deity', '/devis'],
+    ['Deity', '/deity-selection'],
     ['Temple', '/sacred-temples'],
     ['Puja/Kriya', '/puja-seva'],
     ['Arpan/Dan', '/puja-seva#arpan'],
+    ['Sacred Sites', '/sacred-sites'],
+    ['Events', '/events'],
+    ['Gallery', '/gallery'],
     ['Remedy', '/puja-seva#personal-remedy'],
     ['Community', '/community'],
+    ['More', '/more'],
   ] as const;
+  assert.deepEqual(launchMenuItems.map(({ label, href }) => [label, href]), choices);
+  const menuPositions = choices.map(([label]) => html.indexOf(`aria-label="${label}"`));
+  assert.ok(menuPositions.every((position, index) => position >= 0 && (index === 0 || position > menuPositions[index - 1])));
   for (const [label, href] of choices) {
     assert.ok(html.includes(`href="${href}"`), `missing destination for ${label}`);
     assert.ok(html.includes(`aria-label="${label}"`), `missing accessible choice name ${label}`);
@@ -114,14 +122,15 @@ test('cosmic welcome reveals the exact six devotional choices without a visible 
     assert.match(homeCss, /\.dh\.is-stage-one \.dh-question \{[\s\S]*?top: 81%/);
   assert.match(homeCss, /@keyframes dh-char-arrive/);
   assert.match(homeCss, /@keyframes dh-capsule-arrive/);
-  assert.match(homeCss, /grid-area: 1 \/ 1/);
-  assert.match(homeCss, /grid-area: 3 \/ 3/);
+   assert.match(homeCss, /\.dh-path:nth-child\(odd\) \{ grid-column: 1; \}/);
+   assert.match(homeCss, /\.dh-path:nth-child\(10\) \{ grid-row: 5; \}/);
+   assert.match(homeCss, /grid-template-rows: repeat\(5, minmax\(42px, 1fr\)\)/);
    assert.match(homeCss, /\.dh\.is-stage-one \.dh-enter \{[\s\S]*?bottom: 0;[\s\S]*?background: #461734/);
    assert.match(homeCss, /body\[data-debi-welcome="true"\] \.bottom-nav \{\s*display: none;\s*\}/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.brand-img \{\s*content: url\('\/brand\/debi-sakti-landing-white-wordmark\.png'\);\s*\}/);
   assert.match(homeCss, /\.dh\.is-stage-one \.dh-question \{[\s\S]*?top: 81%/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.identity-controls \{[\s\S]*?top: max\(5px, env\(safe-area-inset-top, 0px\)\)/);
-  assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.mobile-toggle \{[\s\S]*?top: max\(2px, env\(safe-area-inset-top, 0px\)\)/);
+   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.header \.nav-utility \{[\s\S]*?top: calc\(max\(5px, env\(safe-area-inset-top, 0px\)\) \+ 50px\)/);
   assert.match(homeCss, /body\[data-debi-welcome="true"\] \.footer \{ display: none; \}/);
   assert.match(homeCss, /\.dh\.is-stage-one > section:not\(\.dh-welcome\) \{ display: none; \}/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);

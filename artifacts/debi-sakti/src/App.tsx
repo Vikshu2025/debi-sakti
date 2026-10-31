@@ -29,6 +29,8 @@ import AiSevakPage from './components/AiSevakPage';
 import DevotionalHome from './components/DevotionalHome';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 import { kriyaBidhiOptions } from './service-catalog';
+import { launchSelectionRoutes } from './launch-menu';
+import { DeitySelectionPage, MoreDeitiesPage } from './components/LaunchSelections';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -511,6 +513,8 @@ function AdminPage() {
 
 function RouteView({path}:{path:string}) {
   const informational = resolveInformationalRoute(path);
+  if(path==='/deity-selection') return <DeitySelectionPage/>;
+  if(path==='/more') return <MoreDeitiesPage/>;
   if(informational?.kind==='mahavidya') return <MahavidyaPage key={path} path={informational.path}/>;
   if(informational?.kind==='phase-one') return <PhaseOnePage key={path} path={informational.path}/>;
   if(informational?.kind==='devi') return <DeviInformationPage key={path} path={informational.path}/>;
@@ -553,7 +557,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,'/ai-sevak','/','/discover','/devis','/devis/durga',bhavatariniKnowYourDeityPath,'/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja',maaTaraServicePath,'/puja-seva/:slug',kaliPujaPromotionPath,secondPromotionPath,'/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,...launchSelectionRoutes,'/ai-sevak','/','/discover','/devis','/devis/durga',bhavatariniKnowYourDeityPath,'/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja',maaTaraServicePath,'/puja-seva/:slug',kaliPujaPromotionPath,secondPromotionPath,'/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();

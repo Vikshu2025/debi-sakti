@@ -370,7 +370,7 @@
   padding: clamp(76px, 14vh, 128px) clamp(12px, 2.5vw, 30px) clamp(48px, 9vh, 88px);
   display: grid;
   grid-template-columns: minmax(170px, 1fr) minmax(300px, 2fr) minmax(170px, 1fr);
-  grid-template-rows: repeat(3, minmax(44px, 1fr));
+  grid-template-rows: repeat(5, minmax(42px, 1fr));
   align-items: center;
   justify-items: center;
   align-content: space-between;
@@ -404,18 +404,23 @@
   transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
 }
 
-.dh-path:nth-child(1) { grid-area: 1 / 1; }
-.dh-path:nth-child(2) { grid-area: 1 / 3; }
-.dh-path:nth-child(3) { grid-area: 2 / 1; }
-.dh-path:nth-child(4) { grid-area: 2 / 3; }
-.dh-path:nth-child(5) { grid-area: 3 / 1; }
-.dh-path:nth-child(6) { grid-area: 3 / 3; }
+.dh-path:nth-child(odd) { grid-column: 1; }
+.dh-path:nth-child(even) { grid-column: 3; }
+.dh-path:nth-child(1), .dh-path:nth-child(2) { grid-row: 1; }
+.dh-path:nth-child(3), .dh-path:nth-child(4) { grid-row: 2; }
+.dh-path:nth-child(5), .dh-path:nth-child(6) { grid-row: 3; }
+.dh-path:nth-child(7), .dh-path:nth-child(8) { grid-row: 4; }
+.dh-path:nth-child(9), .dh-path:nth-child(10) { grid-row: 5; }
 .dh-paths:not([hidden]):not(.is-skipped) .dh-path { animation: dh-capsule-arrive .42s ease both; }
 .dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(2) { animation-delay: .08s; }
 .dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(3) { animation-delay: .16s; }
 .dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(4) { animation-delay: .24s; }
 .dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(5) { animation-delay: .32s; }
 .dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(6) { animation-delay: .4s; }
+.dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(7) { animation-delay: .48s; }
+.dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(8) { animation-delay: .56s; }
+.dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(9) { animation-delay: .64s; }
+.dh-paths:not([hidden]):not(.is-skipped) .dh-path:nth-child(10) { animation-delay: .72s; }
 
 .dh-path:nth-child(2), .dh-path:nth-child(5) {
   background:
@@ -499,10 +504,10 @@
     font-size: clamp(1.38rem, 7.1vw, 1.85rem);
   }
   .dh-paths {
-    padding: 76px 12px 48px;
+    padding: 24vh 12px 27vh;
     grid-template-columns: 72px minmax(0, 1fr) 72px;
-    grid-template-rows: repeat(3, minmax(44px, 1fr));
-    gap: 10px 8px;
+    grid-template-rows: repeat(5, minmax(42px, 1fr));
+    gap: 8px 8px;
   }
   .dh-path {
     width: 72px;
@@ -614,10 +619,10 @@ body[data-debi-welcome="true"] .footer { display: none; }
 }
 .dh.is-stage-one .dh-paths {
   z-index: 2;
-  padding: clamp(190px, 25vh, 242px) clamp(18px, 3vw, 46px) calc(var(--bottom-nav-total, 6.125rem) + 78px);
+  padding: clamp(210px, 28vh, 270px) clamp(18px, 3vw, 46px) clamp(205px, 27vh, 260px);
   grid-template-columns: minmax(145px, 1fr) minmax(220px, 2fr) minmax(145px, 1fr);
-  grid-template-rows: repeat(3, minmax(48px, 1fr));
-  gap: clamp(14px, 3vh, 28px) clamp(12px, 3vw, 40px);
+  grid-template-rows: repeat(5, minmax(42px, 1fr));
+  gap: clamp(8px, 1.7vh, 16px) clamp(12px, 3vw, 40px);
 }
 .dh.is-stage-one .dh-path {
   width: min(100%, 190px);
@@ -659,10 +664,10 @@ body[data-debi-welcome="true"] .bottom-nav {
     z-index: 52;
   }
   body[data-debi-welcome="true"] .dh.is-stage-one .dh-paths {
-    padding: 190px 12px calc(var(--bottom-nav-total, 6.125rem) + 78px);
+    padding: 24vh 12px 27vh;
     grid-template-columns: 94px minmax(0, 1fr) 94px;
-    grid-template-rows: repeat(3, minmax(46px, 1fr));
-    gap: 14px 8px;
+    grid-template-rows: repeat(5, minmax(42px, 1fr));
+    gap: 8px 8px;
   }
 }
 @media (max-width: 600px) {
@@ -680,10 +685,10 @@ body[data-debi-welcome="true"] .bottom-nav {
     font-size: clamp(1.2rem, 5.5vw, 1.75rem);
   }
   .dh.is-stage-one .dh-paths {
-    padding: clamp(205px, 27vh, 252px) 10px calc(var(--bottom-nav-total, 6.125rem) + 86px);
+    padding: 24vh 10px 27vh;
     grid-template-columns: 88px minmax(0, 1fr) 88px;
-    grid-template-rows: repeat(3, minmax(44px, 1fr));
-    gap: 12px 5px;
+    grid-template-rows: repeat(5, minmax(42px, 1fr));
+    gap: 8px 5px;
   }
   .dh.is-stage-one .dh-path {
     width: 88px;

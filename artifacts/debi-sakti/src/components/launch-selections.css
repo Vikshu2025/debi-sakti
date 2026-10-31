@@ -1,0 +1,10 @@
+.launch-selection__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 18px;
+}
+.launch-selection__grid--more { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
+.launch-selection__card h2 { margin: 10px 0; color: #421a2e; font: 500 1.55rem/1.2 var(--app-font-serif); }
+.launch-selection__card p { color: #6e6063; line-height: 1.55; }
+.launch-selection__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.launch-selection__card a:focus-visible { outline: 3px solid #8d174c; outline-offset: 3px; }
