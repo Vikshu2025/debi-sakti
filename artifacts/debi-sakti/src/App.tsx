@@ -119,7 +119,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
-        {launchMenuItems.map(({ label, href, key }) => <Link key={key} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${key}`}>{label}</Link>)}
+        {launchMenuItems.map(({ label, href, key, disabled }) => disabled
+          ? <button key={key} type="button" disabled aria-disabled="true" data-testid={`mobile-link-${key}`}>{label}</button>
+          : <Link key={key} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href!} data-testid={`mobile-link-${key}`}>{label}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>

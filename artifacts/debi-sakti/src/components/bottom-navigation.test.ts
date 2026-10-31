@@ -15,11 +15,11 @@ const render = (path: string) => renderToStaticMarkup(
 
 test('exactly five primary links retain the requested order and existing destinations', () => {
   assert.deepEqual(bottomNavigationItems.map(({ label, href }) => [label, href]), [
-    ['Debis', '/devis'],
+    ['Deity', '/devis'],
     ['Temple', '/sacred-temples'],
     ['Home', '/'],
     ['Puja', '/puja-seva'],
-    ['User’s Community', '/community'],
+    ['Community', '/community'],
   ]);
   for (const item of bottomNavigationItems) {
     const appSource = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');

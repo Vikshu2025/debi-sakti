@@ -1,6 +1,5 @@
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
-import { deviTiles } from '../data';
 import { moreDeityItems } from '../launch-menu';
 import './launch-selections.css';
 
@@ -17,15 +16,21 @@ export function DeitySelectionPage() {
       <section className="section">
         <div className="wrap">
           <div className="launch-selection__grid">
-            {deviTiles.map((deity) => (
-              <article className="card launch-selection__card" key={deity.href}>
+            {moreDeityItems.map((deity) => (
+              <article className="card launch-selection__card" key={deity.name}>
                 <div className="card-body">
-                  <span className="eyebrow">{deity.type}</span>
                   <h2>{deity.name}</h2>
-                  <p>{deity.subtitle}</p>
-                  <Link className="btn-quiet" href={deity.href} aria-label={`Open ${deity.name}`}>
-                    Explore existing entry <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
+                  {'pageA' in deity ? (
+                    <div className="launch-selection__actions">
+                      <Link className="btn btn-outline" href={deity.pageA} aria-label={`Open ${deity.name} Page A`}>{deity.name} · Page A</Link>
+                      <Link className="btn-quiet" href={deity.pageB}>Know Your Deity <ArrowRight size={14} aria-hidden="true" /></Link>
+                    </div>
+                  ) : (
+                    <>
+                      <Link className="btn btn-outline" href={deity.information} aria-label={`Open ${deity.name} information`}>Open existing information</Link>
+                      <p className="data-note">{deity.unavailableNote}</p>
+                    </>
+                  )}
                 </div>
               </article>
             ))}

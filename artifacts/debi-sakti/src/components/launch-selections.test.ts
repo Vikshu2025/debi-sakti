@@ -4,7 +4,6 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { readFileSync } from 'node:fs';
-import { deviTiles } from '../data';
 import { launchMenuItems, launchSelectionRoutes, moreDeityItems } from '../launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './LaunchSelections';
 
@@ -13,11 +12,17 @@ const render = (path: string, page: React.ReactNode) =>
 
 test('Deity launch selection reuses existing deity tile records and destinations', () => {
   const html = render('/deity-selection', createElement(DeitySelectionPage));
-  assert.equal((html.match(/class="card launch-selection__card"/g) ?? []).length, deviTiles.length);
-  for (const deity of deviTiles) {
-    assert.ok(html.includes(`href="${deity.href}"`), `missing existing destination for ${deity.name}`);
-    assert.ok(html.includes(`<h2>${deity.name}</h2>`), `missing existing deity record ${deity.name}`);
+  assert.equal((html.match(/class="card launch-selection__card"/g) ?? []).length, 4);
+  assert.deepEqual(moreDeityItems.map(({ name }) => name), ['Kali', 'Tara', 'Bhavatarini', 'Adya Maa']);
+  for (const deity of moreDeityItems.slice(0, 3)) {
+    assert.ok(html.includes(`href="${deity.pageA}"`), `missing Page A for ${deity.name}`);
+    assert.ok(html.includes(`href="${deity.pageB}"`), `missing Page B for ${deity.name}`);
+    assert.ok(html.includes(`<h2>${deity.name}</h2>`), `missing deity choice ${deity.name}`);
   }
+  const adya = moreDeityItems[3];
+  assert.ok(html.includes(`<h2>${adya.name}</h2>`));
+  assert.ok(html.includes(`href="${adya.information}"`));
+  assert.ok(html.includes(adya.unavailableNote));
   assert.deepEqual(launchSelectionRoutes, ['/deity-selection', '/more']);
 });
 
@@ -46,4 +51,10 @@ test('the hamburger contains exactly the revised ten items in their approved ord
     'Deity', 'Temple', 'Puja/Kriya', 'Arpan/Dan', 'Sacred Sites',
     'Events', 'Gallery', 'Remedy', 'Community', 'More',
   ]);
+  assert.equal(launchMenuItems[9].disabled, true);
+  assert.equal(launchMenuItems[9].href, undefined);
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  const mobileMenu = app.slice(app.indexOf('id="mobile-navigation"'), app.indexOf('</nav>', app.indexOf('id="mobile-navigation"')));
+  assert.match(mobileMenu, /=> disabled\s*\?\s*<button/);
+  assert.ok(mobileMenu.includes('type="button" disabled aria-disabled="true"'));
 });

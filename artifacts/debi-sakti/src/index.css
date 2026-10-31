@@ -602,6 +602,7 @@
  .nav-utility { grid-column:2; grid-row:2; justify-self:end; }
  .mobile-nav { display:grid; gap:0; background:#faf7f0; border-top:1px solid #e9e0d4; padding:6px 18px 14px; }
  .mobile-nav a { min-height:44px; display:flex; align-items:center; padding:10px 4px; border-bottom:1px solid #ece2d8; font-size:.88rem; font-weight:700; }
+ .mobile-nav button { min-height:44px; display:flex; align-items:center; padding:10px 4px; border:0; border-bottom:1px solid #ece2d8; background:transparent; color:#8b8580; font:inherit; font-size:.88rem; font-weight:700; text-align:left; opacity:.62; cursor:not-allowed; }
   .hero { min-height:600px; align-items:end; }
  .hero:before { inset:0; background:linear-gradient(0deg,#efe4d5 0%,rgba(239,228,213,.96) 28%,rgba(239,228,213,.28) 100%),url('/visuals/hero-temple.jpg') center/cover; }
  .hero:after { width:300px;height:300px;top:4%;right:-10%; }
