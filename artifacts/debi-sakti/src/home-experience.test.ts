@@ -93,7 +93,9 @@ test('permanent welcome links use existing destinations and the opening sound ha
   assert.match(readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8'), /audio\.play\(\)/);
   const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
   assert.match(homeCss, /dh-art-arrive/);
-  assert.match(homeCss, /@media \(max-width: 600px\)[\s\S]*?\.dh-cosmos__figure \{[\s\S]*?width: 100%;[\s\S]*?height: auto;/);
+  assert.match(homeCss, /@media \(max-width: 600px\)[\s\S]*?\.dh-cosmos__figure \{[\s\S]*?width: auto;[\s\S]*?height: 100%;[\s\S]*?object-fit: contain;/);
+  assert.match(homeCss, /height: min\(150vw, calc\(100svh - 300px\)\)/);
+  assert.match(homeCss, /position: absolute;[\s\S]*?background: linear-gradient\(180deg, rgba\(24, 13, 32, \.64\), rgba\(24, 13, 32, \.86\)\)/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-cosmos__figure \{ animation: none !important; \}/);
   assert.doesNotMatch(homeCss, /\.dh-cosmos__figure\s*\{[^}]*filter:/);
 });

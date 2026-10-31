@@ -70,7 +70,6 @@ export default function DevotionalHome({ language, now }: { language: string; no
               <span className="dh-cosmos__star dh-cosmos__star--one" />
               <span className="dh-cosmos__star dh-cosmos__star--two" />
               <img className="dh-cosmos__figure" data-testid="img-cosmic-welcome-artwork" src={cosmicArtwork} alt="A many-armed universal Devi presence formed from galaxies, planets and radiant cosmic energy; not a specific deity." loading="eager" decoding="async" fetchPriority="high" />
-              <span className="dh-cosmos__caption" data-testid="text-cosmic-welcome-caption">A living presence · beyond form</span>
             </div>
           </div>
           <div className="dh-discover">

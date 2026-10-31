@@ -37,7 +37,8 @@
 
 .dh-welcome__main {
   position: relative;
-  min-height: clamp(610px, 64vw, 790px);
+  height: clamp(500px, calc(100vh - 300px), 680px);
+  height: clamp(500px, calc(100svh - 300px), 680px);
   display: grid;
   grid-template-columns: minmax(0, .93fr) minmax(420px, 1.07fr);
   align-items: center;
@@ -212,7 +213,8 @@
 
 @media (max-width: 850px) {
   .dh-welcome__main {
-    min-height: clamp(600px, 78vw, 740px);
+    height: clamp(460px, calc(100vh - 300px), 620px);
+    height: clamp(460px, calc(100svh - 300px), 620px);
     grid-template-columns: minmax(0, .94fr) minmax(300px, 1.06fr);
     gap: 0;
   }
@@ -226,38 +228,51 @@
   .dh-band { padding: 0 0 22px; }
   .dh-band::before { mask-image: linear-gradient(180deg, #000, transparent 90%); }
   .dh-welcome__main {
+    height: min(150vw, calc(100vh - 300px));
+    height: min(150vw, calc(100svh - 300px));
     min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-  .dh-cosmos {
-    position: relative;
-    inset: auto;
-    order: -1;
-    width: calc(100% + 30px);
-    height: auto;
-    margin: 0 -15px;
     display: block;
-    overflow: visible;
+    overflow: hidden;
   }
-  .dh-cosmos::before { inset: 12% 9%; }
-  .dh-cosmos__figure {
+  .dh-welcome__main::before { display: none; }
+  .dh-cosmos {
+    position: absolute;
+    inset: 0;
+    right: auto;
     width: 100%;
-    height: auto;
-    max-width: none;
+    height: 100%;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
   }
-  .dh-cosmos__caption { right: 18px; bottom: 16px; font-size: .56rem; }
-  .dh-welcome__copy { padding: 10px 0 20px; }
+  .dh-cosmos::before { inset: 4% 0; }
+  .dh-cosmos__figure {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .dh-welcome__copy {
+    position: absolute;
+    z-index: 2;
+    inset: auto 12px 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 224, 208, .27);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(24, 13, 32, .64), rgba(24, 13, 32, .86));
+    box-shadow: 0 12px 34px rgba(7, 3, 14, .3);
+    backdrop-filter: blur(8px);
+  }
   .dh-welcome h1 {
     max-width: 13ch;
-    margin: 11px 0 13px;
-    font-size: clamp(2.25rem, 10.4vw, 3.35rem);
+    margin: 8px 0 9px;
+    font-size: clamp(2rem, 9.5vw, 2.8rem);
   }
-  .dh-tagline { font-size: 1rem; }
-  .dh-lead { margin-bottom: 0; font-size: .92rem; line-height: 1.65; }
-  .dh-sound { margin-top: 10px; }
+  .dh-welcome .eyebrow { font-size: .63rem; letter-spacing: .13em; }
+  .dh-tagline { margin-bottom: 7px; font-size: .88rem; line-height: 1.35; }
+  .dh-lead { margin: 7px 0 0; font-size: .78rem; line-height: 1.4; }
+  .dh-sound { min-height: 40px; margin-top: 5px; padding: 8px 12px; }
   .dh-discover { padding: 12px; }
   .dh-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dh-path { min-height: 58px; padding: 10px 8px; gap: 7px; font-size: .8rem; }

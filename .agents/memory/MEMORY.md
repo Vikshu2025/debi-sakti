@@ -1,4 +1,5 @@
 - [DEBI SAKTI brand](debi-sakti-brand.md) — the approved master logo is frozen; style the surrounding interface, never the mark.
+- [Landing visual review](landing-visual-review.md) — compare the rendered landing page with the approved cosmic reference at phone and desktop sizes; do not rely on CSS intent alone.
 - [Launch and editorial boundaries](launch-editorial-boundaries.md) — approved event facts, source limits, service-specific promotions, paid-ad labels, and transaction gates.
 - [Workflow process ownership](workflow-process-ownership.md) — a failed managed launch can coexist with an older same-app listener; verify ownership before stopping anything.
 - [AI Sevak boundaries](ai-sevak-boundaries.md) — faith-sensitive, approved-content-first informational assistance; respect is not permission to invent facts or promise outcomes.
