@@ -79,34 +79,42 @@ test('cosmic welcome reveals the exact six devotional choices and retains the op
   const choices = [
     ['Deity', '/devis'],
     ['Temple', '/sacred-temples'],
-    ['Puja', '/puja-seva'],
-    ['Arpan', '/puja-seva#arpan'],
+    ['Puja/Kriya', '/puja-seva'],
+    ['Arpan/Dan', '/puja-seva#arpan'],
     ['Remedy', '/puja-seva#personal-remedy'],
-    ['Sevak', '/ai-sevak'],
+    ['Community', '/community'],
   ] as const;
   for (const [label, href] of choices) {
     assert.ok(html.includes(`href="${href}"`), `missing destination for ${label}`);
-    assert.ok(html.includes(`<span>${label}</span>`), `missing exact choice label ${label}`);
+    assert.ok(html.includes(`aria-label="${label}"`), `missing accessible choice name ${label}`);
+    assert.match(html, new RegExp(`<span[^>]*>${label}</span>`), `missing exact choice label ${label}`);
   }
   assert.match(html, /aria-label="What are you looking for\?"/);
   assert.match(html, /class="dh-question"[^>]*hidden=""/);
   assert.match(html, />Skip<\/button>/);
   assert.match(html, /aria-label="Devotional choices"/);
-  assert.match(html, /class="dh-paths"[^>]*hidden=""/);
+  assert.match(html, /class="dh-paths"[^>]*aria-hidden="true"[^>]*hidden=""/);
+  assert.match(html, /data-testid="button-welcome-enter"[^>]*>Enter With Devotion/);
+  assert.match(html, /data-testid="button-welcome-skip"[^>]*>Skip/);
   assert.ok(html.includes('audio/shankh-dhwani.wav'));
   assert.match(html, /Play synthesized Shankh Dhwani/);
   const component = readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8');
   assert.match(component, /audio\.play\(\)/);
-  assert.match(component, /setQuestionVisible\(false\);\s*setChoicesVisible\(true\);/);
-  assert.match(component, /currentY < previousY - 3\) setShowEnter\(true\)/);
-  assert.match(component, /scrollIntoView\(/);
+  assert.match(component, /setStageOne\(false\);\s*setQuestionVisible\(false\);\s*setChoicesVisible\(true\);/);
+  assert.match(component, /dataset\.debiWelcome = 'true'/);
+  assert.match(component, /delete document\.body\.dataset\.debiWelcome/);
+  assert.match(component, /onClick=\{leaveWelcome\} data-testid="button-welcome-skip"/);
+  assert.match(component, /onClick=\{leaveWelcome\} data-testid="button-welcome-enter"/);
+  assert.match(component, /aria-hidden=\{!choicesVisible\} tabIndex=\{-1\} hidden=\{!choicesVisible\}/);
   const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
-  assert.match(homeCss, /\.dh-welcome__artwork[\s\S]*?object-fit: contain/);
+  assert.match(homeCss, /\.dh\.is-stage-one \.dh-welcome__artwork[\s\S]*?object-fit: cover/);
   assert.match(homeCss, /@keyframes dh-char-arrive/);
   assert.match(homeCss, /@keyframes dh-capsule-arrive/);
   assert.match(homeCss, /grid-area: 1 \/ 1/);
   assert.match(homeCss, /grid-area: 3 \/ 3/);
   assert.match(homeCss, /\.dh-enter[\s\S]*?bottom: calc\(var\(--bottom-nav-total/);
+  assert.match(homeCss, /body\[data-debi-welcome="true"\] \.footer \{ display: none; \}/);
+  assert.match(homeCss, /\.dh\.is-stage-one > section:not\(\.dh-welcome\) \{ display: none; \}/);
   assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.dh-question\.is-visible \.dh-question__char \{ animation: none/);
   assert.doesNotMatch(homeCss, /\.dh-welcome__stage[\s\S]*?background:[^;]*url\(/);
 });

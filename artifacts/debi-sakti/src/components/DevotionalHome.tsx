@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import OccasionBanner from './OccasionBanner';
 import { getDailyReflection } from '../home-content';
 import { entities } from '../data';
@@ -20,23 +20,21 @@ export default function DevotionalHome({ language, now }: { language: string; no
     : 'One Shakti. Many Forms. A Living Connection.';
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const choicesRef = useRef<HTMLElement | null>(null);
-  const enterFocusRef = useRef(false);
   const introSkippedRef = useRef(false);
   const [soundPlaying, setSoundPlaying] = useState(false);
   const [questionVisible, setQuestionVisible] = useState(false);
   const [choicesVisible, setChoicesVisible] = useState(false);
-  const [skipUsed, setSkipUsed] = useState(false);
-  const [showEnter, setShowEnter] = useState(false);
+  const [stageOne, setStageOne] = useState(true);
   const basePath = import.meta.env?.BASE_URL ?? '/';
   const audioSrc = `${basePath.endsWith('/') ? basePath : `${basePath}/`}audio/shankh-dhwani.wav`;
   const revealAll = () => {
     setQuestionVisible(true);
     setChoicesVisible(true);
   };
-  const skipIntro = () => {
+  const leaveWelcome = () => {
     introSkippedRef.current = true;
-    setSkipUsed(true);
-    setQuestionVisible(false);
+    setStageOne(false);
+    setQuestionVisible(true);
     setChoicesVisible(true);
   };
   const toggleSound = async () => {
@@ -55,6 +53,19 @@ export default function DevotionalHome({ language, now }: { language: string; no
       setSoundPlaying(false);
     }
   };
+  useLayoutEffect(() => {
+    if (stageOne) {
+      document.documentElement.dataset.debiWelcome = 'true';
+      document.body.dataset.debiWelcome = 'true';
+    } else {
+      delete document.documentElement.dataset.debiWelcome;
+      delete document.body.dataset.debiWelcome;
+    }
+    return () => {
+      delete document.documentElement.dataset.debiWelcome;
+      delete document.body.dataset.debiWelcome;
+    };
+  }, [stageOne]);
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -81,26 +92,8 @@ export default function DevotionalHome({ language, now }: { language: string; no
       window.clearTimeout(choicesFallback);
     };
   }, []);
-  useEffect(() => {
-    if (!choicesVisible || !enterFocusRef.current) return;
-    enterFocusRef.current = false;
-    choicesRef.current?.focus();
-    choicesRef.current?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-  }, [choicesVisible]);
-  useEffect(() => {
-    let previousY = window.scrollY;
-    const onScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY < 150) setShowEnter(false);
-      else if (currentY < previousY - 3) setShowEnter(true);
-      else if (currentY > previousY + 3) setShowEnter(false);
-      previousY = currentY;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
   return (
-    <div className="dh">
+    <div className={`dh${stageOne ? ' is-stage-one' : ''}`}>
       <section className="dh-welcome dh-band">
         <div className="dh-welcome__stage">
           <img className="dh-welcome__artwork" data-testid="img-cosmic-welcome-artwork" src={cosmicArtwork} alt="A many-armed universal Devi presence formed from galaxies, planets and radiant cosmic energy; not a specific deity." loading="eager" decoding="async" fetchPriority="high" />
@@ -109,32 +102,29 @@ export default function DevotionalHome({ language, now }: { language: string; no
               <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 42}ms` }} onAnimationEnd={index === 24 ? () => setChoicesVisible(true) : undefined}>{character}</span>
             ))}
           </h1>
-          {!choicesVisible && <button className="dh-skip" type="button" onClick={skipIntro}>Skip</button>}
-          <nav ref={choicesRef} className={`dh-paths${skipUsed ? ' is-skipped' : ''}`} aria-label="Devotional choices" aria-hidden={!choicesVisible} tabIndex={-1} hidden={!choicesVisible}>
-            <Link className="dh-path" href="/devis" data-testid="link-home-path-deity" aria-label="Deity"><span>Deity</span></Link>
-            <Link className="dh-path" href="/sacred-temples" data-testid="link-home-path-temple" aria-label="Temple"><span>Temple</span></Link>
-            <Link className="dh-path" href="/puja-seva" data-testid="link-home-path-puja" aria-label="Puja"><span>Puja</span></Link>
-            <Link className="dh-path" href="/puja-seva#arpan" data-testid="link-home-path-arpan" aria-label="Arpan"><span>Arpan</span></Link>
-            <Link className="dh-path" href="/puja-seva#personal-remedy" data-testid="link-home-path-remedy" aria-label="Remedy"><span>Remedy</span></Link>
-            <Link className="dh-path" href="/ai-sevak" data-testid="link-home-path-sevak" aria-label="Sevak"><span>Sevak</span></Link>
-          </nav>
-        </div>
-        <div className="wrap dh-welcome__details">
-          <p className="eyebrow">দেবী শক্তি · देवी शक्ति · THE DIVINE WITHIN</p>
-          <p className="dh-tagline">{tagline}</p>
+          {stageOne && <button className="dh-skip" type="button" onClick={leaveWelcome} data-testid="button-welcome-skip">Skip</button>}
           <button className="dh-sound" type="button" onClick={toggleSound} aria-label={soundPlaying ? 'Pause synthesized Shankh Dhwani' : 'Play synthesized Shankh Dhwani'} data-testid="button-shankh-audio">
             {soundPlaying ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
             <span>{soundPlaying ? 'Pause Shankh Dhwani' : 'Play Shankh Dhwani'}</span>
           </button>
           <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" onEnded={() => setSoundPlaying(false)} />
+          <nav ref={choicesRef} className={`dh-paths${stageOne ? '' : ' is-skipped'}`} aria-label="Devotional choices" aria-hidden={!choicesVisible} tabIndex={-1} hidden={!choicesVisible}>
+            <Link className="dh-path" href="/devis" data-testid="link-home-path-deity" aria-label="Deity"><span>Deity</span></Link>
+            <Link className="dh-path" href="/sacred-temples" data-testid="link-home-path-temple" aria-label="Temple"><span>Temple</span></Link>
+            <Link className="dh-path" href="/puja-seva" data-testid="link-home-path-puja" aria-label="Puja/Kriya"><span>Puja/Kriya</span></Link>
+            <Link className="dh-path" href="/puja-seva#arpan" data-testid="link-home-path-arpan" aria-label="Arpan/Dan"><span>Arpan/Dan</span></Link>
+            <Link className="dh-path" href="/puja-seva#personal-remedy" data-testid="link-home-path-remedy" aria-label="Remedy"><span>Remedy</span></Link>
+            <Link className="dh-path" href="/community" data-testid="link-home-path-community" aria-label="Community"><span>Community</span></Link>
+          </nav>
+        </div>
+        <div className="wrap dh-welcome__details">
+          <p className="eyebrow">দেবী শক্তি · देवी शक्ति · THE DIVINE WITHIN</p>
+          <p className="dh-tagline">{tagline}</p>
           <p className="dh-lead">Welcome, devotee. Sit with the traditions of Devi at your own pace: sacred places, festivals and living practice, from India to the world.</p>
         </div>
         <div className="wrap dh-banner"><OccasionBanner language={language} now={current} /></div>
       </section>
-      {showEnter && <button className="dh-enter" type="button" onClick={() => {
-        enterFocusRef.current = true;
-        setChoicesVisible(true);
-      }}>Enter <ArrowRight size={17} aria-hidden="true" /></button>}
+      {stageOne && <button className="dh-enter" type="button" onClick={leaveWelcome} data-testid="button-welcome-enter">Enter With Devotion <ArrowRight size={17} aria-hidden="true" /></button>}
 
       <section className="section" aria-labelledby="dh-daily">
         <div className="wrap">
