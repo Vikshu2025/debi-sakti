@@ -1,0 +1,30 @@
+.remedy-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.remedy-topic {
+  min-height: 72px;
+  padding: 18px;
+  color: #421a2e;
+  font: 500 1.25rem/1.2 var(--app-font-serif);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.remedy-topic:hover,
+.remedy-topic[aria-pressed="true"] {
+  border-color: #8d174c;
+  box-shadow: 0 8px 24px rgb(66 26 46 / 12%);
+}
+
+.remedy-topic:focus-visible {
+  outline: 3px solid #8d174c;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remedy-topic { transition: none; }
+}

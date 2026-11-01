@@ -82,7 +82,7 @@ test('cosmic welcome keeps the six approved devotional shortcuts without a visib
     ['Temple', '/sacred-temples'],
     ['Puja/Kriya', '/puja-seva'],
     ['Arpan/Dan', '/puja-seva#arpan'],
-    ['Remedy', '/puja-seva#personal-remedy'],
+    ['Remedy', '/remedy'],
     ['Community', '/community'],
   ] as const;
   assert.deepEqual(welcomeChoices.map(({ label, href }) => [label, href]), choices);
@@ -145,7 +145,8 @@ test('the new main navigation label uses the existing Puja route without replaci
   assert.match(app, /aria-pressed=\{activeOffering==='Kriya'\}/);
   assert.match(app, /aria-label="Puja and Kriya"/);
   assert.match(app, /id="arpan"/);
-  assert.match(app, /id="personal-remedy"/);
+  assert.match(app, /path==='\/remedy'\) return <RemedyPage\/>/);
+  assert.doesNotMatch(app, /personal-remedy/);
 });
 
 test('past approved event is archived rather than relabelled as an upcoming festival', () => {

@@ -21,7 +21,7 @@ export const launchMenuItems: LaunchMenuItem[] = [
   { label: 'Sacred Sites', href: '/sacred-sites', key: 'sacred-sites' },
   { label: 'Events', href: '/events', key: 'events' },
   { label: 'Gallery', href: '/gallery', key: 'gallery' },
-  { label: 'Remedy', href: '/puja-seva#personal-remedy', key: 'remedy' },
+  { label: 'Remedy', href: '/remedy', key: 'remedy' },
   { label: 'Community', href: '/community', key: 'community' },
   { label: 'More', key: 'more', disabled: true },
 ];
@@ -32,7 +32,7 @@ export const welcomeChoices: LaunchMenuLink[] = [
   { label: 'Temple', href: '/sacred-temples', key: 'temple' },
   { label: 'Puja/Kriya', href: '/puja-seva', key: 'puja-kriya' },
   { label: 'Arpan/Dan', href: '/puja-seva#arpan', key: 'arpan-dan' },
-  { label: 'Remedy', href: '/puja-seva#personal-remedy', key: 'remedy' },
+  { label: 'Remedy', href: '/remedy', key: 'remedy' },
   { label: 'Community', href: '/community', key: 'community' },
 ];
 
