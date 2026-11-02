@@ -33,6 +33,7 @@ import { launchMenuItems, launchSelectionRoutes } from './launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './components/LaunchSelections';
 import { RemedyPage } from './components/RemedyPage';
 import { SevaDanPage } from './components/SevaDanPage';
+import { PujaArpanBanner } from './components/PujaArpanBanner';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -174,7 +175,7 @@ function PageIntro({title, intro}:{title:string;intro:string}) {
   return <div className="page-hero"><div className="wrap"><div className="eyebrow">DEBI SAKTI · Explore</div><h1>{title}</h1><p>{intro}</p><span className="data-note">Sample / demo information for product demonstration</span></div></div>;
 }
 
-function DirectoryPage({path}:{path:string}) {
+export function DirectoryPage({path}:{path:string}) {
   const content=descriptors[path]||descriptors['/discover'];
   const [search,setSearch]=useState('');
   const [category,setCategory]=useState('All');
@@ -195,7 +196,7 @@ function DirectoryPage({path}:{path:string}) {
       target?.scrollIntoView({block:'center'});
     }));
   },[isPujaKriya]);
-  return <><PageIntro title={content.title} intro={content.intro}/>{path==='/devis'&&<section className="section" style={{paddingBottom:0}}><div className="wrap"><CollectionSourceNote provided/></div></section>}
+  return <>{isPujaKriya ? <PujaArpanBanner /> : <PageIntro title={content.title} intro={content.intro} />}{path==='/devis'&&<section className="section" style={{paddingBottom:0}}><div className="wrap"><CollectionSourceNote provided/></div></section>}
   {isPujaKriya&&<section className="section" aria-label="Puja and Kriya choices"><div className="wrap">
     <div className="mini-actions" role="group" aria-label="Puja and Kriya">
       <button type="button" className={activeOffering==='Puja'?'btn':'btn btn-outline'} aria-pressed={activeOffering==='Puja'} onClick={()=>{setActiveOffering('Puja');setCategory('All');setSearch('');}}>Puja</button>

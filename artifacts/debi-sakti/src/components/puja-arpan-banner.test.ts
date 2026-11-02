@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { assetManifest } from '../asset-provenance';
+import { PujaArpanBanner, pujaArpanBannerPath } from './PujaArpanBanner';
+
+const projectRoot = 'artifacts/debi-sakti';
+const uploadedBanner = 'attached_assets/0_13762_1793630902186.webp';
+
+test('Puja/Arpan page places the original banner before its choices and only on that destination', () => {
+  const appSource = readFileSync(`${projectRoot}/src/App.tsx`, 'utf8');
+  const bannerPosition = appSource.indexOf('{isPujaKriya');
+  const pageIntroPosition = appSource.indexOf('<PageIntro title={content.title} intro={content.intro}', bannerPosition);
+
+  assert.ok(bannerPosition >= 0);
+  assert.ok(pageIntroPosition > bannerPosition);
+  assert.match(appSource, /\{isPujaKriya\s*\?\s*<PujaArpanBanner\s*\/>\s*:\s*<PageIntro/);
+  assert.match(appSource, /const isPujaKriya=path==='\/puja-seva';/);
+  assert.match(appSource, /<section className="section" aria-label="Puja and Kriya choices">/);
+});
+
+test('Puja/Arpan banner preserves the uploaded image bytes and native aspect ratio', () => {
+  const html = renderToStaticMarkup(createElement(PujaArpanBanner));
+  const record = assetManifest.find(asset => asset.filename === pujaArpanBannerPath);
+
+  assert.ok(record);
+  assert.match(html, /alt="User-supplied Puja \/ Arpan banner artwork\."/);
+  assert.match(html, /width="1920" height="1280"/);
+  assert.deepEqual(
+    readFileSync(`${projectRoot}/public${pujaArpanBannerPath}`),
+    readFileSync(uploadedBanner),
+  );
+  assert.deepEqual(record.pixels, { width: 1920, height: 1280 });
+  assert.deepEqual(record.permittedPages, ['/puja-seva: top header banner only']);
+});
