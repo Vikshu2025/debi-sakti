@@ -81,8 +81,8 @@ test('cosmic welcome keeps the six approved devotional shortcuts without a visib
     ['Deity', '/deity-selection'],
     ['Temple', '/sacred-temples'],
     ['Puja/ Arpan', '/puja-seva'],
-    ['Kriya/ Remedy', '/puja-seva#arpan'],
-    ['Seva/Dan', '/remedy'],
+    ['Kriya/ Remedy', '/remedy'],
+    ['Seva/Dan', '/seva-dan'],
     ['Community', '/community'],
   ] as const;
   assert.deepEqual(welcomeChoices.map(({ label, href }) => [label, href]), choices);

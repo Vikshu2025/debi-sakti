@@ -53,8 +53,12 @@ test('the hamburger contains exactly the revised ten items in their approved ord
   ]);
   assert.equal(launchMenuItems[9].disabled, true);
   assert.equal(launchMenuItems[9].href, undefined);
+  assert.equal(launchMenuItems.find(({ label }) => label === 'Kriya/ Remedy')?.href, '/remedy');
+  assert.equal(launchMenuItems.find(({ label }) => label === 'Seva/Dan')?.href, '/seva-dan');
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
   const mobileMenu = app.slice(app.indexOf('id="mobile-navigation"'), app.indexOf('</nav>', app.indexOf('id="mobile-navigation"')));
   assert.match(mobileMenu, /=> disabled\s*\?\s*<button/);
   assert.ok(mobileMenu.includes('type="button" disabled aria-disabled="true"'));
+  assert.match(app, /if\(path==='\/seva-dan'\) return <SevaDanPage\/>/);
+  assert.match(app, /'\/remedy','\/seva-dan'/);
 });
