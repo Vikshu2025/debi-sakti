@@ -23,6 +23,7 @@ test('Community hub opens with the exact supplied banner and prototype notice', 
   assert.match(html, /Discover Communities/);
   assert.match(html, /My Communities/);
   assert.match(html, /Community Feed/);
+  assert.match(html, /My Profile/);
   assert.ok(asset);
   assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
   assert.deepEqual(
@@ -40,7 +41,7 @@ test('community hub visibly marks all seeded content and actions as illustrative
   assert.match(source, /Illustrative sample/);
   assert.match(source, /Demo moderator tools/);
   assert.match(source, /Not authorized/);
-  assert.match(source, /does not connect accounts or verify ownership/);
+  assert.match(source, /No account connection, import, or cross-posting/);
   assert.match(source, /No private messaging, fundraising, commerce or account integrations/);
   assert.doesNotMatch(source, /localStorage|fetch\(/);
 });
@@ -53,7 +54,8 @@ test('community hub has section navigation, community-open, and return-to-hub pa
   assert.match(html, /Community Feed/);
 
   const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
-  assert.match(source, /onClick=\{\(\) => openDiscussion\(group\)\}>Open sample discussions/);
+  assert.match(source, /onClick=\{\(\) => openCommunity\(group\)\}>Open community/);
+  assert.match(source, /onClick=\{openSelectedCommunityFeed\}>/);
   assert.match(source, /const returnToHub = \(\) =>/);
   assert.match(source, /onClick=\{returnToHub\}>← Community hub/);
   assert.match(source, /onClick=\{\(\) => setTab\('discover'\)\}/);
@@ -63,6 +65,31 @@ test('community hub has section navigation, community-open, and return-to-hub pa
     assert.ok(source.includes(label), `missing existing community control: ${label}`);
   }
   assert.match(source, /aria-label="Filter communities by category"/);
+});
+
+test('community detail, profile, and moderator controls are clearly session-only previews', () => {
+  const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
+  for (const label of [
+    'Community guidelines',
+    'Members',
+    'Join community',
+    'Leave community',
+    'Edit description &amp; guidelines',
+    'Reported posts',
+    'My Community Profile',
+    'Display name',
+    'Short bio',
+    'Choose photo',
+    'Optional external links',
+    'Role-based moderator authorization is not available',
+    'do not change shared community data',
+  ]) {
+    assert.ok(source.includes(label), `missing Community segment: ${label}`);
+  }
+  assert.match(source, /const communityMembers = selectedCommunity/);
+  assert.match(source, /const communityReports = selectedCommunity/);
+  assert.match(source, /role="img" aria-label=\{profilePhoto/);
+  assert.doesNotMatch(source, /fetch\(|localStorage/);
 });
 
 test('external profile URLs must use HTTPS and match the selected social platform', () => {

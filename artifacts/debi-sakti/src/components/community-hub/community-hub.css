@@ -197,6 +197,8 @@
   font-weight: 850;
 }
 .community-hub__avatar--small { width: 36px; height: 36px; font-size: .68rem; }
+.community-hub__avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.community-hub__avatar--profile { width: 112px; height: 112px; font-size: 1.25rem; }
 .community-hub__composer textarea {
   display: block;
   min-height: 104px;
@@ -274,6 +276,7 @@
 .community-hub__social-list { display: grid; gap: 8px; }
 .community-hub__social-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #702344; font-size: .76rem; overflow-wrap: anywhere; }
 .community-hub__social-link span { display: inline-flex; align-items: center; gap: 7px; }
+.community-hub__social-link--read-only { justify-content: space-between; text-decoration: none; }
 .community-hub__social-editor { border-top: 1px solid #eee5dc; margin-top: 15px; padding-top: 13px; }
 .community-hub__social-editor label, .community-hub__field-label { display: block; margin: 10px 0 5px; color: #65565d; font-size: .7rem; font-weight: 800; }
 .community-hub__link-edit-row { display: flex; gap: 6px; }
@@ -301,11 +304,48 @@
 .community-hub__moderator { border-color: #d8c5a7; background: #fffaf0; }
 .community-hub__moderator .community-hub__panel-head { align-items: center; }
 .community-hub__moderator-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.community-hub__profile-page { width: min(900px, 100%); margin: 8px auto 30px; padding: clamp(18px, 3vw, 30px); }
+.community-hub__profile-page-head { padding-bottom: 18px; border-bottom: 1px solid var(--ch-line); }
+.community-hub__profile-page-head h2,
+.community-hub__detail-card h2 { margin: 8px 0; color: #4b1d35; font: 500 clamp(1.55rem, 3vw, 2.2rem)/1.2 var(--app-font-serif, Georgia, serif); }
+.community-hub__profile-page-head p { margin: 0; max-width: 700px; }
+.community-hub__profile-editor { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 26px; padding: 22px 0; }
+.community-hub__profile-photo-block { display: grid; justify-items: start; align-content: start; gap: 9px; }
+.community-hub__profile-photo-block .community-hub__muted { font-size: .68rem; }
+.community-hub__profile-fields { display: grid; align-content: start; gap: 4px; }
+.community-hub__bio-field { min-height: 94px; resize: vertical; }
+.community-hub__profile-social { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(180px, 1fr) minmax(220px, 1fr); align-items: start; gap: 20px; padding: 20px 0; border-top: 1px solid var(--ch-line); }
+.community-hub__profile-social h3 { margin: 7px 0; color: #4b1d35; font: 500 1.2rem var(--app-font-serif, Georgia, serif); }
+.community-hub__profile-social .community-hub__muted { margin-top: 0; }
+.community-hub__profile-page-actions { display: flex; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--ch-line); }
+.community-hub__detail-page { padding: 6px 0 28px; }
+.community-hub__detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 18px; }
+.community-hub__detail-main, .community-hub__detail-side { min-width: 0; }
+.community-hub__detail-side { position: sticky; top: 16px; }
+.community-hub__detail-card { padding: clamp(18px, 3vw, 28px); }
+.community-hub__detail-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.community-hub__detail-card > .community-hub__muted { margin: 12px 0 18px; }
+.community-hub__detail-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.community-hub__detail-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ch-line); }
+.community-hub__detail-section h3 { margin: 0 0 12px; color: #4b1d35; font: 500 1.2rem var(--app-font-serif, Georgia, serif); }
+.community-hub__detail-section .community-hub__muted { margin: 0 0 12px; }
+.community-hub__guidelines { display: grid; gap: 9px; margin: 0; padding-left: 22px; color: #62565a; font-size: .84rem; line-height: 1.6; }
+.community-hub__member-list { display: grid; gap: 8px; }
+.community-hub__member { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0e8df; padding: 7px 0; }
+.community-hub__member-name { flex: 1; min-width: 0; color: #4c293c; font-size: .82rem; overflow-wrap: anywhere; }
+.community-hub__reported-post { margin-top: 12px; border: 1px solid #eadcc8; border-radius: 10px; padding: 12px; background: #fffdf7; }
+.community-hub__reported-post strong { color: #4c293c; font-size: .8rem; }
+.community-hub__reported-post p { margin: 7px 0; color: #66595b; font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
+.community-hub__moderator-editor { display: grid; gap: 4px; margin-top: 14px; }
 
 @media (max-width: 850px) {
   .community-hub__layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; }
   .community-hub__landing-grid { grid-template-columns: 1fr; }
   .community-hub__landing-card { min-height: 0; }
+  .community-hub__detail-layout { grid-template-columns: 1fr; }
+  .community-hub__detail-side { position: static; }
+  .community-hub__profile-social { grid-template-columns: 1fr 1fr; }
+  .community-hub__profile-social > div:first-child { grid-column: 1 / -1; }
   .community-hub__intro { grid-template-columns: 1fr; align-items: start; }
   .community-hub__prototype { width: 100%; }
 }
@@ -319,6 +359,13 @@
   .community-hub__landing-grid { gap: 10px; }
   .community-hub__landing-card { grid-template-columns: auto minmax(0, 1fr) auto; gap: 11px; padding: 16px 14px; }
   .community-hub__community-return { align-items: flex-start; flex-direction: column; }
+  .community-hub__profile-page { margin-top: 0; }
+  .community-hub__profile-editor { grid-template-columns: 1fr; gap: 16px; }
+  .community-hub__profile-social { grid-template-columns: 1fr; gap: 12px; }
+  .community-hub__profile-social > div:first-child { grid-column: auto; }
+  .community-hub__profile-page-actions { position: sticky; bottom: 82px; padding: 12px 0 0; background: var(--ch-paper); }
+  .community-hub__detail-heading { flex-direction: column; }
+  .community-hub__member { flex-wrap: wrap; }
   .community-hub__layout { grid-template-columns: 1fr; }
   .community-hub__side { grid-row: 1; grid-template-columns: 1fr; }
   .community-hub__main { grid-row: 2; }
