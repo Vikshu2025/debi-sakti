@@ -5,6 +5,26 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import InformationPage from '../InformationPage';
 import { checkedExternalUrl } from './CommunityHub';
+import { assetManifest } from '../../asset-provenance';
+
+test('Community page opens with the exact supplied banner and retains the prototype notice', () => {
+  const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));
+  const bannerPosition = html.indexOf('class="community-hub__banner"');
+  const contentPosition = html.indexOf('aria-label="Community sections"');
+  const asset = assetManifest.find(item => item.filename === '/visuals/community-banner-user.jpg');
+
+  assert.ok(bannerPosition >= 0 && contentPosition > bannerPosition);
+  assert.match(html, /id="community-hub-title" class="community-hub__banner-heading">Community<\/h1>/);
+  assert.match(html, /src="\/visuals\/community-banner-user\.jpg"/);
+  assert.match(html, /alt="User-supplied Community banner artwork\."/);
+  assert.match(html, /Interactive prototype/);
+  assert.ok(asset);
+  assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
+  assert.deepEqual(
+    readFileSync('artifacts/debi-sakti/public/visuals/community-banner-user.jpg'),
+    readFileSync('attached_assets/Meta_AI_884787119_1968868017851896_1565435917281395603_n_20261_1793642806690.jpg'),
+  );
+});
 
 test('community hub visibly marks all seeded content and actions as illustrative/session-only', () => {
   const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));

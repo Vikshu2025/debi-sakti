@@ -265,13 +265,18 @@ export default function CommunityHub() {
 
   return (
     <section className="community-hub" aria-labelledby="community-hub-title">
+      <header className="community-hub__banner" aria-label="Community banner">
+        <h1 id="community-hub-title" className="community-hub__banner-heading">Community</h1>
+        <img
+          src="/visuals/community-banner-user.jpg"
+          alt="User-supplied Community banner artwork."
+          width={2096}
+          height={1184}
+          fetchPriority="high"
+        />
+      </header>
       <div className="community-hub__wrap">
-        <header className="community-hub__intro">
-          <div>
-            <span className="community-hub__kicker">DEBI SAKTI · Devotional connection</span>
-            <h1 id="community-hub-title">A place to gather</h1>
-            <p>Share reflections, discover circles of devotion and learn from many traditions. Keep every voice respectful and every source in context.</p>
-          </div>
+        <header className="community-hub__intro community-hub__intro--notice-only">
           <aside className="community-hub__prototype" aria-label="Prototype data notice">
             <strong>Interactive prototype</strong>
             All profiles, posts, groups and counts are illustrative. Changes stay in this browser session and reset on refresh or navigation.
