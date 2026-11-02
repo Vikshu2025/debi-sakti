@@ -22,6 +22,9 @@
 .p1-gallery{min-height:150px;border:1px dashed #cdb89a;border-radius:10px;display:grid;place-items:center;text-align:center;padding:18px;color:#7a6a5a;font-size:.85rem;background:#faf5ea}
 .p1-manual{width:100%;margin-top:8px}
 .p1-err{color:#7a1d1d;background:#f8e3e3;border-left:3px solid #a33;padding:10px 12px;font-size:.82rem;margin-top:10px}
+.sacred-temples-banner{display:flex;justify-content:center;width:100%;margin:0;overflow:hidden;background:#f1e9dd}
+.sacred-temples-banner__heading{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sacred-temples-banner img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 260px);max-height:calc(100dvh - 260px);object-fit:contain}
 .p1-two{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
 .p1-btn-off{opacity:.55;cursor:not-allowed;pointer-events:none}
 @media(max-width:850px){.p1-two{grid-template-columns:1fr}}

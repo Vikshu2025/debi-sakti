@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
+import { assetManifest } from '../asset-provenance';
 import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraKnowYourDeityPath } from './mahavidya-content';
 import { PhaseOnePage, phaseOnePaths } from './PhaseOnePage';
@@ -260,6 +262,32 @@ test('Adyapeath is linked in Sacred Temples with supplied facts and separate ins
   assert.match(html, /maps\/dir\/\?api=1/);
   assert.match(html, /No coordinates/);
   assert.doesNotMatch(html, /<img/);
+});
+
+test('Temple banner appears only on the Temple button destination, above existing temple entries', () => {
+  const sacredTemples = render('/sacred-temples');
+  const legacyTempleDirectory = render('/temples');
+  const bannerPosition = sacredTemples.indexOf('class="sacred-temples-banner"');
+  const listingPosition = sacredTemples.indexOf('class="p1-grid"');
+
+  assert.ok(bannerPosition >= 0 && listingPosition > bannerPosition);
+  assert.match(sacredTemples, /src="\/visuals\/sacred-temples-banner-user\.jpg"/);
+  assert.doesNotMatch(legacyTempleDirectory, /sacred-temples-banner/);
+  assert.match(legacyTempleDirectory, /<div class="page-hero">/);
+});
+
+test('Temple banner uses the byte-identical upload and preserves its natural dimensions', () => {
+  const html = render('/sacred-temples');
+  const asset = assetManifest.find(item => item.filename === '/visuals/sacred-temples-banner-user.jpg');
+
+  assert.ok(asset);
+  assert.match(html, /alt="User-supplied Temple banner artwork\."/);
+  assert.match(html, /width="2096" height="1184"/);
+  assert.deepEqual(
+    readFileSync('artifacts/debi-sakti/public/visuals/sacred-temples-banner-user.jpg'),
+    readFileSync('attached_assets/Meta_AI_886262056_2258280141767733_5282109962546325453_n_2026_1793637431433.webp'),
+  );
+  assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
 });
 
 test('Significant Temples follows Sacred Temples and is curated without an invented selection', () => {

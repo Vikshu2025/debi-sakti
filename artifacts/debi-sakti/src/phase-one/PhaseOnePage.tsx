@@ -45,9 +45,20 @@ function PlaceDetail({ place, kind, back }: { place: Place; kind: string; back: 
   </>;
 }
 
-function Temples() {
+function Temples({ showBanner = false }: { showBanner?: boolean }) {
   const items = [...entities.temples.map(t => ({ name: t.name, href: t.href, sub: t.subtitle })), ...temples.filter(t => !entities.temples.some(item => item.href === `/temples/${t.slug}`)).map(t => ({ name: t.name, href: `/temples/${t.slug}`, sub: t.location }))];
-  return <><Hero title="Sacred temples" intro="Temple listings kept distinct from sacred sites. Entries are unverified prototype records, not official institutional listings." />
+  return <>{showBanner
+    ? <section className="sacred-temples-banner" aria-label="Temple banner">
+        <h1 className="sacred-temples-banner__heading">Sacred Temples</h1>
+        <img
+          src="/visuals/sacred-temples-banner-user.jpg"
+          alt="User-supplied Temple banner artwork."
+          width={2096}
+          height={1184}
+          fetchPriority="high"
+        />
+      </section>
+    : <Hero title="Sacred temples" intro="Temple listings kept distinct from sacred sites. Entries are unverified prototype records, not official institutional listings." />}
     <Sec><CollectionSourceNote/><div className="p1-grid">{items.map(i => <Link key={i.href} href={i.href} aria-label={`Explore ${i.name}`} className="card" data-testid={`card-temple-${i.href.split('/').pop()}`}><div className="card-body"><span className="eyebrow">Temple</span><h2>{i.name}</h2><p>{i.sub}</p><span className="btn-quiet">Open <ArrowRight size={14} aria-hidden="true" /></span></div></Link>)}</div></Sec></>;
 }
 
@@ -172,7 +183,8 @@ export function PhaseOnePage({ path }: { path: string }) {
   if (p === '/practice-practitioner' || p === '/practitioners' || acharyaListingPaths.includes(p)) return <KriyaAcharya path={p} />;
   if (p === '/daan-viksha-sahayata') return <Daan />;
   if (p === '/significant-temples') return <SignificantTemples />;
-  if (p === '/sacred-temples' || p === '/temples') return <Temples />;
+  if (p === '/sacred-temples') return <Temples showBanner />;
+  if (p === '/temples') return <Temples />;
   const t = temples.find(x => p === `/temples/${x.slug}`);
   if (t) return <PlaceDetail place={t} kind="Temple" back={['/temples', 'All temples']} />;
   return null;
