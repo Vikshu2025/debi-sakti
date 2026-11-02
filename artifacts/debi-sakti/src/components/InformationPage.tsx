@@ -1,7 +1,7 @@
 import { Link } from 'wouter';
 import { UserRound, FolderHeart } from 'lucide-react';
-import { entities } from '../data';
 import PersonalPage from './PersonalPage';
+import CommunityHub from './community-hub/CommunityHub';
 import './profile-information.css';
 
 export const informationPagePaths = ['/profile', '/account', '/community'] as const;
@@ -22,18 +22,6 @@ export function AccountControl({ active, onNavigate }: { active: boolean; onNavi
 
 export default function InformationPage({ path }: { path: string }) {
   if (path === '/profile' || path === '/account') return <PersonalPage kind={path === '/profile' ? 'profile' : 'account'}/>;
-  return <section className="section information-page"><div className="wrap">
-    <span className="eyebrow">DEBI SAKTI · Informational preview</span>
-    <h1>User’s Community</h1>
-    <p className="notice">Bhakta community · Content being prepared. The readings below are illustrative editorial samples, not posts from real members or a live activity feed.</p>
-    <>
-      <h2>Read, reflect and discover</h2>
-      <div className="grid grid-3">{entities.stories.map(item => <article className="card" key={item.name}><div className="card-body">
-        <span className="tag">Illustrative sample reading</span><h3>{item.name}</h3><p>{item.subtitle}</p>
-        <Link className="btn-quiet" href={item.href}>Explore {item.name}</Link>
-      </div></article>)}</div>
-      <p className="data-note">No public posting, comments, messaging, uploads, activity tracking or user-data feed is enabled. No real-member activity or participation counts are represented.</p>
-    </>
-    <p className="information-page__back"><Link className="btn btn-outline" href="/">Return Home</Link></p>
-  </div></section>;
+  if (path === '/community') return <CommunityHub />;
+  return null;
 }
