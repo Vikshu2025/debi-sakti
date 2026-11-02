@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RemedyPage } from './RemedyPage';
 import { SevaDanPage } from './SevaDanPage';
+import { assetManifest } from '../asset-provenance';
 
 test('Remedy page contains exactly the three approved selectable topics and no details', () => {
   const html = renderToStaticMarkup(createElement(RemedyPage));
@@ -18,8 +20,24 @@ test('Remedy page contains exactly the three approved selectable topics and no d
 test('Seva/Dan stays separate from Remedy topics and has no transaction actions', () => {
   const html = renderToStaticMarkup(createElement(SevaDanPage));
 
-  assert.match(html, /<h1>Seva\/Dan<\/h1>/);
+  assert.match(html, /<h1 class="seva-dan-banner__heading">Seva\/Dan<\/h1>/);
+  assert.match(html, /src="\/visuals\/seva-dan-banner-user\.jpg"/);
+  assert.ok(html.indexOf('seva-dan-banner') < html.indexOf('lang="bn"'));
   assert.doesNotMatch(html, />Vedic<|>Tantrik<|>Jyotish<|booking|payment|donation/i);
+});
+
+test('Seva/Dan banner preserves the original upload without stretching or cropping', () => {
+  const html = renderToStaticMarkup(createElement(SevaDanPage));
+  const asset = assetManifest.find(item => item.filename === '/visuals/seva-dan-banner-user.jpg');
+
+  assert.ok(asset);
+  assert.match(html, /alt="User-supplied Seva\/Dan banner artwork\."/);
+  assert.match(html, /width="2048" height="1152"/);
+  assert.deepEqual(
+    readFileSync('artifacts/debi-sakti/public/visuals/seva-dan-banner-user.jpg'),
+    readFileSync('attached_assets/0_13763_1793634135648.jpg'),
+  );
+  assert.deepEqual(asset.pixels, { width: 2048, height: 1152 });
 });
 
 test('Seva/Dan introduction preserves the three owner-supplied Bengali paragraphs verbatim', () => {

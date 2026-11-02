@@ -1,12 +1,20 @@
+import './seva-dan-banner.css';
+
+const sevaDanBannerPath = '/visuals/seva-dan-banner-user.jpg';
+
 export function SevaDanPage() {
   return (
     <>
-      <div className="page-hero">
-        <div className="wrap">
-          <div className="eyebrow">DEBI SAKTI · Seva/Dan</div>
-          <h1>Seva/Dan</h1>
-        </div>
-      </div>
+      <section className="seva-dan-banner" aria-label="Seva/Dan banner">
+        <h1 className="seva-dan-banner__heading">Seva/Dan</h1>
+        <img
+          src={sevaDanBannerPath}
+          alt="User-supplied Seva/Dan banner artwork."
+          width={2048}
+          height={1152}
+          fetchPriority="high"
+        />
+      </section>
       <section className="section" aria-label="Seva/Dan">
         <div className="wrap">
           <div className="story-card" lang="bn">
