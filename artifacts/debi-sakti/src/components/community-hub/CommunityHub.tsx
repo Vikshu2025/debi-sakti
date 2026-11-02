@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowUpRight, Check, CircleHelp, ExternalLink, Flag, Heart, ImagePlus, Link2, MessageCircle,
   MoreHorizontal, Plus, Share2, Shield, Sparkles, Users, X,
@@ -24,18 +24,37 @@ export type CommunityPost = {
   sample: boolean;
 };
 export type CommunityCategory = 'deity' | 'temple' | 'festival' | 'interest';
+export type CommunityVisibility = 'public' | 'unlisted';
+export type CommunityJoinApproval = 'open' | 'approval';
+export type CommunityJoinRequest = {
+  id: string;
+  requesterId: string;
+  requesterName: string;
+  status: 'pending' | 'approved' | 'declined';
+};
+export type CommunityModerator = { id: string; name: string };
 export type CommunityGroup = {
   id: string;
   name: string;
   category: CommunityCategory;
+  topics: string[];
   description: string;
   guidelines: string[];
   followers: number;
   followed: boolean;
+  visibility: CommunityVisibility;
+  joinApproval: CommunityJoinApproval;
+  ownerId: string;
+  ownerName: string;
+  moderators: CommunityModerator[];
+  joinRequests: CommunityJoinRequest[];
 };
 
 type CommunityTab = 'home' | 'feed' | 'discover' | 'mine' | 'community' | 'profile';
 type ComposerMode = 'text' | 'photo' | 'link';
+type CommunityMemberPreview = { id: string; name: string; role: 'owner' | 'moderator' | 'member' };
+
+const SESSION_USER_ID = 'local-preview-user';
 
 const defaultCommunityGuidelines = [
   'Treat devotees and differing regional traditions respectfully.',
@@ -45,12 +64,12 @@ const defaultCommunityGuidelines = [
 ];
 
 const initialGroups: CommunityGroup[] = [
-  { id: 'maa-kali', name: 'Maa Kali · Devotional reflections', category: 'deity', description: 'A respectful space for sharing readings, personal reflections and regional traditions connected with Maa Kali.', guidelines: defaultCommunityGuidelines, followers: 284, followed: true },
-  { id: 'kalighat', name: 'Kalighat and Kolkata traditions', category: 'temple', description: 'Stories and thoughtful notes about sacred places and living traditions around Kolkata.', guidelines: defaultCommunityGuidelines, followers: 176, followed: false },
-  { id: 'durga-puja', name: 'Durga Puja · Across Bengal', category: 'festival', description: 'Seasonal preparation, family memories and cultural perspectives from many regions.', guidelines: defaultCommunityGuidelines, followers: 412, followed: true },
-  { id: 'sanskrit-reading', name: 'Texts, songs and study', category: 'interest', description: 'Share source-aware readings, translations and questions for shared learning.', guidelines: defaultCommunityGuidelines, followers: 93, followed: false },
-  { id: 'tara', name: 'Maa Tara traditions', category: 'deity', description: 'A gentle gathering for learning about Maa Tara across devotional accounts and practices.', guidelines: defaultCommunityGuidelines, followers: 138, followed: false },
-  { id: 'navaratri', name: 'Navaratri gatherings', category: 'festival', description: 'Notes on observances, music and community gatherings during Navaratri.', guidelines: defaultCommunityGuidelines, followers: 327, followed: false },
+  { id: 'maa-kali', name: 'Maa Kali · Devotional reflections', category: 'deity', topics: ['Kali', 'Devotion', 'Traditions'], description: 'A respectful space for sharing readings, personal reflections and regional traditions connected with Maa Kali.', guidelines: defaultCommunityGuidelines, followers: 284, followed: true, visibility: 'public', joinApproval: 'approval', ownerId: SESSION_USER_ID, ownerName: 'Your session profile', moderators: [{ id: 'sample:Ananya Sen', name: 'Ananya Sen' }], joinRequests: [{ id: 'sample-request-1', requesterId: 'sample:devotee', requesterName: 'Sample devotee', status: 'pending' }] },
+  { id: 'kalighat', name: 'Kalighat and Kolkata traditions', category: 'temple', topics: ['Kalighat', 'Kolkata', 'Temple history'], description: 'Stories and thoughtful notes about sacred places and living traditions around Kolkata.', guidelines: defaultCommunityGuidelines, followers: 176, followed: false, visibility: 'public', joinApproval: 'open', ownerId: 'sample:kalighat-owner', ownerName: 'Sample community owner', moderators: [], joinRequests: [] },
+  { id: 'durga-puja', name: 'Durga Puja · Across Bengal', category: 'festival', topics: ['Durga Puja', 'Bengal', 'Culture'], description: 'Seasonal preparation, family memories and cultural perspectives from many regions.', guidelines: defaultCommunityGuidelines, followers: 412, followed: true, visibility: 'public', joinApproval: 'open', ownerId: 'sample:durga-owner', ownerName: 'Sample community owner', moderators: [], joinRequests: [] },
+  { id: 'sanskrit-reading', name: 'Texts, songs and study', category: 'interest', topics: ['Reading', 'Songs', 'Study'], description: 'Share source-aware readings, translations and questions for shared learning.', guidelines: defaultCommunityGuidelines, followers: 93, followed: false, visibility: 'public', joinApproval: 'open', ownerId: 'sample:study-owner', ownerName: 'Sample community owner', moderators: [], joinRequests: [] },
+  { id: 'tara', name: 'Maa Tara traditions', category: 'deity', topics: ['Tara', 'Devotion', 'Traditions'], description: 'A gentle gathering for learning about Maa Tara across devotional accounts and practices.', guidelines: defaultCommunityGuidelines, followers: 138, followed: false, visibility: 'public', joinApproval: 'approval', ownerId: 'sample:tara-owner', ownerName: 'Sample community owner', moderators: [], joinRequests: [] },
+  { id: 'navaratri', name: 'Navaratri gatherings', category: 'festival', topics: ['Navaratri', 'Festivals', 'Gatherings'], description: 'Notes on observances, music and community gatherings during Navaratri.', guidelines: defaultCommunityGuidelines, followers: 327, followed: false, visibility: 'public', joinApproval: 'open', ownerId: 'sample:navaratri-owner', ownerName: 'Sample community owner', moderators: [], joinRequests: [] },
 ];
 
 const seedPosts: CommunityPost[] = [
@@ -104,6 +123,30 @@ function categoryName(category: CommunityCategory) {
   return category === 'deity' ? 'Deity' : category === 'temple' ? 'Temple' : category === 'festival' ? 'Festival' : 'Interest';
 }
 
+export function filterCommunityGroups(
+  groups: CommunityGroup[],
+  options: {
+    view: 'discover' | 'mine';
+    category: 'all' | CommunityCategory;
+    topic: string;
+    search: string;
+    userId: string;
+  },
+) {
+  const query = options.search.trim().toLowerCase();
+  return groups.filter(group => {
+    const belongsToMyView = group.followed
+      || group.ownerId === options.userId
+      || group.joinRequests.some(request => request.requesterId === options.userId && request.status === 'pending');
+    const matchesSearch = !query
+      || `${group.name} ${group.description} ${categoryName(group.category)} ${group.topics.join(' ')}`.toLowerCase().includes(query);
+    return (options.view === 'mine' ? belongsToMyView : group.visibility === 'public')
+      && (options.category === 'all' || group.category === options.category)
+      && (options.topic === 'all' || group.topics.includes(options.topic))
+      && matchesSearch;
+  });
+}
+
 function initialsFor(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return parts.length > 1
@@ -128,6 +171,7 @@ export default function CommunityHub() {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [openComments, setOpenComments] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<'all' | CommunityCategory>('all');
+  const [topicFilter, setTopicFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [activeDiscussion, setActiveDiscussion] = useState<string | null>(null);
   const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(null);
@@ -137,6 +181,15 @@ export default function CommunityHub() {
   const [editingCommunity, setEditingCommunity] = useState(false);
   const [communityDescriptionDraft, setCommunityDescriptionDraft] = useState('');
   const [communityGuidelinesDraft, setCommunityGuidelinesDraft] = useState('');
+  const [creatingCommunity, setCreatingCommunity] = useState(false);
+  const [newCommunityName, setNewCommunityName] = useState('');
+  const [newCommunityDescription, setNewCommunityDescription] = useState('');
+  const [newCommunityCategory, setNewCommunityCategory] = useState<CommunityCategory>('deity');
+  const [newCommunityTopics, setNewCommunityTopics] = useState('');
+  const [newCommunityGuidelines, setNewCommunityGuidelines] = useState(defaultCommunityGuidelines.join('\n'));
+  const [newCommunityVisibility, setNewCommunityVisibility] = useState<CommunityVisibility>('public');
+  const [newCommunityJoinApproval, setNewCommunityJoinApproval] = useState<CommunityJoinApproval>('open');
+  const [createCommunityError, setCreateCommunityError] = useState('');
   const [blockedAuthors, setBlockedAuthors] = useState<string[]>([]);
   const [reports, setReports] = useState<string[]>([]);
   const [reviewedPosts, setReviewedPosts] = useState<string[]>([]);
@@ -144,26 +197,55 @@ export default function CommunityHub() {
   const profilePhotoInputRef = useRef<HTMLInputElement>(null);
 
   const selectedCommunity = groups.find(group => group.id === selectedCommunityId);
-  const communityMembers = selectedCommunity
-    ? [...new Set(posts
-      .filter(post => post.groupId === selectedCommunity.id)
-      .flatMap(post => [post.author, ...post.comments.map(comment => comment.author)])
-      .filter(author => !blockedAuthors.includes(author)))]
+  const communityMembers: CommunityMemberPreview[] = selectedCommunity
+    ? (() => {
+      const people = [
+        { id: selectedCommunity.ownerId, name: selectedCommunity.ownerId === SESSION_USER_ID ? profileName : selectedCommunity.ownerName },
+        ...selectedCommunity.moderators,
+        ...posts
+          .filter(post => post.groupId === selectedCommunity.id)
+          .flatMap(post => [post.author, ...post.comments.map(comment => comment.author)])
+          .map(name => ({ id: name === profileName ? SESSION_USER_ID : `sample:${name}`, name })),
+        ...selectedCommunity.joinRequests
+          .filter(request => request.status === 'approved')
+          .map(request => ({ id: request.requesterId, name: request.requesterName })),
+      ];
+      const uniquePeople = Array.from(new Map(people.map(person => [person.id, person])).values())
+        .filter(person => !blockedAuthors.includes(person.name));
+      return uniquePeople.map(person => ({
+        ...person,
+        role: person.id === selectedCommunity.ownerId
+          ? 'owner' as const
+          : selectedCommunity.moderators.some(moderator => moderator.id === person.id)
+            ? 'moderator' as const
+            : 'member' as const,
+      }));
+    })()
     : [];
   const communityReports = selectedCommunity
     ? posts.filter(post => post.groupId === selectedCommunity.id && reports.includes(post.id))
     : [];
+  const currentJoinRequest = selectedCommunity?.joinRequests.find(request => request.requesterId === SESSION_USER_ID && request.status === 'pending');
+  const canModerateSelectedCommunity = !!selectedCommunity && (
+    selectedCommunity.ownerId === SESSION_USER_ID
+    || selectedCommunity.moderators.some(moderator => moderator.id === SESSION_USER_ID)
+  );
+  const availableTopics = Array.from(new Set(groups
+    .filter(group => group.visibility === 'public' || group.ownerId === SESSION_USER_ID)
+    .flatMap(group => group.topics))).sort((a, b) => a.localeCompare(b));
 
   const visiblePosts = useMemo(
     () => posts.filter(post => !blockedAuthors.includes(post.author)
       && (!activeDiscussion || post.groupId === activeDiscussion)),
     [posts, blockedAuthors, activeDiscussion],
   );
-  const visibleGroups = useMemo(() => groups.filter(group =>
-    (tab !== 'mine' || group.followed)
-    && (categoryFilter === 'all' || group.category === categoryFilter)
-    && `${group.name} ${group.description}`.toLowerCase().includes(search.trim().toLowerCase()),
-  ), [groups, tab, categoryFilter, search]);
+  const visibleGroups = useMemo(() => filterCommunityGroups(groups, {
+    view: tab === 'mine' ? 'mine' : 'discover',
+    category: categoryFilter,
+    topic: topicFilter,
+    search,
+    userId: SESSION_USER_ID,
+  }), [groups, tab, categoryFilter, topicFilter, search]);
 
   const addSocialLink = () => {
     const url = checkedExternalUrl(socialUrl, socialPlatform);
@@ -214,6 +296,10 @@ export default function CommunityHub() {
 
   const saveCommunityDetails = () => {
     if (!selectedCommunity) return;
+    if (!canModerateSelectedCommunity) {
+      setNotice('This local preview does not grant a moderator role. No change was made.');
+      return;
+    }
     if (!communityDescriptionDraft.trim()) {
       setNotice('Add a short description before saving this session preview.');
       return;
@@ -327,7 +413,10 @@ export default function CommunityHub() {
   };
 
   const beginCommunityEdit = () => {
-    if (!selectedCommunity) return;
+    if (!selectedCommunity || !canModerateSelectedCommunity) {
+      setNotice('No local owner/moderator preview role is available for this community.');
+      return;
+    }
     setCommunityDescriptionDraft(selectedCommunity.description);
     setCommunityGuidelinesDraft(selectedCommunity.guidelines.join('\n'));
     setEditingCommunity(true);
@@ -337,10 +426,132 @@ export default function CommunityHub() {
     if (selectedCommunity) openDiscussion(selectedCommunity);
   };
 
+  const updateProfileName = (name: string) => {
+    const previousName = profileName;
+    setProfileName(name);
+    setGroups(current => current.map(group => ({
+      ...group,
+      ...(group.ownerId === SESSION_USER_ID ? { ownerName: name } : {}),
+      moderators: group.moderators.map(moderator => moderator.id === SESSION_USER_ID ? { ...moderator, name } : moderator),
+      joinRequests: group.joinRequests.map(request => request.requesterId === SESSION_USER_ID ? { ...request, requesterName: name } : request),
+    })));
+    if (!name.trim() && previousName.trim()) setNotice('A display name is optional in this local profile preview.');
+  };
+
+  const beginCreateCommunity = () => {
+    setCreatingCommunity(true);
+    setCreateCommunityError('');
+    setNewCommunityName('');
+    setNewCommunityDescription('');
+    setNewCommunityCategory('deity');
+    setNewCommunityTopics('');
+    setNewCommunityGuidelines(defaultCommunityGuidelines.join('\n'));
+    setNewCommunityVisibility('public');
+    setNewCommunityJoinApproval('open');
+  };
+
+  const createCommunity = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = newCommunityName.trim();
+    const description = newCommunityDescription.trim();
+    const guidelines = newCommunityGuidelines.split('\n').map(item => item.trim()).filter(Boolean).slice(0, 8);
+    const topics = Array.from(new Set(newCommunityTopics.split(',').map(item => item.trim()).filter(Boolean))).slice(0, 8);
+    if (!name || !description || !guidelines.length) {
+      setCreateCommunityError('Add a community name, description, and at least one guideline.');
+      return;
+    }
+    const id = `community-${Date.now()}-${groups.length}`;
+    const group: CommunityGroup = {
+      id,
+      name,
+      description,
+      category: newCommunityCategory,
+      topics,
+      guidelines,
+      followers: 1,
+      followed: true,
+      visibility: newCommunityVisibility,
+      joinApproval: newCommunityJoinApproval,
+      ownerId: SESSION_USER_ID,
+      ownerName: profileName.trim() || 'Your session profile',
+      moderators: [],
+      joinRequests: [],
+    };
+    setGroups(current => [group, ...current]);
+    setSelectedCommunityId(id);
+    setActiveDiscussion(null);
+    setCreatingCommunity(false);
+    setTab('community');
+    setNotice('Community created in this browser session only. It is not shared, published, or backed by an account.');
+  };
+
+  const handleJoinRequest = (groupId: string, requestId: string, decision: 'approved' | 'declined') => {
+    const group = groups.find(item => item.id === groupId);
+    const isModerator = !!group && (group.ownerId === SESSION_USER_ID || group.moderators.some(moderator => moderator.id === SESSION_USER_ID));
+    if (!isModerator) {
+      setNotice('No local owner/moderator preview role is available for this community.');
+      return;
+    }
+    const request = group?.joinRequests.find(item => item.id === requestId);
+    if (!request || request.status !== 'pending') {
+      setNotice('Only pending requests can be reviewed in this local preview.');
+      return;
+    }
+    setGroups(current => current.map(item => item.id !== groupId ? item : {
+      ...item,
+      followers: decision === 'approved' ? item.followers + 1 : item.followers,
+      followed: item.joinRequests.some(request => request.id === requestId && request.requesterId === SESSION_USER_ID && decision === 'approved')
+        ? true
+        : item.followed,
+      joinRequests: item.joinRequests.map(request => request.id === requestId ? { ...request, status: decision } : request),
+    }));
+    setNotice(`Join request ${decision} in this local preview only. No member was notified.`);
+  };
+
+  const setCommunityModerator = (member: CommunityMemberPreview, promote: boolean) => {
+    if (!selectedCommunity || selectedCommunity.ownerId !== SESSION_USER_ID || member.role === 'owner') return;
+    setGroups(current => current.map(group => {
+      if (group.id !== selectedCommunity.id) return group;
+      const exists = group.moderators.some(moderator => moderator.id === member.id);
+      const moderators = promote
+        ? (exists ? group.moderators : [...group.moderators, { id: member.id, name: member.name }])
+        : group.moderators.filter(moderator => moderator.id !== member.id);
+      return { ...group, moderators };
+    }));
+    setNotice(`${member.name} role updated in this local preview only. No account permissions changed.`);
+  };
+
   const toggleFollow = (id: string) => {
-    setGroups(current => current.map(group => group.id === id ? { ...group, followed: !group.followed } : group));
     const target = groups.find(group => group.id === id);
-    setNotice(`${target?.followed ? 'Left' : 'Joined'} the community in this session preview only.`);
+    if (!target) return;
+    if (target.ownerId === SESSION_USER_ID) {
+      setNotice('The owner cannot leave this preview community. Transfer ownership is not available.');
+      return;
+    }
+    if (target.followed) {
+      setGroups(current => current.map(group => group.id === id ? { ...group, followed: false } : group));
+      setNotice('Left the community in this session preview only.');
+      return;
+    }
+    if (target.joinApproval === 'approval') {
+      const pending = target.joinRequests.some(request => request.requesterId === SESSION_USER_ID && request.status === 'pending');
+      const approved = target.joinRequests.some(request => request.requesterId === SESSION_USER_ID && request.status === 'approved');
+      if (approved) {
+        setGroups(current => current.map(group => group.id === id ? { ...group, followed: true } : group));
+        setNotice('Joined this community in the session preview.');
+      } else if (pending) {
+        setNotice('Your join request is pending in this session preview.');
+      } else {
+        setGroups(current => current.map(group => group.id === id ? {
+          ...group,
+          joinRequests: [...group.joinRequests, { id: `request-${Date.now()}`, requesterId: SESSION_USER_ID, requesterName: profileName.trim() || 'Your session profile', status: 'pending' }],
+        } : group));
+        setNotice('Join request added to this session preview only. No owner was notified.');
+      }
+      return;
+    }
+    setGroups(current => current.map(group => group.id === id ? { ...group, followed: true } : group));
+    setNotice('Joined the community in this session preview only.');
   };
 
   const reportPost = (post: CommunityPost) => {
@@ -379,7 +590,7 @@ export default function CommunityHub() {
         <header className="community-hub__intro community-hub__intro--notice-only">
           <aside className="community-hub__prototype" aria-label="Prototype data notice">
             <strong>Interactive prototype</strong>
-            All profiles, posts, groups and counts are illustrative. Changes stay in this browser session and reset on refresh or navigation.
+            All profiles, posts, groups, roles, requests and counts are illustrative. Changes stay in this browser session and reset on refresh or navigation.
           </aside>
         </header>
 
@@ -439,7 +650,7 @@ export default function CommunityHub() {
               </div>
               <div className="community-hub__profile-fields">
                 <label className="community-hub__field-label" htmlFor="community-profile-name">Display name</label>
-                <input id="community-profile-name" className="community-hub__field" value={profileName} onChange={event => setProfileName(event.target.value.slice(0, 60))} maxLength={60} />
+                <input id="community-profile-name" className="community-hub__field" value={profileName} onChange={event => updateProfileName(event.target.value.slice(0, 60))} maxLength={60} />
                 <label className="community-hub__field-label" htmlFor="community-profile-bio">Short bio</label>
                 <textarea id="community-profile-bio" className="community-hub__field community-hub__bio-field" value={profileBio} onChange={event => setProfileBio(event.target.value.slice(0, 240))} maxLength={240} placeholder="A short introduction (optional)" />
                 <span className="community-hub__muted">{profileBio.length}/240 characters · session only</span>
@@ -491,23 +702,33 @@ export default function CommunityHub() {
                       <div><span className="community-hub__eyebrow">{categoryName(selectedCommunity.category)} community</span><h2 id="community-detail-title">{selectedCommunity.name}</h2></div>
                       <span className="community-hub__sample">Sample community</span>
                     </div>
+                    <div className="community-hub__chips community-hub__community-settings">
+                      <span className="community-hub__chip">{selectedCommunity.visibility === 'public' ? 'Public discovery' : 'Unlisted'}</span>
+                      <span className="community-hub__chip">{selectedCommunity.joinApproval === 'open' ? 'Open joining' : 'Approval required'}</span>
+                      {selectedCommunity.topics.map(topic => <span className="community-hub__chip" key={topic}>{topic}</span>)}
+                    </div>
                     <p className="community-hub__muted">{selectedCommunity.description}</p>
                     <div className="community-hub__detail-actions">
-                      <button type="button" className={`community-hub__button ${selectedCommunity.followed ? '' : 'community-hub__button--primary'}`} aria-pressed={selectedCommunity.followed} onClick={() => toggleFollow(selectedCommunity.id)}>{selectedCommunity.followed ? 'Leave community' : 'Join community'}</button>
+                      <button type="button" className={`community-hub__button ${selectedCommunity.followed ? '' : 'community-hub__button--primary'}`} aria-pressed={selectedCommunity.followed} disabled={selectedCommunity.ownerId === SESSION_USER_ID || !!currentJoinRequest} onClick={() => toggleFollow(selectedCommunity.id)}>
+                        {selectedCommunity.ownerId === SESSION_USER_ID ? 'Owner' : selectedCommunity.followed ? 'Leave community' : currentJoinRequest ? 'Request pending' : selectedCommunity.joinApproval === 'approval' ? 'Request to join' : 'Join community'}
+                      </button>
                       <button type="button" className="community-hub__button community-hub__button--primary" onClick={openSelectedCommunityFeed}><MessageCircle size={15} /> Open community feed</button>
                     </div>
+                    {currentJoinRequest && <p className="community-hub__preview-warning" role="status">Your join request is pending in this session preview. No owner was notified.</p>}
                     <div className="community-hub__detail-section">
                       <h3>Community guidelines</h3>
                       <ol className="community-hub__guidelines">{selectedCommunity.guidelines.map((guideline, index) => <li key={`${index}-${guideline}`}>{guideline}</li>)}</ol>
                     </div>
                     <div className="community-hub__detail-section">
-                      <div className="community-hub__panel-head"><h3>Members</h3><span className="community-hub__sample">Illustrative list</span></div>
-                      <p className="community-hub__muted">Names below come from sample discussions, not registered member accounts.</p>
+                      <div className="community-hub__panel-head"><h3>Members and roles</h3><span className="community-hub__sample">Illustrative list</span></div>
+                      <p className="community-hub__muted">Owner and moderator labels are local previews only; they do not grant actual account permissions.</p>
                       <div className="community-hub__member-list">
-                        {communityMembers.map(member => <div className="community-hub__member" key={member}>
-                          <span className="community-hub__avatar community-hub__avatar--small" aria-hidden="true">{initialsFor(member)}</span>
-                          <span className="community-hub__member-name">{member}</span>
-                          {member !== profileName && <button type="button" className="community-hub__quiet-button" onClick={() => blockAuthor(member)}>Hide in this session</button>}
+                        {communityMembers.map(member => <div className="community-hub__member" key={member.id}>
+                          <span className="community-hub__avatar community-hub__avatar--small" aria-hidden="true">{initialsFor(member.name)}</span>
+                          <span className="community-hub__member-name">{member.name}</span>
+                          <span className="community-hub__role-badge">{member.role === 'owner' ? 'Owner' : member.role === 'moderator' ? 'Moderator' : 'Member'}</span>
+                          {selectedCommunity.ownerId === SESSION_USER_ID && member.role !== 'owner' && <button type="button" className="community-hub__quiet-button" onClick={() => setCommunityModerator(member, member.role !== 'moderator')}>{member.role === 'moderator' ? 'Remove moderator' : 'Make moderator'}</button>}
+                          {member.name !== profileName && <button type="button" className="community-hub__quiet-button" onClick={() => blockAuthor(member.name)}>Hide in this session</button>}
                         </div>)}
                         {!communityMembers.length && <p className="community-hub__muted">No illustrative member names are available for this community yet.</p>}
                       </div>
@@ -516,8 +737,11 @@ export default function CommunityHub() {
                 </main>
                 <aside className="community-hub__detail-side">
                   <section className="community-hub__panel community-hub__moderator community-hub__side-card" aria-labelledby="community-moderator-title">
-                    <div className="community-hub__panel-head"><div><span className="community-hub__eyebrow">Community setup</span><h3 id="community-moderator-title">Moderator preview</h3></div><span className="community-hub__sample">Not authorized</span></div>
-                    <p className="community-hub__muted">Role-based moderator authorization is not available. These edits are a local preview only and do not change shared community data.</p>
+                    <div className="community-hub__panel-head"><div><span className="community-hub__eyebrow">Community roles</span><h3 id="community-moderator-title">Owner &amp; moderators</h3></div><span className="community-hub__sample">Preview only</span></div>
+                    <p className="community-hub__muted"><strong>Owner:</strong> {selectedCommunity.ownerId === SESSION_USER_ID ? profileName : selectedCommunity.ownerName}</p>
+                    <p className="community-hub__muted"><strong>Moderators:</strong> {selectedCommunity.moderators.length ? selectedCommunity.moderators.map(moderator => moderator.id === SESSION_USER_ID ? profileName : moderator.name).join(', ') : 'None listed'}</p>
+                    <p className="community-hub__muted">Roles and approvals are not authenticated or shared. These controls are local demonstrations, not real access control.</p>
+                    {canModerateSelectedCommunity ? <>
                     {!editingCommunity ? <button type="button" className="community-hub__button community-hub__button--small" onClick={beginCommunityEdit}>Edit description &amp; guidelines</button> : <div className="community-hub__moderator-editor">
                       <label className="community-hub__field-label" htmlFor="community-description-draft">Description</label>
                       <textarea id="community-description-draft" className="community-hub__field community-hub__bio-field" value={communityDescriptionDraft} onChange={event => setCommunityDescriptionDraft(event.target.value.slice(0, 600))} maxLength={600} />
@@ -528,6 +752,17 @@ export default function CommunityHub() {
                         <button type="button" className="community-hub__button community-hub__button--small community-hub__button--primary" onClick={saveCommunityDetails}>Save preview</button>
                       </div>
                     </div>}
+                    <div className="community-hub__detail-section">
+                      <div className="community-hub__panel-head"><h3>Join requests</h3><span className="community-hub__sample">Session only</span></div>
+                      {selectedCommunity.joinRequests.filter(request => request.status === 'pending').map(request => <article className="community-hub__reported-post" key={request.id}>
+                        <strong>{request.requesterName}</strong><p>Pending request · illustrative</p>
+                        <div className="community-hub__moderator-actions">
+                          <button type="button" className="community-hub__button community-hub__button--small" onClick={() => handleJoinRequest(selectedCommunity.id, request.id, 'approved')}>Approve preview</button>
+                          <button type="button" className="community-hub__button community-hub__button--small" onClick={() => handleJoinRequest(selectedCommunity.id, request.id, 'declined')}>Decline preview</button>
+                        </div>
+                      </article>)}
+                      {!selectedCommunity.joinRequests.some(request => request.status === 'pending') && <p className="community-hub__muted">No pending requests in this community preview.</p>}
+                    </div>
                     <div className="community-hub__detail-section">
                       <div className="community-hub__panel-head"><h3>Reported posts</h3><span className="community-hub__sample">Session only</span></div>
                       {communityReports.map(post => <article className="community-hub__reported-post" key={post.id}>
@@ -542,6 +777,7 @@ export default function CommunityHub() {
                       </article>)}
                       {!communityReports.length && <p className="community-hub__muted">No reports have been created in this community preview.</p>}
                     </div>
+                    </> : <p className="community-hub__preview-warning">Only the local preview owner/moderator sees management controls. Real role-based authorization is not available.</p>}
                   </section>
                 </aside>
               </div>
@@ -644,30 +880,89 @@ export default function CommunityHub() {
             </> : <section aria-labelledby="community-discovery-title">
               <div className="community-hub__feed-head">
                 <div><span className="community-hub__eyebrow">{tab === 'mine' ? 'Your session-only selection' : 'Find a community that feels right'}</span><h2 id="community-discovery-title">{tab === 'mine' ? 'My Communities' : 'Discover Communities'}</h2></div>
-                <span className="community-hub__sample"><Users size={13} /> Sample communities</span>
+                <div className="community-hub__feed-head-actions">
+                  <span className="community-hub__sample"><Users size={13} /> Sample communities</span>
+                  {tab === 'discover' && <button type="button" className="community-hub__button community-hub__button--primary" onClick={beginCreateCommunity}><Plus size={15} /> Create community</button>}
+                </div>
               </div>
-              <p className="community-hub__muted">{tab === 'mine' ? 'Your follows are a local demonstration and are not saved or visible to others.' : 'Explore illustrative groups by devotional tradition, place, festival or shared interest.'}</p>
+              <p className="community-hub__muted">{tab === 'mine' ? 'Your memberships and pending requests are local demonstrations and are not saved or visible to others.' : 'Search or filter illustrative communities by category and topic. Community creation and membership settings are session previews only.'}</p>
+              {creatingCommunity && tab === 'discover' && <form className="community-hub__panel community-hub__create-form" aria-label="Create a community preview" onSubmit={createCommunity}>
+                <div className="community-hub__panel-head">
+                  <div><span className="community-hub__eyebrow">Session preview</span><h3>Create a community</h3></div>
+                  <button type="button" className="community-hub__quiet-button" onClick={() => { setCreatingCommunity(false); setCreateCommunityError(''); }}>Cancel</button>
+                </div>
+                <div className="community-hub__create-grid">
+                  <div>
+                    <label className="community-hub__field-label" htmlFor="new-community-name">Community name</label>
+                    <input id="new-community-name" className="community-hub__field" value={newCommunityName} onChange={event => setNewCommunityName(event.target.value.slice(0, 80))} maxLength={80} required />
+                  </div>
+                  <div>
+                    <label className="community-hub__field-label" htmlFor="new-community-category">Category</label>
+                    <select id="new-community-category" className="community-hub__field" value={newCommunityCategory} onChange={event => setNewCommunityCategory(event.target.value as CommunityCategory)}>
+                      <option value="deity">Deity</option><option value="temple">Temple</option><option value="festival">Festival</option><option value="interest">Interest</option>
+                    </select>
+                  </div>
+                  <div className="community-hub__create-full">
+                    <label className="community-hub__field-label" htmlFor="new-community-description">Description</label>
+                    <textarea id="new-community-description" className="community-hub__field community-hub__bio-field" value={newCommunityDescription} onChange={event => setNewCommunityDescription(event.target.value.slice(0, 600))} maxLength={600} required />
+                  </div>
+                  <div className="community-hub__create-full">
+                    <label className="community-hub__field-label" htmlFor="new-community-topics">Topics</label>
+                    <input id="new-community-topics" className="community-hub__field" value={newCommunityTopics} onChange={event => setNewCommunityTopics(event.target.value.slice(0, 240))} placeholder="Comma-separated topics (optional)" maxLength={240} />
+                  </div>
+                  <div className="community-hub__create-full">
+                    <label className="community-hub__field-label" htmlFor="new-community-guidelines">Community guidelines</label>
+                    <textarea id="new-community-guidelines" className="community-hub__field community-hub__bio-field" value={newCommunityGuidelines} onChange={event => setNewCommunityGuidelines(event.target.value.slice(0, 1200))} maxLength={1200} required />
+                    <span className="community-hub__muted">Enter one guideline per line. Up to 8 are shown.</span>
+                  </div>
+                  <fieldset className="community-hub__setting-group">
+                    <legend>Visibility</legend>
+                    <label><input type="radio" name="community-visibility" checked={newCommunityVisibility === 'public'} onChange={() => setNewCommunityVisibility('public')} /> Public in discovery</label>
+                    <label><input type="radio" name="community-visibility" checked={newCommunityVisibility === 'unlisted'} onChange={() => setNewCommunityVisibility('unlisted')} /> Unlisted from discovery</label>
+                  </fieldset>
+                  <fieldset className="community-hub__setting-group">
+                    <legend>Joining</legend>
+                    <label><input type="radio" name="community-join-approval" checked={newCommunityJoinApproval === 'open'} onChange={() => setNewCommunityJoinApproval('open')} /> Join without approval</label>
+                    <label><input type="radio" name="community-join-approval" checked={newCommunityJoinApproval === 'approval'} onChange={() => setNewCommunityJoinApproval('approval')} /> Request owner/moderator approval</label>
+                  </fieldset>
+                </div>
+                <p className="community-hub__preview-warning">Visibility, approval settings, ownership, and moderator roles are demonstrations only. They are not enforced for other users.</p>
+                {createCommunityError && <p className="community-hub__inline-error" role="alert">{createCommunityError}</p>}
+                <div className="community-hub__create-actions">
+                  <button type="submit" className="community-hub__button community-hub__button--primary">Create community · session only</button>
+                </div>
+              </form>}
               <div className="community-hub__discovery-tools">
-                <label className="community-hub__field-label" htmlFor="community-search" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Search sample communities</label>
-                <input id="community-search" className="community-hub__field" style={{ maxWidth: 310 }} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name or topic" />
+                <label className="community-hub__field-label" htmlFor="community-search" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Search communities</label>
+                <input id="community-search" className="community-hub__field" style={{ maxWidth: 340 }} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search names, descriptions, categories, or topics" />
                 <div className="community-hub__chips" role="group" aria-label="Filter communities by category">
                   {(['all', 'deity', 'temple', 'festival', 'interest'] as const).map(filter => <button key={filter} type="button" className="community-hub__chip" aria-pressed={categoryFilter === filter} onClick={() => setCategoryFilter(filter)}>{filter === 'all' ? 'All communities' : categoryName(filter)}</button>)}
+                </div>
+                <div className="community-hub__chips community-hub__topic-chips" role="group" aria-label="Filter communities by topic">
+                  <button type="button" className="community-hub__chip" aria-pressed={topicFilter === 'all'} onClick={() => setTopicFilter('all')}>All topics</button>
+                  {availableTopics.map(topic => <button key={topic} type="button" className="community-hub__chip" aria-pressed={topicFilter === topic} onClick={() => setTopicFilter(topic)}>{topic}</button>)}
                 </div>
               </div>
               {visibleGroups.length ? <div className="community-hub__discovery">
                 {visibleGroups.map(group => <article className="community-hub__panel community-hub__community-card" key={group.id}>
                   <div className="community-hub__community-card-top">
                     <div>
-                      <span className="community-hub__sample">{categoryName(group.category)} · Illustrative</span>
+                      <span className="community-hub__sample">{categoryName(group.category)} · {group.visibility === 'public' ? 'Public' : 'Unlisted'}</span>
                       <h3>{group.name}</h3>
                     </div>
-                    <button type="button" className={`community-hub__button ${group.followed ? '' : 'community-hub__button--primary'}`} aria-pressed={group.followed} onClick={() => toggleFollow(group.id)}>{group.followed ? <><Check size={14} /> Leave</> : <><Plus size={14} /> Join</>}</button>
+                    {(() => {
+                      const isOwner = group.ownerId === SESSION_USER_ID;
+                      const hasPendingRequest = group.joinRequests.some(request => request.requesterId === SESSION_USER_ID && request.status === 'pending');
+                      const label = isOwner ? 'Owner' : group.followed ? 'Leave' : hasPendingRequest ? 'Request pending' : group.joinApproval === 'approval' ? 'Request to join' : 'Join';
+                      return <button type="button" className={`community-hub__button ${group.followed ? '' : 'community-hub__button--primary'}`} aria-pressed={group.followed} disabled={isOwner || hasPendingRequest} onClick={() => toggleFollow(group.id)}>{isOwner ? label : group.followed ? <><Check size={14} /> {label}</> : hasPendingRequest ? label : <><Plus size={14} /> {label}</>}</button>;
+                    })()}
                   </div>
                   <p className="community-hub__muted">{group.description}</p>
-                  <div className="community-hub__community-meta"><Users size={14} /> {group.followers} illustrative members <span aria-hidden="true">·</span> counts are not live</div>
+                  <div className="community-hub__topic-tags">{group.topics.map(topic => <span className="community-hub__topic-tag" key={topic}>{topic}</span>)}</div>
+                  <div className="community-hub__community-meta"><Users size={14} /> {group.followers} illustrative members <span aria-hidden="true">·</span> {group.joinApproval === 'approval' ? 'approval required' : 'open joining'} · not live</div>
                   <button type="button" className="community-hub__button community-hub__button--small" style={{ marginTop: 12 }} onClick={() => openCommunity(group)}>Open community</button>
                 </article>)}
-              </div> : <div className="community-hub__panel community-hub__empty"><h3>{tab === 'mine' ? 'No joined communities match' : 'No sample communities match'}</h3><p className="community-hub__muted">Try a different category or search term.</p><button type="button" className="community-hub__button" onClick={() => { setSearch(''); setCategoryFilter('all'); }}>Clear filters</button></div>}
+              </div> : <div className="community-hub__panel community-hub__empty"><h3>{tab === 'mine' ? 'No joined communities match' : 'No sample communities match'}</h3><p className="community-hub__muted">Try a different category, topic, or search term.</p><button type="button" className="community-hub__button" onClick={() => { setSearch(''); setCategoryFilter('all'); setTopicFilter('all'); }}>Clear filters</button></div>}
             </section>}
           </main>
 
@@ -691,7 +986,7 @@ export default function CommunityHub() {
               <div className="community-hub__bullet-list">
                 {groups.filter(group => group.followed).map(group => <div className="community-hub__community-mini" key={group.id}>
                   <div><strong>{group.name}</strong><span>{categoryName(group.category)} · sample</span></div>
-              <button type="button" className="community-hub__quiet-button" aria-label={`Leave ${group.name}`} onClick={() => toggleFollow(group.id)}><Check size={15} /></button>
+                  {group.ownerId === SESSION_USER_ID ? <span className="community-hub__role-badge">Owner</span> : <button type="button" className="community-hub__quiet-button" aria-label={`Leave ${group.name}`} onClick={() => toggleFollow(group.id)}><Check size={15} /></button>}
                 </div>)}
                 {!groups.some(group => group.followed) && <p className="community-hub__muted">No communities joined in this session.</p>}
               </div>

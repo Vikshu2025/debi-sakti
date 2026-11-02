@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import InformationPage from '../InformationPage';
-import { checkedExternalUrl } from './CommunityHub';
+import { checkedExternalUrl, filterCommunityGroups, type CommunityGroup } from './CommunityHub';
 import { assetManifest } from '../../asset-provenance';
 
 test('Community hub opens with the exact supplied banner and prototype notice', () => {
@@ -81,15 +81,66 @@ test('community detail, profile, and moderator controls are clearly session-only
     'Short bio',
     'Choose photo',
     'Optional external links',
-    'Role-based moderator authorization is not available',
-    'do not change shared community data',
+    'Roles and approvals are not authenticated or shared',
+    'not real access control',
   ]) {
     assert.ok(source.includes(label), `missing Community segment: ${label}`);
   }
-  assert.match(source, /const communityMembers = selectedCommunity/);
+  assert.match(source, /const communityMembers: CommunityMemberPreview\[\] = selectedCommunity/);
   assert.match(source, /const communityReports = selectedCommunity/);
   assert.match(source, /role="img" aria-label=\{profilePhoto/);
   assert.doesNotMatch(source, /fetch\(|localStorage/);
+});
+
+test('community discovery searches topics, filters categories, and excludes unlisted groups', () => {
+  const groups: CommunityGroup[] = [
+    {
+      id: 'public-kali', name: 'Kali reflections', category: 'deity', topics: ['Kali', 'Shakti'],
+      description: 'Devotional readings', guidelines: ['Be respectful'], followers: 1, followed: false,
+      visibility: 'public', joinApproval: 'approval', ownerId: 'owner-a', ownerName: 'Owner A', moderators: [], joinRequests: [],
+    },
+    {
+      id: 'private-tara', name: 'Tara circle', category: 'deity', topics: ['Tara'],
+      description: 'A local topic space', guidelines: ['Be respectful'], followers: 1, followed: false,
+      visibility: 'unlisted', joinApproval: 'open', ownerId: 'session-user', ownerName: 'Session profile', moderators: [], joinRequests: [],
+    },
+  ];
+
+  assert.deepEqual(filterCommunityGroups(groups, {
+    view: 'discover', category: 'deity', topic: 'Kali', search: 'Shakti', userId: 'visitor',
+  }).map(group => group.id), ['public-kali']);
+  assert.deepEqual(filterCommunityGroups(groups, {
+    view: 'discover', category: 'all', topic: 'all', search: '', userId: 'visitor',
+  }).map(group => group.id), ['public-kali']);
+  assert.deepEqual(filterCommunityGroups(groups, {
+    view: 'mine', category: 'all', topic: 'all', search: '', userId: 'session-user',
+  }).map(group => group.id), ['private-tara']);
+});
+
+test('community creation and join-approval controls are present and labeled as previews', () => {
+  const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
+  for (const label of [
+    'Create community',
+    'Community name',
+    'Description',
+    'Topics',
+    'Community guidelines',
+    'Public in discovery',
+    'Unlisted from discovery',
+    'Join without approval',
+    'Request owner/moderator approval',
+    'Approve preview',
+    'Decline preview',
+    'Make moderator',
+    'Remove moderator',
+    'Only the local preview owner/moderator sees management controls',
+  ]) {
+    assert.ok(source.includes(label), `missing directory or membership control: ${label}`);
+  }
+  assert.match(source, /const handleJoinRequest =/);
+  assert.match(source, /const setCommunityModerator =/);
+  assert.match(source, /const createCommunity =/);
+  assert.match(source, /visibility === 'public'/);
 });
 
 test('external profile URLs must use HTTPS and match the selected social platform', () => {
