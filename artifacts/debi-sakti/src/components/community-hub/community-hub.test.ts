@@ -7,17 +7,22 @@ import InformationPage from '../InformationPage';
 import { checkedExternalUrl } from './CommunityHub';
 import { assetManifest } from '../../asset-provenance';
 
-test('Community page opens with the exact supplied banner and retains the prototype notice', () => {
+test('Community hub opens with the exact supplied banner and prototype notice', () => {
   const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));
   const bannerPosition = html.indexOf('class="community-hub__banner"');
-  const contentPosition = html.indexOf('aria-label="Community sections"');
+  const navigationPosition = html.indexOf('aria-label="Community sections"');
+  const landingPosition = html.indexOf('community-hub__landing');
   const asset = assetManifest.find(item => item.filename === '/visuals/community-banner-user.jpg');
 
-  assert.ok(bannerPosition >= 0 && contentPosition > bannerPosition);
+  assert.ok(bannerPosition >= 0 && navigationPosition > bannerPosition && landingPosition > navigationPosition);
   assert.match(html, /id="community-hub-title" class="community-hub__banner-heading">Community<\/h1>/);
   assert.match(html, /src="\/visuals\/community-banner-user\.jpg"/);
   assert.match(html, /alt="User-supplied Community banner artwork\."/);
   assert.match(html, /Interactive prototype/);
+  assert.match(html, /Find your place to connect/);
+  assert.match(html, /Discover Communities/);
+  assert.match(html, /My Communities/);
+  assert.match(html, /Community Feed/);
   assert.ok(asset);
   assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
   assert.deepEqual(
@@ -30,26 +35,33 @@ test('community hub visibly marks all seeded content and actions as illustrative
   const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));
 
   assert.match(html, /Interactive prototype/);
-  assert.match(html, /Changes stay in this browser session and reset on refresh or navigation/);
-  assert.match(html, /Illustrative sample/);
-  assert.match(html, /Demo moderator tools/);
-  assert.match(html, /Not authorized/);
-  assert.match(html, /does not connect accounts or verify ownership/);
-  assert.match(html, /No private messaging, fundraising, commerce or account integrations/);
   const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
+  assert.match(source, /Changes stay in this browser session and reset on refresh or navigation/);
+  assert.match(source, /Illustrative sample/);
+  assert.match(source, /Demo moderator tools/);
+  assert.match(source, /Not authorized/);
+  assert.match(source, /does not connect accounts or verify ownership/);
+  assert.match(source, /No private messaging, fundraising, commerce or account integrations/);
   assert.doesNotMatch(source, /localStorage|fetch\(/);
 });
 
-test('community hub exposes the profile, discussion, discovery, and my-communities controls', () => {
+test('community hub has section navigation, community-open, and return-to-hub paths', () => {
   const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));
+  assert.match(html, /aria-label="Community sections"/);
+  assert.match(html, /Discover Communities/);
+  assert.match(html, /My Communities/);
+  assert.match(html, /Community Feed/);
 
-  for (const label of ['Instagram', 'YouTube', 'Facebook', 'Community feed', 'Discover circles', 'My communities', 'Photo', 'Link', 'Create post', 'Report in demo', 'Block / hide author in demo']) {
-    assert.ok(html.includes(label), `missing community control: ${label}`);
-  }
-  assert.match(html, /aria-label="Add to your post"/);
-  assert.match(html, /aria-pressed="true"/);
   const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
   assert.match(source, /onClick=\{\(\) => openDiscussion\(group\)\}>Open sample discussions/);
+  assert.match(source, /const returnToHub = \(\) =>/);
+  assert.match(source, /onClick=\{returnToHub\}>← Community hub/);
+  assert.match(source, /onClick=\{\(\) => setTab\('discover'\)\}/);
+  assert.match(source, /onClick=\{\(\) => setTab\('mine'\)\}/);
+  assert.match(source, /setTab\('feed'\)/);
+  for (const label of ['Instagram', 'YouTube', 'Facebook', 'Photo', 'Link', 'Create post', 'Report in demo', 'Block / hide author in demo']) {
+    assert.ok(source.includes(label), `missing existing community control: ${label}`);
+  }
   assert.match(source, /aria-label="Filter communities by category"/);
 });
 

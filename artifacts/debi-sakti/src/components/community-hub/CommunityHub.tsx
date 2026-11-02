@@ -32,7 +32,7 @@ export type CommunityGroup = {
   followed: boolean;
 };
 
-type CommunityTab = 'feed' | 'discover' | 'mine';
+type CommunityTab = 'home' | 'feed' | 'discover' | 'mine';
 type ComposerMode = 'text' | 'photo' | 'link';
 
 const initialGroups: CommunityGroup[] = [
@@ -96,7 +96,7 @@ function categoryName(category: CommunityCategory) {
 }
 
 export default function CommunityHub() {
-  const [tab, setTab] = useState<CommunityTab>('feed');
+  const [tab, setTab] = useState<CommunityTab>('home');
   const [posts, setPosts] = useState<CommunityPost[]>(seedPosts);
   const [groups, setGroups] = useState<CommunityGroup[]>(initialGroups);
   const [socialLinks, setSocialLinks] = useState<CommunitySocialLink[]>([]);
@@ -242,6 +242,11 @@ export default function CommunityHub() {
     setTab('feed');
   };
 
+  const returnToHub = () => {
+    setActiveDiscussion(null);
+    setTab('home');
+  };
+
   const toggleFollow = (id: string) => {
     setGroups(current => current.map(group => group.id === id ? { ...group, followed: !group.followed } : group));
     const target = groups.find(group => group.id === id);
@@ -284,9 +289,9 @@ export default function CommunityHub() {
         </header>
 
         <nav className="community-hub__nav" aria-label="Community sections">
-          <button type="button" aria-pressed={tab === 'feed'} className="community-hub__tab" onClick={() => { setActiveDiscussion(null); setTab('feed'); }}>Community feed</button>
-          <button type="button" aria-pressed={tab === 'discover'} className="community-hub__tab" onClick={() => setTab('discover')}>Discover circles</button>
-          <button type="button" aria-pressed={tab === 'mine'} className="community-hub__tab" onClick={() => setTab('mine')}>My communities</button>
+          <button type="button" aria-pressed={tab === 'discover'} className="community-hub__tab" onClick={() => { setActiveDiscussion(null); setTab('discover'); }}>Discover Communities</button>
+          <button type="button" aria-pressed={tab === 'mine'} className="community-hub__tab" onClick={() => { setActiveDiscussion(null); setTab('mine'); }}>My Communities</button>
+          <button type="button" aria-pressed={tab === 'feed' && !activeDiscussion} className="community-hub__tab" onClick={() => { setActiveDiscussion(null); setTab('feed'); }}>Community Feed</button>
         </nav>
 
         {notice && <div className="community-hub__notice" role="status" aria-live="polite">
@@ -294,9 +299,38 @@ export default function CommunityHub() {
           <button type="button" className="community-hub__quiet-button" aria-label="Dismiss notice" onClick={() => setNotice('')}><X size={15} /></button>
         </div>}
 
-        <div className="community-hub__layout">
+        {tab === 'home' ? (
+          <section className="community-hub__landing" aria-labelledby="community-landing-title">
+            <div className="community-hub__landing-heading">
+              <span className="community-hub__eyebrow">Community</span>
+              <h2 id="community-landing-title">Find your place to connect</h2>
+              <p className="community-hub__muted">Explore devotional circles, revisit communities you follow, or read the community feed.</p>
+            </div>
+            <div className="community-hub__landing-grid">
+              <button type="button" className="community-hub__landing-card" onClick={() => setTab('discover')}>
+                <span className="community-hub__landing-icon"><Users size={20} /></span>
+                <span><strong>Discover Communities</strong><small>Explore illustrative communities by deity, temple, festival, or interest.</small></span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </button>
+              <button type="button" className="community-hub__landing-card" onClick={() => setTab('mine')}>
+                <span className="community-hub__landing-icon"><Check size={20} /></span>
+                <span><strong>My Communities</strong><small>Review communities followed in this browser session.</small></span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </button>
+              <button type="button" className="community-hub__landing-card" onClick={() => { setActiveDiscussion(null); setTab('feed'); }}>
+                <span className="community-hub__landing-icon"><MessageCircle size={20} /></span>
+                <span><strong>Community Feed</strong><small>Read the illustrative sample stream and its session-only controls.</small></span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+        ) : <div className="community-hub__layout">
           <main className="community-hub__main">
             {tab === 'feed' ? <>
+              {activeDiscussion && <div className="community-hub__community-return">
+                <button type="button" className="community-hub__button community-hub__button--small" onClick={returnToHub}>← Community hub</button>
+                <span className="community-hub__sample">Community discussion · illustrative</span>
+              </div>}
               <section className="community-hub__panel community-hub__composer" aria-labelledby="community-composer-title">
                 <div className="community-hub__composer-top">
                   <div className="community-hub__avatar" aria-hidden="true">YP</div>
@@ -331,7 +365,7 @@ export default function CommunityHub() {
                   <h2>{activeDiscussion ? groups.find(group => group.id === activeDiscussion)?.name || 'Community discussion' : 'Recent reflections'}</h2>
                 </div>
                 <div className="community-hub__feed-head-actions">
-                  {activeDiscussion && <button type="button" className="community-hub__button community-hub__button--small" onClick={() => setActiveDiscussion(null)}>All community feed</button>}
+                  {activeDiscussion && <button type="button" className="community-hub__button community-hub__button--small" onClick={() => { setActiveDiscussion(null); setTab('feed'); }}>All community feed</button>}
                   <span className="community-hub__sample"><Sparkles size={12} /> Illustrative feed</span>
                 </div>
               </div>
@@ -466,7 +500,7 @@ export default function CommunityHub() {
               <p className="community-hub__muted"><CircleHelp size={13} /> No private messaging, fundraising, commerce or account integrations are part of this page.</p>
             </section>
           </aside>
-        </div>
+        </div>}
       </div>
     </section>
   );
