@@ -48,8 +48,8 @@ test('More menu preserves the four requested deity order and links to existing P
 
 test('the hamburger contains exactly the revised ten items in their approved order', () => {
   assert.deepEqual(launchMenuItems.map(({ label }) => label), [
-    'Deity', 'Temple', 'Puja/Kriya', 'Arpan/Dan', 'Sacred Sites',
-    'Events', 'Gallery', 'Remedy', 'Community', 'More',
+    'Deity', 'Temple', 'Puja/ Arpan', 'Kriya/ Remedy', 'Sacred Sites',
+    'Events', 'Gallery', 'Seva/Dan', 'Community', 'More',
   ]);
   assert.equal(launchMenuItems[9].disabled, true);
   assert.equal(launchMenuItems[9].href, undefined);

@@ -16,12 +16,12 @@ export type LaunchMenuItem = LaunchMenuLink | {
 export const launchMenuItems: LaunchMenuItem[] = [
   { label: 'Deity', href: '/deity-selection', key: 'deity' },
   { label: 'Temple', href: '/sacred-temples', key: 'temple' },
-  { label: 'Puja/Kriya', href: '/puja-seva', key: 'puja-kriya' },
-  { label: 'Arpan/Dan', href: '/puja-seva#arpan', key: 'arpan-dan' },
+  { label: 'Puja/ Arpan', href: '/puja-seva', key: 'puja-kriya' },
+  { label: 'Kriya/ Remedy', href: '/puja-seva#arpan', key: 'arpan-dan' },
   { label: 'Sacred Sites', href: '/sacred-sites', key: 'sacred-sites' },
   { label: 'Events', href: '/events', key: 'events' },
   { label: 'Gallery', href: '/gallery', key: 'gallery' },
-  { label: 'Remedy', href: '/remedy', key: 'remedy' },
+  { label: 'Seva/Dan', href: '/remedy', key: 'remedy' },
   { label: 'Community', href: '/community', key: 'community' },
   { label: 'More', key: 'more', disabled: true },
 ];
@@ -30,9 +30,9 @@ export const launchMenuItems: LaunchMenuItem[] = [
 export const welcomeChoices: LaunchMenuLink[] = [
   { label: 'Deity', href: '/deity-selection', key: 'deity' },
   { label: 'Temple', href: '/sacred-temples', key: 'temple' },
-  { label: 'Puja/Kriya', href: '/puja-seva', key: 'puja-kriya' },
-  { label: 'Arpan/Dan', href: '/puja-seva#arpan', key: 'arpan-dan' },
-  { label: 'Remedy', href: '/remedy', key: 'remedy' },
+  { label: 'Puja/ Arpan', href: '/puja-seva', key: 'puja-kriya' },
+  { label: 'Kriya/ Remedy', href: '/puja-seva#arpan', key: 'arpan-dan' },
+  { label: 'Seva/Dan', href: '/remedy', key: 'remedy' },
   { label: 'Community', href: '/community', key: 'community' },
 ];
 
