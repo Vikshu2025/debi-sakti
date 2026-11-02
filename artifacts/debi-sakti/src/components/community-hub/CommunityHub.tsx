@@ -201,6 +201,7 @@ export default function CommunityHub() {
     ? (() => {
       const people = [
         { id: selectedCommunity.ownerId, name: selectedCommunity.ownerId === SESSION_USER_ID ? profileName : selectedCommunity.ownerName },
+        ...(selectedCommunity.followed ? [{ id: SESSION_USER_ID, name: profileName }] : []),
         ...selectedCommunity.moderators,
         ...posts
           .filter(post => post.groupId === selectedCommunity.id)
