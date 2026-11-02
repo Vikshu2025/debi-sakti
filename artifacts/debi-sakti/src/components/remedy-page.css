@@ -1,3 +1,34 @@
+.remedy-banner {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #f1e9dd;
+}
+
+.remedy-banner__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.remedy-banner img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 260px);
+  max-height: calc(100dvh - 260px);
+  object-fit: contain;
+}
+
 .remedy-topics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));

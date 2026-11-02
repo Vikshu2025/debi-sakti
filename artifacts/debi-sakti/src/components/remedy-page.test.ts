@@ -17,6 +17,24 @@ test('Remedy page contains exactly the three approved selectable topics and no d
   assert.doesNotMatch(html, /details|subsection|booking|service/i);
 });
 
+test('Kriya / Remedy banner is first, uses the supplied asset, and preserves its full frame', () => {
+  const html = renderToStaticMarkup(createElement(RemedyPage));
+  const asset = assetManifest.find(item => item.filename === '/visuals/kriya-remedy-banner-user.jpg');
+  const bannerPosition = html.indexOf('class="remedy-banner"');
+  const topicsPosition = html.indexOf('aria-label="Remedy topics"');
+
+  assert.ok(bannerPosition >= 0 && topicsPosition > bannerPosition);
+  assert.match(html, /src="\/visuals\/kriya-remedy-banner-user\.jpg"/);
+  assert.match(html, /alt="User-supplied Kriya \/ Remedy banner artwork\."/);
+  assert.match(html, /width="2096" height="1184"/);
+  assert.ok(asset);
+  assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
+  assert.deepEqual(
+    readFileSync('artifacts/debi-sakti/public/visuals/kriya-remedy-banner-user.jpg'),
+    readFileSync('attached_assets/Meta_AI_885667795_3206122342912593_7831561619514908275_n_2026_1793641273361.webp'),
+  );
+});
+
 test('Seva/Dan stays separate from Remedy topics and has no transaction actions', () => {
   const html = renderToStaticMarkup(createElement(SevaDanPage));
 
