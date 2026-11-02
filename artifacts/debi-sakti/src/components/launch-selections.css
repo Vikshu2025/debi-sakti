@@ -8,3 +8,6 @@
 .launch-selection__card p { color: #6e6063; line-height: 1.55; }
 .launch-selection__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .launch-selection__card a:focus-visible { outline: 3px solid #8d174c; outline-offset: 3px; }
+.deity-selection-banner { display: flex; justify-content: center; width: 100%; margin: 0; overflow: hidden; background: #f1e9dd; }
+.deity-selection-banner__heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.deity-selection-banner img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 260px); max-height: calc(100dvh - 260px); object-fit: contain; }

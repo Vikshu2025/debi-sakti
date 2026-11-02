@@ -3,16 +3,21 @@ import { ArrowRight } from 'lucide-react';
 import { moreDeityItems } from '../launch-menu';
 import './launch-selections.css';
 
+const deityBannerPath = '/visuals/deity-selection-banner-user.jpg';
+
 export function DeitySelectionPage() {
   return (
     <>
-      <div className="page-hero">
-        <div className="wrap">
-          <div className="eyebrow">DEBI SAKTI · Deity</div>
-          <h1>Choose a Deity</h1>
-          <p>Open an existing deity entry. Page A and “Know Your Deity” are available where configured.</p>
-        </div>
-      </div>
+      <section className="deity-selection-banner" aria-label="Deity banner">
+        <h1 className="deity-selection-banner__heading">Deity</h1>
+        <img
+          src={deityBannerPath}
+          alt="User-supplied Deity banner artwork."
+          width={2096}
+          height={1184}
+          fetchPriority="high"
+        />
+      </section>
       <section className="section">
         <div className="wrap">
           <div className="launch-selection__grid">

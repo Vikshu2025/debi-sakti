@@ -6,13 +6,20 @@ import { Router } from 'wouter';
 import { readFileSync } from 'node:fs';
 import { launchMenuItems, launchSelectionRoutes, moreDeityItems } from '../launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './LaunchSelections';
+import { assetManifest } from '../asset-provenance';
 
 const render = (path: string, page: React.ReactNode) =>
   renderToStaticMarkup(createElement(Router, { ssrPath: path }, page));
 
 test('Deity launch selection reuses existing deity tile records and destinations', () => {
   const html = render('/deity-selection', createElement(DeitySelectionPage));
+  const bannerPosition = html.indexOf('class="deity-selection-banner"');
+  const choicesPosition = html.indexOf('class="launch-selection__grid"');
+  const moreHtml = render('/more', createElement(MoreDeitiesPage));
   assert.equal((html.match(/class="card launch-selection__card"/g) ?? []).length, 4);
+  assert.ok(bannerPosition >= 0 && choicesPosition > bannerPosition);
+  assert.match(html, /src="\/visuals\/deity-selection-banner-user\.jpg"/);
+  assert.doesNotMatch(moreHtml, /deity-selection-banner/);
   assert.deepEqual(moreDeityItems.map(({ name }) => name), ['Kali', 'Tara', 'Bhavatarini', 'Adya Maa']);
   for (const deity of moreDeityItems.slice(0, 3)) {
     assert.ok(html.includes(`href="${deity.pageA}"`), `missing Page A for ${deity.name}`);
@@ -24,6 +31,21 @@ test('Deity launch selection reuses existing deity tile records and destinations
   assert.ok(html.includes(`href="${adya.information}"`));
   assert.ok(html.includes(adya.unavailableNote));
   assert.deepEqual(launchSelectionRoutes, ['/deity-selection', '/more']);
+});
+
+test('Deity banner uses the unchanged uploaded image and its original dimensions', () => {
+  const html = render('/deity-selection', createElement(DeitySelectionPage));
+  const asset = assetManifest.find(item => item.filename === '/visuals/deity-selection-banner-user.jpg');
+
+  assert.ok(asset);
+  assert.match(html, /alt="User-supplied Deity banner artwork\."/);
+  assert.match(html, /width="2096" height="1184"/);
+  assert.deepEqual(
+    readFileSync('artifacts/debi-sakti/public/visuals/deity-selection-banner-user.jpg'),
+    readFileSync('attached_assets/0_13782_1793635504124.webp'),
+  );
+  assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
+  assert.deepEqual(asset.permittedPages, ['/deity-selection: top header banner only']);
 });
 
 test('More menu preserves the four requested deity order and links to existing Page A/Page B routes', () => {
