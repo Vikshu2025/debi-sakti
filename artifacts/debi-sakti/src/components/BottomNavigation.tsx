@@ -3,7 +3,7 @@ import { Landmark, Sparkles, Flower2, UsersRound } from 'lucide-react';
 import './bottom-navigation.css';
 
 export const bottomNavigationItems = [
-  { id: 'debis', label: 'Deity', href: '/devis' },
+  { id: 'debis', label: 'Deity', href: '/deity-selection' },
   { id: 'temple', label: 'Temple', href: '/sacred-temples' },
   { id: 'home', label: 'Home', href: '/' },
   { id: 'puja', label: 'Puja', href: '/puja-seva' },
@@ -11,7 +11,7 @@ export const bottomNavigationItems = [
 ] as const;
 
 const aliases: Record<string, string[]> = {
-  '/devis': ['/dash-mahavidya'],
+  '/deity-selection': ['/devis', '/dash-mahavidya'],
   '/sacred-temples': ['/temples', '/debi-peethas', '/significant-temples', '/sacred-sites'],
 };
 
