@@ -41,7 +41,7 @@ test('community hub visibly marks all seeded content and actions as illustrative
   assert.match(source, /Illustrative sample/);
   assert.match(source, /Demo moderator tools/);
   assert.match(source, /Not authorized/);
-  assert.match(source, /No account connection, import, or cross-posting/);
+  assert.match(source, /plain external links only\. No account connection, contact syncing, messages, or cross-posting/);
   assert.match(source, /No private messaging, fundraising, commerce or account integrations/);
   assert.doesNotMatch(source, /localStorage|fetch\(/);
 });
@@ -61,7 +61,7 @@ test('community hub has section navigation, community-open, and return-to-hub pa
   assert.match(source, /onClick=\{\(\) => setTab\('discover'\)\}/);
   assert.match(source, /onClick=\{\(\) => setTab\('mine'\)\}/);
   assert.match(source, /setTab\('feed'\)/);
-  for (const label of ['Instagram', 'YouTube', 'Facebook', 'Photo', 'Link', 'Create post', 'Report in demo', 'Block / hide author in demo']) {
+  for (const label of ['Instagram', 'YouTube', 'Facebook', 'Telegram', 'WhatsApp', 'Photo', 'Link', 'Create post', 'Report in demo', 'Block / hide author in demo']) {
     assert.ok(source.includes(label), `missing existing community control: ${label}`);
   }
   assert.match(source, /aria-label="Filter communities by category"/);
@@ -166,7 +166,15 @@ test('community creation and join-approval controls are present and labeled as p
 test('external profile URLs must use HTTPS and match the selected social platform', () => {
   assert.equal(checkedExternalUrl('https://instagram.com/devotee', 'Instagram'), 'https://instagram.com/devotee');
   assert.equal(checkedExternalUrl('https://youtube.com/@devotee', 'YouTube'), 'https://youtube.com/@devotee');
+  assert.equal(checkedExternalUrl('https://t.me/debi_sakti', 'Telegram'), 'https://t.me/debi_sakti');
+  assert.equal(checkedExternalUrl('https://wa.me/919123456789', 'WhatsApp'), 'https://wa.me/919123456789');
+  assert.equal(checkedExternalUrl('https://whatsapp.com/channel/example', 'WhatsApp'), 'https://whatsapp.com/channel/example');
   assert.equal(checkedExternalUrl('http://facebook.com/devotee', 'Facebook'), null);
   assert.equal(checkedExternalUrl('https://instagram.com/devotee', 'Facebook'), null);
   assert.equal(checkedExternalUrl('https://user:pass@facebook.com/devotee', 'Facebook'), null);
+  assert.equal(checkedExternalUrl('http://t.me/debi_sakti', 'Telegram'), null);
+  assert.equal(checkedExternalUrl('https://t.me.example.org/debi_sakti', 'Telegram'), null);
+  assert.equal(checkedExternalUrl('https://t.me', 'Telegram'), null);
+  assert.equal(checkedExternalUrl('https://wa.me', 'WhatsApp'), null);
+  assert.equal(checkedExternalUrl('https://whatsapp.example.org/channel/example', 'WhatsApp'), null);
 });

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import './community-hub.css';
 
-export type SocialPlatform = 'Instagram' | 'YouTube' | 'Facebook';
+export type SocialPlatform = 'Instagram' | 'YouTube' | 'Facebook' | 'Telegram' | 'WhatsApp';
 export type CommunitySocialLink = { platform: SocialPlatform; url: string };
 export type CommunityComment = { id: string; author: string; initials: string; text: string };
 export type CommunityPost = {
@@ -100,6 +100,8 @@ const platformHosts: Record<SocialPlatform, string[]> = {
   Instagram: ['instagram.com', 'www.instagram.com'],
   YouTube: ['youtube.com', 'www.youtube.com', 'youtu.be', 'www.youtube-nocookie.com'],
   Facebook: ['facebook.com', 'www.facebook.com', 'm.facebook.com'],
+  Telegram: ['t.me', 'telegram.me', 'www.telegram.me'],
+  WhatsApp: ['wa.me', 'whatsapp.com', 'www.whatsapp.com', 'api.whatsapp.com', 'chat.whatsapp.com'],
 };
 
 export function checkedExternalUrl(raw: string, platform?: SocialPlatform): string | null {
@@ -107,6 +109,7 @@ export function checkedExternalUrl(raw: string, platform?: SocialPlatform): stri
     const url = new URL(raw.trim());
     if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return null;
     if (platform && !platformHosts[platform].includes(url.hostname.toLowerCase())) return null;
+    if ((platform === 'Telegram' || platform === 'WhatsApp') && url.pathname === '/') return null;
     return url.toString();
   } catch {
     return null;
@@ -116,7 +119,8 @@ export function checkedExternalUrl(raw: string, platform?: SocialPlatform): stri
 function platformIcon(platform: SocialPlatform) {
   if (platform === 'Instagram') return <span aria-hidden="true" className="community-hub__social-mark">IG</span>;
   if (platform === 'YouTube') return <span aria-hidden="true" className="community-hub__social-mark">YT</span>;
-  return <span aria-hidden="true" className="community-hub__social-mark">f</span>;
+  if (platform === 'Facebook') return <span aria-hidden="true" className="community-hub__social-mark">f</span>;
+  return <span aria-hidden="true" className="community-hub__social-mark">{platform === 'Telegram' ? 'TG' : 'WA'}</span>;
 }
 
 function categoryName(category: CommunityCategory) {
@@ -737,7 +741,7 @@ export default function CommunityHub() {
               <div>
                 <span className="community-hub__eyebrow">Optional external links</span>
                 <h3>Social pages</h3>
-                <p className="community-hub__muted">These are plain links only. No account connection, import, or cross-posting.</p>
+                <p className="community-hub__muted">These are plain external links only. No account connection, contact syncing, messages, or cross-posting.</p>
               </div>
               <div className="community-hub__social-list" aria-label="Profile social links">
                 {socialLinks.map(link => <div className="community-hub__social-link" key={link.platform}>
@@ -749,7 +753,7 @@ export default function CommunityHub() {
               <div className="community-hub__social-editor">
                 <label htmlFor="community-social-platform">Platform</label>
                 <select id="community-social-platform" className="community-hub__field" value={socialPlatform} onChange={event => setSocialPlatform(event.target.value as SocialPlatform)}>
-                  <option>Instagram</option><option>YouTube</option><option>Facebook</option>
+                  <option>Instagram</option><option>YouTube</option><option>Facebook</option><option>Telegram</option><option>WhatsApp</option>
                 </select>
                 <label htmlFor="community-social-url">Public page URL</label>
                 <div className="community-hub__link-edit-row">
@@ -757,7 +761,7 @@ export default function CommunityHub() {
                   <button type="button" className="community-hub__button community-hub__button--small" aria-label={`Add ${socialPlatform} link`} onClick={addSocialLink}><Plus size={15} /></button>
                 </div>
                 {socialError && <p className="community-hub__inline-error" role="alert">{socialError}</p>}
-                <p className="community-hub__muted">HTTPS links only. No import, login, or account connection.</p>
+                <p className="community-hub__muted">HTTPS links to the selected service only. Links open externally; DEBI SAKTI does not import contacts, connect accounts, or send messages.</p>
               </div>
             </div>
             <div className="community-hub__profile-page-actions">
