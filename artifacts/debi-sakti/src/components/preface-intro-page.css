@@ -73,32 +73,50 @@
 .preface-intro__topic-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(calc(100% - 28px), 500px);
+  margin-inline: auto;
   gap: 14px;
 }
 
 .preface-intro__topic {
-  display: flex;
-  min-height: 76px;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  border: 1px solid #d8c6b2;
-  border-radius: 12px;
-  background: #fffdf9;
+  display: grid;
+  grid-template-rows: auto minmax(42px, auto);
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #e3d7c8;
+  border-radius: 10px;
+  background: #fff;
   color: #421a2e;
   font: inherit;
-  font-weight: 650;
-  line-height: 1.3;
-  text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.preface-intro__topic-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #f4eee4;
+}
+
+.preface-intro__topic-label {
+  display: block;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 11px;
+  color: #421a2e;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
 }
 
 .preface-intro__topic:hover,
 .preface-intro__topic[aria-pressed="true"] {
-  border-color: #8a315b;
-  background: #f7edf1;
+  border-color: #b09463;
+  box-shadow: 0 2px 10px rgb(65 32 46 / 12%);
 }
 
 .preface-intro__topic:focus-visible,
@@ -134,12 +152,12 @@
   }
 
   .preface-intro__topic-grid {
-    gap: 10px;
+    gap: 14px;
   }
 
-  .preface-intro__topic {
-    min-height: 72px;
-    padding: 11px 8px;
-    font-size: 0.94rem;
+  .preface-intro__topic-label {
+    min-height: 38px;
+    padding: 8px;
+    font-size: 0.82rem;
   }
 }

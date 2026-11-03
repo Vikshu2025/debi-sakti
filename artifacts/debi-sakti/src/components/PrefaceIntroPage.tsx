@@ -10,6 +10,12 @@ const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-
 
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
+  const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => (
+    <>
+      <span className="preface-intro__topic-media" aria-hidden="true" />
+      <span className="preface-intro__topic-label">{topic}</span>
+    </>
+  );
 
   return (
     <article className="preface-intro" data-testid="preface-intro-page">
@@ -40,7 +46,7 @@ export default function PrefaceIntroPage() {
         <div className="preface-intro__topic-grid">
           {PREFACE_TOPICS.map(topic => topic === 'Forthcoming Events' ? (
             <Link className="preface-intro__topic" href="/events" key={topic} data-testid="preface-topic-forthcoming-events">
-              {topic}
+              {topicTileContent(topic)}
             </Link>
           ) : (
             <button
@@ -51,7 +57,7 @@ export default function PrefaceIntroPage() {
               aria-pressed={pendingTopic === topic}
               onClick={() => setPendingTopic(topic)}
             >
-              {topic}
+              {topicTileContent(topic)}
             </button>
           ))}
         </div>

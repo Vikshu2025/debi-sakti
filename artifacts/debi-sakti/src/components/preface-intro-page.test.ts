@@ -51,4 +51,10 @@ test('Preface adds scrollable empty promotion slots and the four requested topic
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__topic-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.preface-intro__topic-media\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*3/);
+  assert.match(css, /\.preface-intro__topic\s*\{[^}]*border-radius:\s*10px/);
+  assert.match(css, /\.preface-intro__topic-label\s*\{[^}]*font-size:\s*0\.9rem/);
+  const taraGalleryCss = readFileSync('artifacts/debi-sakti/src/phase-one/phase-one.css', 'utf8');
+  assert.match(taraGalleryCss, /\.tara-gallery-image\s*\{[^}]*aspect-ratio:\s*4\/3/);
+  assert.match(taraGalleryCss, /\.tara-gallery-item\s*\{[^}]*border-radius:\s*10px/);
 });
