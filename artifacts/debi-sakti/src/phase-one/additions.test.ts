@@ -302,7 +302,7 @@ test('Kalighat Temple page uses the supplied full-frame banner only on its detai
   const templeDirectory = render('/temples');
   const banner = assetManifest.find(item => item.filename === '/visuals/kalighat-temple-page-banner-user.webp');
   const bannerPosition = html.indexOf('class="kalighat-temple-page-banner"');
-  const pageTitlePosition = html.indexOf('class="page-hero"');
+  const pageTitlePosition = html.indexOf('<h1 class="sr-only">Kalighat Temple</h1>');
   const styles = readFileSync('artifacts/debi-sakti/src/phase-one/phase-one.css', 'utf8');
 
   assert.ok(banner);
@@ -321,12 +321,17 @@ test('Kalighat Temple page uses the supplied full-frame banner only on its detai
   assert.match(styles, /\.kalighat-temple-page-banner img\{[^}]*object-fit:contain/);
 });
 
-test('Kalighat Temple page omits only the empty associated-temple tile', () => {
+test('Kalighat Temple page hides the banner-adjacent hero copy and retains its association tile', () => {
   const kalighat = render('/temples/kalighat-temple');
   const tarakeswar = render('/temples/tarakeswar');
 
-  assert.doesNotMatch(kalighat, /Associated temples \/ deity/);
+  assert.match(kalighat, /aria-label="Associated temples \/ deity"/);
   assert.match(tarakeswar, /Associated temples \/ deity/);
+  assert.match(kalighat, /<h1 class="sr-only">Kalighat Temple<\/h1>/);
+  assert.doesNotMatch(kalighat, /DEBI SAKTI · Explore/);
+  assert.doesNotMatch(kalighat, /<h1>Kalighat Temple<\/h1>/);
+  assert.doesNotMatch(kalighat, /Temple · Kalighat, Kolkata, West Bengal/);
+  assert.doesNotMatch(kalighat, /Prototype content\. Histories and significance are pending editorial and source verification\./);
   for (const field of ['Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources and attribution']) {
     assert.ok(kalighat.includes(field), `Kalighat page lost the ${field} section`);
   }
