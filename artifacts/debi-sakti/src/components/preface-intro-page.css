@@ -1,0 +1,46 @@
+.preface-intro {
+  min-height: calc(100svh - 72px);
+  padding: 0 0 calc(96px + env(safe-area-inset-bottom, 0px));
+  background: #fbf8f1;
+  color: #421a2e;
+}
+
+.preface-intro__banner {
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  background: #fbf8f1;
+}
+
+.preface-intro__banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.preface-intro__copy {
+  width: min(calc(100% - 40px), 980px);
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 52px) 0 30px;
+  text-align: center;
+}
+
+.preface-intro__copy h1 {
+  margin: 0;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.08rem, 1.9vw, 1.5rem);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+@media (max-width: 600px) {
+  .preface-intro {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .preface-intro__copy {
+    width: min(calc(100% - 32px), 980px);
+    padding-top: 26px;
+    text-align: left;
+  }
+}
