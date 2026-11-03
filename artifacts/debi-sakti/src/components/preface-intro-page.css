@@ -58,10 +58,10 @@
   flex: 0 0 clamp(240px, 38vw, 360px);
   aspect-ratio: 2.55 / 1;
   place-items: center;
-  border: 1px dashed #b89a75;
+  border: 1px solid #8d174c;
   border-radius: 12px;
-  background: #f4eee5;
-  color: #705b63;
+  background: #8d174c;
+  color: #fff;
   font-size: 0.9rem;
   scroll-snap-align: start;
 }
