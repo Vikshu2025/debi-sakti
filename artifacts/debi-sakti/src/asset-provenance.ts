@@ -31,6 +31,82 @@ const unknownOrigin = {
   pixels: { width: 1024, height: 1024 },
 };
 
+function titlePanelThemeOverlay(
+  filename: string,
+  originalFilename: string,
+  label: string,
+  page: string,
+  width: number,
+  height: number,
+): AssetProvenance {
+  return {
+    filename,
+    subject: `Transparent theme-colour overlay for the ${label} banner title panel.`,
+    assetType: 'illustration',
+    usage: 'illustrative',
+    location: null,
+    creator: null,
+    source: `Lossless transparent overlay derived from ${originalFilename}; only dark navy title-panel pixels are recolored to the existing DEBI SAKTI theme burgundy (#8d174c). The supplied image, embedded lettering, gold trim, and all other artwork remain unchanged.`,
+    permission: `Owner explicitly requested recoloring the ${label} banner's navy title panel to the theme colour. The original user-supplied banner remains unchanged; broader publication rights remain unknown/pending.`,
+    attribution: `Transparent recoloring overlay for the user-supplied ${label} banner; original creator and broader publication rights unknown/pending.`,
+    verification: 'pending',
+    permittedPages: [`${page}: title-panel color overlay only`],
+    alt: `Transparent theme-colour overlay for the ${label} banner title panel only.`,
+    pixels: { width, height },
+  };
+}
+
+const titlePanelThemeOverlays: AssetProvenance[] = [
+  titlePanelThemeOverlay(
+    '/visuals/deity-selection-banner-title-panel-theme-overlay.webp',
+    '/visuals/deity-selection-banner-user.jpg',
+    'Deity',
+    '/deity-selection',
+    2096,
+    1184,
+  ),
+  titlePanelThemeOverlay(
+    '/visuals/sacred-temples-banner-title-panel-theme-overlay.webp',
+    '/visuals/sacred-temples-banner-user.jpg',
+    'Temple',
+    '/sacred-temples',
+    2096,
+    1184,
+  ),
+  titlePanelThemeOverlay(
+    '/visuals/puja-arpan-banner-title-panel-theme-overlay.webp',
+    '/visuals/puja-arpan-banner-user.jpg',
+    'Puja / Arpan',
+    '/puja-seva',
+    2096,
+    1184,
+  ),
+  titlePanelThemeOverlay(
+    '/visuals/seva-dan-banner-title-panel-theme-overlay.webp',
+    '/visuals/seva-dan-banner-user.jpg',
+    'Seva / Dan',
+    '/seva-dan',
+    2048,
+    1152,
+  ),
+  titlePanelThemeOverlay(
+    '/visuals/kriya-remedy-banner-title-panel-theme-overlay.webp',
+    '/visuals/kriya-remedy-banner-user.jpg',
+    'Kriya / Remedy',
+    '/remedy',
+    2096,
+    1184,
+  ),
+  titlePanelThemeOverlay(
+    '/visuals/community-banner-title-panel-theme-overlay.webp',
+    '/visuals/community-banner-user.jpg',
+    'Community',
+    '/community',
+    2096,
+    1184,
+  ),
+];
+
 export const assetManifest: AssetProvenance[] = [
   {
     filename: '/brand/debi-sakti-approved-master.jpg',
@@ -407,6 +483,7 @@ export const assetManifest: AssetProvenance[] = [
     verification: 'pending', permittedPages: ['all pages: browser favicon'],
     alt: 'Placeholder favicon, not the approved DEBI SAKTI identity.', pixels: { width: 180, height: 180 },
   },
+  ...titlePanelThemeOverlays,
 ];
 
 export function imagePresentation(filename: string, listingName: string) {

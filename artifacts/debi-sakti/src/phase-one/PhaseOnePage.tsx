@@ -11,6 +11,7 @@ import './phase-one.css';
 import { EditorialFields, CollectionSourceNote, ContextSourceNotes } from './EditorialFields';
 import { editorialRecords, sourceSummary } from './editorial';
 import { traditionContext } from './tradition-sources';
+import { ThemePanelBannerImage } from '../components/ThemePanelBannerImage';
 
 const peethaPaths = ['/debi-peethas', ...peethaCategories.map(c => `/debi-peethas/${c.slug}`), ...peethas.map(p => `/debi-peethas/${p.slug}`)];
 export const phaseOnePaths: string[] = [
@@ -50,8 +51,9 @@ function Temples({ showBanner = false }: { showBanner?: boolean }) {
   return <>{showBanner
     ? <section className="sacred-temples-banner" aria-label="Temple banner">
         <h1 className="sacred-temples-banner__heading">Sacred Temples</h1>
-        <img
+        <ThemePanelBannerImage
           src="/visuals/sacred-temples-banner-user.jpg"
+          overlaySrc="/visuals/sacred-temples-banner-title-panel-theme-overlay.webp"
           alt="User-supplied Temple banner artwork."
           width={2096}
           height={1184}

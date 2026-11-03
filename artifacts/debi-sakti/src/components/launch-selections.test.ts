@@ -24,6 +24,7 @@ test('Deity launch selection reuses existing deity tile records and destinations
   assert.equal((html.match(/class="card launch-selection__card launch-selection__card--deity"/g) ?? []).length, 4);
   assert.ok(bannerPosition >= 0 && choicesPosition > bannerPosition);
   assert.match(html, /src="\/visuals\/deity-selection-banner-user\.jpg"/);
+  assert.match(html, /src="\/visuals\/deity-selection-banner-title-panel-theme-overlay\.webp"/);
   assert.doesNotMatch(moreHtml, /deity-selection-banner/);
   assert.deepEqual(moreDeityItems.map(({ name }) => name), ['Kali', 'Tara', 'Bhavatarini', 'Adya Maa']);
   for (const deity of moreDeityItems.slice(0, 3)) {
@@ -72,9 +73,12 @@ test('each existing deity Page A and Page B links back and forth with the reques
 test('Deity banner uses the unchanged uploaded image and its original dimensions', () => {
   const html = render('/deity-selection', createElement(DeitySelectionPage));
   const asset = assetManifest.find(item => item.filename === '/visuals/deity-selection-banner-user.jpg');
+  const overlay = assetManifest.find(item => item.filename === '/visuals/deity-selection-banner-title-panel-theme-overlay.webp');
 
   assert.ok(asset);
+  assert.ok(overlay);
   assert.match(html, /alt="User-supplied Deity banner artwork\."/);
+  assert.match(html, /src="\/visuals\/deity-selection-banner-title-panel-theme-overlay\.webp" alt="" aria-hidden="true"/);
   assert.match(html, /width="2096" height="1184"/);
   assert.deepEqual(
     readFileSync('artifacts/debi-sakti/public/visuals/deity-selection-banner-user.jpg'),
@@ -82,6 +86,8 @@ test('Deity banner uses the unchanged uploaded image and its original dimensions
   );
   assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
   assert.deepEqual(asset.permittedPages, ['/deity-selection: top header banner only']);
+  assert.deepEqual(overlay.pixels, asset.pixels);
+  assert.deepEqual(overlay.permittedPages, ['/deity-selection: title-panel color overlay only']);
 });
 
 test('More menu preserves the four requested deity order and links to existing Page A/Page B routes', () => {

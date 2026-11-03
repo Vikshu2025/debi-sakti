@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './remedy-page.css';
+import { ThemePanelBannerImage } from './ThemePanelBannerImage';
 
 const remedyTopics = ['Vedic', 'Tantrik', 'Jyotish'] as const;
 
@@ -10,8 +11,9 @@ export function RemedyPage() {
     <>
       <section className="remedy-banner" aria-label="Kriya / Remedy banner">
         <h1 className="remedy-banner__heading">Kriya / Remedy</h1>
-        <img
+        <ThemePanelBannerImage
           src="/visuals/kriya-remedy-banner-user.jpg"
+          overlaySrc="/visuals/kriya-remedy-banner-title-panel-theme-overlay.webp"
           alt="User-supplied Kriya / Remedy banner artwork."
           width={2096}
           height={1184}

@@ -1,14 +1,17 @@
 import './seva-dan-banner.css';
+import { ThemePanelBannerImage } from './ThemePanelBannerImage';
 
 const sevaDanBannerPath = '/visuals/seva-dan-banner-user.jpg';
+const sevaDanBannerOverlayPath = '/visuals/seva-dan-banner-title-panel-theme-overlay.webp';
 
 export function SevaDanPage() {
   return (
     <>
       <section className="seva-dan-banner" aria-label="Seva/Dan banner">
         <h1 className="seva-dan-banner__heading">Seva/Dan</h1>
-        <img
+        <ThemePanelBannerImage
           src={sevaDanBannerPath}
+          overlaySrc={sevaDanBannerOverlayPath}
           alt="User-supplied Seva/Dan banner artwork."
           width={2048}
           height={1152}

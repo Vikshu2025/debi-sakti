@@ -272,6 +272,7 @@ test('Temple banner appears only on the Temple button destination, above existin
 
   assert.ok(bannerPosition >= 0 && listingPosition > bannerPosition);
   assert.match(sacredTemples, /src="\/visuals\/sacred-temples-banner-user\.jpg"/);
+  assert.match(sacredTemples, /src="\/visuals\/sacred-temples-banner-title-panel-theme-overlay\.webp"/);
   assert.doesNotMatch(legacyTempleDirectory, /sacred-temples-banner/);
   assert.match(legacyTempleDirectory, /<div class="page-hero">/);
 });
@@ -279,15 +280,20 @@ test('Temple banner appears only on the Temple button destination, above existin
 test('Temple banner uses the byte-identical upload and preserves its natural dimensions', () => {
   const html = render('/sacred-temples');
   const asset = assetManifest.find(item => item.filename === '/visuals/sacred-temples-banner-user.jpg');
+  const overlay = assetManifest.find(item => item.filename === '/visuals/sacred-temples-banner-title-panel-theme-overlay.webp');
 
   assert.ok(asset);
+  assert.ok(overlay);
   assert.match(html, /alt="User-supplied Temple banner artwork\."/);
+  assert.match(html, /src="\/visuals\/sacred-temples-banner-title-panel-theme-overlay\.webp" alt="" aria-hidden="true"/);
   assert.match(html, /width="2096" height="1184"/);
   assert.deepEqual(
     readFileSync('artifacts/debi-sakti/public/visuals/sacred-temples-banner-user.jpg'),
     readFileSync('attached_assets/Meta_AI_886262056_2258280141767733_5282109962546325453_n_2026_1793637431433.webp'),
   );
   assert.deepEqual(asset.pixels, { width: 2096, height: 1184 });
+  assert.deepEqual(overlay.pixels, asset.pixels);
+  assert.deepEqual(overlay.permittedPages, ['/sacred-temples: title-panel color overlay only']);
 });
 
 test('Significant Temples follows Sacred Temples and is curated without an invented selection', () => {

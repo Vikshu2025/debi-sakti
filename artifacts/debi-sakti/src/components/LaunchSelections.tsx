@@ -2,9 +2,11 @@ import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { assetManifest } from '../asset-provenance';
 import { moreDeityItems } from '../launch-menu';
+import { ThemePanelBannerImage } from './ThemePanelBannerImage';
 import './launch-selections.css';
 
 const deityBannerPath = '/visuals/deity-selection-banner-user.jpg';
+const deityBannerOverlayPath = '/visuals/deity-selection-banner-title-panel-theme-overlay.webp';
 const deityProfileImagePaths: Record<string, string | undefined> = {
   Kali: '/visuals/kali-profile-user.jpg',
   Tara: '/visuals/maa-tara-devotional-user.jpg',
@@ -16,8 +18,9 @@ export function DeitySelectionPage() {
     <>
       <section className="deity-selection-banner" aria-label="Deity banner">
         <h1 className="deity-selection-banner__heading">Deity</h1>
-        <img
+        <ThemePanelBannerImage
           src={deityBannerPath}
+          overlaySrc={deityBannerOverlayPath}
           alt="User-supplied Deity banner artwork."
           width={2096}
           height={1184}

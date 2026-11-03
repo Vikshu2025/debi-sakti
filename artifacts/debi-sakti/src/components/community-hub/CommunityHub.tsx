@@ -3,6 +3,7 @@ import {
   ArrowUpRight, Check, CircleHelp, ExternalLink, Flag, Heart, ImagePlus, Link2, MessageCircle,
   MoreHorizontal, Plus, Share2, Shield, Sparkles, Users, X,
 } from 'lucide-react';
+import { ThemePanelBannerImage } from '../ThemePanelBannerImage';
 import './community-hub.css';
 
 export type SocialPlatform = 'Instagram' | 'YouTube' | 'Facebook' | 'Telegram' | 'WhatsApp';
@@ -615,8 +616,9 @@ export default function CommunityHub() {
     <section className="community-hub" aria-labelledby="community-hub-title">
       <header className="community-hub__banner" aria-label="Community banner">
         <h1 id="community-hub-title" className="community-hub__banner-heading">Community</h1>
-        <img
+        <ThemePanelBannerImage
           src="/visuals/community-banner-user.jpg"
+          overlaySrc="/visuals/community-banner-title-panel-theme-overlay.webp"
           alt="User-supplied Community banner artwork."
           width={2096}
           height={1184}

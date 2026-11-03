@@ -17,6 +17,7 @@ test('Community hub opens with the exact supplied banner and prototype notice', 
   assert.ok(bannerPosition >= 0 && navigationPosition > bannerPosition && landingPosition > navigationPosition);
   assert.match(html, /id="community-hub-title" class="community-hub__banner-heading">Community<\/h1>/);
   assert.match(html, /src="\/visuals\/community-banner-user\.jpg"/);
+  assert.match(html, /src="\/visuals\/community-banner-title-panel-theme-overlay\.webp"/);
   assert.match(html, /alt="User-supplied Community banner artwork\."/);
   assert.match(html, /Interactive prototype/);
   assert.match(html, /Find your place to connect/);

@@ -29,6 +29,19 @@ test('manifest inventories every public image and references real local files wi
     assert.doesNotMatch(asset.filename,/https?:/);
   }
 });
+test('theme-colour overlays are limited to the six approved banner title panels', () => {
+  const overlays = assetManifest.filter(asset => asset.filename.endsWith('-title-panel-theme-overlay.webp'));
+  assert.equal(overlays.length, 6);
+  for (const overlay of overlays) {
+    assert.equal(overlay.assetType, 'illustration');
+    assert.equal(overlay.usage, 'illustrative');
+    assert.equal(overlay.verification, 'pending');
+    assert.match(overlay.source, /only dark navy title-panel pixels are recolored to the existing DEBI SAKTI theme burgundy \(#8d174c\)/);
+    assert.match(overlay.permission, /Owner explicitly requested recoloring/);
+    assert.match(overlay.attribution, /broader publication rights unknown\/pending/);
+    assert.match(overlay.filename, /^(\/visuals\/)(deity-selection|sacred-temples|puja-arpan|seva-dan|kriya-remedy|community)-banner-title-panel-theme-overlay\.webp$/);
+  }
+});
 test('cosmic welcome uses the exact user upload directly and keeps its use scoped to the landing hero', () => {
   const artwork = assetManifest.find(asset => asset.filename === '/source/0_13177_1793393733930.png')!;
   assert.ok(artwork);
