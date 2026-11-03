@@ -1,4 +1,4 @@
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import OccasionBanner from './OccasionBanner';
@@ -12,6 +12,7 @@ import cosmicArtwork from '../../../../attached_assets/0_13177_1793393733930.png
 import './devotional-home.css';
 
 export default function DevotionalHome({ language, now }: { language: string; now?: Date }) {
+  const [, navigate] = useLocation();
   const current = now ?? new Date();
   const reflection = getDailyReflection(current);
   const days = daysUntilEvent(current);
@@ -24,19 +25,14 @@ export default function DevotionalHome({ language, now }: { language: string; no
   const introSkippedRef = useRef(false);
   const [questionVisible, setQuestionVisible] = useState(false);
   const [choicesVisible, setChoicesVisible] = useState(false);
-  const [stageOne, setStageOne] = useState(true);
+  const [stageOne] = useState(true);
   const basePath = import.meta.env?.BASE_URL ?? '/';
   const audioSrc = `${basePath.endsWith('/') ? basePath : `${basePath}/`}audio/shankh-dhwani.wav`;
   const revealAll = () => {
     setQuestionVisible(true);
     setChoicesVisible(true);
   };
-  const leaveWelcome = () => {
-    introSkippedRef.current = true;
-    setStageOne(false);
-    setQuestionVisible(true);
-    setChoicesVisible(true);
-  };
+  const openPreface = () => navigate('/preface');
   useLayoutEffect(() => {
     if (stageOne) {
       document.documentElement.dataset.debiWelcome = 'true';
@@ -102,7 +98,7 @@ export default function DevotionalHome({ language, now }: { language: string; no
         </div>
         <div className="wrap dh-banner"><OccasionBanner language={language} now={current} /></div>
       </section>
-      {stageOne && <button className="dh-enter" type="button" onClick={leaveWelcome} data-testid="button-welcome-enter">Enter With Devotion <ArrowRight size={17} aria-hidden="true" /></button>}
+      {stageOne && <button className="dh-enter" type="button" onClick={openPreface} data-testid="button-welcome-enter">Enter With Devotion <ArrowRight size={17} aria-hidden="true" /></button>}
 
       <section className="section" aria-labelledby="dh-daily">
         <div className="wrap">

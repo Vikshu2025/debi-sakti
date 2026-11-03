@@ -9,8 +9,8 @@ The hamburger menu choices, in order, are Deity, Temple, Puja/Kriya, Arpan/Dan, 
 
 **How to apply:** preserve the exact hamburger order and labels. Reuse existing destinations, and show a neutral unavailable state rather than inventing a page or service when a route is absent.
 
-The original cosmic landing remains the initial route. The separate Preface/Introductory page is opened from the center Home button in the bottom navigation; do not replace the initial landing with the Preface or delete the former page.
+The original cosmic landing remains the initial route. Both “Enter With Devotion” and the center Home button in the bottom navigation open the separate Preface/Introductory page; neither should reveal the legacy post-welcome interface. Keep that legacy interface in the project but do not delete it.
 
-**Why:** the owner clarified that the new Preface should replace only the screen previously opened by the center button, while preserving the approved landing as the first screen.
+**Why:** the owner clarified that the Preface replaces only the destination reached by either entry control, while the approved landing remains the first screen and the former interface remains preserved.
 
-**How to apply:** keep `/` on the original landing and route the center Home control to the separate Preface page.
+**How to apply:** keep `/` on the original landing and route both entry controls to the separate Preface page.

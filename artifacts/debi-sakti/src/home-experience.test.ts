@@ -104,12 +104,13 @@ test('cosmic welcome keeps the six approved devotional shortcuts without a visib
   assert.doesNotMatch(html, /button-shankh-audio|Play Shankh Dhwani|Pause Shankh Dhwani/);
   const component = readFileSync('artifacts/debi-sakti/src/components/DevotionalHome.tsx', 'utf8');
   assert.match(component, /audio\.play\(\)/);
-   assert.match(component, /setStageOne\(false\);\s*setQuestionVisible\(true\);\s*setChoicesVisible\(true\);/);
+   assert.match(component, /const openPreface = \(\) => navigate\('\/preface'\);/);
    assert.match(component, /setTimeout\(\(\) => \{\s*if \(!introSkippedRef\.current\) setQuestionVisible\(true\);\s*\}, 300\)/);
    assert.match(component, /animationDelay: `\$\{index \* 20\}ms`/);
   assert.match(component, /dataset\.debiWelcome = 'true'/);
   assert.match(component, /delete document\.body\.dataset\.debiWelcome/);
-  assert.match(component, /onClick=\{leaveWelcome\} data-testid="button-welcome-enter"/);
+   assert.match(component, /onClick=\{openPreface\} data-testid="button-welcome-enter"/);
+   assert.doesNotMatch(component, /onClick=\{leaveWelcome\}|navigate\('\/home'\)/);
   assert.match(component, /aria-hidden=\{!choicesVisible\} tabIndex=\{-1\} hidden=\{!choicesVisible\}/);
   const homeCss = readFileSync('artifacts/debi-sakti/src/components/devotional-home.css', 'utf8');
   assert.match(homeCss, /\.dh\.is-stage-one \.dh-welcome__artwork[\s\S]*?object-fit: cover/);
