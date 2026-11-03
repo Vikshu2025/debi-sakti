@@ -5,8 +5,18 @@ import './preface-intro-page.css';
 export const PREFACE_BANNER_SRC = '/visuals/debi-sakti-home-welcome-user.jpg';
 export const PREFACE_BANNER_ALT = 'User-supplied DEBI SAKTI welcome banner artwork with a lotus emblem and the words “From Distance to Divine.”';
 export const PREFACE_SUBTITLE = 'We welcome you not as a casual visitor, but as a pilgrim on the path of the Divine Mother. Through every sacred Yajna, Homa, Vedic ritual, and act of Seva, we stand with you as family—bridging the distance between your heart and Her infinite grace';
-export const PREFACE_PROMO_ARTWORK_SRC = '/visuals/preface-nabagraha-shanti-promotion-user.jpg';
-export const PREFACE_PROMO_ARTWORK_ALT = 'User-supplied DEBI SAKTI promotional artwork reading “Nabagraha Shanti - Vedic Remedy for Peace & Protection”.';
+export const PREFACE_PROMO_ARTWORKS = [
+  {
+    src: '/visuals/preface-nabagraha-shanti-promotion-user.jpg',
+    alt: 'User-supplied DEBI SAKTI promotional artwork reading “Nabagraha Shanti - Vedic Remedy for Peace & Protection”.',
+    title: 'Nabagraha Shanti - Vedic Remedy for Peace & Protection',
+  },
+  {
+    src: '/visuals/preface-rudrabhishek-promotion-user.jpg',
+    alt: 'User-supplied DEBI SAKTI promotional artwork reading “Rudrabhishek - Sacred Abhishekam for Blessings & Purification”.',
+    title: 'Rudrabhishek - Sacred Abhishekam for Blessings & Purification',
+  },
+] as const;
 export const PREFACE_TOPICS = ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News'] as const;
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
 
@@ -37,20 +47,22 @@ export default function PrefaceIntroPage() {
       </section>
       <section className="preface-intro__promotions" aria-label="Promotions">
         <div className="preface-intro__promo-track" role="group" aria-label="Promotional tiles" tabIndex={0}>
-          {promotionSlots.map((slot, index) => (
+          {promotionSlots.map((slot, index) => {
+            const artwork = PREFACE_PROMO_ARTWORKS[index];
+            return (
               <div
                 className="preface-intro__promo-slot"
                 key={slot}
                 data-testid={slot}
-                aria-label={index === 0
-                  ? 'Promotional artwork: Nabagraha Shanti - Vedic Remedy for Peace & Protection'
+                aria-label={artwork
+                  ? `Promotional artwork: ${artwork.title}`
                   : `Promotion slot ${index + 1}; content not provided`}
               >
-                {index === 0 ? (
+                {artwork ? (
                   <img
                     className="preface-intro__promo-image"
-                    src={PREFACE_PROMO_ARTWORK_SRC}
-                    alt={PREFACE_PROMO_ARTWORK_ALT}
+                    src={artwork.src}
+                    alt={artwork.alt}
                     width={2448}
                     height={960}
                     loading="lazy"
@@ -58,7 +70,8 @@ export default function PrefaceIntroPage() {
                   />
                 ) : 'Promotion slot'}
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
       <section className="preface-intro__topics" aria-label="Topics">
