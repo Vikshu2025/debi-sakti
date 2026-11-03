@@ -348,6 +348,16 @@
 .community-hub__member-list { display: grid; gap: 8px; }
 .community-hub__member { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0e8df; padding: 7px 0; }
 .community-hub__member-name { flex: 1; min-width: 0; color: #4c293c; font-size: .82rem; overflow-wrap: anywhere; }
+.community-hub__member-link, .community-hub__profile-link { border: 0; border-radius: 5px; padding: 2px 3px; background: transparent; color: #702344; text-align: left; font-weight: 800; text-decoration: underline; text-decoration-color: #c9a7b3; text-underline-offset: 3px; }
+.community-hub__member-link:hover, .community-hub__profile-link:hover { color: var(--ch-wine-deep); text-decoration-color: currentColor; }
+.community-hub__profile-link { display: inline; padding: 0; font-size: inherit; }
+.community-hub__member-profile-summary { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 22px; align-items: start; padding: 22px 0; }
+.community-hub__member-profile-fields { display: grid; gap: 12px; margin: 0; }
+.community-hub__member-profile-fields div { border-bottom: 1px solid #f0e8df; padding-bottom: 10px; }
+.community-hub__member-profile-fields dt { color: #766872; font-size: .68rem; font-weight: 800; }
+.community-hub__member-profile-fields dd { margin: 4px 0 0; color: #4c293c; font-size: .88rem; line-height: 1.55; overflow-wrap: anywhere; }
+.community-hub__member-activity { display: grid; gap: 10px; }
+.community-hub__member-activity-image { display: block; max-width: 100%; max-height: 260px; border-radius: 8px; object-fit: contain; }
 .community-hub__reported-post { margin-top: 12px; border: 1px solid #eadcc8; border-radius: 10px; padding: 12px; background: #fffdf7; }
 .community-hub__reported-post strong { color: #4c293c; font-size: .8rem; }
 .community-hub__reported-post p { margin: 7px 0; color: #66595b; font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -376,6 +386,8 @@
   .community-hub__community-return { align-items: flex-start; flex-direction: column; }
   .community-hub__profile-page { margin-top: 0; }
   .community-hub__profile-editor { grid-template-columns: 1fr; gap: 16px; }
+  .community-hub__member-profile-summary { grid-template-columns: 1fr; gap: 16px; }
+  .community-hub__member-profile-summary .community-hub__avatar--profile { width: 90px; height: 90px; }
   .community-hub__profile-social { grid-template-columns: 1fr; gap: 12px; }
   .community-hub__profile-social > div:first-child { grid-column: auto; }
   .community-hub__profile-page-actions { position: sticky; bottom: 82px; padding: 12px 0 0; background: var(--ch-paper); }

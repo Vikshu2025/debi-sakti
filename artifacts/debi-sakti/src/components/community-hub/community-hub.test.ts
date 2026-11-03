@@ -92,6 +92,26 @@ test('community detail, profile, and moderator controls are clearly session-only
   assert.doesNotMatch(source, /fetch\(|localStorage/);
 });
 
+test('member names in member lists, posts, and comments open a profile preview with return navigation', () => {
+  const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
+  const styles = readFileSync('artifacts/debi-sakti/src/components/community-hub/community-hub.css', 'utf8');
+
+  assert.match(source, /'member-profile'/);
+  assert.match(source, /const openMemberProfile =/);
+  assert.match(source, /onClick=\{\(\) => openMemberProfile\(member\)\}/);
+  assert.match(source, /memberForName\(post\.author\)/);
+  assert.match(source, /memberForName\(comment\.author\)/);
+  assert.match(source, /aria-labelledby="community-member-profile-title"/);
+  assert.match(source, /Back to previous view/);
+  assert.match(source, /Community role/);
+  assert.match(source, /Short bio/);
+  assert.match(source, /Optional external links/);
+  assert.match(source, /No bio was provided for this illustrative sample member/);
+  assert.match(source, /No sample posts are available for this member yet/);
+  assert.match(styles, /\.community-hub__member-profile-summary \{ grid-template-columns: 1fr;[^}]*\}/);
+  assert.match(styles, /\.community-hub__member-link, \.community-hub__profile-link/);
+});
+
 test('community discovery searches topics, filters categories, and excludes unlisted groups', () => {
   const groups: CommunityGroup[] = [
     {

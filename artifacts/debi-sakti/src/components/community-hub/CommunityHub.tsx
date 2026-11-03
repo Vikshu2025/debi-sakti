@@ -50,7 +50,7 @@ export type CommunityGroup = {
   joinRequests: CommunityJoinRequest[];
 };
 
-type CommunityTab = 'home' | 'feed' | 'discover' | 'mine' | 'community' | 'profile';
+type CommunityTab = 'home' | 'feed' | 'discover' | 'mine' | 'community' | 'profile' | 'member-profile';
 type ComposerMode = 'text' | 'photo' | 'link';
 type CommunityMemberPreview = { id: string; name: string; role: 'owner' | 'moderator' | 'member' };
 
@@ -175,6 +175,8 @@ export default function CommunityHub() {
   const [search, setSearch] = useState('');
   const [activeDiscussion, setActiveDiscussion] = useState<string | null>(null);
   const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(null);
+  const [selectedMember, setSelectedMember] = useState<CommunityMemberPreview | null>(null);
+  const [memberReturnTab, setMemberReturnTab] = useState<Exclude<CommunityTab, 'member-profile'>>('community');
   const [profileName, setProfileName] = useState('Your session profile');
   const [profileBio, setProfileBio] = useState('');
   const [profilePhoto, setProfilePhoto] = useState('');
@@ -247,6 +249,13 @@ export default function CommunityHub() {
     search,
     userId: SESSION_USER_ID,
   }), [groups, tab, categoryFilter, topicFilter, search]);
+  const selectedMemberIsSessionUser = selectedMember?.id === SESSION_USER_ID;
+  const selectedMemberPhoto = selectedMemberIsSessionUser
+    ? profilePhoto
+    : posts.find(post => post.author === selectedMember?.name && post.authorPhoto)?.authorPhoto;
+  const selectedMemberPosts = selectedMember
+    ? posts.filter(post => post.author === selectedMember.name)
+    : [];
 
   const addSocialLink = () => {
     const url = checkedExternalUrl(socialUrl, socialPlatform);
@@ -413,6 +422,25 @@ export default function CommunityHub() {
     setTab('home');
   };
 
+  const memberForName = (name: string): CommunityMemberPreview => {
+    const existing = communityMembers.find(member => member.name === name);
+    return existing || {
+      id: name === profileName ? SESSION_USER_ID : `sample:${name}`,
+      name,
+      role: 'member',
+    };
+  };
+
+  const openMemberProfile = (member: CommunityMemberPreview) => {
+    setSelectedMember(member);
+    setMemberReturnTab(tab === 'community' || tab === 'feed' ? tab : 'home');
+    setTab('member-profile');
+  };
+
+  const returnFromMemberProfile = () => {
+    setTab(memberReturnTab);
+  };
+
   const beginCommunityEdit = () => {
     if (!selectedCommunity || !canModerateSelectedCommunity) {
       setNotice('No local owner/moderator preview role is available for this community.');
@@ -530,7 +558,9 @@ export default function CommunityHub() {
       return;
     }
     if (target.followed) {
-      setGroups(current => current.map(group => group.id === id ? { ...group, followed: false } : group));
+      setGroups(current => current.map(group => group.id === id
+        ? { ...group, followed: false, followers: Math.max(0, group.followers - 1) }
+        : group));
       setNotice('Left the community in this session preview only.');
       return;
     }
@@ -551,7 +581,9 @@ export default function CommunityHub() {
       }
       return;
     }
-    setGroups(current => current.map(group => group.id === id ? { ...group, followed: true } : group));
+    setGroups(current => current.map(group => group.id === id
+      ? { ...group, followed: true, followers: group.followers + 1 }
+      : group));
     setNotice('Joined the community in this session preview only.');
   };
 
@@ -631,6 +663,50 @@ export default function CommunityHub() {
                 <ArrowUpRight size={18} aria-hidden="true" />
               </button>
             </div>
+          </section>
+        ) : tab === 'member-profile' ? (
+          <section className="community-hub__profile-page community-hub__panel" aria-labelledby="community-member-profile-title">
+            <div className="community-hub__profile-page-head">
+              <button type="button" className="community-hub__button community-hub__button--small" onClick={returnFromMemberProfile}>← Back to previous view</button>
+              <span className="community-hub__eyebrow">Member profile · illustrative preview</span>
+              <h2 id="community-member-profile-title">{selectedMember?.name || 'Member profile unavailable'}</h2>
+              <p className="community-hub__muted">Profile details and roles shown here are session previews, not verified accounts or shared member records.</p>
+            </div>
+            {selectedMember ? <>
+              <div className="community-hub__member-profile-summary">
+                <div className="community-hub__avatar community-hub__avatar--profile" role="img" aria-label={selectedMemberPhoto ? `${selectedMember.name} profile photo preview` : `Profile initials ${initialsFor(selectedMember.name)}`}>
+                  {selectedMemberPhoto ? <img src={selectedMemberPhoto} alt="" /> : initialsFor(selectedMember.name)}
+                </div>
+                <dl className="community-hub__member-profile-fields">
+                  <div><dt>Display name</dt><dd>{selectedMember.name}</dd></div>
+                  <div><dt>Community role</dt><dd>{selectedMember.role === 'owner' ? 'Owner · preview' : selectedMember.role === 'moderator' ? 'Moderator · preview' : 'Member · preview'}</dd></div>
+                  <div><dt>Short bio</dt><dd>{selectedMemberIsSessionUser ? profileBio || 'No short bio has been added to this session profile.' : 'No bio was provided for this illustrative sample member.'}</dd></div>
+                </dl>
+              </div>
+              <section className="community-hub__detail-section">
+                <div className="community-hub__panel-head"><h3>Optional external links</h3><span className="community-hub__sample">Plain links only</span></div>
+                {selectedMemberIsSessionUser && socialLinks.length ? (
+                  <div className="community-hub__social-list">
+                    {socialLinks.map(link => <a className="community-hub__social-link" href={link.url} target="_blank" rel="noopener noreferrer" key={link.platform}>{platformIcon(link.platform)} {link.platform} <ArrowUpRight size={14} aria-hidden="true" /></a>)}
+                  </div>
+                ) : <p className="community-hub__muted">No public links are available for this profile preview. External accounts are not connected or imported.</p>}
+              </section>
+              <section className="community-hub__detail-section">
+                <div className="community-hub__panel-head"><h3>Community activity</h3><span className="community-hub__sample">Session preview</span></div>
+                {selectedMemberPosts.length ? <div className="community-hub__member-activity">
+                  {selectedMemberPosts.map(post => <article className="community-hub__reported-post" key={post.id}>
+                    <span className="community-hub__sample">{post.sample ? 'Illustrative sample' : 'Session-only post'}</span>
+                    {post.text && <p>{post.text}</p>}
+                    {post.imagePreview && <img className="community-hub__member-activity-image" src={post.imagePreview} alt="Photo preview in a session-only community post" />}
+                    {post.externalUrl && <a href={post.externalUrl} target="_blank" rel="noopener noreferrer">{post.externalUrl}</a>}
+                  </article>)}
+                </div> : <div className="community-hub__empty"><p className="community-hub__muted">No sample posts are available for this member yet.</p></div>}
+              </section>
+              <div className="community-hub__profile-page-actions">
+                <button type="button" className="community-hub__button" onClick={returnFromMemberProfile}>Back to previous view</button>
+                {selectedMemberIsSessionUser && <button type="button" className="community-hub__button community-hub__button--primary" onClick={() => setTab('profile')}>Edit My Profile</button>}
+              </div>
+            </> : <div className="community-hub__empty"><p className="community-hub__muted">Choose a member from a community or post to view their profile preview.</p><button type="button" className="community-hub__button" onClick={returnToHub}>Community hub</button></div>}
           </section>
         ) : tab === 'profile' ? (
           <section className="community-hub__profile-page community-hub__panel" aria-labelledby="community-profile-page-title">
@@ -726,7 +802,7 @@ export default function CommunityHub() {
                       <div className="community-hub__member-list">
                         {communityMembers.map(member => <div className="community-hub__member" key={member.id}>
                           <span className="community-hub__avatar community-hub__avatar--small" aria-hidden="true">{initialsFor(member.name)}</span>
-                          <span className="community-hub__member-name">{member.name}</span>
+                          <button type="button" className="community-hub__member-name community-hub__member-link" aria-label={`View profile for ${member.name}`} onClick={() => openMemberProfile(member)}>{member.name}</button>
                           <span className="community-hub__role-badge">{member.role === 'owner' ? 'Owner' : member.role === 'moderator' ? 'Moderator' : 'Member'}</span>
                           {selectedCommunity.ownerId === SESSION_USER_ID && member.role !== 'owner' && <button type="button" className="community-hub__quiet-button" onClick={() => setCommunityModerator(member, member.role !== 'moderator')}>{member.role === 'moderator' ? 'Remove moderator' : 'Make moderator'}</button>}
                           {member.name !== profileName && <button type="button" className="community-hub__quiet-button" onClick={() => blockAuthor(member.name)}>Hide in this session</button>}
@@ -767,7 +843,7 @@ export default function CommunityHub() {
                     <div className="community-hub__detail-section">
                       <div className="community-hub__panel-head"><h3>Reported posts</h3><span className="community-hub__sample">Session only</span></div>
                       {communityReports.map(post => <article className="community-hub__reported-post" key={post.id}>
-                        <strong>{post.author}</strong>
+                       <button type="button" className="community-hub__profile-link" onClick={() => openMemberProfile(memberForName(post.author))} aria-label={`View profile for ${post.author}`}>{post.author}</button>
                         <p>{post.text || post.externalUrl || 'Photo-only post'}</p>
                         {reviewedPosts.includes(post.id) && <span className="community-hub__sample">Marked reviewed in demo</span>}
                         <div className="community-hub__moderator-actions">
@@ -858,7 +934,7 @@ export default function CommunityHub() {
                   {openComments.includes(post.id) && <div className="community-hub__comments" aria-label="Comments">
                     {post.comments.map(comment => <div className="community-hub__comment" key={comment.id}>
                       <div className="community-hub__avatar community-hub__avatar--small" aria-hidden="true">{comment.initials}</div>
-                      <p><strong>{comment.author}</strong>{comment.text}</p>
+                      <p><button type="button" className="community-hub__profile-link" onClick={() => openMemberProfile(memberForName(comment.author))} aria-label={`View profile for ${comment.author}`}>{comment.author}</button>{comment.text}</p>
                     </div>)}
                     {!post.comments.length && <p className="community-hub__muted">No comments in this sample yet. Start a considerate conversation.</p>}
                     <form className="community-hub__comment-form" onSubmit={event => { event.preventDefault(); addComment(post.id); }}>
