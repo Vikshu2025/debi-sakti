@@ -7,6 +7,7 @@ import { Router } from 'wouter';
 import PrefaceIntroPage, {
   PREFACE_BANNER_SRC,
   PREFACE_PANCHANG_IMAGE_SRC,
+  PREFACE_PLANETARY_TRANSITION_IMAGE_SRC,
   PREFACE_SUBTITLE,
   PREFACE_TOPICS,
 } from './PrefaceIntroPage';
@@ -68,7 +69,18 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
     html,
     new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_PANCHANG_IMAGE_SRC}" alt="User-supplied Panchang artwork depicting a reader beside an ornate zodiac wheel." width="1200" height="900"`),
   );
+  const panchangTopicIndex = html.indexOf(`data-testid="preface-topic-panchang"`);
+  const planetaryTopicIndex = html.indexOf(`data-testid="preface-topic-recent-planetary-transition"`);
+  const panchangArtworkIndex = html.indexOf(`src="${PREFACE_PANCHANG_IMAGE_SRC}"`);
+  const planetaryArtworkIndex = html.indexOf(`src="${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}"`);
+  assert.ok(panchangTopicIndex >= 0 && panchangTopicIndex < panchangArtworkIndex);
+  assert.ok(panchangArtworkIndex < planetaryTopicIndex && planetaryTopicIndex < planetaryArtworkIndex);
+  assert.match(
+    html,
+    new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}" alt="User-supplied planetary transition artwork depicting a zodiac wheel and planets." width="1200" height="900"`),
+  );
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PANCHANG_IMAGE_SRC}`).length > 0, true);
+  assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}`).length > 0, true);
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__topic-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);

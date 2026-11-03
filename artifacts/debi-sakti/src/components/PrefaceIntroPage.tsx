@@ -24,28 +24,42 @@ export const PREFACE_PROMO_ARTWORKS = [
 ] as const;
 export const PREFACE_TOPICS = ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News'] as const;
 export const PREFACE_PANCHANG_IMAGE_SRC = '/visuals/preface-panchang-user.jpg';
+export const PREFACE_PLANETARY_TRANSITION_IMAGE_SRC = '/visuals/preface-recent-planetary-transition-user.jpg';
+const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], { src: string; alt: string }>> = {
+  Panchang: {
+    src: PREFACE_PANCHANG_IMAGE_SRC,
+    alt: 'User-supplied Panchang artwork depicting a reader beside an ornate zodiac wheel.',
+  },
+  'Recent Planetary Transition': {
+    src: PREFACE_PLANETARY_TRANSITION_IMAGE_SRC,
+    alt: 'User-supplied planetary transition artwork depicting a zodiac wheel and planets.',
+  },
+};
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
 
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
-  const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => (
-    <>
-      {topic === 'Panchang' ? (
+  const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => {
+    const artwork = topicArtwork[topic];
+    return (
+      <>
+        {artwork ? (
         <img
           className="preface-intro__topic-media preface-intro__topic-image"
-          src={PREFACE_PANCHANG_IMAGE_SRC}
-          alt="User-supplied Panchang artwork depicting a reader beside an ornate zodiac wheel."
+          src={artwork.src}
+          alt={artwork.alt}
           width={1200}
           height={900}
           loading="lazy"
           decoding="async"
         />
-      ) : (
-        <span className="preface-intro__topic-media" aria-hidden="true" />
-      )}
-      <span className="preface-intro__topic-label">{topic}</span>
-    </>
-  );
+        ) : (
+          <span className="preface-intro__topic-media" aria-hidden="true" />
+        )}
+        <span className="preface-intro__topic-label">{topic}</span>
+      </>
+    );
+  };
 
   return (
     <article className="preface-intro" data-testid="preface-intro-page">
