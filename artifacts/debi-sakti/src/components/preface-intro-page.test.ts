@@ -9,6 +9,7 @@ import PrefaceIntroPage, {
   PREFACE_PANCHANG_IMAGE_SRC,
   PREFACE_PLANETARY_TRANSITION_IMAGE_SRC,
   PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC,
+  PREFACE_GOOD_NEWS_IMAGE_SRC,
   PREFACE_SUBTITLE,
   PREFACE_TOPICS,
 } from './PrefaceIntroPage';
@@ -73,12 +74,15 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
   const panchangTopicIndex = html.indexOf(`data-testid="preface-topic-panchang"`);
   const planetaryTopicIndex = html.indexOf(`data-testid="preface-topic-recent-planetary-transition"`);
   const forthcomingTopicIndex = html.indexOf(`data-testid="preface-topic-forthcoming-events"`);
+  const goodNewsTopicIndex = html.indexOf(`data-testid="preface-topic-good-news"`);
   const panchangArtworkIndex = html.indexOf(`src="${PREFACE_PANCHANG_IMAGE_SRC}"`);
   const planetaryArtworkIndex = html.indexOf(`src="${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}"`);
   const forthcomingArtworkIndex = html.indexOf(`src="${PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC}"`);
+  const goodNewsArtworkIndex = html.indexOf(`src="${PREFACE_GOOD_NEWS_IMAGE_SRC}"`);
   assert.ok(panchangTopicIndex >= 0 && panchangTopicIndex < panchangArtworkIndex);
   assert.ok(panchangArtworkIndex < planetaryTopicIndex && planetaryTopicIndex < planetaryArtworkIndex);
   assert.ok(planetaryArtworkIndex < forthcomingTopicIndex && forthcomingTopicIndex < forthcomingArtworkIndex);
+  assert.ok(forthcomingArtworkIndex < goodNewsTopicIndex && goodNewsTopicIndex < goodNewsArtworkIndex);
   assert.match(
     html,
     new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}" alt="User-supplied planetary transition artwork depicting a zodiac wheel and planets." width="1200" height="900"`),
@@ -87,9 +91,14 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
     html,
     new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC}" alt="User-supplied forthcoming events artwork depicting a decorated temple and a devotional gathering." width="1200" height="900"`),
   );
+  assert.match(
+    html,
+    new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_GOOD_NEWS_IMAGE_SRC}" alt="User-supplied Good News artwork depicting devotees viewing a glowing devotional scroll." width="1792" height="1344"`),
+  );
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PANCHANG_IMAGE_SRC}`).length > 0, true);
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}`).length > 0, true);
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC}`).length > 0, true);
+  assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_GOOD_NEWS_IMAGE_SRC}`).length > 0, true);
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__topic-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);

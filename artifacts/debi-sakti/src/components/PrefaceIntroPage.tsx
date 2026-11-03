@@ -26,18 +26,36 @@ export const PREFACE_TOPICS = ['Panchang', 'Recent Planetary Transition', 'Forth
 export const PREFACE_PANCHANG_IMAGE_SRC = '/visuals/preface-panchang-user.jpg';
 export const PREFACE_PLANETARY_TRANSITION_IMAGE_SRC = '/visuals/preface-recent-planetary-transition-user.jpg';
 export const PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC = '/visuals/preface-forthcoming-events-user.jpg';
-const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], { src: string; alt: string }>> = {
+export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg';
+const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}>> = {
   Panchang: {
     src: PREFACE_PANCHANG_IMAGE_SRC,
     alt: 'User-supplied Panchang artwork depicting a reader beside an ornate zodiac wheel.',
+    width: 1200,
+    height: 900,
   },
   'Recent Planetary Transition': {
     src: PREFACE_PLANETARY_TRANSITION_IMAGE_SRC,
     alt: 'User-supplied planetary transition artwork depicting a zodiac wheel and planets.',
+    width: 1200,
+    height: 900,
   },
   'Forthcoming Events': {
     src: PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC,
     alt: 'User-supplied forthcoming events artwork depicting a decorated temple and a devotional gathering.',
+    width: 1200,
+    height: 900,
+  },
+  'Good News': {
+    src: PREFACE_GOOD_NEWS_IMAGE_SRC,
+    alt: 'User-supplied Good News artwork depicting devotees viewing a glowing devotional scroll.',
+    width: 1792,
+    height: 1344,
   },
 };
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
@@ -53,8 +71,8 @@ export default function PrefaceIntroPage() {
             className="preface-intro__topic-media preface-intro__topic-image"
             src={artwork.src}
             alt={artwork.alt}
-            width={1200}
-            height={900}
+            width={artwork.width}
+            height={artwork.height}
             loading="lazy"
             decoding="async"
           />
