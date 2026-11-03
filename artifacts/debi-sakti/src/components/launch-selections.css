@@ -9,7 +9,7 @@
 .launch-selection__card p { color: #6e6063; line-height: 1.55; }
 .launch-selection__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .launch-selection__card a:focus-visible { outline: 3px solid #8d174c; outline-offset: 3px; }
-.launch-selection__card--deity { display: grid; grid-template-columns: minmax(76px, 31%) minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; }
+.card.launch-selection__card--deity { display: grid; grid-template-columns: minmax(76px, 31%) minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; background: #f4e8ec; }
 .launch-selection__deity-image { width: 100%; aspect-ratio: 3 / 4; max-height: 240px; margin: 0; overflow: hidden; border-radius: 12px; background: #f3e9dc; display: grid; place-items: center; }
 .launch-selection__deity-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .launch-selection__deity-image-placeholder { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; color: #735761; text-align: center; font-size: .78rem; line-height: 1.35; }

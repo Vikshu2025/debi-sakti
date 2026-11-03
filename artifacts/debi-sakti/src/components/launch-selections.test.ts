@@ -45,6 +45,11 @@ test('Deity launch selection reuses existing deity tile records and destinations
   assert.deepEqual(launchSelectionRoutes, ['/deity-selection', '/more']);
 });
 
+test('Deity choice cards use the existing pale rose brand surface', () => {
+  const styles = readFileSync('artifacts/debi-sakti/src/components/launch-selections.css', 'utf8');
+  assert.match(styles, /\.card\.launch-selection__card--deity\s*\{[^}]*background:\s*#f4e8ec/i);
+});
+
 test('each existing deity Page A and Page B links back and forth with the requested action labels', () => {
   for (const [path, page] of [
     ['/dash-mahavidya/kali', createElement(KaliServicePage)],
