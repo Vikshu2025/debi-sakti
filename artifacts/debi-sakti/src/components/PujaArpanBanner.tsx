@@ -9,8 +9,8 @@ export function PujaArpanBanner() {
       <img
         src={pujaArpanBannerPath}
         alt="User-supplied Puja / Arpan banner artwork."
-        width={1920}
-        height={1280}
+        width={2096}
+        height={1184}
         fetchPriority="high"
       />
     </section>
