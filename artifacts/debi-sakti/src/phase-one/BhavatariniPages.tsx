@@ -156,7 +156,7 @@ export function BhavatariniContent() {
         <h2 id="bhavatarini-other-heading">Other Relevant Information</h2>
         {unavailable}
         <nav className="tara-service-related" aria-label="Related Maa Bhavatarini pages">
-          <Link href={bhavatariniServicePath}>Maa Bhavatarini · Page A</Link>
+          <Link className="btn btn-outline" href={bhavatariniServicePath}>Book Your Service</Link>
           <Link href="/devis">All Devi traditions</Link>
         </nav>
         <ShareAndDevotion title="Maa Bhavatarini" />

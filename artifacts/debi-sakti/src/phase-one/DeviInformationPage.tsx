@@ -4,6 +4,7 @@ import { editorialRecords } from './editorial';
 import { SavedPlace } from './SavedPlace';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
+import { adyaMaaServicePath } from '../launch-menu';
 import { BhavatariniContent, BhavatariniServicePage } from './BhavatariniPages';
 
 export function DeviInformationPage({ path }: { path: string }) {
@@ -19,7 +20,11 @@ export function DeviInformationPage({ path }: { path: string }) {
     <section className="section"><div className="wrap">
       <nav aria-label="Breadcrumb"><Link href={parentHref}>{parentLabel}</Link> / <span aria-current="page">{record.title}</span></nav>
       <div className="p1-two" style={{marginTop:24}}><EditorialFields record={record}/>
-        <aside aria-label={`${record.title} page actions`}><SavedPlace name={record.title} href={path} kind={sacredSite?'Sacred Site':'Devi'}/><ShareAndDevotion title={record.title} attribution="Provided descriptions are labelled per field; independent editorial/source verification is pending."/></aside>
+         <aside aria-label={`${record.title} page actions`}>
+           {path === '/devis/adya-maa' && <Link className="btn btn-outline" href={adyaMaaServicePath}>Book Your Service</Link>}
+           <SavedPlace name={record.title} href={path} kind={sacredSite?'Sacred Site':'Devi'}/>
+           <ShareAndDevotion title={record.title} attribution="Provided descriptions are labelled per field; independent editorial/source verification is pending."/>
+         </aside>
       </div>
     </div></section>
   </>;

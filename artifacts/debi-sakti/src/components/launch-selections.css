@@ -3,11 +3,25 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
   gap: 18px;
 }
+.launch-selection__grid--deity { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
 .launch-selection__grid--more { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
 .launch-selection__card h2 { margin: 10px 0; color: #421a2e; font: 500 1.55rem/1.2 var(--app-font-serif); }
 .launch-selection__card p { color: #6e6063; line-height: 1.55; }
 .launch-selection__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .launch-selection__card a:focus-visible { outline: 3px solid #8d174c; outline-offset: 3px; }
+.launch-selection__card--deity { display: grid; grid-template-columns: minmax(76px, 31%) minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; }
+.launch-selection__deity-image { width: 100%; aspect-ratio: 3 / 4; max-height: 240px; margin: 0; overflow: hidden; border-radius: 12px; background: #f3e9dc; display: grid; place-items: center; }
+.launch-selection__deity-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.launch-selection__deity-image-placeholder { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; color: #735761; text-align: center; font-size: .78rem; line-height: 1.35; }
+.launch-selection__deity-content { min-width: 0; padding: 4px 4px 4px 0; }
+.launch-selection__deity-content h2 { margin: 2px 0 12px; overflow-wrap: anywhere; }
+.launch-selection__deity-content .launch-selection__actions { display: grid; gap: 8px; margin-top: 0; }
+.launch-selection__deity-content .launch-selection__actions a { display: flex; min-width: 0; min-height: 44px; align-items: center; justify-content: center; padding-inline: 8px; text-align: center; white-space: normal; line-height: 1.25; }
+.launch-selection__deity-content .data-note { margin: 8px 0 0; font-size: .78rem; }
 .deity-selection-banner { display: flex; justify-content: center; width: 100%; margin: 0; overflow: hidden; background: #f1e9dd; }
 .deity-selection-banner__heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .deity-selection-banner img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 260px); max-height: calc(100dvh - 260px); object-fit: contain; }
+@media (max-width: 360px) {
+  .launch-selection__card--deity { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .launch-selection__deity-content .launch-selection__actions a { font-size: .82rem; }
+}

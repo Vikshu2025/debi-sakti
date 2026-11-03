@@ -174,7 +174,7 @@ export function KaliContent() {
           {kaliOtherInformationParagraphs.map((paragraph) => <p lang="bn" key={paragraph}>{paragraph}</p>)}
         </div>
         <nav className="tara-service-related" aria-label="Related Kali pages">
-          <Link href="/dash-mahavidya/kali">Kali Page A · Service options</Link>
+          <Link className="btn btn-outline" href="/dash-mahavidya/kali">Book Your Service</Link>
           <Link href="/dash-mahavidya">All Dash Mahavidya</Link>
         </nav>
         <ShareAndDevotion title="Kali · Dash Mahavidya" />

@@ -4,9 +4,14 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { readFileSync } from 'node:fs';
-import { launchMenuItems, launchSelectionRoutes, moreDeityItems } from '../launch-menu';
+import { adyaMaaServicePath, launchMenuItems, launchSelectionRoutes, moreDeityItems } from '../launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './LaunchSelections';
 import { assetManifest } from '../asset-provenance';
+import { KaliContent, KaliServicePage } from '../phase-one/KaliPages';
+import { TaraContent } from '../phase-one/TaraContent';
+import { MaaTaraServicePage } from './MaaTaraServicePage';
+import { BhavatariniContent, BhavatariniServicePage } from '../phase-one/BhavatariniPages';
+import { AdyaMaaServicePage } from '../phase-one/AdyaMaaServicePage';
 
 const render = (path: string, page: React.ReactNode) =>
   renderToStaticMarkup(createElement(Router, { ssrPath: path }, page));
@@ -14,9 +19,9 @@ const render = (path: string, page: React.ReactNode) =>
 test('Deity launch selection reuses existing deity tile records and destinations', () => {
   const html = render('/deity-selection', createElement(DeitySelectionPage));
   const bannerPosition = html.indexOf('class="deity-selection-banner"');
-  const choicesPosition = html.indexOf('class="launch-selection__grid"');
+  const choicesPosition = html.indexOf('class="launch-selection__grid launch-selection__grid--deity"');
   const moreHtml = render('/more', createElement(MoreDeitiesPage));
-  assert.equal((html.match(/class="card launch-selection__card"/g) ?? []).length, 4);
+  assert.equal((html.match(/class="card launch-selection__card launch-selection__card--deity"/g) ?? []).length, 4);
   assert.ok(bannerPosition >= 0 && choicesPosition > bannerPosition);
   assert.match(html, /src="\/visuals\/deity-selection-banner-user\.jpg"/);
   assert.doesNotMatch(moreHtml, /deity-selection-banner/);
@@ -29,8 +34,39 @@ test('Deity launch selection reuses existing deity tile records and destinations
   const adya = moreDeityItems[3];
   assert.ok(html.includes(`<h2>${adya.name}</h2>`));
   assert.ok(html.includes(`href="${adya.information}"`));
-  assert.ok(html.includes(adya.unavailableNote));
+  assert.ok(html.includes(`href="${adyaMaaServicePath}"`));
+  assert.match(html, /Image not provided/);
+  assert.match(html, /Book Your Service/);
+  assert.match(html, /Know Your Deity/);
+  for (const image of ['/visuals/kali-profile-user.jpg', '/visuals/maa-tara-devotional-user.jpg', '/visuals/bhavatarini-profile-user.jpg']) {
+    assert.ok(html.includes(`src="${image}"`), `missing existing deity image ${image}`);
+  }
   assert.deepEqual(launchSelectionRoutes, ['/deity-selection', '/more']);
+});
+
+test('each existing deity Page A and Page B links back and forth with the requested action labels', () => {
+  for (const [path, page] of [
+    ['/dash-mahavidya/kali', createElement(KaliServicePage)],
+    ['/dash-mahavidya/tara', createElement(MaaTaraServicePage)],
+    ['/devis/bhavatarini', createElement(BhavatariniServicePage)],
+    [adyaMaaServicePath, createElement(AdyaMaaServicePage)],
+  ] as const) {
+    assert.match(render(path, page), /href="[^"]+"[^>]*>Know Your Deity/);
+  }
+
+  for (const [path, page, target] of [
+    ['/dash-mahavidya/kali/know-your-deity', createElement(KaliContent), '/dash-mahavidya/kali'],
+    ['/dash-mahavidya/tara/know-your-deity', createElement(TaraContent), '/dash-mahavidya/tara'],
+    ['/devis/bhavatarini/know-your-deity', createElement(BhavatariniContent), '/devis/bhavatarini'],
+  ] as const) {
+    const html = render(path, page);
+    assert.match(html, new RegExp(`href="${target.replaceAll('/', '\\/')}"[^>]*>Book Your Service`));
+  }
+
+  const adyaInformationSource = readFileSync('artifacts/debi-sakti/src/phase-one/DeviInformationPage.tsx', 'utf8');
+  assert.match(adyaInformationSource, /href=\{adyaMaaServicePath\}>Book Your Service/);
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(app, /if\(path===adyaMaaServicePath\) return <AdyaMaaServicePage\/>/);
 });
 
 test('Deity banner uses the unchanged uploaded image and its original dimensions', () => {

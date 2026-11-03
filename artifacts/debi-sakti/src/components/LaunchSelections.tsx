@@ -1,9 +1,15 @@
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
+import { assetManifest } from '../asset-provenance';
 import { moreDeityItems } from '../launch-menu';
 import './launch-selections.css';
 
 const deityBannerPath = '/visuals/deity-selection-banner-user.jpg';
+const deityProfileImagePaths: Record<string, string | undefined> = {
+  Kali: '/visuals/kali-profile-user.jpg',
+  Tara: '/visuals/maa-tara-devotional-user.jpg',
+  Bhavatarini: '/visuals/bhavatarini-profile-user.jpg',
+};
 
 export function DeitySelectionPage() {
   return (
@@ -20,25 +26,44 @@ export function DeitySelectionPage() {
       </section>
       <section className="section">
         <div className="wrap">
-          <div className="launch-selection__grid">
-            {moreDeityItems.map((deity) => (
-              <article className="card launch-selection__card" key={deity.name}>
-                <div className="card-body">
-                  <h2>{deity.name}</h2>
-                  {'pageA' in deity ? (
+          <div className="launch-selection__grid launch-selection__grid--deity">
+            {moreDeityItems.map((deity) => {
+              const pageA = 'pageA' in deity ? deity.pageA : 'servicePage' in deity ? deity.servicePage : undefined;
+              const pageB = 'pageB' in deity ? deity.pageB : 'information' in deity ? deity.information : undefined;
+              const imagePath = deityProfileImagePaths[deity.name];
+              const image = imagePath ? assetManifest.find(asset => asset.filename === imagePath) : undefined;
+              if (imagePath && !image) throw new Error(`Deity tile image provenance is missing: ${imagePath}`);
+
+              return (
+                <article className="card launch-selection__card launch-selection__card--deity" key={deity.name}>
+                  <figure className="launch-selection__deity-image">
+                    {image ? (
+                      <img src={image.filename} alt={image.alt} width={image.pixels.width} height={image.pixels.height} loading="lazy" decoding="async" />
+                    ) : (
+                      <div className="launch-selection__deity-image-placeholder" role="img" aria-label={`Approved image for ${deity.name} has not been provided`}>
+                        Image not provided
+                      </div>
+                    )}
+                  </figure>
+                  <div className="card-body launch-selection__deity-content">
+                    <h2>{deity.name}</h2>
                     <div className="launch-selection__actions">
-                      <Link className="btn btn-outline" href={deity.pageA} aria-label={`Open ${deity.name} Page A`}>{deity.name} · Page A</Link>
-                      <Link className="btn-quiet" href={deity.pageB}>Know Your Deity <ArrowRight size={14} aria-hidden="true" /></Link>
+                      {pageA ? (
+                        <Link className="btn" href={pageA} aria-label={`Book a service for ${deity.name}`}>Book Your Service</Link>
+                      ) : (
+                        <button type="button" className="btn" disabled aria-disabled="true">Book Your Service</button>
+                      )}
+                      {pageB ? (
+                        <Link className="btn btn-outline" href={pageB} aria-label={`Know your deity: ${deity.name}`}>Know Your Deity <ArrowRight size={14} aria-hidden="true" /></Link>
+                      ) : (
+                        <span className="data-note">Deity information is not configured.</span>
+                      )}
                     </div>
-                  ) : (
-                    <>
-                      <Link className="btn btn-outline" href={deity.information} aria-label={`Open ${deity.name} information`}>Open existing information</Link>
-                      <p className="data-note">{deity.unavailableNote}</p>
-                    </>
-                  )}
-                </div>
-              </article>
-            ))}
+                    {!pageA && <p className="data-note">Service page not configured; booking is unavailable.</p>}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

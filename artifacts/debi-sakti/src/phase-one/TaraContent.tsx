@@ -103,7 +103,7 @@ export function TaraContent() {
         <pre className="tara-mantra tara-dhyana" lang="bn">{taraOwnerSource.dhyanaMantra}</pre>
       </div>
 
-      <p><Link className="btn-quiet" href="/puja-seva">Puja &amp; Seva</Link></p>
+      <p><Link className="btn btn-outline" href="/dash-mahavidya/tara">Book Your Service</Link></p>
       <ShareAndDevotion title="Maa Tara · Dash Mahavidya" />
     </section>
   </div>;

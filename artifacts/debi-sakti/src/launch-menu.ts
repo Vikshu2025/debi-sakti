@@ -12,6 +12,9 @@ export type LaunchMenuItem = LaunchMenuLink | {
   href?: never;
 };
 
+export const adyaMaaServicePath = '/devis/adya-maa/service';
+export const adyaMaaInformationPath = '/devis/adya-maa';
+
 /** The ordered choices shown inside the existing hamburger menu. */
 export const launchMenuItems: LaunchMenuItem[] = [
   { label: 'Deity', href: '/deity-selection', key: 'deity' },
@@ -57,7 +60,8 @@ export const moreDeityItems = [
   },
   {
     name: 'Adya Maa',
-    information: '/devis/adya-maa',
-    unavailableNote: 'A separate Page A service route is not configured.',
+    information: adyaMaaInformationPath,
+    servicePage: adyaMaaServicePath,
+    unavailableNote: 'A bookable Adya Maa service is not configured.',
   },
 ] as const;
