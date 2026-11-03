@@ -38,18 +38,21 @@ test('the original Home experience remains the initial route and the Preface is 
   assert.match(navigation, /id: 'home', label: 'Home', href: '\/preface'/);
 });
 
-test('Preface shows two supplied promotional artworks, preserves one empty slot, and keeps the four topic destinations', () => {
+test('Preface shows the three supplied promotional artworks in order and keeps the four topic destinations', () => {
   const html = renderPreface();
   assert.deepEqual(PREFACE_TOPICS, ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News']);
   assert.equal((html.match(/data-testid="promotion-slot-/g) ?? []).length, 3);
-  assert.equal((html.match(/>Promotion slot</g) ?? []).length, 1);
   const firstArtworkIndex = html.indexOf('src="/visuals/preface-nabagraha-shanti-promotion-user.jpg"');
   const secondArtworkIndex = html.indexOf('src="/visuals/preface-rudrabhishek-promotion-user.jpg"');
+  const thirdArtworkIndex = html.indexOf('src="/visuals/preface-das-mahavidya-havan-promotion-user.jpg"');
   assert.ok(firstArtworkIndex >= 0);
   assert.ok(secondArtworkIndex > firstArtworkIndex);
-  assert.equal((html.match(/width="2448" height="960"/g) ?? []).length, 2);
+  assert.ok(thirdArtworkIndex > secondArtworkIndex);
+  assert.equal((html.match(/width="2448" height="960"/g) ?? []).length, 3);
   assert.match(html, /alt="User-supplied DEBI SAKTI promotional artwork reading “Nabagraha Shanti/);
   assert.match(html, /alt="User-supplied DEBI SAKTI promotional artwork reading “Rudrabhishek/);
+  assert.match(html, /alt="User-supplied DEBI SAKTI promotional artwork reading “Das Mahavidya Havan/);
+  assert.doesNotMatch(html, />Promotion slot</);
   assert.match(html, /class="preface-intro__promo-track"[^>]*aria-label="Promotional tiles"/);
   for (const topic of PREFACE_TOPICS) assert.ok(html.includes(topic));
   assert.match(html, /data-testid="preface-topic-forthcoming-events" href="\/events"/);

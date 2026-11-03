@@ -16,6 +16,11 @@ export const PREFACE_PROMO_ARTWORKS = [
     alt: 'User-supplied DEBI SAKTI promotional artwork reading “Rudrabhishek - Sacred Abhishekam for Blessings & Purification”.',
     title: 'Rudrabhishek - Sacred Abhishekam for Blessings & Purification',
   },
+  {
+    src: '/visuals/preface-das-mahavidya-havan-promotion-user.jpg',
+    alt: 'User-supplied DEBI SAKTI promotional artwork reading “Das Mahavidya Havan - Sacred Invocation for Power & Protection”.',
+    title: 'Das Mahavidya Havan - Sacred Invocation for Power & Protection',
+  },
 ] as const;
 export const PREFACE_TOPICS = ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News'] as const;
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
