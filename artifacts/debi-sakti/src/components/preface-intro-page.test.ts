@@ -38,10 +38,14 @@ test('the original Home experience remains the initial route and the Preface is 
   assert.match(navigation, /id: 'home', label: 'Home', href: '\/preface'/);
 });
 
-test('Preface adds scrollable empty promotion slots and the four requested topic destinations', () => {
+test('Preface shows one supplied promotional artwork, preserves two empty slots, and keeps the four topic destinations', () => {
   const html = renderPreface();
   assert.deepEqual(PREFACE_TOPICS, ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News']);
   assert.equal((html.match(/data-testid="promotion-slot-/g) ?? []).length, 3);
+  assert.equal((html.match(/>Promotion slot</g) ?? []).length, 2);
+  assert.match(html, /src="\/visuals\/preface-nabagraha-shanti-promotion-user\.jpg"/);
+  assert.match(html, /width="2448" height="960"/);
+  assert.match(html, /alt="User-supplied DEBI SAKTI promotional artwork reading/);
   assert.match(html, /class="preface-intro__promo-track"[^>]*aria-label="Promotional tiles"/);
   for (const topic of PREFACE_TOPICS) assert.ok(html.includes(topic));
   assert.match(html, /data-testid="preface-topic-forthcoming-events" href="\/events"/);
@@ -50,6 +54,8 @@ test('Preface adds scrollable empty promotion slots and the four requested topic
   }
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*2\.55\s*\/\s*1/);
+  assert.match(css, /\.preface-intro__promo-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__topic-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /\.preface-intro__topic-media\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*3/);
   assert.match(css, /\.preface-intro__topic\s*\{[^}]*border-radius:\s*10px/);

@@ -66,6 +66,14 @@
   scroll-snap-align: start;
 }
 
+.preface-intro__promo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
 .preface-intro__topics {
   padding: 0 0 30px;
 }
