@@ -296,6 +296,31 @@ test('Temple banner uses the byte-identical upload and preserves its natural dim
   assert.deepEqual(overlay.permittedPages, ['/sacred-temples: title-panel color overlay only']);
 });
 
+test('Kalighat Temple page uses the supplied full-frame banner only on its detail route', () => {
+  const html = render('/temples/kalighat-temple');
+  const otherTemple = render('/temples/tarakeswar');
+  const templeDirectory = render('/temples');
+  const banner = assetManifest.find(item => item.filename === '/visuals/kalighat-temple-page-banner-user.webp');
+  const bannerPosition = html.indexOf('class="kalighat-temple-page-banner"');
+  const pageTitlePosition = html.indexOf('class="page-hero"');
+  const styles = readFileSync('artifacts/debi-sakti/src/phase-one/phase-one.css', 'utf8');
+
+  assert.ok(banner);
+  assert.ok(bannerPosition >= 0 && pageTitlePosition > bannerPosition);
+  assert.match(html, /src="\/visuals\/kalighat-temple-page-banner-user\.webp"/);
+  assert.match(html, /alt="User-supplied illustrative banner labeled “Kalighat Kali Temple”; actual site depiction is unverified\."/);
+  assert.match(html, /width="2096" height="1184"/);
+  assert.doesNotMatch(otherTemple, /kalighat-temple-page-banner-user/);
+  assert.doesNotMatch(templeDirectory, /kalighat-temple-page-banner-user/);
+  assert.deepEqual(
+    readFileSync('artifacts/debi-sakti/public/visuals/kalighat-temple-page-banner-user.webp'),
+    readFileSync('attached_assets/0_13877_1793736133141.webp'),
+  );
+  assert.deepEqual(banner.pixels, { width: 2096, height: 1184 });
+  assert.deepEqual(banner.permittedPages, ['/temples/kalighat-temple: page banner only']);
+  assert.match(styles, /\.kalighat-temple-page-banner img\{[^}]*object-fit:contain/);
+});
+
 test('Significant Temples follows Sacred Temples and is curated without an invented selection', () => {
   const index = navItems.findIndex(([, href]) => href === '/sacred-temples');
   assert.deepEqual(navItems[index + 1], ['Significant Temples', '/significant-temples']);

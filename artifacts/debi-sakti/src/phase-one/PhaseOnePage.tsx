@@ -31,7 +31,17 @@ function PlaceDetail({ place, kind, back }: { place: Place; kind: string; back: 
   const q = encodeURIComponent(place.maps);
   const record = editorialRecords[`${kind.startsWith('Temple') ? '/temples' : '/debi-peethas'}/${place.slug}`];
   const sourceAware = sourceSummary(record).citations.length > 0;
+  const hasKalighatTempleBanner = kind.startsWith('Temple') && place.slug === 'kalighat-temple';
   return <>
+    {hasKalighatTempleBanner && <section className="kalighat-temple-page-banner" aria-label="Kalighat Temple page banner">
+      <img
+        src="/visuals/kalighat-temple-page-banner-user.webp"
+        alt="User-supplied illustrative banner labeled “Kalighat Kali Temple”; actual site depiction is unverified."
+        width={2096}
+        height={1184}
+        fetchPriority="high"
+      />
+    </section>}
     <Hero title={place.name} intro={`${kind} · ${place.location}`} sourceAware={sourceAware}/>
     <Sec><div className="p1-two">
       <EditorialFields record={record} slots={{location: <>
