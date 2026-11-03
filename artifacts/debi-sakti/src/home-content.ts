@@ -42,8 +42,23 @@ function getPhotoSlides(): OccasionSlide[] {
   });
 }
 
+function getWelcomeArtworkSlide(): OccasionSlide {
+  const asset = assetManifest.find(record => record.filename === '/visuals/debi-sakti-home-welcome-user.jpg');
+  if (!asset) throw new Error('Home welcome artwork is missing its provenance record.');
+  return {
+    id: 'debi-sakti-welcome-artwork',
+    title: 'From Distance to Divine.',
+    message: 'One Shakti. Many Forms. A Living Connection.',
+    href: '/deity-selection',
+    linkLabel: 'Deity',
+    sourceNote: asset.attribution,
+    photo: { src: asset.filename, alt: asset.alt, ...asset.pixels, focalPosition: '50% 50%' },
+  };
+}
+
 export function getOccasionSlides(now = new Date()): OccasionSlide[] {
   const timeless: OccasionSlide[] = [
+    getWelcomeArtworkSlide(),
     {
       id: 'many-forms', title: 'One Shakti. Many Forms. A Living Connection.',
       message: 'Meet the ten Mahavidyas through introductory devotional summaries, with source-aware notes and room for different traditions.',

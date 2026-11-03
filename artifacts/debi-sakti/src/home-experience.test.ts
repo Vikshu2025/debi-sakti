@@ -20,7 +20,7 @@ const render = (child: React.ReactNode) => renderToStaticMarkup(createElement(Ro
 test('only the approved event enters the editorial banner window; no tithi is inferred', () => {
   for (const date of ['2026-10-09T00:00:00+05:30', '2026-11-08T23:59:00+05:30']) {
     const slides = getOccasionSlides(new Date(date));
-    assert.equal(slides.length, 5);
+    assert.equal(slides.length, 6);
     const event = slides.find(slide => slide.id === 'kali-puja-2026')!;
     assert.equal(event.title, kaliPujaEvent.title);
     assert.equal(event.dateLabel, kaliPujaEvent.dateLabel);
@@ -33,7 +33,7 @@ test('only the approved event enters the editorial banner window; no tithi is in
 test('outside the promotion window timeless slides remain, with no invented festival dates', () => {
   for (const date of ['2026-10-08T12:00:00+05:30', '2026-11-09T00:00:00+05:30', '2027-11-08T12:00:00+05:30']) {
     const slides = getOccasionSlides(new Date(date));
-    assert.deepEqual(slides.map(slide => slide.id), ['kolkata-durga-pandal', 'kolkata-durga-idols', 'many-forms', 'sacred-places']);
+    assert.deepEqual(slides.map(slide => slide.id), ['kolkata-durga-pandal', 'kolkata-durga-idols', 'debi-sakti-welcome-artwork', 'many-forms', 'sacred-places']);
     assert.ok(slides.every(slide => !slide.dateLabel));
     assert.deepEqual(slides.slice(-2).map(slide => slide.href), ['/dash-mahavidya', '/debi-peethas']);
   }
@@ -160,7 +160,7 @@ test('banner has manual controls, safe initial reduced-motion state and no hidde
   const html = render(createElement(OccasionBanner, { now: during }));
   assert.equal(BANNER_INTERVAL_MS, 8000);
   assert.match(html, /aria-roledescription="carousel"/);
-  assert.match(html, /aria-label="1 of 5"/);
+  assert.match(html, /aria-label="1 of 6"/);
   assert.match(html, /data-autoplay="false"/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /Previous banner slide/);
@@ -190,14 +190,38 @@ test('the two exact owner photo derivatives lead the banner without inventing da
   assert.doesNotMatch(html, /stock|generated|imagery awaits owner-supplied/);
 });
 
+test('the new user-supplied welcome artwork is a separate timeless slide and preserves the Durga photo slides', () => {
+  const slides = getOccasionSlides(new Date('2026-11-20T12:00:00+05:30'));
+  assert.deepEqual(slides.slice(0, 2).map(slide => slide.id), ['kolkata-durga-pandal', 'kolkata-durga-idols']);
+  const welcome = slides.find(slide => slide.id === 'debi-sakti-welcome-artwork')!;
+  assert.ok(welcome);
+  assert.equal(welcome.title, 'From Distance to Divine.');
+  assert.equal(welcome.message, 'One Shakti. Many Forms. A Living Connection.');
+  assert.equal(welcome.href, '/deity-selection');
+  assert.equal(welcome.linkLabel, 'Deity');
+  assert.equal(welcome.dateLabel, undefined);
+  assert.match(welcome.sourceNote, /creator and broader publication rights unknown\/pending/);
+  assert.deepEqual(welcome.photo, {
+    src: '/visuals/debi-sakti-home-welcome-user.jpg',
+    alt: 'User-supplied DEBI SAKTI banner artwork with a lotus emblem and the words “From Distance to Divine.”',
+    width: 2096,
+    height: 1184,
+    focalPosition: '50% 50%',
+  });
+});
+
 test('profile and community destinations are curated, non-transactional and do not expose accounts', () => {
   assert.deepEqual(informationPagePaths, ['/profile', '/account', '/community']);
-  for (const path of informationPagePaths) {
+  for (const path of ['/profile', '/account']) {
     const html = render(createElement(InformationPage, { path }));
     assert.equal((html.match(/<h1/g) ?? []).length, 1);
     assert.doesNotMatch(html, /<form|<input|<textarea|<button|href="\/admin"|href="\/cart"|href="\/checkout"/);
     assert.match(html, /coming soon|Content being prepared/);
   }
+  const community = render(createElement(InformationPage, { path: '/community' }));
+  assert.equal((community.match(/<h1/g) ?? []).length, 1);
+  assert.match(community, /Interactive prototype/);
+  assert.doesNotMatch(community, /href="\/admin"|href="\/cart"|href="\/checkout"/);
   const profile = render(createElement(ProfileControl, { active: true, onNavigate: () => {} }));
   assert.match(profile, /href="\/profile"/);
   assert.match(profile, /<span>Profile<\/span>/);

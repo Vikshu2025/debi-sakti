@@ -388,6 +388,18 @@ export const assetManifest: AssetProvenance[] = [
     pixels: { width: 2096, height: 1184 },
   },
   {
+    filename: '/visuals/debi-sakti-home-welcome-user.jpg',
+    subject: 'User-supplied DEBI SAKTI welcome banner artwork with the embedded wording “From Distance to Divine.”; this composite is not a replacement for the approved master logo.',
+    assetType: 'illustration', usage: 'illustrative', location: null, creator: null,
+    source: 'User upload attached_assets/0_13832_1793696333031.jpg. Exact JPEG bytes are copied unchanged to the public asset; the original 2096 × 1184 frame is preserved.',
+    permission: 'Owner approved this artwork as a separate timeless Home / Introductory Page carousel slide. Creator and broader publication rights remain unknown/pending.',
+    attribution: 'User-supplied DEBI SAKTI welcome banner; creator and broader publication rights unknown/pending.',
+    verification: 'pending',
+    permittedPages: ['/: timeless Home / Introductory Page carousel slide only'],
+    alt: 'User-supplied DEBI SAKTI banner artwork with a lotus emblem and the words “From Distance to Divine.”',
+    pixels: { width: 2096, height: 1184 },
+  },
+  {
     filename: '/favicon.svg', subject: 'Plain orange rounded square, not the approved emblem.',
     assetType: 'icon', usage: 'placeholder', location: null, creator: null,
     source: 'Existing inline SVG asset; author/source unknown/pending.',

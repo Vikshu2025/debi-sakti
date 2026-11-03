@@ -48,6 +48,24 @@ test('cosmic welcome uses the exact user upload directly and keeps its use scope
   assert.match(home, /import cosmicArtwork from '\.\.\/\.\.\/\.\.\/\.\.\/attached_assets\/0_13177_1793393733930\.png'/);
   assert.match(home, /className="dh-welcome__artwork" data-testid="img-cosmic-welcome-artwork" src=\{cosmicArtwork\}/);
 });
+
+test('Home welcome banner preserves the exact uploaded image and scopes its pending provenance', () => {
+  const artwork = assetManifest.find(asset => asset.filename === '/visuals/debi-sakti-home-welcome-user.jpg')!;
+  assert.ok(artwork);
+  assert.equal(artwork.assetType, 'illustration');
+  assert.equal(artwork.usage, 'illustrative');
+  assert.equal(artwork.verification, 'pending');
+  assert.equal(artwork.creator, null);
+  assert.deepEqual(artwork.pixels, { width: 2096, height: 1184 });
+  assert.deepEqual(artwork.permittedPages, ['/: timeless Home / Introductory Page carousel slide only']);
+  assert.match(artwork.permission, /separate timeless Home \/ Introductory Page carousel slide/);
+  assert.match(artwork.alt, /From Distance to Divine/);
+  assert.deepEqual(
+    readFileSync(`${root}/public${artwork.filename}`),
+    readFileSync('attached_assets/0_13832_1793696333031.jpg'),
+  );
+});
+
 test('white wordmark presentation is a landing-only variant; the master logo remains separate', () => {
   const landingVariant = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-landing-white-wordmark.png')!;
   const master = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-approved-master.jpg')!;
