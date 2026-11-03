@@ -100,6 +100,10 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC}`).length > 0, true);
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_GOOD_NEWS_IMAGE_SRC}`).length > 0, true);
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
+  const sharedStyles = readFileSync('artifacts/debi-sakti/src/index.css', 'utf8');
+  assert.match(sharedStyles, /\.btn\s*\{[^}]*background:\s*#8d174c/);
+  assert.match(css, /\.preface-intro__topic\s*\{[^}]*background:\s*#8d174c[^}]*color:\s*#fff/);
+  assert.match(css, /\.preface-intro__topic-label\s*\{[^}]*color:\s*#fff/);
   assert.match(css, /\.preface-intro__topic-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*2\.55\s*\/\s*1/);
