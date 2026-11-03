@@ -25,6 +25,7 @@ export const PREFACE_PROMO_ARTWORKS = [
 export const PREFACE_TOPICS = ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News'] as const;
 export const PREFACE_PANCHANG_IMAGE_SRC = '/visuals/preface-panchang-user.jpg';
 export const PREFACE_PLANETARY_TRANSITION_IMAGE_SRC = '/visuals/preface-recent-planetary-transition-user.jpg';
+export const PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC = '/visuals/preface-forthcoming-events-user.jpg';
 const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], { src: string; alt: string }>> = {
   Panchang: {
     src: PREFACE_PANCHANG_IMAGE_SRC,
@@ -33,6 +34,10 @@ const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], { src: string;
   'Recent Planetary Transition': {
     src: PREFACE_PLANETARY_TRANSITION_IMAGE_SRC,
     alt: 'User-supplied planetary transition artwork depicting a zodiac wheel and planets.',
+  },
+  'Forthcoming Events': {
+    src: PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC,
+    alt: 'User-supplied forthcoming events artwork depicting a decorated temple and a devotional gathering.',
   },
 };
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
@@ -44,15 +49,15 @@ export default function PrefaceIntroPage() {
     return (
       <>
         {artwork ? (
-        <img
-          className="preface-intro__topic-media preface-intro__topic-image"
-          src={artwork.src}
-          alt={artwork.alt}
-          width={1200}
-          height={900}
-          loading="lazy"
-          decoding="async"
-        />
+          <img
+            className="preface-intro__topic-media preface-intro__topic-image"
+            src={artwork.src}
+            alt={artwork.alt}
+            width={1200}
+            height={900}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <span className="preface-intro__topic-media" aria-hidden="true" />
         )}
