@@ -6,4 +6,5 @@
 - [SSR route-test runner](ssr-route-test-runner.md) — React SSR route tests importing CSS need bundled automatic JSX and an empty CSS loader before Node's test runner.
 - [Advertising separation](advertising-separation.md) — future ad networks must remain distinct from in-house promotions and respect consent and devotional privacy.
 - [Launch navigation](launch-navigation.md) — the ten-item list belongs in the hamburger; Deity opens four approved profiles and More is disabled.
+- [Preface topics](preface-topics.md) — retain the owner-specified topic order and empty promotion slots until approved content is supplied.
 - [Community scope](community-scope.md) — Community is a connection hub, not a full social network; social links are plain URLs and private messaging, fundraising and commerce are out of scope.

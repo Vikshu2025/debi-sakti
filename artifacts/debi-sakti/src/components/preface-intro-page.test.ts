@@ -3,10 +3,15 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
-import PrefaceIntroPage, { PREFACE_BANNER_SRC, PREFACE_SUBTITLE } from './PrefaceIntroPage';
+import { Router } from 'wouter';
+import PrefaceIntroPage, { PREFACE_BANNER_SRC, PREFACE_SUBTITLE, PREFACE_TOPICS } from './PrefaceIntroPage';
+
+const renderPreface = () => renderToStaticMarkup(
+  createElement(Router, { ssrPath: '/preface' }, createElement(PrefaceIntroPage)),
+);
 
 test('the new preface renders the supplied banner intact above the exact subtitle without a carousel', () => {
-  const html = renderToStaticMarkup(createElement(PrefaceIntroPage));
+  const html = renderPreface();
   const bannerIndex = html.indexOf(`<img src="${PREFACE_BANNER_SRC}"`);
   const subtitleIndex = html.indexOf(PREFACE_SUBTITLE);
 
@@ -31,4 +36,19 @@ test('the original Home experience remains the initial route and the Preface is 
   assert.match(app, /'\/preface','\/home'/);
   const navigation = readFileSync('artifacts/debi-sakti/src/components/BottomNavigation.tsx', 'utf8');
   assert.match(navigation, /id: 'home', label: 'Home', href: '\/preface'/);
+});
+
+test('Preface adds scrollable empty promotion slots and the four requested topic destinations', () => {
+  const html = renderPreface();
+  assert.deepEqual(PREFACE_TOPICS, ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News']);
+  assert.equal((html.match(/data-testid="promotion-slot-/g) ?? []).length, 3);
+  assert.match(html, /class="preface-intro__promo-track"[^>]*aria-label="Promotional tiles"/);
+  for (const topic of PREFACE_TOPICS) assert.ok(html.includes(topic));
+  assert.match(html, /data-testid="preface-topic-forthcoming-events" href="\/events"/);
+  for (const id of ['panchang', 'recent-planetary-transition', 'good-news']) {
+    assert.match(html, new RegExp(`data-testid="preface-topic-${id}"`));
+  }
+  const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
+  assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.preface-intro__topic-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
 });
