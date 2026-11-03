@@ -36,11 +36,12 @@ export function SourceAttribution({ record }: { record: EditorialRecord }) {
   </section>;
 }
 
-export function EditorialFields({ record, slots = {} }: {
-  record: EditorialRecord; slots?: Partial<Record<FieldKey, React.ReactNode>>;
+export function EditorialFields({ record, slots = {}, hiddenFields = [] }: {
+  record: EditorialRecord; slots?: Partial<Record<FieldKey, React.ReactNode>>; hiddenFields?: FieldKey[];
 }) {
   return <div className="p1-stack" data-testid="editorial-fields">
     {(Object.keys(fieldNames) as FieldKey[]).map(key => {
+      if (hiddenFields.includes(key)) return null;
       const field = record.fields[key];
       return <section className="p1-panel editorial-field" key={key} aria-label={fieldNames[key]} data-editorial-field={key}>
         <h2>{fieldNames[key]}</h2>

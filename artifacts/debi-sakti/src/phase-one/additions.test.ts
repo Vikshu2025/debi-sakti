@@ -321,6 +321,18 @@ test('Kalighat Temple page uses the supplied full-frame banner only on its detai
   assert.match(styles, /\.kalighat-temple-page-banner img\{[^}]*object-fit:contain/);
 });
 
+test('Kalighat Temple page omits only the empty associated-temple tile', () => {
+  const kalighat = render('/temples/kalighat-temple');
+  const tarakeswar = render('/temples/tarakeswar');
+
+  assert.doesNotMatch(kalighat, /Associated temples \/ deity/);
+  assert.match(tarakeswar, /Associated temples \/ deity/);
+  for (const field of ['Location', 'History', 'Significance', 'Gallery', 'Other information', 'Sources and attribution']) {
+    assert.ok(kalighat.includes(field), `Kalighat page lost the ${field} section`);
+  }
+  assert.match(kalighat, /src="\/visuals\/kalighat-temple-page-banner-user\.webp"/);
+});
+
 test('Significant Temples follows Sacred Temples and is curated without an invented selection', () => {
   const index = navItems.findIndex(([, href]) => href === '/sacred-temples');
   assert.deepEqual(navItems[index + 1], ['Significant Temples', '/significant-temples']);

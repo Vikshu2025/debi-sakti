@@ -44,13 +44,17 @@ function PlaceDetail({ place, kind, back }: { place: Place; kind: string; back: 
     </section>}
     <Hero title={place.name} intro={`${kind} · ${place.location}`} sourceAware={sourceAware}/>
     <Sec><div className="p1-two">
-      <EditorialFields record={record} slots={{location: <>
+      <EditorialFields
+        record={record}
+        hiddenFields={hasKalighatTempleBanner ? ['association'] : []}
+        slots={{location: <>
           <div className="mini-actions" style={{ marginTop: 10 }}>
             <a className="btn btn-outline" aria-label={`Search for ${place.name} on Google Maps (opens in a new tab)`} href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" data-testid="link-maps-search"><MapPin size={14} aria-hidden="true" /> SEARCH ON GOOGLE MAPS</a>
             <a className="btn btn-outline" aria-label={`Directions to ${place.name} (opens in a new tab)`} href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener noreferrer" data-testid="link-maps-directions">DIRECTIONS</a>
           </div>
           <p className="data-note">External search for the query "{place.maps}". No coordinates are held here. Please verify the destination in Maps before travelling; a search result is not a verified source.</p>
-      </>}}/>
+      </>}}
+      />
       <aside aria-label={`${place.name} page actions`}><SavedPlace name={place.name} href={kind.startsWith('Temple') ? `/temples/${place.slug}` : `/debi-peethas/${place.slug}`} kind={kind.startsWith('Temple') ? 'Temple' : 'Sacred Site'}/><ShareAndDevotion title={place.name} attribution={sourceAware ? 'Selected descriptions were checked against linked sources. Religious accounts are attributed traditions, not proven historical events. Images and visiting details remain pending.' : 'Provided information and existing project records are distinguished per field. Independent editorial/source verification is pending.'} /><Link className="btn-quiet" href={back[0]}>{back[1]} <ArrowRight size={14} /></Link></aside>
     </div></Sec>
   </>;
