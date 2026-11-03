@@ -4,7 +4,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { Router } from 'wouter';
-import PrefaceIntroPage, { PREFACE_BANNER_SRC, PREFACE_SUBTITLE, PREFACE_TOPICS } from './PrefaceIntroPage';
+import PrefaceIntroPage, {
+  PREFACE_BANNER_SRC,
+  PREFACE_PANCHANG_IMAGE_SRC,
+  PREFACE_SUBTITLE,
+  PREFACE_TOPICS,
+} from './PrefaceIntroPage';
 
 const renderPreface = () => renderToStaticMarkup(
   createElement(Router, { ssrPath: '/preface' }, createElement(PrefaceIntroPage)),
@@ -59,7 +64,13 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
   for (const id of ['panchang', 'recent-planetary-transition', 'good-news']) {
     assert.match(html, new RegExp(`data-testid="preface-topic-${id}"`));
   }
+  assert.match(
+    html,
+    new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_PANCHANG_IMAGE_SRC}" alt="User-supplied Panchang artwork depicting a reader beside an ornate zodiac wheel." width="1200" height="900"`),
+  );
+  assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PANCHANG_IMAGE_SRC}`).length > 0, true);
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
+  assert.match(css, /\.preface-intro__topic-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*2\.55\s*\/\s*1/);
   assert.match(css, /\.preface-intro__promo-image\s*\{[^}]*object-fit:\s*contain/);

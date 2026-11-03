@@ -23,13 +23,26 @@ export const PREFACE_PROMO_ARTWORKS = [
   },
 ] as const;
 export const PREFACE_TOPICS = ['Panchang', 'Recent Planetary Transition', 'Forthcoming Events', 'Good News'] as const;
+export const PREFACE_PANCHANG_IMAGE_SRC = '/visuals/preface-panchang-user.jpg';
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
 
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
   const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => (
     <>
-      <span className="preface-intro__topic-media" aria-hidden="true" />
+      {topic === 'Panchang' ? (
+        <img
+          className="preface-intro__topic-media preface-intro__topic-image"
+          src={PREFACE_PANCHANG_IMAGE_SRC}
+          alt="User-supplied Panchang artwork depicting a reader beside an ornate zodiac wheel."
+          width={1200}
+          height={900}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span className="preface-intro__topic-media" aria-hidden="true" />
+      )}
       <span className="preface-intro__topic-label">{topic}</span>
     </>
   );

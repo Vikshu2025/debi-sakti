@@ -109,6 +109,11 @@
   background: #f4eee4;
 }
 
+.preface-intro__topic-image {
+  height: 100%;
+  object-fit: contain;
+}
+
 .preface-intro__topic-label {
   display: block;
   min-width: 0;
