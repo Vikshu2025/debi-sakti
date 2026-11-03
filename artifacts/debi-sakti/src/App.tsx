@@ -519,8 +519,8 @@ function AdminPage() {
 
 function RouteView({path}:{path:string}) {
   const informational = resolveInformationalRoute(path);
-  if(path==='/'||path==='/preface') return <PrefaceIntroPage/>;
-  if(path==='/home') return <Home/>;
+  if(path==='/'||path==='/home') return <Home/>;
+  if(path==='/preface') return <PrefaceIntroPage/>;
   if(path==='/deity-selection') return <DeitySelectionPage/>;
   if(path==='/more') return <MoreDeitiesPage/>;
   if(path===adyaMaaServicePath) return <AdyaMaaServicePage/>;

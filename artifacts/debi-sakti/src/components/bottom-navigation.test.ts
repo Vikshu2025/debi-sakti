@@ -18,17 +18,17 @@ test('exactly five primary links retain the requested order and existing destina
   assert.deepEqual(bottomNavigationItems.map(({ label, href }) => [label, href]), [
     ['Deity', '/deity-selection'],
     ['Temple', '/sacred-temples'],
-    ['Home', '/'],
+    ['Home', '/preface'],
     ['Puja', '/puja-seva'],
     ['Community', '/community'],
   ]);
-  assert.equal(bottomNavigationItems[0].href, launchMenuItems.find(item => item.label === 'Deity')?.href);
+   assert.equal(bottomNavigationItems[0].href, launchMenuItems.find(item => item.label === 'Deity')?.href);
   for (const item of bottomNavigationItems) {
     const appSource = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
     if (item.href !== '/') assert.ok(resolveInformationalRoute(item.href) ||
       appSource.includes(`'${item.href}'`) || informationPagePaths.some(path => path === item.href), item.href);
   }
-  const html = render('/');
+   const html = render('/');
   assert.equal((html.match(/<a /g) ?? []).length, 5);
   assert.match(html, /<nav[^>]+aria-label="Quick navigation"/);
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
@@ -38,7 +38,7 @@ test('Home uses the existing intact master asset and native text supplies its ac
   const html = render('/');
   const home = html.match(/<a[^>]*data-testid="bottom-nav-home"[^>]*>[\s\S]*?<\/a>/)?.[0];
   assert.ok(home);
-  assert.match(home, /href="\/"/);
+  assert.match(home, /href="\/preface"/);
   assert.match(home, /src="\/brand\/debi-sakti-approved-master.jpg"/);
   assert.match(home, /alt=""/);
   assert.match(home, />Home<\/span>/);
@@ -59,6 +59,8 @@ test('exact and descendant states are distinct and never mark Home on other rout
   for (const path of ['/dash-mahavidya/tara', '/debi-peethas/vimala', '/temples/adyapeath', '/events', '/account', '/admin']) {
     assert.equal(isBottomNavigationActive(path, '/'), false);
   }
+  assert.equal(getBottomNavigationCurrent('/', '/preface'), 'page');
+  assert.equal(getBottomNavigationCurrent('/preface', '/preface'), 'page');
   assert.equal(getBottomNavigationCurrent('/debi-peethas/', '/debi-peethas'), 'page');
   assert.equal(getBottomNavigationCurrent('/temples/adyapeath', '/sacred-temples'), 'location');
   assert.equal(getBottomNavigationCurrent('/puja-seva/devi-puja', '/puja-seva'), 'location');

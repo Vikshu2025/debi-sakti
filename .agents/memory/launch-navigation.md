@@ -8,3 +8,9 @@ The hamburger menu choices, in order, are Deity, Temple, Puja/Kriya, Arpan/Dan, 
 **Why:** the owner clarified that the ten-item list replaces the existing hamburger-menu links, while the Deity shortcut should expose four named choices and More should remain unavailable.
 
 **How to apply:** preserve the exact hamburger order and labels. Reuse existing destinations, and show a neutral unavailable state rather than inventing a page or service when a route is absent.
+
+The original cosmic landing remains the initial route. The separate Preface/Introductory page is opened from the center Home button in the bottom navigation; do not replace the initial landing with the Preface or delete the former page.
+
+**Why:** the owner clarified that the new Preface should replace only the screen previously opened by the center button, while preserving the approved landing as the first screen.
+
+**How to apply:** keep `/` on the original landing and route the center Home control to the separate Preface page.

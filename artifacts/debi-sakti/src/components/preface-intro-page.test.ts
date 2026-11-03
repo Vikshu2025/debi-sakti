@@ -23,10 +23,12 @@ test('the new preface renders the supplied banner intact above the exact subtitl
   assert.match(css, /safe-area-inset-bottom/);
 });
 
-test('the new preface is the root page and the original Home experience remains at /home', () => {
+test('the original Home experience remains the initial route and the Preface is opened separately', () => {
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
-  assert.match(app, /if\(path==='\/'\|\|path==='\/preface'\) return <PrefaceIntroPage\/>;/);
-  assert.match(app, /if\(path==='\/home'\) return <Home\/>;/);
+  assert.match(app, /if\(path==='\/'\|\|path==='\/home'\) return <Home\/>;/);
+  assert.match(app, /if\(path==='\/preface'\) return <PrefaceIntroPage\/>;/);
   assert.match(app, /function Home\(\) \{\s*return <DevotionalHome language=\{useLanguage\(\)\}\/>;\s*\}/);
   assert.match(app, /'\/preface','\/home'/);
+  const navigation = readFileSync('artifacts/debi-sakti/src/components/BottomNavigation.tsx', 'utf8');
+  assert.match(navigation, /id: 'home', label: 'Home', href: '\/preface'/);
 });

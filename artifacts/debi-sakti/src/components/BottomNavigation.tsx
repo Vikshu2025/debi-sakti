@@ -5,7 +5,7 @@ import './bottom-navigation.css';
 export const bottomNavigationItems = [
   { id: 'debis', label: 'Deity', href: '/deity-selection' },
   { id: 'temple', label: 'Temple', href: '/sacred-temples' },
-  { id: 'home', label: 'Home', href: '/' },
+  { id: 'home', label: 'Home', href: '/preface' },
   { id: 'puja', label: 'Puja', href: '/puja-seva' },
   { id: 'community', label: 'Community', href: '/community' },
 ] as const;
@@ -20,7 +20,10 @@ const within = (path: string, base: string) => path === base || path.startsWith(
 /** Returns 'page' (exact), 'location' (section descendant) or undefined. */
 export function getBottomNavigationCurrent(path: string, href: string): 'page' | 'location' | undefined {
   const p = (path.split(/[?#]/)[0].replace(/\/+$/, '')) || '/';
-  if (href === '/') return p === '/' ? 'page' : undefined;
+  if (href === '/preface') {
+    if (p === '/' || p === '/preface') return 'page';
+    return within(p, '/preface') ? 'location' : undefined;
+  }
   if (p === href) return 'page';
   return [href, ...(aliases[href] ?? [])].some(b => within(p, b)) ? 'location' : undefined;
 }
