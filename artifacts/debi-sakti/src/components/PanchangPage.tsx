@@ -99,6 +99,21 @@ const celestialItems = [
   { id: 'moonset', title: 'Moonset', icon: Moon },
 ];
 
+const specialPujaItems = [
+  { id: 'one', title: 'Sample puja entry 01', date: '12 Nov 2026' },
+  { id: 'two', title: 'Sample puja entry 02', date: '18 Nov 2026' },
+  { id: 'three', title: 'Sample puja entry 03', date: '24 Nov 2026' },
+];
+
+const tithiCategories = ['All', 'Holidays', 'Ekadashi', 'Amavasya'] as const;
+type TithiCategory = typeof tithiCategories[number];
+
+const tithiItems: { id: string; category: Exclude<TithiCategory, 'All'>; title: string; date: string }[] = [
+  { id: 'holiday', category: 'Holidays', title: 'Sample holiday entry', date: '12 Nov 2026' },
+  { id: 'ekadashi', category: 'Ekadashi', title: 'Sample Ekadashi entry', date: '18 Nov 2026' },
+  { id: 'amavasya', category: 'Amavasya', title: 'Sample Amavasya entry', date: '24 Nov 2026' },
+];
+
 function getLocalDateValue() {
   const now = new Date();
   const year = now.getFullYear();
@@ -172,9 +187,11 @@ export default function PanchangPage() {
   const [city, setCity] = useState('Kolkata');
   const [date, setDate] = useState(getLocalDateValue);
   const [activeDetail, setActiveDetail] = useState<string | null>(null);
+  const [activeTithiCategory, setActiveTithiCategory] = useState<TithiCategory>('All');
   const selectedCity = city.trim();
   const formattedDate = formatDate(date);
   const toggleDetail = (id: string) => setActiveDetail(current => current === id ? null : id);
+  const visibleTithiItems = tithiItems.filter(item => activeTithiCategory === 'All' || item.category === activeTithiCategory);
 
   return (
     <article className="panchang-page" data-testid="panchang-page">
@@ -334,6 +351,95 @@ export default function PanchangPage() {
               );
             })}
           </div>
+        </section>
+
+        <section className="panchang-section panchang-demo-section" aria-labelledby="panchang-pujas-title" data-testid="panchang-special-pujas">
+          <div className="panchang-section__heading">
+            <div>
+              <span className="panchang-section__index">04 / DEMO ONLY · SAMPLE DATES—NOT REAL</span>
+              <h2 id="panchang-pujas-title">Special Pujas</h2>
+            </div>
+            <p>Demo placeholders only. No puja details, schedule, offer, availability, or booking is configured.</p>
+          </div>
+          <div className="panchang-puja-list">
+            {specialPujaItems.map(item => {
+              const expanded = activeDetail === `puja-${item.id}`;
+              const detailId = `panchang-puja-detail-${item.id}`;
+              return (
+                <article className={`panchang-puja-card${expanded ? ' is-open' : ''}`} key={item.id} data-testid={`card-panchang-demo-puja-${item.id}`}>
+                  <div className="panchang-puja-card__art" aria-hidden="true">
+                    <span>DEMO ARTWORK PLACEHOLDER</span>
+                  </div>
+                  <div className="panchang-puja-card__body">
+                    <div className="panchang-puja-card__meta">
+                      <span className="panchang-demo-label">DEMO · SAMPLE DATE—NOT REAL</span>
+                      <span className="panchang-puja-card__date">{item.date}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>Illustrative placeholder only; no real puja information is supplied.</p>
+                    <button
+                      className="panchang-puja-card__action"
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={detailId}
+                      onClick={() => toggleDetail(`puja-${item.id}`)}
+                      data-testid={`button-panchang-demo-puja-${item.id}`}
+                    >
+                      {expanded ? 'Hide demo note' : 'View demo note'}
+                    </button>
+                    <div className="panchang-puja-card__detail" id={detailId} role="region" aria-label={`${item.title} demo details`} hidden={!expanded} data-testid={`detail-panchang-demo-puja-${item.id}`}>
+                      <p>Details not configured. No booking is available.</p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="panchang-section panchang-tithi-section" aria-labelledby="panchang-tithi-title" data-testid="panchang-upcoming-tithi">
+          <div className="panchang-section__heading">
+            <div>
+              <span className="panchang-section__index">05 / ILLUSTRATIVE PLACEHOLDERS</span>
+              <h2 id="panchang-tithi-title">Upcoming Tithi &amp; Holidays</h2>
+            </div>
+            <p>Entries and dates are illustrative placeholders, not verified upcoming observances.</p>
+          </div>
+          <div className="panchang-tithi-notice" role="note" data-testid="notice-panchang-tithi-demo">
+            DEMO ONLY · These sample entries and dates are not verified upcoming observances.
+          </div>
+          <div className="panchang-tithi-filters" role="group" aria-label="Filter sample tithi and holiday entries" data-testid="panchang-tithi-filters">
+            {tithiCategories.map(category => (
+              <button
+                key={category}
+                type="button"
+                className={`panchang-tithi-filter${activeTithiCategory === category ? ' is-active' : ''}`}
+                aria-pressed={activeTithiCategory === category}
+                onClick={() => setActiveTithiCategory(category)}
+                data-testid={`button-panchang-tithi-filter-${category.toLowerCase()}`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          {visibleTithiItems.length > 0 ? (
+            <div className="panchang-tithi-list" aria-live="polite" data-testid="list-panchang-tithi-entries">
+              {visibleTithiItems.map(item => (
+                <article className="panchang-tithi-card" key={item.id} data-testid={`card-panchang-tithi-${item.id}`}>
+                  <div className="panchang-tithi-card__art" aria-hidden="true"><span>DEMO PLACEHOLDER</span></div>
+                  <div className="panchang-tithi-card__body">
+                    <span className="panchang-tithi-card__category">{item.category} · DEMO ONLY</span>
+                    <h3>{item.title}</h3>
+                    <span className="panchang-tithi-card__date">Sample date—not real · {item.date}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="panchang-tithi-empty" role="status" data-testid="empty-panchang-tithi">
+              No demo entries are available in this category.
+            </p>
+          )}
         </section>
 
         <section className="panchang-source" aria-labelledby="panchang-source-title">

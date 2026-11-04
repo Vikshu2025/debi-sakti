@@ -504,6 +504,232 @@
   animation: panchang-reveal .18s ease-out both;
 }
 
+.panchang-demo-section,
+.panchang-tithi-section {
+  margin-top: clamp(36px, 6vw, 60px);
+}
+
+.panchang-puja-list {
+  display: grid;
+  gap: 13px;
+}
+
+.panchang-puja-card {
+  display: grid;
+  grid-template-columns: minmax(180px, .72fr) minmax(0, 1.28fr);
+  overflow: hidden;
+  border: 1px solid var(--panchang-line);
+  border-radius: 14px;
+  background: #fffdf8;
+  box-shadow: 0 5px 16px rgb(66 26 46 / 3%);
+}
+
+.panchang-puja-card__art,
+.panchang-tithi-card__art {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 18px;
+  background:
+    repeating-linear-gradient(135deg, rgb(141 23 76 / 4%) 0 1px, transparent 1px 12px),
+    linear-gradient(145deg, #f2e8df, #eee2d8);
+  color: #806d68;
+  text-align: center;
+}
+
+.panchang-puja-card__art span,
+.panchang-tithi-card__art span {
+  padding: 8px 10px;
+  border: 1px dashed #bca9a1;
+  border-radius: 5px;
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: .11em;
+}
+
+.panchang-puja-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 18px 21px;
+}
+
+.panchang-puja-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.panchang-demo-label {
+  color: #76143d;
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.panchang-puja-card__date {
+  padding: 5px 9px;
+  border: 1px solid #decdb5;
+  border-radius: 999px;
+  background: #f8f0e3;
+  color: #735a37;
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.panchang-puja-card h3,
+.panchang-tithi-card h3 {
+  margin: 10px 0 4px;
+  font-family: var(--app-font-serif);
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.panchang-puja-card__body > p {
+  margin: 0;
+  color: var(--panchang-muted);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+.panchang-puja-card__action {
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--panchang-plum);
+  font-size: .75rem;
+  font-weight: 900;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panchang-puja-card__detail {
+  width: 100%;
+  margin-top: 3px;
+  padding-top: 10px;
+  border-top: 1px solid #eee3e1;
+  color: #65565a;
+  font-size: .78rem;
+  line-height: 1.5;
+  animation: panchang-reveal .18s ease-out both;
+}
+
+.panchang-puja-card__detail p {
+  margin: 0;
+}
+
+.panchang-tithi-notice {
+  margin: 0 0 16px;
+  padding: 13px 16px;
+  border: 1px solid #d8b9bf;
+  border-left: 4px solid var(--panchang-plum);
+  border-radius: 8px;
+  background: #f6e9ec;
+  color: #5e3043;
+  font-size: .8rem;
+  font-weight: 900;
+  line-height: 1.55;
+}
+
+.panchang-tithi-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+  padding: 2px 1px 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #c9a8b2 transparent;
+  scrollbar-width: thin;
+}
+
+.panchang-tithi-filter {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid #dfd0ca;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #69535a;
+  font-size: .76rem;
+  font-weight: 900;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+
+.panchang-tithi-filter:hover {
+  border-color: #bf899d;
+}
+
+.panchang-tithi-filter.is-active {
+  border-color: var(--panchang-plum);
+  background: var(--panchang-plum);
+  color: #fffaf3;
+}
+
+.panchang-tithi-list {
+  display: grid;
+  gap: 10px;
+}
+
+.panchang-tithi-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--panchang-line);
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.panchang-tithi-card__art {
+  min-height: 112px;
+  padding: 10px;
+}
+
+.panchang-tithi-card__art span {
+  font-size: .53rem;
+  letter-spacing: .07em;
+}
+
+.panchang-tithi-card__body {
+  align-self: center;
+  min-width: 0;
+  padding: 14px 18px;
+}
+
+.panchang-tithi-card__category {
+  color: #856b70;
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.panchang-tithi-card h3 {
+  margin: 4px 0 5px;
+  font-size: 1.08rem;
+}
+
+.panchang-tithi-card__date {
+  color: #725b43;
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.panchang-tithi-empty {
+  margin: 0;
+  padding: 23px 18px;
+  border: 1px dashed #d6c6c0;
+  border-radius: 11px;
+  background: #fffaf3;
+  color: var(--panchang-muted);
+  font-size: .82rem;
+}
+
 .panchang-source {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
@@ -607,6 +833,14 @@
   .panchang-celestial__item:nth-child(n+3) {
     border-top: 1px solid #e9dfd4;
   }
+
+  .panchang-puja-card {
+    grid-template-columns: 1fr;
+  }
+
+  .panchang-puja-card__art {
+    min-height: 112px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -706,6 +940,27 @@
 
   .panchang-source h2 {
     font-size: 1.3rem;
+  }
+
+  .panchang-puja-card__body {
+    padding: 15px;
+  }
+
+  .panchang-tithi-card {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+
+  .panchang-tithi-card__art {
+    min-height: 100px;
+    padding: 7px;
+  }
+
+  .panchang-tithi-card__body {
+    padding: 11px 12px;
+  }
+
+  .panchang-tithi-card h3 {
+    font-size: .98rem;
   }
 }
 

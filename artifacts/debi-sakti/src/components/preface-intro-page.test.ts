@@ -144,9 +144,35 @@ test('Panchang destination accepts a city and date and discloses the IMD coverag
     assert.ok(html.includes(celestial));
   }
   assert.match(html, /four metropolitan cities/);
-  assert.match(html, /does not compute readings/);
+  assert.match(html, /does not calculate or fetch readings/);
   assert.match(html, new RegExp(`href="${IMD_RASHTRIYA_PANCHANG_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
   assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+
+  const pujasIndex = html.indexOf('data-testid="panchang-special-pujas"');
+  const tithiIndex = html.indexOf('data-testid="panchang-upcoming-tithi"');
+  const sourceIndex = html.indexOf('id="panchang-source-title"');
+  assert.ok(pujasIndex >= 0 && tithiIndex > pujasIndex);
+  assert.ok(sourceIndex > tithiIndex);
+  const demoPujas = html.slice(pujasIndex, tithiIndex);
+  assert.equal((demoPujas.match(/data-testid="card-panchang-demo-puja-/g) ?? []).length, 3);
+  assert.equal((demoPujas.match(/DEMO ARTWORK PLACEHOLDER/g) ?? []).length, 3);
+  assert.match(demoPujas, /SAMPLE DATE—NOT REAL/);
+  assert.match(demoPujas, /aria-expanded="false"/);
+  assert.match(demoPujas, /Details not configured\. No booking is available\./);
+
+  const demoTithis = html.slice(tithiIndex, sourceIndex);
+  assert.match(demoTithis, /Entries and dates are illustrative placeholders, not verified upcoming observances/);
+  assert.match(demoTithis, /DEMO ONLY · These sample entries and dates are not verified upcoming observances\./);
+  for (const category of ['All', 'Holidays', 'Ekadashi', 'Amavasya']) {
+    assert.match(demoTithis, new RegExp(`data-testid="button-panchang-tithi-filter-${category.toLowerCase()}"`));
+  }
+  assert.equal((demoTithis.match(/data-testid="card-panchang-tithi-/g) ?? []).length, 3);
+  assert.match(demoTithis, /aria-pressed="true"/);
+  assert.match(demoTithis, /Sample date—not real/);
+
+  const panchangCss = readFileSync('artifacts/debi-sakti/src/components/panchang-page.css', 'utf8');
+  assert.match(panchangCss, /\.panchang-tithi-filters\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(panchangCss, /@media\s*\(max-width:\s*760px\)\s*\{[\s\S]*?\.panchang-puja-card\s*\{[^}]*grid-template-columns:\s*1fr/);
 });
 
 test('Preface adds a separate empty 8:5 promotional row below the four topic tiles', () => {
