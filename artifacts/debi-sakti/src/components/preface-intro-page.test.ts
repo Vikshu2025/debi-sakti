@@ -119,3 +119,22 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
   assert.match(taraGalleryCss, /\.tara-gallery-image\s*\{[^}]*aspect-ratio:\s*4\/3/);
   assert.match(taraGalleryCss, /\.tara-gallery-item\s*\{[^}]*border-radius:\s*10px/);
 });
+
+test('Preface adds a separate empty 8:5 promotional row below the four topic tiles', () => {
+  const html = renderPreface();
+  const topicsIndex = html.indexOf('aria-label="Topics"');
+  const lowerPromotionsIndex = html.indexOf('aria-label="Additional promotions"');
+  assert.ok(topicsIndex >= 0 && lowerPromotionsIndex > topicsIndex);
+
+  const lowerPromotions = html.slice(lowerPromotionsIndex);
+  assert.match(lowerPromotions, /aria-label="New promotional artwork slots"/);
+  assert.equal((lowerPromotions.match(/data-testid="lower-promotion-slot-/g) ?? []).length, 3);
+  assert.equal((lowerPromotions.match(/class="preface-intro__promo-image"/g) ?? []).length, 0);
+  for (const slot of ['lower-promotion-slot-1', 'lower-promotion-slot-2', 'lower-promotion-slot-3']) {
+    assert.ok(lowerPromotions.includes(`data-testid="${slot}"`));
+  }
+
+  const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
+  assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*8\s*\/\s*5/);
+  assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
+});

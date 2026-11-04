@@ -59,6 +59,7 @@ const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], {
   },
 };
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
+const lowerPromotionSlots = ['lower-promotion-slot-1', 'lower-promotion-slot-2', 'lower-promotion-slot-3'];
 
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
@@ -149,6 +150,20 @@ export default function PrefaceIntroPage() {
           ))}
         </div>
         {pendingTopic && <p className="preface-intro__topic-status" role="status" aria-live="polite">{pendingTopic} content is being prepared.</p>}
+      </section>
+      <section className="preface-intro__promotions" aria-label="Additional promotions">
+        <div className="preface-intro__promo-track" role="group" aria-label="New promotional artwork slots" tabIndex={0}>
+          {lowerPromotionSlots.map((slot, index) => (
+            <div
+              className="preface-intro__promo-slot"
+              key={slot}
+              data-testid={slot}
+              aria-label={`Empty promotional artwork slot ${index + 1}`}
+            >
+              Artwork slot {index + 1}
+            </div>
+          ))}
+        </div>
       </section>
     </article>
   );
