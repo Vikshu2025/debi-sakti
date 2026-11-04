@@ -1,158 +1,720 @@
 .panchang-page {
+  --panchang-ink: #421a2e;
+  --panchang-muted: #77666b;
+  --panchang-plum: #8d174c;
+  --panchang-gold: #a77b3f;
+  --panchang-line: #e7d9d6;
+  --panchang-paper: #fbf7ef;
   min-height: calc(100svh - 72px);
-  padding: 0 0 calc(var(--bottom-nav-total, 6.125rem) + 32px);
-  background: #fbf8f1;
-  color: #421a2e;
+  padding: 0 0 calc(var(--bottom-nav-total, 6.125rem) + 36px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 4%, rgb(190 156 113 / 12%), transparent 28rem),
+    var(--panchang-paper);
+  color: var(--panchang-ink);
 }
 
-.panchang-page__intro {
-  padding: clamp(30px, 5vw, 64px) 20px 28px;
-  background:
-    radial-gradient(circle at 90% 0%, rgb(141 23 76 / 10%), transparent 32%),
-    #fbf8f1;
+.panchang-page__shell {
+  width: min(100% - 40px, 1060px);
+  margin: 0 auto;
+}
+
+.panchang-page__header {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 130px;
+  align-items: start;
+  padding: clamp(26px, 5vw, 52px) 0 26px;
+}
+
+.panchang-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  min-height: 42px;
+  padding: 0 13px 0 10px;
+  border: 1px solid #e5d7d1;
+  border-radius: 999px;
+  background: rgb(255 253 248 / 72%);
+  color: var(--panchang-ink);
+  font-size: .83rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color .18s, border-color .18s, transform .18s;
+}
+
+.panchang-page__back:hover {
+  transform: translateX(-2px);
+  border-color: #c9a4ad;
+  background: #fffdf8;
+}
+
+.panchang-page__heading {
+  grid-column: 2;
   text-align: center;
 }
 
-.panchang-page__intro h1 {
-  margin: 4px 0 10px;
-  font-family: var(--app-font-serif);
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  line-height: 1.1;
-}
-
-.panchang-page__intro > p:last-child {
-  max-width: 700px;
-  margin: 0 auto;
-  color: #705b63;
-  line-height: 1.65;
-}
-
-.panchang-page__eyebrow {
-  margin: 0;
-  color: #8d174c;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
+.panchang-page__eyebrow,
+.panchang-section__index {
+  color: var(--panchang-plum);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
 
-.panchang-page__content {
-  display: grid;
-  width: min(calc(100% - 36px), 900px);
-  gap: 20px;
-  margin: 0 auto;
+.panchang-page__heading h1 {
+  margin: 4px 0 6px;
+  font-family: var(--app-font-serif);
+  font-size: clamp(2.35rem, 5.8vw, 4.1rem);
+  font-weight: 500;
+  letter-spacing: -.05em;
+  line-height: 1.08;
 }
 
-.panchang-page__selectors {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.panchang-page__heading p {
+  margin: 0;
+  color: var(--panchang-muted);
+  font-size: .94rem;
+  line-height: 1.55;
 }
 
-.panchang-page__field {
+.panchang-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 18px;
+  padding: 20px;
+  border: 1px solid var(--panchang-line);
+  border-radius: 17px;
+  background: #fffdf8;
+  box-shadow: 0 10px 28px rgb(76 39 50 / 4%);
+}
+
+.panchang-control {
   display: grid;
   gap: 8px;
   min-width: 0;
-  color: #421a2e;
-  font-weight: 700;
 }
 
-.panchang-page__field > span {
+.panchang-control__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #60404d;
+  font-size: .78rem;
+  font-weight: 900;
+  letter-spacing: .015em;
+}
+
+.panchang-control__label svg {
+  color: var(--panchang-plum);
+}
+
+.panchang-control input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 13px;
+  border: 1px solid #ded0cd;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--panchang-ink);
+  font: inherit;
+  font-size: .9rem;
+}
+
+.panchang-control input:focus-visible,
+.panchang-page button:focus-visible,
+.panchang-page__back:focus-visible,
+.panchang-source__link:focus-visible {
+  outline: 3px solid #b48b4e;
+  outline-offset: 3px;
+}
+
+.panchang-controls__note {
+  grid-column: 1 / -1;
+  margin: -2px 0 0;
+  color: var(--panchang-muted);
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+.panchang-day {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 22px 24px;
+  border: 1px solid #dbc8b1;
+  border-radius: 16px;
+  background:
+    linear-gradient(112deg, rgb(247 237 221 / 92%), rgb(255 251 241 / 92%));
+}
+
+.panchang-day__date-mark {
+  display: grid;
+  place-content: center;
+  width: 62px;
+  height: 68px;
+  border: 1px solid #d8c39f;
+  border-radius: 11px 11px 18px 18px;
+  background: #fffaf0;
+  text-align: center;
+}
+
+.panchang-day__date-mark span {
+  font-family: var(--app-font-serif);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.panchang-day__date-mark small {
+  margin-top: 5px;
+  color: #806c56;
+  font-size: .61rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.panchang-day__eyebrow {
+  color: #8b6438;
+  font-size: .64rem;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.panchang-day__copy h2 {
+  margin: 3px 0 4px;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.panchang-day__copy p {
+  margin: 0;
+  color: var(--panchang-muted);
+  font-size: .83rem;
+}
+
+.panchang-day__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid #dfd2c0;
+  border-radius: 999px;
+  background: rgb(255 253 248 / 74%);
+  color: #725c43;
+  font-size: .69rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.panchang-day__status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9c7b4b;
+}
+
+.panchang-scope {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 15px 18px;
+  border-left: 3px solid var(--panchang-plum);
+  border-radius: 0 10px 10px 0;
+  background: #f6ecef;
+}
+
+.panchang-scope__mark {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #ead6df;
+  color: var(--panchang-plum);
+}
+
+.panchang-scope p {
+  margin: 1px 0 0;
+  color: #654d57;
+  font-size: .81rem;
+  line-height: 1.58;
+}
+
+.panchang-scope strong {
+  color: var(--panchang-ink);
+}
+
+.panchang-section {
+  margin-top: clamp(36px, 6vw, 60px);
+}
+
+.panchang-section__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 22px;
+  margin-bottom: 16px;
+}
+
+.panchang-section__heading h2,
+.panchang-celestial__heading h2 {
+  margin: 5px 0 0;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.panchang-section__heading > p {
+  max-width: 270px;
+  margin: 0 0 3px;
+  color: var(--panchang-muted);
+  font-size: .78rem;
+  line-height: 1.55;
+  text-align: right;
+}
+
+.panchang-special-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.panchang-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--panchang-line);
+  border-radius: 13px;
+  background: #fffdf8;
+  box-shadow: 0 5px 16px rgb(66 26 46 / 3%);
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.panchang-card:hover,
+.panchang-card.is-open {
+  border-color: #cfaeb5;
+  box-shadow: 0 9px 22px rgb(66 26 46 / 7%);
+}
+
+.panchang-card__toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 154px;
+  padding: 16px 17px 13px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.panchang-card__topline {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.panchang-page__field > span svg {
-  color: #8d174c;
-}
-
-.panchang-page__field input {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid #d9c6cf;
+.panchang-card__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
-  background: #fff;
-  color: #421a2e;
-  font: inherit;
+  background: #f5e9ed;
+  color: var(--panchang-plum);
 }
 
-.panchang-page__field input:focus-visible,
-.panchang-page__source-link:focus-visible {
-  outline: 3px solid #b47b34;
-  outline-offset: 2px;
-}
-
-.panchang-page__field small {
-  color: #705b63;
-  font-size: 0.82rem;
-  font-weight: 400;
-  line-height: 1.45;
-}
-
-.panchang-page__result,
-.panchang-page__source {
-  padding: clamp(18px, 3vw, 28px);
-  border: 1px solid #eadce1;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgb(65 26 46 / 5%);
-}
-
-.panchang-page__result-label {
-  color: #8d174c;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+.panchang-card__category {
+  color: #866c71;
+  font-size: .65rem;
+  font-weight: 900;
+  letter-spacing: .08em;
   text-transform: uppercase;
 }
 
-.panchang-page__result h2,
-.panchang-page__source h2 {
-  margin: 8px 0 12px;
+.panchang-card__chevron {
+  margin-left: auto;
+  color: #9e8589;
+  transition: transform .18s;
+}
+
+.panchang-card.is-open .panchang-card__chevron {
+  transform: rotate(180deg);
+}
+
+.panchang-card__title {
+  margin-top: 12px;
   font-family: var(--app-font-serif);
-  font-size: clamp(1.2rem, 2.7vw, 1.65rem);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-.panchang-page__result p,
-.panchang-page__source p {
-  color: #5c4b52;
-  line-height: 1.65;
+.panchang-card__value {
+  margin-top: 5px;
+  color: #795d68;
+  font-size: .8rem;
+  font-weight: 800;
 }
 
-.panchang-page__unavailable {
-  padding: 14px 16px;
-  border-left: 4px solid #8d174c;
-  border-radius: 0 8px 8px 0;
-  background: #fbf2f6;
-  color: #421a2e !important;
-  font-weight: 700;
+.panchang-card__action {
+  margin-top: auto;
+  padding-top: 11px;
+  color: var(--panchang-plum);
+  font-size: .71rem;
+  font-weight: 900;
 }
 
-.panchang-page__source-link {
+.panchang-card__detail {
+  padding: 0 17px 15px;
+  animation: panchang-reveal .18s ease-out both;
+}
+
+.panchang-card__detail p {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #eee3e1;
+  color: #65565a;
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+.panchang-timing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.panchang-timing-grid .panchang-card__toggle {
+  min-height: 133px;
+}
+
+.panchang-timing-grid .panchang-card__title {
+  margin-top: 10px;
+}
+
+.panchang-section--timings {
+  padding: 25px;
+  border: 1px solid #e8ddd6;
+  border-radius: 17px;
+  background: rgb(247 240 232 / 72%);
+}
+
+.panchang-section--timings .panchang-section__heading {
+  margin-bottom: 18px;
+}
+
+.panchang-celestial {
+  margin-top: clamp(32px, 5vw, 50px);
+  padding: 22px 24px 20px;
+  border: 1px solid #d8cdc0;
+  border-radius: 16px;
+  background: #f3eee5;
+}
+
+.panchang-celestial__heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.panchang-celestial__sun,
+.panchang-source__seal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 1px solid #d4ba8e;
+  border-radius: 50%;
+  color: #8d6635;
+}
+
+.panchang-celestial__heading h2 {
+  font-size: 1.45rem;
+}
+
+.panchang-celestial__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid #e0d5c9;
+  border-radius: 11px;
+  background: #fffcf5;
+}
+
+.panchang-celestial__item + .panchang-celestial__item {
+  border-left: 1px solid #e9dfd4;
+}
+
+.panchang-celestial__item button {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 9px;
+  width: 100%;
+  min-height: 111px;
+  padding: 15px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--panchang-ink);
+  text-align: left;
+}
+
+.panchang-celestial__item button > svg {
+  grid-row: span 2;
+  color: #9a713f;
+}
+
+.panchang-celestial__item button > span:nth-of-type(1) {
+  font-size: .76rem;
+  font-weight: 900;
+}
+
+.panchang-celestial__item strong {
+  grid-column: 2;
+  color: #795d68;
+  font-size: .75rem;
+}
+
+.panchang-celestial__action {
+  grid-column: 2;
+  color: var(--panchang-plum);
+  font-size: .67rem;
+  font-weight: 900;
+}
+
+.panchang-celestial__detail {
+  margin: 0;
+  padding: 0 13px 14px 47px;
+  color: #65565a;
+  font-size: .74rem;
+  line-height: 1.5;
+  animation: panchang-reveal .18s ease-out both;
+}
+
+.panchang-source {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 34px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #e3d7cf;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+
+.panchang-source__seal {
+  width: 46px;
+  height: 46px;
+}
+
+.panchang-source h2 {
+  margin: 6px 0 11px;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.27;
+}
+
+.panchang-source p {
+  max-width: 790px;
+  margin: 0 0 10px;
+  color: #65565a;
+  font-size: .82rem;
+  line-height: 1.67;
+}
+
+.panchang-source__link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
-  color: #8d174c;
-  font-weight: 800;
+  margin-top: 7px;
+  color: var(--panchang-plum);
+  font-size: .82rem;
+  font-weight: 900;
+  text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
-@media (max-width: 620px) {
-  .panchang-page__content {
-    width: min(calc(100% - 28px), 900px);
-    gap: 14px;
+.panchang-source__link:hover {
+  color: #5c1232;
+}
+
+.panchang-page__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #e7dbd4;
+  color: #8a777b;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+@keyframes panchang-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .panchang-page__shell {
+    width: min(100% - 32px, 650px);
   }
 
-  .panchang-page__selectors {
+  .panchang-page__header {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 20px;
+    padding-top: 26px;
   }
 
-  .panchang-page__intro {
+  .panchang-page__heading {
+    grid-column: 1;
     text-align: left;
+  }
+
+  .panchang-special-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panchang-card__toggle {
+    min-height: 142px;
+  }
+
+  .panchang-celestial__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panchang-celestial__item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .panchang-celestial__item:nth-child(n+3) {
+    border-top: 1px solid #e9dfd4;
+  }
+}
+
+@media (max-width: 520px) {
+  .panchang-page__shell {
+    width: calc(100% - 28px);
+  }
+
+  .panchang-page__header {
+    padding-bottom: 20px;
+  }
+
+  .panchang-controls {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .panchang-controls__note {
+    grid-column: 1;
+  }
+
+  .panchang-day {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 11px;
+    padding: 16px 14px;
+  }
+
+  .panchang-day__date-mark {
+    width: 52px;
+    height: 60px;
+  }
+
+  .panchang-day__date-mark span {
+    font-size: 1.5rem;
+  }
+
+  .panchang-day__status {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-left: 63px;
+  }
+
+  .panchang-section__heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panchang-section__heading > p {
+    max-width: unset;
+    text-align: left;
+  }
+
+  .panchang-section--timings {
+    padding: 17px 13px;
+  }
+
+  .panchang-timing-grid {
+    gap: 9px;
+  }
+
+  .panchang-timing-grid .panchang-card__toggle {
+    min-height: 140px;
+    padding: 13px 11px;
+  }
+
+  .panchang-card__title {
+    font-size: .98rem;
+  }
+
+  .panchang-card__category {
+    font-size: .57rem;
+  }
+
+  .panchang-celestial {
+    padding: 17px 12px 13px;
+  }
+
+  .panchang-celestial__item button {
+    min-height: 106px;
+    padding: 12px 8px;
+    gap: 5px 6px;
+  }
+
+  .panchang-celestial__item button > span:nth-of-type(1) {
+    font-size: .71rem;
+  }
+
+  .panchang-celestial__item strong {
+    font-size: .68rem;
+  }
+
+  .panchang-source {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .panchang-source h2 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panchang-page *,
+  .panchang-page *::before,
+  .panchang-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }

@@ -124,15 +124,27 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
 });
 
 test('Panchang destination accepts a city and date and discloses the IMD coverage limits', () => {
-  const html = renderToStaticMarkup(createElement(PanchangPage));
+  const html = renderToStaticMarkup(
+    createElement(Router, { ssrPath: '/panchang' }, createElement(PanchangPage)),
+  );
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
 
   assert.match(app, /if\(path==='\/panchang'\) return <PanchangPage\/>;/);
   assert.match(html, /id="panchang-city"[^>]*value="Kolkata"/);
   assert.match(html, /id="panchang-date"[^>]*type="date"/);
-  assert.match(html, /No verified IMD Panchang values are connected in this app/);
+  assert.match(html, /Panchang readings for this city and date are not connected/);
+  assert.match(html, /Special for Today/);
+  assert.match(html, /Do &amp; don’t guidance/);
+  assert.match(html, /Horoscope/);
+  assert.match(html, /Auspicious mantra/);
+  for (const timing of ['Auspicious timings', 'Abhijit Muhurat', 'Shubh Muhurat', 'Gulik Kaal', 'Rahu Kaal', 'Yamghant Kaal']) {
+    assert.ok(html.includes(timing));
+  }
+  for (const celestial of ['Sunrise', 'Sunset', 'Moonrise', 'Moonset']) {
+    assert.ok(html.includes(celestial));
+  }
   assert.match(html, /four metropolitan cities/);
-  assert.match(html, /does not calculate local sunrise, sunset, tithi, nakshatra, yoga, or planetary timings/);
+  assert.match(html, /does not compute readings/);
   assert.match(html, new RegExp(`href="${IMD_RASHTRIYA_PANCHANG_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
   assert.match(html, /target="_blank" rel="noopener noreferrer"/);
 });
