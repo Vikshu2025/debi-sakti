@@ -86,3 +86,9 @@ Promotional artwork placed on a deity's service page does not establish that the
 **Why:** The owner explicitly approved a Kali Puja/Mahalakshmi specimen creative on Maa Tara Page A while prohibiting any claim that it is a verified Maa Tara service or a paid ad without confirmation.
 
 **How to apply:** Preserve the supplied creative unchanged, record its provenance/rights status, clearly state when associated service details are not configured, and do not infer prices, dates, availability, or booking from the artwork.
+
+Treat the IMD/PAC Rashtriya Panchang as an authoritative reference, not automatically as a reusable app feed. Its public pages have no Panchang API or explicit reuse license identified here; PAC separately lists a Data Service/rate chart, and its disclaimer does not warrant copyright-free use.
+
+**Why:** Public availability does not itself grant permission to automate or republish the data, and the page's central-station/four-metro coverage does not satisfy arbitrary city-specific readings.
+
+**How to apply:** Keep affected readings and observance dates unavailable until an approved API, licensed data supply, or validated calculation provider is connected. Do not present demo dates as live; preserve the official IMD link as a reference.

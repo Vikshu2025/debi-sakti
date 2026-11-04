@@ -108,11 +108,10 @@ const specialPujaItems = [
 const tithiCategories = ['All', 'Holidays', 'Ekadashi', 'Amavasya'] as const;
 type TithiCategory = typeof tithiCategories[number];
 
-const tithiItems: { id: string; category: Exclude<TithiCategory, 'All'>; title: string; date: string }[] = [
-  { id: 'holiday', category: 'Holidays', title: 'Sample holiday entry', date: '12 Nov 2026' },
-  { id: 'ekadashi', category: 'Ekadashi', title: 'Sample Ekadashi entry', date: '18 Nov 2026' },
-  { id: 'amavasya', category: 'Amavasya', title: 'Sample Amavasya entry', date: '24 Nov 2026' },
-];
+type TithiEntry = { id: string; category: Exclude<TithiCategory, 'All'>; title: string; date: string };
+
+// Keep upcoming observances empty until an approved, verified data source is connected.
+const tithiItems: TithiEntry[] = [];
 
 function getLocalDateValue() {
   const now = new Date();
@@ -400,15 +399,15 @@ export default function PanchangPage() {
         <section className="panchang-section panchang-tithi-section" aria-labelledby="panchang-tithi-title" data-testid="panchang-upcoming-tithi">
           <div className="panchang-section__heading">
             <div>
-              <span className="panchang-section__index">05 / ILLUSTRATIVE PLACEHOLDERS</span>
+              <span className="panchang-section__index">05 / DATA SOURCE NOT CONNECTED</span>
               <h2 id="panchang-tithi-title">Upcoming Tithi &amp; Holidays</h2>
             </div>
-            <p>Entries and dates are illustrative placeholders, not verified upcoming observances.</p>
+            <p>Verified upcoming observances are unavailable until an approved data source is connected.</p>
           </div>
-          <div className="panchang-tithi-notice" role="note" data-testid="notice-panchang-tithi-demo">
-            DEMO ONLY · These sample entries and dates are not verified upcoming observances.
+          <div className="panchang-tithi-notice" role="note" data-testid="notice-panchang-tithi-unavailable">
+            NO VERIFIED DATA · No sample dates are shown.
           </div>
-          <div className="panchang-tithi-filters" role="group" aria-label="Filter sample tithi and holiday entries" data-testid="panchang-tithi-filters">
+          <div className="panchang-tithi-filters" role="group" aria-label="Filter upcoming observances" data-testid="panchang-tithi-filters">
             {tithiCategories.map(category => (
               <button
                 key={category}
@@ -437,7 +436,7 @@ export default function PanchangPage() {
             </div>
           ) : (
             <p className="panchang-tithi-empty" role="status" data-testid="empty-panchang-tithi">
-              No demo entries are available in this category.
+              No verified upcoming observances are available because no approved data source is connected.
             </p>
           )}
         </section>

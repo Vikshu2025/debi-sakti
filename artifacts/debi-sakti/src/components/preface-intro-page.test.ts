@@ -161,14 +161,16 @@ test('Panchang destination accepts a city and date and discloses the IMD coverag
   assert.match(demoPujas, /Details not configured\. No booking is available\./);
 
   const demoTithis = html.slice(tithiIndex, sourceIndex);
-  assert.match(demoTithis, /Entries and dates are illustrative placeholders, not verified upcoming observances/);
-  assert.match(demoTithis, /DEMO ONLY · These sample entries and dates are not verified upcoming observances\./);
+  assert.match(demoTithis, /Verified upcoming observances are unavailable until an approved data source is connected/);
+  assert.match(demoTithis, /NO VERIFIED DATA · No sample dates are shown/);
+  assert.match(demoTithis, /aria-label="Filter upcoming observances"/);
   for (const category of ['All', 'Holidays', 'Ekadashi', 'Amavasya']) {
     assert.match(demoTithis, new RegExp(`data-testid="button-panchang-tithi-filter-${category.toLowerCase()}"`));
   }
-  assert.equal((demoTithis.match(/data-testid="card-panchang-tithi-/g) ?? []).length, 3);
+  assert.equal((demoTithis.match(/data-testid="card-panchang-tithi-/g) ?? []).length, 0);
   assert.match(demoTithis, /aria-pressed="true"/);
-  assert.match(demoTithis, /Sample date—not real/);
+  assert.match(demoTithis, /No verified upcoming observances are available because no approved data source is connected/);
+  assert.doesNotMatch(demoTithis, /Sample date|Sample holiday|Sample Ekadashi|Sample Amavasya/);
 
   const panchangCss = readFileSync('artifacts/debi-sakti/src/components/panchang-page.css', 'utf8');
   assert.match(panchangCss, /\.panchang-tithi-filters\s*\{[^}]*overflow-x:\s*auto/);
