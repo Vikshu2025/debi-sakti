@@ -33,7 +33,7 @@ test('the new preface renders the supplied banner intact above the exact subtitl
   assert.match(css, /width:\s*100%/);
   assert.match(css, /height:\s*auto/);
   assert.match(css, /object-fit:\s*contain/);
-  assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro\s*\{[^}]*padding-bottom:\s*calc\(var\(--bottom-nav-total,\s*6\.125rem\)\s*\+\s*32px\)/);
 });
 
 test('the original Home experience remains the initial route and the Preface is opened separately', () => {

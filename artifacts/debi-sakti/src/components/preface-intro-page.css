@@ -146,7 +146,7 @@
 
 @media (max-width: 600px) {
   .preface-intro {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--bottom-nav-total, 6.125rem) + 32px);
   }
 
   .preface-intro__copy,
