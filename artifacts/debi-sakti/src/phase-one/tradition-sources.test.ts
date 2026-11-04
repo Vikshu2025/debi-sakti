@@ -113,8 +113,8 @@ test('ten approved introductions stay verbatim, provided and explicitly non-exha
     assert.equal(record.fields.gallery.state,'unavailable');
     const html=render(pagePath);
     if (form.slug === 'kali') {
-      assert.match(html,/data-testid="kali-service-page"/);
-      assert.match(html,/No approved Kali-specific service is configured/);
+      assert.match(html,/data-testid="deity-booking-page-kali"/);
+      assert.match(html,/No approved Kali-specific puja, package, price or availability is configured/);
       assert.doesNotMatch(html,/claim KALI-|Sources and attribution|data-editorial-field=/);
       const pageB=render(kaliKnowYourDeityPath);
       assert.match(pageB,/<h1 id="kali-opening-title">Kali<\/h1>/);

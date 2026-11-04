@@ -65,9 +65,13 @@ test('all ten detail routes keep their appropriate informational structure witho
     assert.ok(mahavidyaPaths.includes(path) && mahavidyaMeta[path]?.desc);
     const html = render(path, true);
     if (m.slug === 'kali') {
-      assert.match(html, /data-testid="kali-service-page"/);
-      assert.match(html, /Booking &amp; payment · unavailable/);
-      assert.match(html, /No approved Kali-specific service is configured/);
+      assert.match(html, /data-testid="deity-booking-page-kali"/);
+      assert.match(html, /<h1 id="deity-booking-kali-title">Book Your Puja<\/h1>/);
+      assert.match(html, /No approved Kali-specific puja, package, price or availability is configured/);
+      assert.match(html, /class="deity-booking-special-event"/);
+      assert.match(html, /DEBI SAKTI KALI PUJA 2026/);
+      assert.match(html, /href="\/events\/debi-sakti-kali-puja-2026" class="btn btn-outline">Open event page/);
+      assert.match(html, /Event participation has its own page, separate from regular Kali puja services/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
       assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
       assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
@@ -80,7 +84,29 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
        assert.match(html, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
        assert.match(html, /width="1086" height="1448"/);
-       assert.ok(html.indexOf('class="promotion-strip"') < html.indexOf('class="tara-service-hero"'));
+      const bookingSteps = [
+        'Choose a puja or service',
+        'Devotee details and Sankalp / purpose',
+        'Choose location and participation mode',
+        'Review and booking status',
+        'Booking and payment',
+        'Confirmation and updates',
+      ];
+      for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
+      assert.match(html, /Service choices are unavailable until approved catalogue data is provided/);
+      assert.match(html, /Other service-specific choices, including Bidhi where applicable, are not configured/);
+      assert.match(html, /Bill \/ total/);
+      assert.match(html, /data-testid="deity-booking-kali-booking-unavailable"/);
+      assert.doesNotMatch(html, /A Living Kali Puja Experience from Kalighat|The Hindu Mission, 32B Harish Chatterjee Street|8 November 2026|Virtual participation worldwide|Participant countries|Post-event archive|Sponsorship|Voluntary Contribution/);
+      assert.doesNotMatch(html, /<form\b/);
+      for (const match of html.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) {
+        const control = match[0];
+        assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
+      }
+      const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
+      assert.match(bookingCss, /#main-content:has\(\.deity-booking-page\).*overflow-y:auto/);
+      assert.match(bookingCss, /margin-bottom:calc\(var\(--bottom-nav-total\) \+ 24px\)/);
+      assert.ok(html.indexOf('class="promotion-strip"') < html.indexOf('class="tara-service-hero"'));
       assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {
       assert.match(html, /data-testid="maa-tara-service-page"/);
@@ -175,7 +201,7 @@ test('all ten detail routes keep their appropriate informational structure witho
    assert.match(kaliPageB, /src="\/visuals\/kali-profile-user\.jpg"/);
    assert.match(kaliPageB, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
    assert.match(kaliPageB, /width="1086" height="1448"/);
-  assert.match(kaliPageB, /href="\/dash-mahavidya\/kali">Kali Page A/);
+   assert.match(kaliPageB, /href="\/dash-mahavidya\/kali"[^>]*>Book Your Service/);
   assert.equal(mahavidyaMeta[kaliKnowYourDeityPath]?.title, 'Kali | Know Your Deity | DEBI SAKTI');
 
   const pageB = render(taraKnowYourDeityPath, true);
@@ -235,6 +261,17 @@ test('all ten detail routes keep their appropriate informational structure witho
   assert.match(gallerySection, /none of these images are verified photographs of Tarapith/);
   assert.match(pageB, /google\.com\/maps/);
   assert.match(pageB, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+});
+
+test('Kali Puja 2026 event retains its separate route, event sections, and return path to regular puja services', () => {
+  const appSource = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(appSource, /if\(path===eventPath\) return <EventPage\/>/);
+  assert.match(appSource, /href="\/dash-mahavidya\/kali">REGULAR MAA KALI PUJA SERVICES/);
+  for (const section of ['schedule', 'participate', 'viksha', 'sponsorship', 'live', 'prayer']) {
+    assert.match(appSource, new RegExp(`id="${section}"`));
+  }
+  assert.match(appSource, /if\(path===`\$\{eventPath\}\/live`\) return <LivePreview\/>/);
+  assert.match(appSource, /'\/events\/debi-sakti-kali-puja-2026'/);
 });
 
 test('Debis order is exact and main-menu and tile share the canonical Dash Mahavidya route', () => {

@@ -1,9 +1,10 @@
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
-import { PromotionSlot } from '../components/PromotionSlot';
+import { DeityPujaBookingPage } from '../components/DeityPujaBookingPage';
 import { specimenPromotions } from '../components/specimen-promotions';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { kaliKnowYourDeityPath } from './mahavidya-content';
+import { kaliPujaEvent } from '../event-calendar';
 import { assetManifest } from '../asset-provenance';
 import './phase-one.css';
 
@@ -46,63 +47,24 @@ const pending = <p className="tara-empty-state">Content not yet provided.</p>;
 
 export function KaliServicePage() {
   return (
-    <main className="tara-service-page" data-testid="kali-service-page">
-      <PromotionSlot promotions={specimenPromotions} />
-      <section className="tara-service-hero" aria-labelledby="kali-service-title">
-        <figure className="tara-service-hero__image kali-profile-image">
-          <img
-            src={kaliProfileImage}
-            alt={kaliProfileImageInfo.alt}
-            width={kaliProfileImageInfo.pixels.width}
-            height={kaliProfileImageInfo.pixels.height}
-            decoding="async"
-          />
-        </figure>
-        <div className="tara-service-hero__content">
-          <h1 id="kali-service-title">Kali</h1>
-          <h2>Service options</h2>
-          <p>Kali-specific service details are not yet configured. Service selection and booking are unavailable.</p>
-          <Link className="btn btn-outline" href={kaliKnowYourDeityPath}>Know Your Deity</Link>
-        </div>
-      </section>
-
-      <section className="tara-service-panel" aria-labelledby="kali-service-options-title">
-        <div className="tara-service-section-heading">
-          <span className="eyebrow">Operational journey</span>
-          <h2 id="kali-service-options-title">Configure a service</h2>
-        </div>
-        <p className="tara-service-notice" role="status">
-          No approved Kali-specific service is configured. Existing catalogue entries are illustrative and are not identified as Kali services.
-        </p>
-        <div className="tara-service-fields">
-          <label>Date<input type="date" disabled aria-describedby="kali-date-status" /><span id="kali-date-status" className="tara-service-field-note">Availability not configured.</span></label>
-          <label>Pax<input type="number" min="1" disabled aria-describedby="kali-pax-status" /><span id="kali-pax-status" className="tara-service-field-note">Participant limits not configured.</span></label>
-          <label className="tara-service-fields__wide">Package<select disabled defaultValue="" aria-describedby="kali-package-status"><option value="">Not configured</option></select><span id="kali-package-status" className="tara-service-field-note">No approved Kali package is available to select.</span></label>
-        </div>
-        <div className="tara-service-optional-grid">
-          <fieldset><legend>Arpan</legend><p>Options not configured.</p><button type="button" disabled>Choose Arpan · unavailable</button></fieldset>
-          <fieldset><legend>Seva</legend><p>Options not configured.</p><button type="button" disabled>Choose Seva · unavailable</button></fieldset>
-        </div>
-        <div className="tara-service-total" aria-live="polite"><span>Bill / total</span><strong>Not available</strong><p>No approved Kali-specific prices are configured.</p></div>
-      </section>
-
-      <section className="tara-service-panel" aria-labelledby="kali-service-next-title">
-        <div className="tara-service-section-heading"><span className="eyebrow">Next steps</span><h2 id="kali-service-next-title">Account, terms and confirmation</h2></div>
-        <ol className="tara-service-journey">
-          <li><strong>Registration or sign-in</strong><span>Secure account flow not configured.</span></li>
-          <li><strong>Terms acceptance</strong><span>Service-specific terms are not configured.</span></li>
-          <li><strong>Booking and payment</strong><span>Disabled; no request or transaction will be submitted.</span></li>
-          <li><strong>Confirmation or updates</strong><span>No booking reference or confirmation can be issued.</span></li>
-        </ol>
-        <label className="tara-service-terms"><input type="checkbox" disabled /><span>Terms acceptance is unavailable until approved service terms are configured.</span></label>
-        <button type="button" className="btn" disabled aria-disabled="true">Booking &amp; payment · unavailable</button>
-        <p className="tara-service-safety">Do not enter personal, contact, health or devotional-intention information here. No service, ritual, availability, or outcome is promised.</p>
-      </section>
-      <nav className="tara-service-related" aria-label="Related Kali pages">
-        <Link href={kaliKnowYourDeityPath}>Know Your Deity: Kali</Link>
-        <Link href="/dash-mahavidya">All Dash Mahavidya <ArrowRight size={14} aria-hidden="true" /></Link>
-      </nav>
-    </main>
+    <DeityPujaBookingPage
+      deityName="Kali"
+      deitySlug="kali"
+      profileImage={{
+        src: kaliProfileImage,
+        alt: kaliProfileImageInfo.alt,
+        width: kaliProfileImageInfo.pixels.width,
+        height: kaliProfileImageInfo.pixels.height,
+      }}
+      informationHref={kaliKnowYourDeityPath}
+      promotions={specimenPromotions}
+      relatedHref="/dash-mahavidya"
+      relatedLabel="All Dash Mahavidya"
+      specialEvent={{
+        title: kaliPujaEvent.title,
+        href: kaliPujaEvent.href,
+      }}
+    />
   );
 }
 

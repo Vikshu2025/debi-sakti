@@ -1,0 +1,19 @@
+#main-content:has(.deity-booking-page){box-sizing:border-box;height:calc(100dvh - 130px - var(--bottom-nav-total));min-height:0;overflow-y:auto;overscroll-behavior-y:auto;margin-bottom:calc(var(--bottom-nav-total) + 24px)}
+.deity-booking-page{padding-bottom:32px}
+.deity-booking-page .tara-service-hero__image img{box-shadow:0 14px 34px rgba(69,35,44,.12)}
+.deity-booking-page .tara-service-hero__content .eyebrow{display:block;color:#8b1748;font-weight:800;letter-spacing:.15em}
+.deity-booking-page .tara-service-hero__content h1{font-size:clamp(2.1rem,5vw,3.2rem)}
+.deity-booking-page .tara-service-hero__content h2{margin-top:0}
+.deity-booking-page .tara-service-fields textarea{box-sizing:border-box;width:100%;min-height:112px;padding:10px 12px;border:1px solid #d7cec3;border-radius:8px;background:#f2eee8;color:#6e6063;font:inherit;resize:vertical}
+.deity-booking-page .tara-service-fields textarea:disabled{opacity:1;cursor:not-allowed}
+.deity-booking-page .tara-service-panel>button:disabled{min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:#791540;color:#fff;opacity:.55;cursor:not-allowed}
+.deity-booking-special-event{box-sizing:border-box;width:min(1120px,calc(100% - 32px));margin:16px auto 24px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #e4d6cf;border-left:4px solid #8b1748;border-radius:14px;background:#fffaf5}
+.deity-booking-special-event>div{display:grid;gap:5px}
+.deity-booking-special-event .eyebrow{color:#8b1748;font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.deity-booking-special-event strong{color:#3d2230;font-size:1.08rem}
+.deity-booking-special-event p{margin:0;color:#6e6063;line-height:1.45}
+.deity-booking-special-event .btn{flex:0 0 auto}
+@media(min-width:701px){#main-content:has(.deity-booking-page){height:calc(100dvh - 150px - var(--bottom-nav-total))}}
+@media(max-width:700px){.deity-booking-page .tara-service-hero__image img{max-height:min(340px,48vh)}}
+@media(max-width:600px){.deity-booking-special-event{align-items:stretch;flex-direction:column;gap:12px;padding:16px}.deity-booking-special-event .btn{width:100%;box-sizing:border-box;text-align:center}}
+@media(max-width:480px){.deity-booking-page{padding:0 12px 32px}.deity-booking-page .tara-service-hero,.deity-booking-page .tara-service-panel{padding:16px}}
