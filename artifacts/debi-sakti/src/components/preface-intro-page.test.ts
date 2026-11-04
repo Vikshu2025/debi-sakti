@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { Router } from 'wouter';
+import PanchangPage, { IMD_RASHTRIYA_PANCHANG_URL } from './PanchangPage';
 import PrefaceIntroPage, {
   PREFACE_BANNER_SRC,
   PREFACE_PANCHANG_IMAGE_SRC,
@@ -95,6 +96,8 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
     html,
     new RegExp(`<img class="preface-intro__topic-media preface-intro__topic-image" src="${PREFACE_GOOD_NEWS_IMAGE_SRC}" alt="User-supplied Good News artwork depicting devotees viewing a glowing devotional scroll." width="1792" height="1344"`),
   );
+  assert.ok(html.includes('data-testid="preface-topic-panchang"'));
+  assert.ok(html.includes('href="/panchang"'));
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PANCHANG_IMAGE_SRC}`).length > 0, true);
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_PLANETARY_TRANSITION_IMAGE_SRC}`).length > 0, true);
   assert.equal(readFileSync(`artifacts/debi-sakti/public${PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC}`).length > 0, true);
@@ -118,6 +121,20 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
   const taraGalleryCss = readFileSync('artifacts/debi-sakti/src/phase-one/phase-one.css', 'utf8');
   assert.match(taraGalleryCss, /\.tara-gallery-image\s*\{[^}]*aspect-ratio:\s*4\/3/);
   assert.match(taraGalleryCss, /\.tara-gallery-item\s*\{[^}]*border-radius:\s*10px/);
+});
+
+test('Panchang destination accepts a city and date and discloses the IMD coverage limits', () => {
+  const html = renderToStaticMarkup(createElement(PanchangPage));
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+
+  assert.match(app, /if\(path==='\/panchang'\) return <PanchangPage\/>;/);
+  assert.match(html, /id="panchang-city"[^>]*value="Kolkata"/);
+  assert.match(html, /id="panchang-date"[^>]*type="date"/);
+  assert.match(html, /No verified IMD Panchang values are connected in this app/);
+  assert.match(html, /four metropolitan cities/);
+  assert.match(html, /does not calculate local sunrise, sunset, tithi, nakshatra, yoga, or planetary timings/);
+  assert.match(html, new RegExp(`href="${IMD_RASHTRIYA_PANCHANG_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
 });
 
 test('Preface adds a separate empty 8:5 promotional row below the four topic tiles', () => {

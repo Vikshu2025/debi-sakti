@@ -1,0 +1,158 @@
+.panchang-page {
+  min-height: calc(100svh - 72px);
+  padding: 0 0 calc(var(--bottom-nav-total, 6.125rem) + 32px);
+  background: #fbf8f1;
+  color: #421a2e;
+}
+
+.panchang-page__intro {
+  padding: clamp(30px, 5vw, 64px) 20px 28px;
+  background:
+    radial-gradient(circle at 90% 0%, rgb(141 23 76 / 10%), transparent 32%),
+    #fbf8f1;
+  text-align: center;
+}
+
+.panchang-page__intro h1 {
+  margin: 4px 0 10px;
+  font-family: var(--app-font-serif);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.panchang-page__intro > p:last-child {
+  max-width: 700px;
+  margin: 0 auto;
+  color: #705b63;
+  line-height: 1.65;
+}
+
+.panchang-page__eyebrow {
+  margin: 0;
+  color: #8d174c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.panchang-page__content {
+  display: grid;
+  width: min(calc(100% - 36px), 900px);
+  gap: 20px;
+  margin: 0 auto;
+}
+
+.panchang-page__selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panchang-page__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: #421a2e;
+  font-weight: 700;
+}
+
+.panchang-page__field > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panchang-page__field > span svg {
+  color: #8d174c;
+}
+
+.panchang-page__field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #d9c6cf;
+  border-radius: 9px;
+  background: #fff;
+  color: #421a2e;
+  font: inherit;
+}
+
+.panchang-page__field input:focus-visible,
+.panchang-page__source-link:focus-visible {
+  outline: 3px solid #b47b34;
+  outline-offset: 2px;
+}
+
+.panchang-page__field small {
+  color: #705b63;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.panchang-page__result,
+.panchang-page__source {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid #eadce1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(65 26 46 / 5%);
+}
+
+.panchang-page__result-label {
+  color: #8d174c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panchang-page__result h2,
+.panchang-page__source h2 {
+  margin: 8px 0 12px;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.2rem, 2.7vw, 1.65rem);
+}
+
+.panchang-page__result p,
+.panchang-page__source p {
+  color: #5c4b52;
+  line-height: 1.65;
+}
+
+.panchang-page__unavailable {
+  padding: 14px 16px;
+  border-left: 4px solid #8d174c;
+  border-radius: 0 8px 8px 0;
+  background: #fbf2f6;
+  color: #421a2e !important;
+  font-weight: 700;
+}
+
+.panchang-page__source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: #8d174c;
+  font-weight: 800;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .panchang-page__content {
+    width: min(calc(100% - 28px), 900px);
+    gap: 14px;
+  }
+
+  .panchang-page__selectors {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .panchang-page__intro {
+    text-align: left;
+  }
+}

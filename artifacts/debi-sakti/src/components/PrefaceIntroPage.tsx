@@ -27,6 +27,10 @@ export const PREFACE_PANCHANG_IMAGE_SRC = '/visuals/preface-panchang-user.jpg';
 export const PREFACE_PLANETARY_TRANSITION_IMAGE_SRC = '/visuals/preface-recent-planetary-transition-user.jpg';
 export const PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC = '/visuals/preface-forthcoming-events-user.jpg';
 export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg';
+const topicRoutes: Partial<Record<typeof PREFACE_TOPICS[number], string>> = {
+  Panchang: '/panchang',
+  'Forthcoming Events': '/events',
+};
 const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], {
   src: string;
   alt: string;
@@ -132,8 +136,13 @@ export default function PrefaceIntroPage() {
       </section>
       <section className="preface-intro__topics" aria-label="Topics">
         <div className="preface-intro__topic-grid">
-          {PREFACE_TOPICS.map(topic => topic === 'Forthcoming Events' ? (
-            <Link className="preface-intro__topic" href="/events" key={topic} data-testid="preface-topic-forthcoming-events">
+          {PREFACE_TOPICS.map(topic => topicRoutes[topic] ? (
+            <Link
+              className="preface-intro__topic"
+              href={topicRoutes[topic]!}
+              key={topic}
+              data-testid={`preface-topic-${topic.toLowerCase().replaceAll(' ', '-')}`}
+            >
               {topicTileContent(topic)}
             </Link>
           ) : (
