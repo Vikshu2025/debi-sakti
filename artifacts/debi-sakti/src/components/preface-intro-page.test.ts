@@ -107,8 +107,10 @@ test('Preface shows the three supplied promotional artworks in order and keeps t
   assert.match(css, /\.preface-intro__topic-label\s*\{[^}]*color:\s*#fff/);
   assert.match(css, /\.preface-intro__topic-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
-  assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*2\.55\s*\/\s*1/);
-  assert.match(css, /\.preface-intro__promo-image\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*8\s*\/\s*5/);
+  assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*flex:\s*0 0 clamp\(192px,\s*30\.4vw,\s*288px\)/);
+  assert.match(css, /\.preface-intro__promo-image\s*\{[^}]*object-fit:\s*cover[^}]*object-position:\s*center/);
+  assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__promo-slot\s*\{[^}]*flex-basis:\s*min\(62\.4vw,\s*248px\)/);
   assert.match(css, /\.preface-intro__topic-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /\.preface-intro__topic-media\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*3/);
   assert.match(css, /\.preface-intro__topic\s*\{[^}]*border-radius:\s*10px/);

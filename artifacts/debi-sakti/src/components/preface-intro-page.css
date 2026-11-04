@@ -55,8 +55,8 @@
 
 .preface-intro__promo-slot {
   display: grid;
-  flex: 0 0 clamp(240px, 38vw, 360px);
-  aspect-ratio: 2.55 / 1;
+  flex: 0 0 clamp(192px, 30.4vw, 288px);
+  aspect-ratio: 8 / 5;
   place-items: center;
   border: 1px solid #8d174c;
   border-radius: 12px;
@@ -70,7 +70,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   border-radius: inherit;
 }
 
@@ -161,7 +162,7 @@
   }
 
   .preface-intro__promo-slot {
-    flex-basis: min(78vw, 310px);
+    flex-basis: min(62.4vw, 248px);
   }
 
   .preface-intro__topic-grid {
