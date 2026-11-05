@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
+import { kaliPujaEvent } from '../event-calendar';
 import './preface-intro-page.css';
 
 export const PREFACE_BANNER_SRC = '/visuals/debi-sakti-home-welcome-user.jpg';
@@ -72,6 +73,7 @@ const lowerPromotionSlots = ['lower-promotion-slot-1', 'lower-promotion-slot-2',
 
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
+  const [reminderOpen, setReminderOpen] = useState(false);
   const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => {
     const artwork = topicArtwork[topic];
     return (
@@ -125,6 +127,33 @@ export default function PrefaceIntroPage() {
       </section>
       <section className="preface-intro__copy" aria-label="Preface">
         <h1>{PREFACE_SUBTITLE}</h1>
+      </section>
+      <section className="preface-intro__reminder" aria-label="Recent events and occasions">
+        <button
+          className="preface-intro__reminder-button"
+          type="button"
+          data-testid="preface-reminder-button"
+          aria-expanded={reminderOpen}
+          aria-controls="preface-reminder-content"
+          onClick={() => setReminderOpen(open => !open)}
+        >
+          Reminder
+        </button>
+        {reminderOpen && (
+          <div className="preface-intro__reminder-content" id="preface-reminder-content">
+            <h2 className="preface-intro__reminder-heading">Recent events and occasions</h2>
+            <article className="preface-intro__reminder-event">
+              <span className="preface-intro__reminder-status">Approved event information</span>
+              <h3>{kaliPujaEvent.title}</h3>
+              <p><time dateTime={kaliPujaEvent.date}>{kaliPujaEvent.dateLabel}</time></p>
+              <p>{kaliPujaEvent.venue}</p>
+              <p className="preface-intro__reminder-note">
+                Event date and venue are from the approved event brief. Programme and Panchang
+                details are still awaiting verification.
+              </p>
+            </article>
+          </div>
+        )}
       </section>
       <section className="preface-intro__promotions" aria-label="Promotions">
         <div className="preface-intro__promo-track" role="group" aria-label="Promotional tiles" tabIndex={0}>

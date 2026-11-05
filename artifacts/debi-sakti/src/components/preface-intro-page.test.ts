@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { Router } from 'wouter';
 import PanchangPage, { IMD_RASHTRIYA_PANCHANG_URL } from './PanchangPage';
+import { kaliPujaEvent } from '../event-calendar';
 import PrefaceIntroPage, {
   PREFACE_BANNER_SRC,
   PREFACE_BANNER_PROMOTION_IMAGE_SRC,
@@ -45,6 +46,27 @@ test('the new preface renders the supplied banner intact above the exact subtitl
   assert.match(css, /\.preface-intro__banner-promotion\s*\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*432px\)/);
   assert.match(css, /\.preface-intro__banner-promotion-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro\s*\{[^}]*padding-bottom:\s*calc\(var\(--bottom-nav-total,\s*6\.125rem\)\s*\+\s*32px\)/);
+});
+
+test('Reminder sits between the Preface text and promotional row and uses only approved event details', () => {
+  const html = renderPreface();
+  const copyIndex = html.indexOf(`>${PREFACE_SUBTITLE}</h1>`);
+  const reminderIndex = html.indexOf('data-testid="preface-reminder-button"');
+  const promotionsIndex = html.indexOf('aria-label="Promotions"');
+  const component = readFileSync('artifacts/debi-sakti/src/components/PrefaceIntroPage.tsx', 'utf8');
+  const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
+
+  assert.ok(copyIndex >= 0 && copyIndex < reminderIndex && reminderIndex < promotionsIndex);
+  assert.match(html, /aria-expanded="false"[^>]*aria-controls="preface-reminder-content"[^>]*>Reminder<\/button>/);
+  assert.equal((html.match(/data-testid="promotion-slot-/g) ?? []).length, 3);
+  assert.match(component, /onClick=\{\(\) => setReminderOpen\(open => !open\)\}/);
+  assert.match(component, /<h3>\{kaliPujaEvent\.title\}<\/h3>/);
+  assert.match(component, /dateTime=\{kaliPujaEvent\.date\}>\{kaliPujaEvent\.dateLabel\}/);
+  assert.match(component, /\{kaliPujaEvent\.venue\}/);
+  assert.match(component, /Programme and Panchang\s+details are still awaiting verification/);
+  assert.equal(kaliPujaEvent.source, 'Approved DEBI SAKTI event brief');
+  assert.match(css, /\.preface-intro__reminder-button\s*\{[^}]*width:\s*100%[^}]*height:\s*clamp\(60px,\s*9\.5vw,\s*90px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__reminder-button\s*\{[^}]*height:\s*clamp\(54px,\s*19\.5vw,\s*77\.5px\)/);
 });
 
 test('the original Home experience remains the initial route and the Preface is opened separately', () => {
