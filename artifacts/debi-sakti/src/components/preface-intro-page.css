@@ -199,10 +199,10 @@
 
 .preface-intro__portrait-promo-slot {
   display: grid;
-  flex: 0 0 calc((100% - 14px) / 2);
+  flex: 0 0 66.6667%;
   grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
   min-width: 0;
-  aspect-ratio: 1 / 2;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 1px solid #8d174c;
   border-radius: 12px;

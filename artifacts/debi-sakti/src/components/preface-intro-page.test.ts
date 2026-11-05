@@ -255,7 +255,7 @@ test('Preface adds three portrait placeholders beneath the existing lower promot
 
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
-  assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 calc\(\(100% - 14px\) \/ 2\)[^}]*grid-template-rows:\s*minmax\(0,\s*2fr\)\s+minmax\(0,\s*1fr\)[^}]*aspect-ratio:\s*1 \/ 2/);
+  assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*grid-template-rows:\s*minmax\(0,\s*2fr\)\s+minmax\(0,\s*1fr\)[^}]*aspect-ratio:\s*4 \/ 5/);
   assert.match(css, /\.preface-intro__portrait-promo-artwork img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__portrait-promo-copy\s*\{[^}]*background:\s*#8d174c[^}]*color:\s*#fff/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
