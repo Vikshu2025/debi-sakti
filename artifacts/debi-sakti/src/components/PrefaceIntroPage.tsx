@@ -70,6 +70,7 @@ const topicArtwork: Partial<Record<typeof PREFACE_TOPICS[number], {
 };
 const promotionSlots = ['promotion-slot-1', 'promotion-slot-2', 'promotion-slot-3'];
 const lowerPromotionSlots = ['lower-promotion-slot-1', 'lower-promotion-slot-2', 'lower-promotion-slot-3'];
+const portraitPromotionSlots = ['portrait-promotion-slot-1', 'portrait-promotion-slot-2', 'portrait-promotion-slot-3'];
 
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
@@ -243,6 +244,30 @@ export default function PrefaceIntroPage() {
                 />
               ) : `Artwork slot ${index + 1}`}
             </div>
+          ))}
+        </div>
+      </section>
+      <section className="preface-intro__portrait-promotions" aria-label="Portrait promotional placeholders">
+        <div
+          className="preface-intro__portrait-promo-track"
+          role="group"
+          aria-label="Three portrait promotional slots; artwork and text to be supplied"
+          tabIndex={0}
+        >
+          {portraitPromotionSlots.map((slot, index) => (
+            <article
+              className="preface-intro__portrait-promo-slot"
+              key={slot}
+              data-testid={slot}
+              aria-label={`Portrait promotional slot ${index + 1}; artwork and text not provided`}
+            >
+              <div className="preface-intro__portrait-promo-artwork">
+                Artwork to be supplied
+              </div>
+              <div className="preface-intro__portrait-promo-copy">
+                Text to be supplied
+              </div>
+            </article>
           ))}
         </div>
       </section>

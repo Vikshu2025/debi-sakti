@@ -180,6 +180,67 @@
   border-radius: inherit;
 }
 
+.preface-intro__portrait-promotions {
+  width: min(calc(100% - 40px), 1120px);
+  margin: 0 auto;
+  padding: 0 0 30px;
+}
+
+.preface-intro__portrait-promo-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.preface-intro__portrait-promo-slot {
+  display: grid;
+  flex: 0 0 calc((100% - 14px) / 2);
+  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+  min-width: 0;
+  aspect-ratio: 1 / 2;
+  overflow: hidden;
+  border: 1px solid #8d174c;
+  border-radius: 12px;
+  background: #8d174c;
+  scroll-snap-align: start;
+}
+
+.preface-intro__portrait-promo-artwork {
+  display: grid;
+  min-height: 0;
+  padding: 14px;
+  place-items: center;
+  border-bottom: 1px solid #b09463;
+  background: #f8f3e9;
+  color: #705b63;
+  text-align: center;
+}
+
+.preface-intro__portrait-promo-artwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.preface-intro__portrait-promo-copy {
+  display: grid;
+  min-height: 0;
+  padding: 12px;
+  place-items: center;
+  background: #8d174c;
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .preface-intro__topics {
   padding: 0 0 30px;
 }
@@ -239,7 +300,8 @@
 }
 
 .preface-intro__topic:focus-visible,
-.preface-intro__promo-track:focus-visible {
+.preface-intro__promo-track:focus-visible,
+.preface-intro__portrait-promo-track:focus-visible {
   outline: 3px solid #b47b34;
   outline-offset: 3px;
 }
@@ -257,6 +319,7 @@
 
   .preface-intro__copy,
   .preface-intro__promotions,
+  .preface-intro__portrait-promotions,
   .preface-intro__topics,
   .preface-intro__reminder {
     width: min(calc(100% - 32px), 980px);

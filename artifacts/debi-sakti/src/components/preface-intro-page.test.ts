@@ -238,6 +238,29 @@ test('Preface shows all supplied lower promotional artworks in their assigned sl
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
 });
 
+test('Preface adds three portrait placeholders beneath the existing lower promotional row', () => {
+  const html = renderPreface();
+  const existingRow = html.indexOf('aria-label="Additional promotions"');
+  const portraitRow = html.indexOf('aria-label="Portrait promotional placeholders"');
+  assert.ok(existingRow >= 0 && portraitRow > existingRow);
+
+  const portraitContent = html.slice(portraitRow);
+  assert.match(portraitContent, /aria-label="Three portrait promotional slots; artwork and text to be supplied"/);
+  assert.equal((portraitContent.match(/data-testid="portrait-promotion-slot-/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-artwork"/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-copy"/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/Artwork to be supplied/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/Text to be supplied/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-artwork"[^>]*><img/g) ?? []).length, 0);
+
+  const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
+  assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 calc\(\(100% - 14px\) \/ 2\)[^}]*grid-template-rows:\s*minmax\(0,\s*2fr\)\s+minmax\(0,\s*1fr\)[^}]*aspect-ratio:\s*1 \/ 2/);
+  assert.match(css, /\.preface-intro__portrait-promo-artwork img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(css, /\.preface-intro__portrait-promo-copy\s*\{[^}]*background:\s*#8d174c[^}]*color:\s*#fff/);
+  assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
+});
+
 test('the portrait promotion below the welcome banner is the exact user upload', () => {
   const asset = readFileSync(`artifacts/debi-sakti/public${PREFACE_BANNER_PROMOTION_IMAGE_SRC}`);
   const uploaded = readFileSync('attached_assets/IMG-20261105-WA0007_1793879533332.jpg');
