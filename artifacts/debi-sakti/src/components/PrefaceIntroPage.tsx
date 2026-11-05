@@ -27,6 +27,7 @@ export const PREFACE_PANCHANG_IMAGE_SRC = '/visuals/preface-panchang-user.jpg';
 export const PREFACE_PLANETARY_TRANSITION_IMAGE_SRC = '/visuals/preface-recent-planetary-transition-user.jpg';
 export const PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC = '/visuals/preface-forthcoming-events-user.jpg';
 export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg';
+export const PREFACE_LOWER_PROMOTION_IMAGE_SRC = '/visuals/preface-shani-dosh-nivaran-puja-user.jpg';
 const topicRoutes: Partial<Record<typeof PREFACE_TOPICS[number], string>> = {
   Panchang: '/panchang',
   'Forthcoming Events': '/events',
@@ -164,12 +165,26 @@ export default function PrefaceIntroPage() {
         <div className="preface-intro__promo-track" role="group" aria-label="New promotional artwork slots" tabIndex={0}>
           {lowerPromotionSlots.map((slot, index) => (
             <div
-              className="preface-intro__promo-slot"
+              className={`preface-intro__promo-slot${index === 1 ? ' preface-intro__promo-slot--portrait' : ''}`}
               key={slot}
               data-testid={slot}
-              aria-label={`Empty promotional artwork slot ${index + 1}`}
+              aria-label={index === 0
+                ? 'User-supplied promotional artwork: Shani Dosh Nivaran Puja'
+                : index === 1
+                  ? 'Empty portrait promotional artwork slot; awaiting user artwork'
+                : `Empty promotional artwork slot ${index + 1}`}
             >
-              Artwork slot {index + 1}
+              {index === 0 ? (
+                <img
+                  className="preface-intro__lower-promo-image"
+                  src={PREFACE_LOWER_PROMOTION_IMAGE_SRC}
+                  alt="User-supplied promotional artwork reading “Shani Dosh Nivaran Puja”."
+                  width={1599}
+                  height={999}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : `Artwork slot ${index + 1}`}
             </div>
           ))}
         </div>

@@ -177,7 +177,7 @@ test('Panchang destination accepts a city and date and discloses the IMD coverag
   assert.match(panchangCss, /@media\s*\(max-width:\s*760px\)\s*\{[\s\S]*?\.panchang-puja-card\s*\{[^}]*grid-template-columns:\s*1fr/);
 });
 
-test('Preface adds a separate empty 8:5 promotional row below the four topic tiles', () => {
+test('Preface shows the supplied artwork in the first lower 8:5 promotional slot', () => {
   const html = renderPreface();
   const topicsIndex = html.indexOf('aria-label="Topics"');
   const lowerPromotionsIndex = html.indexOf('aria-label="Additional promotions"');
@@ -186,12 +186,20 @@ test('Preface adds a separate empty 8:5 promotional row below the four topic til
   const lowerPromotions = html.slice(lowerPromotionsIndex);
   assert.match(lowerPromotions, /aria-label="New promotional artwork slots"/);
   assert.equal((lowerPromotions.match(/data-testid="lower-promotion-slot-/g) ?? []).length, 3);
-  assert.equal((lowerPromotions.match(/class="preface-intro__promo-image"/g) ?? []).length, 0);
+  assert.equal((lowerPromotions.match(/class="preface-intro__lower-promo-image"/g) ?? []).length, 1);
+  assert.match(lowerPromotions, /src="\/visuals\/preface-shani-dosh-nivaran-puja-user\.jpg"/);
+  assert.match(lowerPromotions, /alt="User-supplied promotional artwork reading “Shani Dosh Nivaran Puja”\."/);
+  assert.match(lowerPromotions, /class="preface-intro__promo-slot preface-intro__promo-slot--portrait"[^>]*data-testid="lower-promotion-slot-2"/);
+  assert.match(lowerPromotions, /aria-label="Empty portrait promotional artwork slot; awaiting user artwork"/);
   for (const slot of ['lower-promotion-slot-1', 'lower-promotion-slot-2', 'lower-promotion-slot-3']) {
     assert.ok(lowerPromotions.includes(`data-testid="${slot}"`));
   }
 
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__promo-slot\s*\{[^}]*aspect-ratio:\s*8\s*\/\s*5/);
+  assert.match(css, /\.preface-intro__promo-slot--portrait\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
+  assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*align-items:\s*flex-start/);
+  assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__promo-slot--portrait\s*\{[^}]*flex-basis:\s*min\(31\.2vw,\s*124px\)/);
+  assert.match(css, /\.preface-intro__lower-promo-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
 });
