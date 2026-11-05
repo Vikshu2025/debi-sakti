@@ -76,6 +76,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, />Special Puja<\/button>/);
       assert.match(html, /Regular Puja selected\. Service choices are unavailable until approved catalogue data is provided\./);
       assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
+      assert.doesNotMatch(html, />Know Your Deity<\/a>/);
+      assert.match(html, />Know Your Deity: Kali<\/a>/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
       assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
       assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));

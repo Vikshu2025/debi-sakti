@@ -83,7 +83,6 @@ export function DeityPujaBookingPage({
               </button>
             ))}
           </div>
-          <Link className="btn btn-outline" href={informationHref}>Know Your Deity</Link>
         </div>
       </section>
 
