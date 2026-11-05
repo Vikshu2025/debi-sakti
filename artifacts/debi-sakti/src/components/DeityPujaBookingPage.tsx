@@ -32,6 +32,79 @@ const journeySteps = [
   ['Confirmation / updates', 'Confirmation and update services are not configured.'],
 ] as const;
 
+type PujaIllustrationType = 'single' | 'couple' | 'family' | 'large-family';
+
+type IllustratedPerson = {
+  x: number;
+  scale: number;
+  clothing: string;
+  accent: string;
+  skin: string;
+};
+
+const regularPujaOptions = [
+  { id: 'single', illustration: 'single', label: 'Single', price: '₹999/-' },
+  { id: 'two-persons', illustration: 'couple', label: '2 persons', price: '₹1,499/-' },
+  { id: 'family', illustration: 'family', label: '3–4 persons', price: '₹1,899/-' },
+  { id: 'large-family', illustration: 'large-family', label: '4–6 persons', price: '₹2,399/-' },
+] as const satisfies ReadonlyArray<{
+  id: string;
+  illustration: PujaIllustrationType;
+  label: string;
+  price: string;
+}>;
+
+const groupIllustrations: Record<PujaIllustrationType, readonly IllustratedPerson[]> = {
+  single: [
+    { x: 110, scale: 1, clothing: '#8b1748', accent: '#d8aa5e', skin: '#a76648' },
+  ],
+  couple: [
+    { x: 78, scale: 0.86, clothing: '#8b1748', accent: '#d8aa5e', skin: '#a76648' },
+    { x: 143, scale: 0.86, clothing: '#39756c', accent: '#e0b46a', skin: '#bb7957' },
+  ],
+  family: [
+    { x: 46, scale: 0.62, clothing: '#39756c', accent: '#d8aa5e', skin: '#bb7957' },
+    { x: 88, scale: 0.84, clothing: '#8b1748', accent: '#e2b76a', skin: '#a76648' },
+    { x: 132, scale: 0.84, clothing: '#694c86', accent: '#d6a854', skin: '#bb7957' },
+    { x: 174, scale: 0.62, clothing: '#b65b43', accent: '#e2b76a', skin: '#a76648' },
+  ],
+  'large-family': [
+    { x: 27, scale: 0.48, clothing: '#39756c', accent: '#d8aa5e', skin: '#bb7957' },
+    { x: 60, scale: 0.62, clothing: '#b65b43', accent: '#e2b76a', skin: '#a76648' },
+    { x: 91, scale: 0.75, clothing: '#8b1748', accent: '#d8aa5e', skin: '#bb7957' },
+    { x: 129, scale: 0.75, clothing: '#694c86', accent: '#e2b76a', skin: '#a76648' },
+    { x: 160, scale: 0.62, clothing: '#39756c', accent: '#d8aa5e', skin: '#bb7957' },
+    { x: 193, scale: 0.48, clothing: '#8b1748', accent: '#e2b76a', skin: '#a76648' },
+  ],
+};
+
+function PujaGroupIllustration({ group }: { group: PujaIllustrationType }) {
+  return (
+    <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <rect width="220" height="140" fill="#f7ece8" />
+      <path d="M24 140V75C24 38 62 16 110 16s86 22 86 59v65" fill="#f1dadd" stroke="#c79977" strokeWidth="2" />
+      <circle cx="110" cy="59" r="30" fill="#fff2d7" />
+      <path d="M110 35l4 12 12-3-6 11 10 8-13 1-4 13-4-13-13-1 10-8-6-11 12 3z" fill="#d0a253" opacity=".78" />
+      {groupIllustrations[group].map((person, index) => (
+        <g
+          key={`${group}-${index}`}
+          transform={`translate(${person.x} ${124 * (1 - person.scale)}) scale(${person.scale})`}
+        >
+          <path d="M-18 124c1-31 5-60 18-66 13 6 17 35 18 66z" fill={person.clothing} />
+          <path d="M-10 61c5 17 13 35 22 57l-9 5-17-39-5-18z" fill={person.accent} />
+          <path d="M-16 69l-13 26 5 3 19-19M16 69l13 26-5 3-19-19" fill="none" stroke={person.skin} strokeWidth="6" strokeLinecap="round" />
+          <circle cx="0" cy="42" r="11" fill={person.skin} />
+          <path d="M-11 40c0-15 6-22 12-22 8 0 12 8 11 22-4-5-8-7-12-7s-8 2-11 7z" fill="#39252a" />
+          <path d="M-5 48h10v5H-5z" fill="#d9a55a" opacity=".8" />
+        </g>
+      ))}
+      <path d="M28 128h164" stroke="#c79977" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="30" cy="30" r="2" fill="#b78949" />
+      <circle cx="190" cy="30" r="2" fill="#b78949" />
+    </svg>
+  );
+}
+
 export function DeityPujaBookingPage({
   deityName,
   deitySlug,
@@ -44,6 +117,8 @@ export function DeityPujaBookingPage({
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
+  const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
+  const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
 
   return (
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
@@ -65,8 +140,9 @@ export function DeityPujaBookingPage({
           <h1 id={`${prefix}-title`}>Book Your Puja</h1>
           <h2>{deityName}</h2>
           <p>
-            The {deityName} service page will show approved puja and service
-            choices when its catalogue and secure booking support are configured.
+            {pujaCategory === 'Regular'
+              ? 'Select a participant option below. Specific puja services and secure booking are not configured.'
+              : 'Special Puja service choices have not been configured.'}
           </p>
           <div className="deity-booking-category-actions" role="group" aria-label="Puja category">
             {(['Regular', 'Special'] as const).map(category => (
@@ -77,7 +153,10 @@ export function DeityPujaBookingPage({
                 aria-pressed={pujaCategory === category}
                 aria-controls={`${prefix}-selection`}
                 data-puja-category={category.toLowerCase()}
-                onClick={() => setPujaCategory(category)}
+                onClick={() => {
+                  setPujaCategory(category);
+                  if (category === 'Special') setSelectedPujaOptionId(null);
+                }}
               >
                 {category} Puja
               </button>
@@ -86,17 +165,51 @@ export function DeityPujaBookingPage({
         </div>
       </section>
 
-      <section id={`${prefix}-selection`} className="tara-service-panel" aria-labelledby={`${prefix}-selection-title`}>
-        <div className="tara-service-section-heading">
-          <span className="eyebrow">Step 1 · Service selection</span>
-          <h2 id={`${prefix}-selection-title`}>Choose a {pujaCategory.toLowerCase()} puja or service</h2>
-        </div>
-        <p className="tara-service-category-status" role="status" aria-live="polite">
-          {pujaCategory} Puja selected. Service choices are unavailable until approved catalogue data is provided.
-        </p>
+      <section
+        id={`${prefix}-selection`}
+        className="tara-service-panel"
+        aria-label={`${pujaCategory} Puja selection`}
+      >
+        {pujaCategory === 'Regular' ? (
+          <>
+            <div className="regular-puja-options" role="group" aria-label="Regular Puja participant options">
+              {regularPujaOptions.map(option => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`regular-puja-option${selectedPujaOptionId === option.id ? ' is-selected' : ''}`}
+                  aria-pressed={selectedPujaOptionId === option.id}
+                  data-testid={`regular-puja-option-${option.id}`}
+                  onClick={() => setSelectedPujaOptionId(option.id)}
+                >
+                  <span className="regular-puja-option__art">
+                    <PujaGroupIllustration group={option.illustration} />
+                  </span>
+                  <span className="regular-puja-option__details">
+                    <span className="regular-puja-option__label">{option.label}</span>
+                    <span className="regular-puja-option__price">{option.price}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {selectedPujaOption && (
+              <p className="regular-puja-selection" role="status" aria-live="polite">
+                Selected: {selectedPujaOption.label} · {selectedPujaOption.price}
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="tara-service-section-heading">
+            <span className="eyebrow">Step 1 · Service selection</span>
+            <h2>Special Puja</h2>
+            <p className="tara-service-notice">Special Puja options have not been configured.</p>
+          </div>
+        )}
         <p className="tara-service-notice" role="status">
-          No approved {deityName}-specific puja, package, price or availability is configured.
-          General demo catalogue entries are not assigned to this deity.
+          {pujaCategory === 'Regular'
+            ? 'The participant group options and prices above are configured. Specific puja services, dates, availability and booking are not configured.'
+            : 'Special Puja services, prices, dates and availability are not configured.'}
+          {' '}General demo catalogue entries are not assigned to this deity.
         </p>
         <div className="tara-service-fields">
           <label className="tara-service-fields__wide">
@@ -115,13 +228,16 @@ export function DeityPujaBookingPage({
               Dates and availability are not configured.
             </span>
           </label>
-          <label>
-            Participants
-            <input type="number" min="1" disabled aria-describedby={`${prefix}-participants-status`} />
-            <span id={`${prefix}-participants-status`} className="tara-service-field-note">
-              Participant limits are not configured.
-            </span>
-          </label>
+          <div className="tara-service-fields__wide regular-puja-participant-summary" aria-live="polite">
+            <span>Participant option</span>
+            <strong>
+              {pujaCategory === 'Special'
+                ? 'Special Puja options are not configured'
+                : selectedPujaOption
+                  ? `${selectedPujaOption.label} · ${selectedPujaOption.price}`
+                  : 'Select one option above'}
+            </strong>
+          </div>
           <label className="tara-service-fields__wide">
             Package
             <select disabled defaultValue="" aria-describedby={`${prefix}-package-status`}>
@@ -218,9 +334,13 @@ export function DeityPujaBookingPage({
           <span>Terms acceptance is unavailable until approved terms are configured.</span>
         </label>
         <div className="tara-service-total" aria-live="polite">
-          <span>Bill / total</span>
-          <strong>Not available</strong>
-          <p>No approved prices or calculation rules are configured.</p>
+          <span>Selected option price</span>
+          <strong>{pujaCategory === 'Special' ? 'Unavailable' : selectedPujaOption?.price ?? 'Not selected'}</strong>
+          <p>
+            {pujaCategory === 'Special'
+              ? 'Special Puja prices and final bill calculation are not configured.'
+              : 'The displayed price is for the selected participant option only. Final bill calculation, add-ons and payment are not configured.'}
+          </p>
         </div>
         <button type="button" className="btn" disabled aria-disabled="true" data-testid={`${prefix}-booking-unavailable`}>
           Booking &amp; payment · unavailable

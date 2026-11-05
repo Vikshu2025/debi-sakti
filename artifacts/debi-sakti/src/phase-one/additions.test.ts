@@ -67,7 +67,7 @@ test('all ten detail routes keep their appropriate informational structure witho
     if (m.slug === 'kali') {
       assert.match(html, /data-testid="deity-booking-page-kali"/);
       assert.match(html, /<h1 id="deity-booking-kali-title">Book Your Puja<\/h1>/);
-      assert.match(html, /No approved Kali-specific puja, package, price or availability is configured/);
+      assert.match(html, /The participant group options and prices above are configured\./);
       assert.match(html, /data-puja-category="regular"/);
       assert.match(html, /data-puja-category="special"/);
       assert.match(html, /aria-pressed="true"/);
@@ -78,6 +78,19 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
       assert.match(html, />Know Your Deity: Kali<\/a>/);
+      const regularOptions = [
+        ['single', 'Single', '₹999/-'],
+        ['two-persons', '2 persons', '₹1,499/-'],
+        ['family', '3–4 persons', '₹1,899/-'],
+        ['large-family', '4–6 persons', '₹2,399/-'],
+      ];
+      for (const [id, label, price] of regularOptions) {
+        assert.match(html, new RegExp(`data-testid="regular-puja-option-${id}"`));
+        assert.ok(html.includes(label), `Missing participant option label: ${label}`);
+        assert.ok(html.includes(price), `Missing participant option price: ${price}`);
+      }
+      assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
+      assert.match(html, /aria-label="Regular Puja participant options"/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
       assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
       assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
@@ -91,7 +104,7 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
        assert.match(html, /width="1086" height="1448"/);
       const bookingSteps = [
-        'Choose a puja or service',
+         'regular-puja-options',
         'Devotee details and Sankalp / purpose',
         'Choose location and participation mode',
         'Review and booking status',
@@ -99,15 +112,16 @@ test('all ten detail routes keep their appropriate informational structure witho
         'Confirmation and updates',
       ];
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
-      assert.match(html, /Service choices are unavailable until approved catalogue data is provided/);
+       assert.match(html, /Specific puja services, dates, availability and booking are not configured/);
       assert.match(html, /Other service-specific choices, including Bidhi where applicable, are not configured/);
-      assert.match(html, /Bill \/ total/);
+       assert.match(html, /Selected option price/);
       assert.match(html, /data-testid="deity-booking-kali-booking-unavailable"/);
       assert.doesNotMatch(html, /A Living Kali Puja Experience from Kalighat|The Hindu Mission, 32B Harish Chatterjee Street|8 November 2026|Virtual participation worldwide|Participant countries|Post-event archive|Sponsorship|Voluntary Contribution/);
       assert.doesNotMatch(html, /<form\b/);
       for (const match of html.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) {
         const control = match[0];
          if (control.includes('data-puja-category')) continue;
+         if (control.includes('data-testid="regular-puja-option-')) continue;
         assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
       }
       const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
