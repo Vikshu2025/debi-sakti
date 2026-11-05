@@ -28,6 +28,7 @@ export const PREFACE_PLANETARY_TRANSITION_IMAGE_SRC = '/visuals/preface-recent-p
 export const PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC = '/visuals/preface-forthcoming-events-user.jpg';
 export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg';
 export const PREFACE_LOWER_PROMOTION_IMAGE_SRC = '/visuals/preface-shani-dosh-nivaran-puja-user.jpg';
+export const PREFACE_SECOND_PROMOTION_IMAGE_SRC = '/visuals/preface-manglik-dosh-nivaran-puja-user.jpg';
 export const PREFACE_THIRD_PROMOTION_IMAGE_SRC = '/visuals/preface-rahu-ketu-dosh-nivaran-puja-user.jpg';
 const topicRoutes: Partial<Record<typeof PREFACE_TOPICS[number], string>> = {
   Panchang: '/panchang',
@@ -172,16 +173,22 @@ export default function PrefaceIntroPage() {
               aria-label={index === 0
                 ? 'User-supplied promotional artwork: Shani Dosh Nivaran Puja'
                 : index === 1
-                  ? 'Empty 8:5 promotional artwork slot; awaiting user artwork'
+                  ? 'User-supplied promotional artwork: Manglik Dosh Nivaran Puja'
                   : 'User-supplied promotional artwork: Rahu Ketu Dosh Nivaran Puja'}
             >
-              {index === 0 || index === 2 ? (
+              {index === 0 || index === 1 || index === 2 ? (
                 <img
                   className="preface-intro__lower-promo-image"
-                  src={index === 0 ? PREFACE_LOWER_PROMOTION_IMAGE_SRC : PREFACE_THIRD_PROMOTION_IMAGE_SRC}
+                  src={index === 0
+                    ? PREFACE_LOWER_PROMOTION_IMAGE_SRC
+                    : index === 1
+                      ? PREFACE_SECOND_PROMOTION_IMAGE_SRC
+                      : PREFACE_THIRD_PROMOTION_IMAGE_SRC}
                   alt={index === 0
                     ? 'User-supplied promotional artwork reading “Shani Dosh Nivaran Puja”.'
-                    : 'User-supplied promotional artwork reading “Rahu Ketu Dosh Nivaran Puja”.'}
+                    : index === 1
+                      ? 'User-supplied promotional artwork reading “Manglik Dosh Nivaran Puja”.'
+                      : 'User-supplied promotional artwork reading “Rahu Ketu Dosh Nivaran Puja”.'}
                   width={1599}
                   height={999}
                   loading="lazy"
