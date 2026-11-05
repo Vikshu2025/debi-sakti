@@ -67,6 +67,7 @@ test('all ten detail routes keep their appropriate informational structure witho
     if (m.slug === 'kali') {
       assert.match(html, /data-testid="deity-booking-page-kali"/);
       assert.match(html, /<h1 id="deity-booking-kali-title">Book Your Puja<\/h1>/);
+      assert.ok(html.includes('For many devotees, sincere prayer serves as a divine shield—granting protection from negative forces and bringing swift relief from fear and enemy-related obstacles. Through devotion, seekers receive blessings of courage, strength, and inner power to overcome adversity, ultimately paving the way for lasting overall growth and prosperity in every aspect of life.'));
       assert.match(html, /The participant group options and prices above are configured\./);
       assert.match(html, /data-puja-category="regular"/);
       assert.match(html, /data-puja-category="special"/);

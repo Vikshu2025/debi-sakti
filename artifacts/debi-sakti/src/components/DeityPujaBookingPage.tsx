@@ -139,6 +139,11 @@ export function DeityPujaBookingPage({
           <span className="eyebrow">DEBI SAKTI · PUJA &amp; KRIYA</span>
           <h1 id={`${prefix}-title`}>Book Your Puja</h1>
           <h2>{deityName}</h2>
+          {deitySlug === 'kali' && (
+            <p>
+              For many devotees, sincere prayer serves as a divine shield—granting protection from negative forces and bringing swift relief from fear and enemy-related obstacles. Through devotion, seekers receive blessings of courage, strength, and inner power to overcome adversity, ultimately paving the way for lasting overall growth and prosperity in every aspect of life.
+            </p>
+          )}
           <p>
             {pujaCategory === 'Regular'
               ? 'Select a participant option below. Specific puja services and secure booking are not configured.'
