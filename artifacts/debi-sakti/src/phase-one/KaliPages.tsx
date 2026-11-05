@@ -4,7 +4,6 @@ import { DeityPujaBookingPage } from '../components/DeityPujaBookingPage';
 import { specimenPromotions } from '../components/specimen-promotions';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { kaliKnowYourDeityPath } from './mahavidya-content';
-import { kaliPujaEvent } from '../event-calendar';
 import { assetManifest } from '../asset-provenance';
 import './phase-one.css';
 
@@ -60,10 +59,6 @@ export function KaliServicePage() {
       promotions={specimenPromotions}
       relatedHref="/dash-mahavidya"
       relatedLabel="All Dash Mahavidya"
-      specialEvent={{
-        title: kaliPujaEvent.title,
-        href: kaliPujaEvent.href,
-      }}
     />
   );
 }

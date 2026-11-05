@@ -68,10 +68,14 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /data-testid="deity-booking-page-kali"/);
       assert.match(html, /<h1 id="deity-booking-kali-title">Book Your Puja<\/h1>/);
       assert.match(html, /No approved Kali-specific puja, package, price or availability is configured/);
-      assert.match(html, /class="deity-booking-special-event"/);
-      assert.match(html, /DEBI SAKTI KALI PUJA 2026/);
-      assert.match(html, /href="\/events\/debi-sakti-kali-puja-2026" class="btn btn-outline">Open event page/);
-      assert.match(html, /Event participation has its own page, separate from regular Kali puja services/);
+      assert.match(html, /data-puja-category="regular"/);
+      assert.match(html, /data-puja-category="special"/);
+      assert.match(html, /aria-pressed="true"/);
+      assert.match(html, /aria-pressed="false"/);
+      assert.match(html, />Regular Puja<\/button>/);
+      assert.match(html, />Special Puja<\/button>/);
+      assert.match(html, /Regular Puja selected\. Service choices are unavailable until approved catalogue data is provided\./);
+      assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
       assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
       assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
@@ -101,6 +105,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /<form\b/);
       for (const match of html.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) {
         const control = match[0];
+         if (control.includes('data-puja-category')) continue;
         assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
       }
       const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');

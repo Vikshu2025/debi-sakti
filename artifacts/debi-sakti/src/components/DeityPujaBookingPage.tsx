@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { PromotionSlot, type Promotion } from './PromotionSlot';
 import './maa-tara-service-page.css';
@@ -18,10 +19,6 @@ type DeityPujaBookingPageProps = {
   promotions?: readonly Promotion[];
   relatedHref: string;
   relatedLabel: string;
-  specialEvent?: {
-    title: string;
-    href: string;
-  };
 };
 
 const journeySteps = [
@@ -43,10 +40,10 @@ export function DeityPujaBookingPage({
   promotions,
   relatedHref,
   relatedLabel,
-  specialEvent,
 }: DeityPujaBookingPageProps) {
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
+  const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
 
   return (
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
@@ -71,33 +68,40 @@ export function DeityPujaBookingPage({
             The {deityName} service page will show approved puja and service
             choices when its catalogue and secure booking support are configured.
           </p>
+          <div className="deity-booking-category-actions" role="group" aria-label="Puja category">
+            {(['Regular', 'Special'] as const).map(category => (
+              <button
+                key={category}
+                type="button"
+                className={pujaCategory === category ? 'btn' : 'btn btn-outline'}
+                aria-pressed={pujaCategory === category}
+                aria-controls={`${prefix}-selection`}
+                data-puja-category={category.toLowerCase()}
+                onClick={() => setPujaCategory(category)}
+              >
+                {category} Puja
+              </button>
+            ))}
+          </div>
           <Link className="btn btn-outline" href={informationHref}>Know Your Deity</Link>
         </div>
       </section>
 
-      {specialEvent && (
-        <aside className="deity-booking-special-event" aria-label="Separate event experience">
-          <div>
-            <span className="eyebrow">Separate event</span>
-            <strong>{specialEvent.title}</strong>
-            <p>Event participation has its own page, separate from regular {deityName} puja services.</p>
-          </div>
-          <Link className="btn btn-outline" href={specialEvent.href}>Open event page</Link>
-        </aside>
-      )}
-
-      <section className="tara-service-panel" aria-labelledby={`${prefix}-selection-title`}>
+      <section id={`${prefix}-selection`} className="tara-service-panel" aria-labelledby={`${prefix}-selection-title`}>
         <div className="tara-service-section-heading">
           <span className="eyebrow">Step 1 · Service selection</span>
-          <h2 id={`${prefix}-selection-title`}>Choose a puja or service</h2>
+          <h2 id={`${prefix}-selection-title`}>Choose a {pujaCategory.toLowerCase()} puja or service</h2>
         </div>
+        <p className="tara-service-category-status" role="status" aria-live="polite">
+          {pujaCategory} Puja selected. Service choices are unavailable until approved catalogue data is provided.
+        </p>
         <p className="tara-service-notice" role="status">
           No approved {deityName}-specific puja, package, price or availability is configured.
           General demo catalogue entries are not assigned to this deity.
         </p>
         <div className="tara-service-fields">
           <label className="tara-service-fields__wide">
-            {deityName} puja / service
+            {pujaCategory} {deityName} puja / service
             <select disabled defaultValue="" aria-describedby={`${prefix}-service-status`}>
               <option value="">Not configured</option>
             </select>
