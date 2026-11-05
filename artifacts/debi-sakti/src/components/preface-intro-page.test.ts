@@ -7,6 +7,8 @@ import { Router } from 'wouter';
 import PanchangPage, { IMD_RASHTRIYA_PANCHANG_URL } from './PanchangPage';
 import PrefaceIntroPage, {
   PREFACE_BANNER_SRC,
+  PREFACE_BANNER_PROMOTION_IMAGE_SRC,
+  PREFACE_BANNER_PROMOTION_IMAGE_ALT,
   PREFACE_PANCHANG_IMAGE_SRC,
   PREFACE_PLANETARY_TRANSITION_IMAGE_SRC,
   PREFACE_FORTHCOMING_EVENTS_IMAGE_SRC,
@@ -23,11 +25,14 @@ test('the new preface renders the supplied banner intact above the exact subtitl
   const html = renderPreface();
   const bannerIndex = html.indexOf(`<img src="${PREFACE_BANNER_SRC}"`);
   const portraitPromotionIndex = html.indexOf('data-testid="preface-banner-promotion-slot"');
+  const portraitPromotionImageIndex = html.indexOf(`src="${PREFACE_BANNER_PROMOTION_IMAGE_SRC}"`);
   const subtitleIndex = html.indexOf(PREFACE_SUBTITLE);
 
   assert.ok(bannerIndex >= 0);
-  assert.ok(portraitPromotionIndex > bannerIndex && subtitleIndex > portraitPromotionIndex);
-  assert.match(html, /aria-label="Reserved 4:5 portrait promotion artwork slot; artwork not yet provided"/);
+  assert.ok(portraitPromotionIndex > bannerIndex);
+  assert.ok(portraitPromotionImageIndex > portraitPromotionIndex && subtitleIndex > portraitPromotionImageIndex);
+  assert.match(html, new RegExp(`src="${PREFACE_BANNER_PROMOTION_IMAGE_SRC}" alt="${PREFACE_BANNER_PROMOTION_IMAGE_ALT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" width="1280" height="1600"`));
+  assert.equal((html.match(/class="preface-intro__banner-promotion-image"/g) ?? []).length, 1);
   assert.match(html, /width="2096" height="1184"/);
   assert.doesNotMatch(html, /occasion-banner|kolkata-durga|kali-puja-2026/);
   assert.equal(html.includes(PREFACE_SUBTITLE), true);
@@ -209,4 +214,14 @@ test('Preface shows all supplied lower promotional artworks in their assigned sl
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*align-items:\s*flex-start/);
   assert.match(css, /\.preface-intro__lower-promo-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
+});
+
+test('the portrait promotion below the welcome banner is the exact user upload', () => {
+  const asset = readFileSync(`artifacts/debi-sakti/public${PREFACE_BANNER_PROMOTION_IMAGE_SRC}`);
+  const uploaded = readFileSync('attached_assets/IMG-20261105-WA0007_1793879533332.jpg');
+  assert.deepEqual(asset, uploaded);
+  const manifest = readFileSync('artifacts/debi-sakti/src/asset-provenance.ts', 'utf8');
+  assert.match(manifest, /filename: '\/visuals\/preface-ganga-promotion-user\.jpg'/);
+  assert.match(manifest, /pixels: \{ width: 1280, height: 1600 \}/);
+  assert.match(manifest, /\/preface: separate promotional artwork directly below the welcome banner only/);
 });

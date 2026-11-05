@@ -4,6 +4,8 @@ import './preface-intro-page.css';
 
 export const PREFACE_BANNER_SRC = '/visuals/debi-sakti-home-welcome-user.jpg';
 export const PREFACE_BANNER_ALT = 'User-supplied DEBI SAKTI welcome banner artwork with a lotus emblem and the words “From Distance to Divine.”';
+export const PREFACE_BANNER_PROMOTION_IMAGE_SRC = '/visuals/preface-ganga-promotion-user.jpg';
+export const PREFACE_BANNER_PROMOTION_IMAGE_ALT = 'User-supplied Maa Ganga devotional promotional artwork with embedded Bengali and English copy and contact details.';
 export const PREFACE_SUBTITLE = 'We welcome you not as a casual visitor, but as a pilgrim on the path of the Divine Mother. Through every sacred Yajna, Homa, Vedic ritual, and act of Seva, we stand with you as family—bridging the distance between your heart and Her infinite grace';
 export const PREFACE_PROMO_ARTWORKS = [
   {
@@ -109,9 +111,16 @@ export default function PrefaceIntroPage() {
         <div
           className="preface-intro__banner-promotion-slot"
           data-testid="preface-banner-promotion-slot"
-          aria-label="Reserved 4:5 portrait promotion artwork slot; artwork not yet provided"
         >
-          <span>Reserved 4:5 promotion artwork slot</span>
+          <img
+            className="preface-intro__banner-promotion-image"
+            src={PREFACE_BANNER_PROMOTION_IMAGE_SRC}
+            alt={PREFACE_BANNER_PROMOTION_IMAGE_ALT}
+            width={1280}
+            height={1600}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </section>
       <section className="preface-intro__copy" aria-label="Preface">
