@@ -138,6 +138,43 @@
   font-size: 0.88rem;
 }
 
+.preface-intro__reminder-durga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #e3d7c4;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.preface-intro__reminder-durga-photo {
+  display: grid;
+  min-height: 150px;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border: 1px dashed #b09463;
+  border-radius: 8px;
+  background: #f7f1e6;
+  color: #705b63;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.preface-intro__reminder-durga-copy h3 {
+  margin: 8px 0;
+  color: #421a2e;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+}
+
+.preface-intro__reminder-durga-copy p {
+  margin: 6px 0;
+  line-height: 1.55;
+}
+
 .preface-intro__promo-track {
   display: flex;
   align-items: flex-start;
@@ -336,6 +373,10 @@
 
   .preface-intro__reminder-button {
     height: clamp(54px, 19.5vw, 77.5px);
+  }
+
+  .preface-intro__reminder-durga {
+    grid-template-columns: 1fr;
   }
 
   .preface-intro__topic-grid {

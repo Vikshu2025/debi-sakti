@@ -153,6 +153,20 @@ export default function PrefaceIntroPage() {
                 details are still awaiting verification.
               </p>
             </article>
+            <article className="preface-intro__reminder-durga" data-testid="recent-durga-puja-card">
+              <div
+                className="preface-intro__reminder-durga-photo"
+                role="img"
+                aria-label="Durga Puja photo area; awaiting the user-supplied image"
+              >
+                Photo awaiting upload
+              </div>
+              <div className="preface-intro__reminder-durga-copy">
+                <span className="preface-intro__reminder-status">Recently concluded · Past event</span>
+                <h3>Durga Puja</h3>
+                <p>Recently concluded Durga Puja. Photo awaiting upload.</p>
+              </div>
+            </article>
           </div>
         )}
       </section>

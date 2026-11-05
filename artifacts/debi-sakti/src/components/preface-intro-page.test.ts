@@ -64,6 +64,13 @@ test('Reminder sits between the Preface text and promotional row and uses only a
   assert.match(component, /dateTime=\{kaliPujaEvent\.date\}>\{kaliPujaEvent\.dateLabel\}/);
   assert.match(component, /\{kaliPujaEvent\.venue\}/);
   assert.match(component, /Programme and Panchang\s+details are still awaiting verification/);
+  assert.match(component, /data-testid="recent-durga-puja-card"/);
+  assert.match(component, /Recently concluded · Past event/);
+  assert.match(component, /<h3>Durga Puja<\/h3>/);
+  assert.match(component, /Photo awaiting upload/);
+  assert.doesNotMatch(component, /dateTime=.*Durga|Durga Puja[^<]*(?:Kolkata|venue|date)/);
+  assert.match(css, /\.preface-intro__reminder-durga-photo\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
+  assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__reminder-durga\s*\{[^}]*grid-template-columns:\s*1fr/);
   assert.equal(kaliPujaEvent.source, 'Approved DEBI SAKTI event brief');
   assert.match(css, /\.preface-intro__reminder-button\s*\{[^}]*width:\s*100%[^}]*height:\s*clamp\(60px,\s*9\.5vw,\s*90px\)/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__reminder-button\s*\{[^}]*height:\s*clamp\(54px,\s*19\.5vw,\s*77\.5px\)/);
