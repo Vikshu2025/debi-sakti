@@ -7,6 +7,8 @@ export const PREFACE_BANNER_SRC = '/visuals/debi-sakti-home-welcome-user.jpg';
 export const PREFACE_BANNER_ALT = 'User-supplied DEBI SAKTI welcome banner artwork with a lotus emblem and the words “From Distance to Divine.”';
 export const PREFACE_BANNER_PROMOTION_IMAGE_SRC = '/visuals/preface-ganga-promotion-user.jpg';
 export const PREFACE_BANNER_PROMOTION_IMAGE_ALT = 'User-supplied Maa Ganga devotional promotional artwork with embedded Bengali and English copy and contact details.';
+export const PREFACE_DURGA_PUJA_IMAGE_SRC = '/visuals/recent-durga-puja-user.jpg';
+export const PREFACE_DURGA_PUJA_IMAGE_ALT = 'User-supplied Durga Puja poster featuring a photograph of devotees and idols, with embedded event text.';
 export const PREFACE_SUBTITLE = 'We welcome you not as a casual visitor, but as a pilgrim on the path of the Divine Mother. Through every sacred Yajna, Homa, Vedic ritual, and act of Seva, we stand with you as family—bridging the distance between your heart and Her infinite grace';
 export const PREFACE_PROMO_ARTWORKS = [
   {
@@ -154,17 +156,19 @@ export default function PrefaceIntroPage() {
               </p>
             </article>
             <article className="preface-intro__reminder-durga" data-testid="recent-durga-puja-card">
-              <div
-                className="preface-intro__reminder-durga-photo"
-                role="img"
-                aria-label="Durga Puja photo area; awaiting the user-supplied image"
-              >
-                Photo awaiting upload
-              </div>
+              <img
+                className="preface-intro__reminder-durga-image"
+                src={PREFACE_DURGA_PUJA_IMAGE_SRC}
+                alt={PREFACE_DURGA_PUJA_IMAGE_ALT}
+                width={1344}
+                height={1792}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="preface-intro__reminder-durga-copy">
                 <span className="preface-intro__reminder-status">Recently concluded · Past event</span>
                 <h3>Durga Puja</h3>
-                <p>Recently concluded Durga Puja. Photo awaiting upload.</p>
+                <p>User-supplied photo from the celebration.</p>
               </div>
             </article>
           </div>

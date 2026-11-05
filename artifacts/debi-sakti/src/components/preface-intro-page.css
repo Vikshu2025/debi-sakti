@@ -150,17 +150,12 @@
   background: #fff;
 }
 
-.preface-intro__reminder-durga-photo {
-  display: grid;
-  min-height: 150px;
-  aspect-ratio: 16 / 9;
-  place-items: center;
-  border: 1px dashed #b09463;
+.preface-intro__reminder-durga-image {
+  display: block;
+  width: 100%;
+  height: auto;
   border-radius: 8px;
-  background: #f7f1e6;
-  color: #705b63;
-  font-size: 0.9rem;
-  text-align: center;
+  object-fit: contain;
 }
 
 .preface-intro__reminder-durga-copy h3 {
