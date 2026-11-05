@@ -177,7 +177,7 @@ test('Panchang destination accepts a city and date and discloses the IMD coverag
   assert.match(panchangCss, /@media\s*\(max-width:\s*760px\)\s*\{[\s\S]*?\.panchang-puja-card\s*\{[^}]*grid-template-columns:\s*1fr/);
 });
 
-test('Preface shows the supplied artwork in the first lower 8:5 promotional slot', () => {
+test('Preface shows the supplied lower artworks and preserves the empty portrait slot', () => {
   const html = renderPreface();
   const topicsIndex = html.indexOf('aria-label="Topics"');
   const lowerPromotionsIndex = html.indexOf('aria-label="Additional promotions"');
@@ -186,11 +186,14 @@ test('Preface shows the supplied artwork in the first lower 8:5 promotional slot
   const lowerPromotions = html.slice(lowerPromotionsIndex);
   assert.match(lowerPromotions, /aria-label="New promotional artwork slots"/);
   assert.equal((lowerPromotions.match(/data-testid="lower-promotion-slot-/g) ?? []).length, 3);
-  assert.equal((lowerPromotions.match(/class="preface-intro__lower-promo-image"/g) ?? []).length, 1);
+  assert.equal((lowerPromotions.match(/class="preface-intro__lower-promo-image"/g) ?? []).length, 2);
   assert.match(lowerPromotions, /src="\/visuals\/preface-shani-dosh-nivaran-puja-user\.jpg"/);
   assert.match(lowerPromotions, /alt="User-supplied promotional artwork reading “Shani Dosh Nivaran Puja”\."/);
+  assert.match(lowerPromotions, /src="\/visuals\/preface-rahu-ketu-dosh-nivaran-puja-user\.jpg"/);
+  assert.match(lowerPromotions, /alt="User-supplied promotional artwork reading “Rahu Ketu Dosh Nivaran Puja”\."/);
   assert.match(lowerPromotions, /class="preface-intro__promo-slot preface-intro__promo-slot--portrait"[^>]*data-testid="lower-promotion-slot-2"/);
   assert.match(lowerPromotions, /aria-label="Empty portrait promotional artwork slot; awaiting user artwork"/);
+  assert.match(lowerPromotions, /data-testid="lower-promotion-slot-3"[^>]*aria-label="User-supplied promotional artwork: Rahu Ketu Dosh Nivaran Puja"/);
   for (const slot of ['lower-promotion-slot-1', 'lower-promotion-slot-2', 'lower-promotion-slot-3']) {
     assert.ok(lowerPromotions.includes(`data-testid="${slot}"`));
   }
