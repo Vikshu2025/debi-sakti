@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { PromotionSlot, type Promotion } from './PromotionSlot';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import './maa-tara-service-page.css';
 import './deity-puja-booking-page.css';
 
@@ -118,9 +119,11 @@ export function DeityPujaBookingPage({
   const prefix = `deity-booking-${deitySlug}`;
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
+  const [singleDetailsOpen, setSingleDetailsOpen] = useState(false);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
 
   return (
+    <Dialog open={singleDetailsOpen} onOpenChange={setSingleDetailsOpen}>
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
       <PromotionSlot promotions={promotions} />
 
@@ -185,7 +188,10 @@ export function DeityPujaBookingPage({
                   className={`regular-puja-option${selectedPujaOptionId === option.id ? ' is-selected' : ''}`}
                   aria-pressed={selectedPujaOptionId === option.id}
                   data-testid={`regular-puja-option-${option.id}`}
-                  onClick={() => setSelectedPujaOptionId(option.id)}
+                  onClick={() => {
+                    setSelectedPujaOptionId(option.id);
+                    if (option.id === 'single') setSingleDetailsOpen(true);
+                  }}
                 >
                   <span className="regular-puja-option__art">
                     <PujaGroupIllustration group={option.illustration} />
@@ -360,5 +366,35 @@ export function DeityPujaBookingPage({
         <Link href={relatedHref}>{relatedLabel}</Link>
       </nav>
     </main>
+    <DialogContent className="single-puja-dialog" data-testid="single-puja-details-dialog">
+      <DialogTitle className="single-puja-dialog__title">Single / 1 Devotee</DialogTitle>
+      <DialogDescription className="single-puja-dialog__intro">
+        In this group puja, the priest will recite mantras and offer samagri in your name and gotra.
+      </DialogDescription>
+      <ul className="single-puja-dialog__benefits">
+        <li>The Puja will be performed by the Pujariji with proper procedure in your name and gotra.</li>
+        <li>The Puja picture and/or video will be sent to your registered mobile number.</li>
+        <li>The Puja will be conducted during an auspicious Muhurat for the best spiritual benefits.</li>
+      </ul>
+      <div className="single-puja-dialog__footer">
+        <div className="single-puja-dialog__offering">
+          <span>Total offering</span>
+          <strong>Rs. 999/-</strong>
+        </div>
+        <button
+          type="button"
+          className="single-puja-dialog__continue"
+          disabled
+          aria-describedby="single-puja-continue-status"
+          data-testid="single-puja-continue"
+        >
+          Continue
+        </button>
+      </div>
+      <p id="single-puja-continue-status" className="single-puja-dialog__status">
+        The next step is not available yet. Devotee details, booking, and payment are not configured.
+      </p>
+    </DialogContent>
+    </Dialog>
   );
 }
