@@ -67,11 +67,6 @@
   scroll-snap-align: start;
 }
 
-.preface-intro__promo-slot--portrait {
-  flex-basis: clamp(96px, 15.2vw, 144px);
-  aspect-ratio: 4 / 5;
-}
-
 .preface-intro__promo-image {
   display: block;
   width: 100%;
@@ -178,10 +173,6 @@
 
   .preface-intro__promo-slot {
     flex-basis: min(62.4vw, 248px);
-  }
-
-  .preface-intro__promo-slot--portrait {
-    flex-basis: min(31.2vw, 124px);
   }
 
   .preface-intro__topic-grid {

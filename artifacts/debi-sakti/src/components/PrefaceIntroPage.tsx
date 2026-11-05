@@ -166,13 +166,13 @@ export default function PrefaceIntroPage() {
         <div className="preface-intro__promo-track" role="group" aria-label="New promotional artwork slots" tabIndex={0}>
           {lowerPromotionSlots.map((slot, index) => (
             <div
-              className={`preface-intro__promo-slot${index === 1 ? ' preface-intro__promo-slot--portrait' : ''}`}
+              className="preface-intro__promo-slot"
               key={slot}
               data-testid={slot}
               aria-label={index === 0
                 ? 'User-supplied promotional artwork: Shani Dosh Nivaran Puja'
                 : index === 1
-                  ? 'Empty portrait promotional artwork slot; awaiting user artwork'
+                  ? 'Empty 8:5 promotional artwork slot; awaiting user artwork'
                   : 'User-supplied promotional artwork: Rahu Ketu Dosh Nivaran Puja'}
             >
               {index === 0 || index === 2 ? (
