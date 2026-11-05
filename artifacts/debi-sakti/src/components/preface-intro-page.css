@@ -158,18 +158,6 @@
   object-fit: contain;
 }
 
-.preface-intro__reminder-durga-copy h3 {
-  margin: 8px 0;
-  color: #421a2e;
-  font-family: var(--app-font-serif);
-  font-size: clamp(1.05rem, 2vw, 1.3rem);
-}
-
-.preface-intro__reminder-durga-copy p {
-  margin: 6px 0;
-  line-height: 1.55;
-}
-
 .preface-intro__promo-track {
   display: flex;
   align-items: flex-start;

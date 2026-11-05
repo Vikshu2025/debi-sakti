@@ -165,11 +165,6 @@ export default function PrefaceIntroPage() {
                 loading="lazy"
                 decoding="async"
               />
-              <div className="preface-intro__reminder-durga-copy">
-                <span className="preface-intro__reminder-status">Recently concluded · Past event</span>
-                <h3>Durga Puja</h3>
-                <p>User-supplied photo from the celebration.</p>
-              </div>
             </article>
           </div>
         )}

@@ -66,8 +66,7 @@ test('Reminder sits between the Preface text and promotional row and uses only a
   assert.match(component, /\{kaliPujaEvent\.venue\}/);
   assert.match(component, /Programme and Panchang\s+details are still awaiting verification/);
   assert.match(component, /data-testid="recent-durga-puja-card"/);
-  assert.match(component, /Recently concluded · Past event/);
-  assert.match(component, /<h3>Durga Puja<\/h3>/);
+  assert.doesNotMatch(component, /Recently concluded · Past event|<h3>Durga Puja<\/h3>|User-supplied photo from the celebration/);
   assert.equal(PREFACE_DURGA_PUJA_IMAGE_SRC, '/visuals/recent-durga-puja-user.jpg');
   assert.match(component, /className="preface-intro__reminder-durga-image"[\s\S]*?src=\{PREFACE_DURGA_PUJA_IMAGE_SRC\}[\s\S]*?width=\{1344\}[\s\S]*?height=\{1792\}/);
   assert.match(component, /<p>User-supplied photo from the celebration\.<\/p>/);
