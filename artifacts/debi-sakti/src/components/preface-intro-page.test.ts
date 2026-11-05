@@ -22,10 +22,12 @@ const renderPreface = () => renderToStaticMarkup(
 test('the new preface renders the supplied banner intact above the exact subtitle without a carousel', () => {
   const html = renderPreface();
   const bannerIndex = html.indexOf(`<img src="${PREFACE_BANNER_SRC}"`);
+  const portraitPromotionIndex = html.indexOf('data-testid="preface-banner-promotion-slot"');
   const subtitleIndex = html.indexOf(PREFACE_SUBTITLE);
 
   assert.ok(bannerIndex >= 0);
-  assert.ok(subtitleIndex > bannerIndex);
+  assert.ok(portraitPromotionIndex > bannerIndex && subtitleIndex > portraitPromotionIndex);
+  assert.match(html, /aria-label="Reserved 4:5 portrait promotion artwork slot; artwork not yet provided"/);
   assert.match(html, /width="2096" height="1184"/);
   assert.doesNotMatch(html, /occasion-banner|kolkata-durga|kali-puja-2026/);
   assert.equal(html.includes(PREFACE_SUBTITLE), true);
@@ -34,6 +36,9 @@ test('the new preface renders the supplied banner intact above the exact subtitl
   assert.match(css, /width:\s*100%/);
   assert.match(css, /height:\s*auto/);
   assert.match(css, /object-fit:\s*contain/);
+  assert.match(css, /\.preface-intro__banner-promotion-slot\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
+  assert.match(css, /\.preface-intro__banner-promotion\s*\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*432px\)/);
+  assert.match(css, /\.preface-intro__banner-promotion-image\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro\s*\{[^}]*padding-bottom:\s*calc\(var\(--bottom-nav-total,\s*6\.125rem\)\s*\+\s*32px\)/);
 });
 

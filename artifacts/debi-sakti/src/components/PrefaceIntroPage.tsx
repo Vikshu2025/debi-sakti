@@ -105,6 +105,15 @@ export default function PrefaceIntroPage() {
           fetchPriority="high"
         />
       </figure>
+      <section className="preface-intro__banner-promotion" aria-label="Promotion below welcome banner">
+        <div
+          className="preface-intro__banner-promotion-slot"
+          data-testid="preface-banner-promotion-slot"
+          aria-label="Reserved 4:5 portrait promotion artwork slot; artwork not yet provided"
+        >
+          <span>Reserved 4:5 promotion artwork slot</span>
+        </div>
+      </section>
       <section className="preface-intro__copy" aria-label="Preface">
         <h1>{PREFACE_SUBTITLE}</h1>
       </section>
