@@ -56,11 +56,17 @@
 .puja-option-dialog__status{margin:-6px 0 0;color:#6c5c62;font-size:.8rem;line-height:1.4}
 .puja-option-dialog--arpan{box-sizing:border-box;display:grid;width:min(calc(100vw - 24px),440px);max-width:440px;max-height:min(88dvh,660px);grid-template-rows:auto minmax(0,1fr) auto;gap:0;overflow:hidden;padding:58px 0 0}
 .puja-option-dialog--arpan>button{right:14px;left:auto}
-.puja-arpan-page__header{display:grid;align-content:center;min-height:48px;padding:0 20px}
+.puja-arpan-page__header{display:grid;align-content:start;gap:10px;min-height:48px;padding:0 20px 12px}
 .puja-arpan-page__back{position:absolute;top:14px;left:14px;min-height:38px;padding:0 12px;border:1px solid #e5d4c4;border-radius:999px;background:#f5e8e7;color:#791540;font-family:inherit;font-size:.9rem;font-weight:600;line-height:1;cursor:pointer}
 .puja-arpan-page__back:hover{background:#eed9df}
 .puja-arpan-page__back:focus-visible{outline:3px solid #b09463;outline-offset:2px}
 .puja-arpan-page__title{padding:0 38px;color:#791540;font:700 clamp(1.2rem,5vw,1.55rem)/1.25 var(--app-font-serif);text-align:center}
+.puja-arpan-page__fulfilment{display:grid;gap:6px;margin:0;padding:0;border:0}
+.puja-arpan-page__fulfilment legend{margin-bottom:2px;color:#68575d;font-size:.8rem;font-weight:750}
+.puja-arpan-page__fulfilment label{display:flex;align-items:center;gap:9px;min-height:38px;padding:6px 10px;border:1px solid #e5d4c4;border-radius:9px;background:#fffdf9;color:#514249;font-size:.88rem;font-weight:650;cursor:pointer}
+.puja-arpan-page__fulfilment label.is-selected{border-color:#791540;background:#f9edf1;color:#791540;box-shadow:0 0 0 2px rgba(121,21,64,.08)}
+.puja-arpan-page__fulfilment input{width:18px;height:18px;margin:0;accent-color:#791540;flex:none}
+.puja-arpan-page__fulfilment label:focus-within{outline:2px solid #b09463;outline-offset:2px}
 .puja-arpan-page__scroll{display:grid;min-height:0;align-content:start;gap:14px;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 16px}
 .puja-arpan-offering{display:grid;gap:12px;padding:14px;border:1px solid #e5d4c4;border-radius:14px;background:#fffdf9}
 .puja-arpan-offering__image{display:grid;min-height:112px;aspect-ratio:16/7;place-items:center;border:1px dashed #ba9da3;border-radius:10px;background:linear-gradient(145deg,#fbf2eb,#f6e9e8);color:#7b626b;font-size:.9rem;font-weight:650}
@@ -72,20 +78,20 @@
 .puja-arpan-offering__contains h3{margin:0 0 6px;color:#421a2e;font-size:.94rem}
 .puja-arpan-offering__contains ul{display:grid;gap:5px;margin:0;padding:0;list-style:none;color:#514249;font-size:.9rem;line-height:1.4}
 .puja-arpan-offering__minimum{margin:5px 0 0;color:#791540;font-size:.9rem;font-weight:700}
-.puja-arpan-offering__optional{flex:none;padding:4px 8px;border-radius:999px;background:#f5e8e7;color:#791540;font-size:.76rem;font-weight:750}
 .puja-arpan-offering__amount-label{display:grid;gap:7px;color:#514249;font-size:.88rem;font-weight:700}
 .puja-arpan-offering__amount-control{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid #cdb9b5;border-radius:9px;background:#fff}
 .puja-arpan-offering__amount-control>span{color:#791540;font-weight:750}
 .puja-arpan-offering__amount-control input{box-sizing:border-box;width:100%;min-width:0;min-height:42px;border:0;outline:0;background:transparent;color:#421a2e;font:inherit;font-size:1rem}
 .puja-arpan-offering__amount-control:focus-within{outline:3px solid rgba(139,23,72,.2);border-color:#8b1748}
 .puja-arpan-offering__amount-control:has(input[aria-invalid="true"]){border-color:#a52c45}
+.puja-arpan-offering__livelihood{margin:-2px 0 0;color:#514249;font-size:.82rem;line-height:1.4}
 .puja-arpan-offering__help{margin:0;color:#6c5c62;font-size:.8rem;line-height:1.4}
 .puja-arpan-offering__help.is-invalid{color:#a52c45;font-weight:700}
-.puja-arpan-page__total{display:grid;gap:5px;padding:12px 20px max(12px,env(safe-area-inset-bottom));background:#791540;color:#fff;box-shadow:0 -5px 16px rgba(65,20,42,.12)}
+.puja-arpan-page__total{display:grid;gap:2px;padding:6px 20px max(6px,env(safe-area-inset-bottom));background:#791540;color:#fff;box-shadow:0 -5px 16px rgba(65,20,42,.12)}
 .puja-arpan-page__total-amount{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.puja-arpan-page__total-amount span{font-size:.92rem;font-weight:700}
-.puja-arpan-page__total-amount strong{font-size:1.18rem;white-space:nowrap}
-.puja-arpan-page__total-note{font-size:.72rem;line-height:1.35;color:#f6e8ed}
+.puja-arpan-page__total-amount span{font-size:.84rem;font-weight:700}
+.puja-arpan-page__total-amount strong{font-size:1.06rem;white-space:nowrap}
+.puja-arpan-page__total-note{font-size:.67rem;line-height:1.25;color:#f6e8ed}
 .deity-booking-page .tara-service-fields textarea{box-sizing:border-box;width:100%;min-height:112px;padding:10px 12px;border:1px solid #d7cec3;border-radius:8px;background:#f2eee8;color:#6e6063;font:inherit;resize:vertical}
 .deity-booking-page .tara-service-fields textarea:disabled{opacity:1;cursor:not-allowed}
 .deity-booking-page .tara-service-panel>button:disabled{min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:#791540;color:#fff;opacity:.55;cursor:not-allowed}
@@ -95,4 +101,4 @@
 @media(max-width:600px){.deity-booking-category-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.deity-booking-category-actions .btn{width:100%;box-sizing:border-box;padding-inline:12px}}
 @media(max-width:480px){.deity-booking-page{padding:0 12px 32px}.deity-booking-page .tara-service-hero,.deity-booking-page .tara-service-panel{padding:16px}}
 @media(max-width:380px){.puja-option-dialog{padding:28px 17px 16px}.puja-option-dialog__benefits{font-size:.9rem}.puja-option-dialog__continue{min-width:98px;padding-inline:14px}}
-@media(max-width:380px){.puja-option-dialog--arpan{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}}
+@media(max-width:380px){.puja-option-dialog--arpan{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}.puja-arpan-page__fulfilment label{font-size:.84rem}}

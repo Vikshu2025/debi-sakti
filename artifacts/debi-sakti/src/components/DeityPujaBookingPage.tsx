@@ -199,6 +199,7 @@ export function DeityPujaBookingPage({
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
   const [basicArpanSelected, setBasicArpanSelected] = useState(false);
   const [pranamiAmount, setPranamiAmount] = useState('');
+  const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const selectedPujaPrice = selectedPujaOption
@@ -598,6 +599,29 @@ export function DeityPujaBookingPage({
               >
                 <span aria-hidden="true">←</span> Back
               </button>
+              <fieldset className="puja-arpan-page__fulfilment">
+                <legend>Choose fulfilment</legend>
+                <label className={arpanFulfilment === 'delivered' ? 'is-selected' : ''}>
+                  <input
+                    type="radio"
+                    name={`${prefix}-arpan-fulfilment`}
+                    value="delivered"
+                    checked={arpanFulfilment === 'delivered'}
+                    onChange={() => setArpanFulfilment('delivered')}
+                  />
+                  <span>Delivered to you</span>
+                </label>
+                <label className={arpanFulfilment === 'temple' ? 'is-selected' : ''}>
+                  <input
+                    type="radio"
+                    name={`${prefix}-arpan-fulfilment`}
+                    value="temple"
+                    checked={arpanFulfilment === 'temple'}
+                    onChange={() => setArpanFulfilment('temple')}
+                  />
+                  <span>Offer at Temple Or distressed</span>
+                </label>
+              </fieldset>
               <DialogTitle className="puja-arpan-page__title">Add Arpan to your Puja</DialogTitle>
             </div>
             <div className="puja-arpan-page__scroll" data-testid="puja-arpan-content">
@@ -637,13 +661,11 @@ export function DeityPujaBookingPage({
                 </div>
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <h2 id="puja-arpan-pranami-title">Pranami Arpan to Punariji</h2>
+                    <h2 id="puja-arpan-pranami-title">Pranami Arpan to Pujariji</h2>
                     <p className="puja-arpan-offering__minimum">Min. 501/-</p>
                   </div>
-                  <span className="puja-arpan-offering__optional">Optional</span>
                 </div>
                 <label className="puja-arpan-offering__amount-label">
-                  Optional amount
                   <span className="puja-arpan-offering__amount-control">
                     <span aria-hidden="true">Rs.</span>
                     <input
@@ -656,18 +678,21 @@ export function DeityPujaBookingPage({
                       aria-label="Pranami amount in rupees"
                       aria-describedby="puja-arpan-pranami-help"
                       aria-invalid={!pranamiAmountValid}
+                      onInvalid={event => event.currentTarget.setCustomValidity('Enter at least Rs.501/- or leave this field blank.')}
+                      onInput={event => event.currentTarget.setCustomValidity('')}
                       data-testid="puja-arpan-pranami-amount"
                     />
                   </span>
                 </label>
+                <p className="puja-arpan-offering__livelihood">
+                  This contribution helps Pujariji to earn his livelihood
+                </p>
                 <p
                   id="puja-arpan-pranami-help"
                   className={pranamiAmountValid ? 'puja-arpan-offering__help' : 'puja-arpan-offering__help is-invalid'}
                   role={pranamiAmountValid ? undefined : 'alert'}
                 >
-                  {pranamiAmountValid
-                    ? 'Leave blank if you do not wish to add this offering.'
-                    : 'Enter at least Rs.501/- or leave this offering blank.'}
+                  {!pranamiAmountValid && 'Enter at least Rs.501/- or leave this field blank.'}
                 </p>
               </section>
             </div>

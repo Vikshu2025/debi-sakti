@@ -435,12 +435,18 @@ test('common Book Your Puja Arpan step offers the two configured selections with
     'b) Incense &amp; Diya',
     'c) Red dye and Vermilion (Alta &amp; Sindoor)',
     'd) Prasad',
-    'Pranami Arpan to Punariji',
+    'Pranami Arpan to Pujariji',
+    'This contribution helps Pujariji to earn his livelihood',
     'Min. 501/-',
+    'Delivered to you',
+    'Offer at Temple Or distressed',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
+  assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-fulfilment\`\}[\s\S]*setArpanFulfilment/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
   assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
+  assert.match(component, /aria-invalid=\{!pranamiAmountValid\}[\s\S]*onInvalid/);
+  assert.doesNotMatch(component, /Leave blank if you do not wish to add this offering|Optional amount|puja-arpan-offering__optional|Punariji/);
   assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid \? enteredPranamiAmount : 0/);
   assert.match(component, /selectedPujaPrice[\s\S]*basicArpanSelected \? 369 : 0/);
   assert.match(component, /getBoundingClientRect\(\)[\s\S]*setArpanDialogBounds/);
@@ -448,4 +454,5 @@ test('common Book Your Puja Arpan step offers the two configured selections with
   assert.match(styles, /\.puja-option-dialog--arpan\{[^}]*max-height:min\(88dvh,660px\)[^}]*grid-template-rows:auto minmax\(0,1fr\) auto[^}]*overflow:hidden/);
   assert.match(styles, /\.puja-arpan-page__scroll\{[^}]*min-height:0[^}]*overflow-y:auto/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*background:#791540/);
+  assert.match(styles, /\.puja-arpan-page__total\{[^}]*padding:6px 20px/);
 });
