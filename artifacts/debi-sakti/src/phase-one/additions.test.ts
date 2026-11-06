@@ -80,18 +80,22 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
       assert.match(html, />Know Your Deity: Kali<\/a>/);
       const regularOptions = [
-        ['single', 'Single', '₹999/-'],
-        ['two-persons', '2 persons', '₹1,499/-'],
-        ['family', '3–4 persons', '₹1,899/-'],
-        ['large-family', '4–6 persons', '₹2,399/-'],
+        ['single', 'Single', '₹999/-', 1],
+        ['two-persons', '2 persons', '₹1,499/-', 2],
+        ['family', '3–4 persons', '₹1,899/-', 4],
+        ['large-family', '4–6 persons', '₹2,399/-', 6],
       ];
-      for (const [id, label, price] of regularOptions) {
-        assert.match(html, new RegExp(`data-testid="regular-puja-option-${id}"`));
+      for (const [id, label, price, capacity] of regularOptions) {
+        assert.match(html, new RegExp(`data-testid="regular-puja-option-${id}"[^>]*data-devotee-capacity="${capacity}"`));
         assert.ok(html.includes(label), `Missing participant option label: ${label}`);
         assert.ok(html.includes(price), `Missing participant option price: ${price}`);
       }
       assert.match(html, /type="date"[^>]*data-testid="deity-booking-kali-puja-date"/);
       assert.match(html, /Date selection only; availability and booking are not confirmed\./);
+      assert.ok(
+        html.indexOf('regular-puja-date-field') < html.indexOf('regular-puja-option-single'),
+        'Date selector should appear before package options',
+      );
       assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
       assert.match(html, /aria-label="Regular Puja participant options"/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
@@ -108,7 +112,7 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /width="1086" height="1448"/);
       const bookingSteps = [
          'regular-puja-options',
-        'Devotee details and Sankalp / purpose',
+        'Sankalp / purpose',
         'Choose location and participation mode',
         'Review and booking status',
         'Booking and payment',

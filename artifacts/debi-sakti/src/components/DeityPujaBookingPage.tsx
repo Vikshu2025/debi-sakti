@@ -57,6 +57,25 @@ const regularPujaOptions = [
 
 type PujaDetailsOptionId = 'single' | 'two-persons' | 'family' | 'large-family';
 
+type DevoteeDetails = {
+  name: string;
+  relationship: string;
+  gotra: string;
+};
+
+const devoteeCapacityByOption: Record<PujaDetailsOptionId, number> = {
+  single: 1,
+  'two-persons': 2,
+  family: 4,
+  'large-family': 6,
+};
+
+const emptyDevoteeDetails = (): DevoteeDetails => ({
+  name: '',
+  relationship: '',
+  gotra: '',
+});
+
 const pujaOptionDetails: Record<PujaDetailsOptionId, {
   heading: string;
   intro: string;
@@ -170,9 +189,13 @@ export function DeityPujaBookingPage({
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
+  const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
+  const selectedPujaCapacity = selectedPujaOption
+    ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
+    : 0;
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
 
   return (
@@ -224,7 +247,10 @@ export function DeityPujaBookingPage({
                 data-puja-category={category.toLowerCase()}
                 onClick={() => {
                   setPujaCategory(category);
-                  if (category === 'Special') setSelectedPujaOptionId(null);
+                  if (category === 'Special') {
+                    setSelectedPujaOptionId(null);
+                    setDevoteeDetails([]);
+                  }
                 }}
               >
                 {category} Puja
@@ -241,6 +267,25 @@ export function DeityPujaBookingPage({
       >
         {pujaCategory === 'Regular' ? (
           <>
+            <label className="regular-puja-date-field">
+              <span className="regular-puja-date-field__label">Select Puja Date</span>
+              <span className="regular-puja-date-field__control">
+                <input
+                  type="date"
+                  value={selectedPujaDate}
+                  onChange={event => setSelectedPujaDate(event.target.value)}
+                  aria-describedby={`${prefix}-date-selection-note`}
+                  data-testid={`${prefix}-puja-date`}
+                />
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M7 2v4M17 2v4M3.5 9h17M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Z" />
+                  <path d="M7.5 12.5h2m5 0h2m-9 4h2m5 0h2" />
+                </svg>
+              </span>
+              <span id={`${prefix}-date-selection-note`} className="regular-puja-date-field__note">
+                Date selection only; availability and booking are not confirmed.
+              </span>
+            </label>
             <div className="regular-puja-options" role="group" aria-label="Regular Puja participant options">
               {regularPujaOptions.map(option => (
                 <button
@@ -249,8 +294,13 @@ export function DeityPujaBookingPage({
                   className={`regular-puja-option${selectedPujaOptionId === option.id ? ' is-selected' : ''}`}
                   aria-pressed={selectedPujaOptionId === option.id}
                   data-testid={`regular-puja-option-${option.id}`}
+                  data-devotee-capacity={devoteeCapacityByOption[option.id]}
                   onClick={() => {
                     setSelectedPujaOptionId(option.id);
+                    setDevoteeDetails(existing => Array.from(
+                      { length: devoteeCapacityByOption[option.id] },
+                      (_, index) => existing[index] ?? emptyDevoteeDetails(),
+                    ));
                     if (
                       option.id === 'single' ||
                       option.id === 'two-persons' ||
@@ -272,25 +322,64 @@ export function DeityPujaBookingPage({
                 </button>
               ))}
             </div>
-            <label className="regular-puja-date-field">
-              <span className="regular-puja-date-field__label">Select Puja Date</span>
-              <span className="regular-puja-date-field__control">
-                <input
-                  type="date"
-                  value={selectedPujaDate}
-                  onChange={event => setSelectedPujaDate(event.target.value)}
-                  aria-describedby={`${prefix}-date-selection-note`}
-                  data-testid={`${prefix}-puja-date`}
-                />
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M7 2v4M17 2v4M3.5 9h17M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Z" />
-                  <path d="M7.5 12.5h2m5 0h2m-9 4h2m5 0h2" />
-                </svg>
-              </span>
-              <span id={`${prefix}-date-selection-note`} className="regular-puja-date-field__note">
-                Date selection only; availability and booking are not confirmed.
-              </span>
-            </label>
+            {selectedPujaOption && (
+              <section className="regular-puja-devotees" aria-labelledby={`${prefix}-devotee-details-title`}>
+                <h3 id={`${prefix}-devotee-details-title`}>Devotee Details</h3>
+                <p className="regular-puja-devotees__instruction">
+                  Complete one row for each of the {selectedPujaCapacity} devotee entries allowed by this package.
+                </p>
+                <p className="regular-puja-devotees__privacy">
+                  These details stay on this page only; they are not submitted or saved.
+                </p>
+                <div
+                  className="regular-puja-devotees__table-scroll"
+                  role="region"
+                  aria-label="Devotee details table; scroll horizontally on small screens if needed"
+                  tabIndex={0}
+                >
+                  <table className="regular-puja-devotees__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Devotee</th>
+                        <th scope="col">Devotee Name</th>
+                        <th scope="col">Relationship</th>
+                        <th scope="col">Gotra</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {devoteeDetails.slice(0, selectedPujaCapacity).map((entry, index) => (
+                        <tr key={index}>
+                          <th scope="row">{index + 1}</th>
+                          {([
+                            ['name', 'Devotee Name'],
+                            ['relationship', 'Relationship'],
+                            ['gotra', 'Gotra'],
+                          ] as const).map(([field, label]) => (
+                            <td key={field}>
+                              <input
+                                type="text"
+                                autoComplete="off"
+                                value={entry[field]}
+                                aria-label={`Devotee ${index + 1} ${label}`}
+                                data-testid={`${prefix}-devotee-${index + 1}-${field}`}
+                                onChange={event => {
+                                  const value = event.target.value;
+                                  setDevoteeDetails(current => current.map((currentEntry, currentIndex) =>
+                                    currentIndex === index
+                                      ? { ...currentEntry, [field]: value }
+                                      : currentEntry,
+                                  ));
+                                }}
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
           </>
         ) : (
           <div className="tara-service-section-heading">
@@ -355,22 +444,14 @@ export function DeityPujaBookingPage({
 
       <section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>
         <div className="tara-service-section-heading">
-          <span className="eyebrow">Steps 2–3 · Devotee and purpose</span>
-          <h2 id={`${prefix}-devotee-title`}>Devotee details and Sankalp / purpose</h2>
+          <span className="eyebrow">Step 3 · Purpose</span>
+          <h2 id={`${prefix}-devotee-title`}>Sankalp / purpose</h2>
         </div>
         <p className="tara-service-notice" role="status">
-          These fields are disabled. Do not enter personal or devotional information; secure
-          registration and data handling are not configured.
+          Devotee details above stay on this page only and are not submitted. Sankalp collection
+          and secure data handling are not configured.
         </p>
         <div className="tara-service-fields">
-          <label>
-            Devotee name
-            <input type="text" disabled placeholder="Not configured" />
-          </label>
-          <label>
-            Contact details
-            <input type="text" disabled placeholder="Not configured" />
-          </label>
           <label className="tara-service-fields__wide">
             Sankalp / purpose
             <textarea disabled rows={4} placeholder="Not configured" />
