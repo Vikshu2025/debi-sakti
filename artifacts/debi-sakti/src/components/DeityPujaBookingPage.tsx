@@ -63,6 +63,11 @@ type DevoteeDetails = {
   gotra: string;
 };
 
+type DialogBounds = {
+  width: number;
+  height: number;
+};
+
 const devoteeCapacityByOption: Record<PujaDetailsOptionId, number> = {
   single: 1,
   'two-persons': 2,
@@ -192,7 +197,20 @@ export function DeityPujaBookingPage({
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
+  const [basicArpanSelected, setBasicArpanSelected] = useState(false);
+  const [pranamiAmount, setPranamiAmount] = useState('');
+  const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
+  const selectedPujaPrice = selectedPujaOption
+    ? Number.parseInt(selectedPujaOption.price.replace(/\D/g, ''), 10)
+    : 0;
+  const enteredPranamiAmount = pranamiAmount.trim() === '' ? null : Number(pranamiAmount);
+  const pranamiAmountValid = enteredPranamiAmount === null
+    || (Number.isFinite(enteredPranamiAmount) && enteredPranamiAmount >= 501);
+  const arpanTotal = selectedPujaPrice
+    + (basicArpanSelected ? 369 : 0)
+    + (enteredPranamiAmount !== null && pranamiAmountValid ? enteredPranamiAmount : 0);
+  const formattedArpanTotal = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(arpanTotal);
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
@@ -205,6 +223,7 @@ export function DeityPujaBookingPage({
         if (!open) {
           setDetailsDialogOptionId(null);
           setDialogStep('details');
+          setArpanDialogBounds(null);
         }
       }}
     >
@@ -307,6 +326,7 @@ export function DeityPujaBookingPage({
                       option.id === 'family' ||
                       option.id === 'large-family'
                     ) {
+                      setArpanDialogBounds(null);
                       setDetailsDialogOptionId(option.id);
                       setDialogStep('details');
                     }
@@ -469,6 +489,9 @@ export function DeityPujaBookingPage({
       <DialogContent
         className={`puja-option-dialog${dialogStep === 'arpan' ? ' puja-option-dialog--arpan' : ''}`}
         data-testid={`${detailsDialogOptionId}-puja-${dialogStep}-dialog`}
+        style={dialogStep === 'arpan' && arpanDialogBounds
+          ? { width: `${arpanDialogBounds.width}px`, height: `${arpanDialogBounds.height}px` }
+          : undefined}
       >
         {dialogStep === 'details' ? (
           <>
@@ -545,7 +568,14 @@ export function DeityPujaBookingPage({
                 className="puja-option-dialog__continue"
                 aria-describedby="puja-option-continue-status"
                 data-testid={`${detailsDialogOptionId}-puja-continue`}
-                onClick={() => setDialogStep('arpan')}
+                onClick={event => {
+                  const dialog = event.currentTarget.closest<HTMLElement>('[role="dialog"]');
+                  if (dialog) {
+                    const bounds = dialog.getBoundingClientRect();
+                    setArpanDialogBounds({ width: bounds.width, height: bounds.height });
+                  }
+                  setDialogStep('arpan');
+                }}
               >
                 Continue
               </button>
@@ -556,6 +586,9 @@ export function DeityPujaBookingPage({
           </>
         ) : (
           <>
+            <DialogDescription className="sr-only">
+              Choose optional Arpan offerings and review the updated total. No payment is taken.
+            </DialogDescription>
             <div className="puja-arpan-page__header">
               <button
                 type="button"
@@ -567,8 +600,83 @@ export function DeityPujaBookingPage({
               </button>
               <DialogTitle className="puja-arpan-page__title">Add Arpan to your Puja</DialogTitle>
             </div>
-            <div className="puja-arpan-page__reserved">
-              <DialogDescription>Arpan details will be added here.</DialogDescription>
+            <div className="puja-arpan-page__scroll" data-testid="puja-arpan-content">
+              <section className="puja-arpan-offering" aria-labelledby="puja-arpan-basic-title">
+                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Debi Sakti Basic Arpan Basket artwork">
+                  <span>Artwork slot</span>
+                </div>
+                <div className="puja-arpan-offering__heading">
+                  <div>
+                    <h2 id="puja-arpan-basic-title">Debi Sakti Basic Arpan Basket</h2>
+                    <strong className="puja-arpan-offering__price">Rs.369/-</strong>
+                  </div>
+                  <label className="puja-arpan-offering__select">
+                    <input
+                      type="checkbox"
+                      checked={basicArpanSelected}
+                      onChange={event => setBasicArpanSelected(event.target.checked)}
+                      data-testid="puja-arpan-basic-toggle"
+                    />
+                    <span>Add offering</span>
+                  </label>
+                </div>
+                <div className="puja-arpan-offering__contains">
+                  <h3>Contains</h3>
+                  <ul>
+                    <li>a) flowers mostly red hibiscus, marigold &amp; Bilva Patra.</li>
+                    <li>b) Incense &amp; Diya</li>
+                    <li>c) Red dye and Vermilion (Alta &amp; Sindoor)</li>
+                    <li>d) Prasad</li>
+                  </ul>
+                </div>
+              </section>
+
+              <section className="puja-arpan-offering" aria-labelledby="puja-arpan-pranami-title">
+                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Pranami Arpan artwork">
+                  <span>Artwork slot</span>
+                </div>
+                <div className="puja-arpan-offering__heading">
+                  <div>
+                    <h2 id="puja-arpan-pranami-title">Pranami Arpan to Punariji</h2>
+                    <p className="puja-arpan-offering__minimum">Min. 501/-</p>
+                  </div>
+                  <span className="puja-arpan-offering__optional">Optional</span>
+                </div>
+                <label className="puja-arpan-offering__amount-label">
+                  Optional amount
+                  <span className="puja-arpan-offering__amount-control">
+                    <span aria-hidden="true">Rs.</span>
+                    <input
+                      type="number"
+                      min="501"
+                      step="1"
+                      inputMode="numeric"
+                      value={pranamiAmount}
+                      onChange={event => setPranamiAmount(event.target.value)}
+                      aria-label="Pranami amount in rupees"
+                      aria-describedby="puja-arpan-pranami-help"
+                      aria-invalid={!pranamiAmountValid}
+                      data-testid="puja-arpan-pranami-amount"
+                    />
+                  </span>
+                </label>
+                <p
+                  id="puja-arpan-pranami-help"
+                  className={pranamiAmountValid ? 'puja-arpan-offering__help' : 'puja-arpan-offering__help is-invalid'}
+                  role={pranamiAmountValid ? undefined : 'alert'}
+                >
+                  {pranamiAmountValid
+                    ? 'Leave blank if you do not wish to add this offering.'
+                    : 'Enter at least Rs.501/- or leave this offering blank.'}
+                </p>
+              </section>
+            </div>
+            <div className="puja-arpan-page__total" data-testid="puja-arpan-total" aria-live="polite">
+              <div className="puja-arpan-page__total-amount">
+                <span>Total offering</span>
+                <strong>Rs. {formattedArpanTotal}/-</strong>
+              </div>
+              <span className="puja-arpan-page__total-note">Selection only · no payment has been made.</span>
             </div>
           </>
         )}

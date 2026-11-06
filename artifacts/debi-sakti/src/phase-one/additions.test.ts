@@ -422,3 +422,30 @@ test('Significant Temples follows Sacred Temples and is curated without an inven
   assert.match(html, /href="\/sacred-temples"/);
   assert.doesNotMatch(html, /href="\/temples\//);
 });
+
+test('common Book Your Puja Arpan step offers the two configured selections without taking payment', () => {
+  const component = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+  const styles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
+
+  for (const text of [
+    'Add Arpan to your Puja',
+    'Debi Sakti Basic Arpan Basket',
+    'Rs.369/-',
+    'a) flowers mostly red hibiscus, marigold &amp; Bilva Patra.',
+    'b) Incense &amp; Diya',
+    'c) Red dye and Vermilion (Alta &amp; Sindoor)',
+    'd) Prasad',
+    'Pranami Arpan to Punariji',
+    'Min. 501/-',
+  ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
+
+  assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
+  assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
+  assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid \? enteredPranamiAmount : 0/);
+  assert.match(component, /selectedPujaPrice[\s\S]*basicArpanSelected \? 369 : 0/);
+  assert.match(component, /getBoundingClientRect\(\)[\s\S]*setArpanDialogBounds/);
+  assert.match(component, /Selection only · no payment has been made\./);
+  assert.match(styles, /\.puja-option-dialog--arpan\{[^}]*max-height:min\(88dvh,660px\)[^}]*grid-template-rows:auto minmax\(0,1fr\) auto[^}]*overflow:hidden/);
+  assert.match(styles, /\.puja-arpan-page__scroll\{[^}]*min-height:0[^}]*overflow-y:auto/);
+  assert.match(styles, /\.puja-arpan-page__total\{[^}]*background:#791540/);
+});
