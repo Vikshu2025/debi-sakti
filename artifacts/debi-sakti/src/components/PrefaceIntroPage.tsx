@@ -35,6 +35,22 @@ export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg'
 export const PREFACE_LOWER_PROMOTION_IMAGE_SRC = '/visuals/preface-shani-dosh-nivaran-puja-user.jpg';
 export const PREFACE_SECOND_PROMOTION_IMAGE_SRC = '/visuals/preface-manglik-dosh-nivaran-puja-user.jpg';
 export const PREFACE_THIRD_PROMOTION_IMAGE_SRC = '/visuals/preface-rahu-ketu-dosh-nivaran-puja-user.jpg';
+export const PREFACE_PORTRAIT_PROMOTION_ARTWORKS = [
+  {
+    src: '/visuals/preface-das-mahavidya-puja-user.webp',
+    alt: 'User-supplied Das Mahavidya Puja, Hawan & Yagya artwork with embedded title, shown in full.',
+    title: 'Das Mahavidya Puja, Hawan & Yagya',
+    width: 905,
+    height: 1017,
+  },
+  {
+    src: '/visuals/preface-bagalamukhi-rectified-promotion-user.webp',
+    alt: 'User-supplied Maa Bagalamukhi Shatru Daman Puja artwork with embedded title, shown in full.',
+    title: 'Maa Bagalamukhi Shatru Daman Puja',
+    width: 905,
+    height: 1017,
+  },
+] as const;
 const topicRoutes: Partial<Record<typeof PREFACE_TOPICS[number], string>> = {
   Panchang: '/panchang',
   'Forthcoming Events': '/events',
@@ -275,19 +291,34 @@ export default function PrefaceIntroPage() {
           aria-label="Three portrait promotional design slots"
           tabIndex={0}
         >
-          {portraitPromotionSlots.map((slot, index) => (
-            <button
-              className="preface-intro__portrait-promo-slot"
-              type="button"
-              key={slot}
-              data-testid={slot}
-              aria-label={`Open portrait promotional design slot ${index + 1}`}
-              aria-haspopup="dialog"
-              onClick={() => setPortraitPromotionDialogOpen(true)}
-            >
-              Complete design to be supplied
-            </button>
-          ))}
+          {portraitPromotionSlots.map((slot, index) => {
+            const artwork = PREFACE_PORTRAIT_PROMOTION_ARTWORKS[index];
+            return (
+              <button
+                className="preface-intro__portrait-promo-slot"
+                type="button"
+                key={slot}
+                data-testid={slot}
+                aria-label={artwork
+                  ? `Open promotional design: ${artwork.title}`
+                  : `Open portrait promotional design slot ${index + 1}`}
+                aria-haspopup="dialog"
+                onClick={() => setPortraitPromotionDialogOpen(true)}
+              >
+                {artwork ? (
+                  <img
+                    className="preface-intro__portrait-promo-image"
+                    src={artwork.src}
+                    alt={artwork.alt}
+                    width={artwork.width}
+                    height={artwork.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : 'Complete design to be supplied'}
+              </button>
+            );
+          })}
         </div>
       </section>
       <dialog
@@ -310,7 +341,7 @@ export default function PrefaceIntroPage() {
             Close
           </button>
           <h2 id="preface-portrait-design-dialog-title">Promotional design</h2>
-          <p>Complete artwork to be supplied for this slot.</p>
+          <p>Further details for this design are not configured yet.</p>
         </div>
       </dialog>
     </article>

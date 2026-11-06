@@ -258,23 +258,54 @@ test('Preface portrait row has three matching clickable single-segment design sl
   assert.equal((portraitContent.match(/data-testid="portrait-promotion-slot-/g) ?? []).length, 3);
   assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-slot"/g) ?? []).length, 3);
   assert.equal((portraitContent.match(/aria-haspopup="dialog"/g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/aria-label="Open portrait promotional design slot /g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/Complete design to be supplied/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/aria-label="Open promotional design:/g) ?? []).length, 2);
+  assert.equal((portraitContent.match(/aria-label="Open portrait promotional design slot /g) ?? []).length, 1);
+  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-image"/g) ?? []).length, 2);
+  assert.equal((portraitContent.match(/Complete design to be supplied/g) ?? []).length, 1);
+  assert.match(portraitContent, /src="\/visuals\/preface-das-mahavidya-puja-user\.webp"/);
+  assert.match(portraitContent, /src="\/visuals\/preface-bagalamukhi-rectified-promotion-user\.webp"/);
+  assert.match(portraitContent, /alt="User-supplied Das Mahavidya Puja, Hawan &amp; Yagya artwork with embedded title, shown in full\."/);
+  assert.match(portraitContent, /alt="User-supplied Maa Bagalamukhi Shatru Daman Puja artwork with embedded title, shown in full\."/);
   assert.doesNotMatch(portraitContent, /preface-bagalamukhi-shatru-daman-puja-user\.jpg|portrait-promo-copy|portrait-promo-artwork/);
   assert.match(portraitContent, /<dialog[^>]*aria-labelledby="preface-portrait-design-dialog-title"/);
   assert.match(portraitContent, /Promotional design/);
-  assert.match(portraitContent, /Complete artwork to be supplied for this slot\./);
+  assert.match(portraitContent, /Further details for this design are not configured yet\./);
   assert.match(portraitContent, /aria-label="Close promotional design notice"/);
 
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*place-items:\s*center[^}]*aspect-ratio:\s*3 \/ 5[^}]*background:\s*#f8f3e9[^}]*cursor:\s*pointer/);
+  assert.match(css, /\.preface-intro__portrait-promo-image\s*\{[^}]*object-fit:\s*contain/);
   assert.doesNotMatch(css, /preface-intro__portrait-promo-slot--middle|portrait-promo-artwork|portrait-promo-copy/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 75vw[^}]*height:\s*calc\(92\.5926vw - 33\.3333px\)[^}]*aspect-ratio:\s*auto/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
 });
 
-test('the removed portrait artwork remains unchanged in the project but is not rendered', () => {
+test('the first two portrait buttons display the exact newly uploaded full-frame artwork', () => {
+  const assets = [
+    {
+      publicPath: 'artifacts/debi-sakti/public/visuals/preface-das-mahavidya-puja-user.webp',
+      uploadPath: 'attached_assets/0_14066_1793971205639.webp',
+      filename: '/visuals/preface-das-mahavidya-puja-user.webp',
+      page: '/preface: bottom portrait promotional button 1 only',
+    },
+    {
+      publicPath: 'artifacts/debi-sakti/public/visuals/preface-bagalamukhi-rectified-promotion-user.webp',
+      uploadPath: 'attached_assets/0_14067_1793971212596.webp',
+      filename: '/visuals/preface-bagalamukhi-rectified-promotion-user.webp',
+      page: '/preface: bottom portrait promotional button 2 only',
+    },
+  ];
+  const manifest = readFileSync('artifacts/debi-sakti/src/asset-provenance.ts', 'utf8');
+  for (const asset of assets) {
+    assert.deepEqual(readFileSync(asset.publicPath), readFileSync(asset.uploadPath));
+    assert.match(manifest, new RegExp(`filename: '${asset.filename.replaceAll('/', '\\/')}'`));
+    assert.match(manifest, new RegExp(`permittedPages: \\['${asset.page.replaceAll('/', '\\/')}'\\]`));
+  }
+  assert.match(manifest, /pixels: \{ width: 905, height: 1017 \}/);
+});
+
+test('the previously supplied portrait artwork remains unchanged in the project', () => {
   const asset = readFileSync('artifacts/debi-sakti/public/visuals/preface-bagalamukhi-shatru-daman-puja-user.jpg');
   const uploaded = readFileSync('attached_assets/Meta_AI_890970473_932496073130090_5521939460409796120_n_20261_1793960568832.webp');
   assert.deepEqual(asset, uploaded);
