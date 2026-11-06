@@ -170,6 +170,7 @@ export function DeityPujaBookingPage({
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
+  const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
 
@@ -177,7 +178,10 @@ export function DeityPujaBookingPage({
     <Dialog
       open={detailsDialogOptionId !== null}
       onOpenChange={open => {
-        if (!open) setDetailsDialogOptionId(null);
+        if (!open) {
+          setDetailsDialogOptionId(null);
+          setDialogStep('details');
+        }
       }}
     >
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
@@ -253,6 +257,7 @@ export function DeityPujaBookingPage({
                       option.id === 'large-family'
                     ) {
                       setDetailsDialogOptionId(option.id);
+                      setDialogStep('details');
                     }
                   }}
                 >
@@ -431,34 +436,55 @@ export function DeityPujaBookingPage({
     </main>
     {detailsDialog && detailsDialogOptionId && (
       <DialogContent
-        className="puja-option-dialog"
-        data-testid={`${detailsDialogOptionId}-puja-details-dialog`}
+        className={`puja-option-dialog${dialogStep === 'arpan' ? ' puja-option-dialog--arpan' : ''}`}
+        data-testid={`${detailsDialogOptionId}-puja-${dialogStep}-dialog`}
       >
-        <DialogTitle className="puja-option-dialog__title">{detailsDialog.heading}</DialogTitle>
-        <DialogDescription className="puja-option-dialog__intro">
-          {detailsDialog.intro}
-        </DialogDescription>
-        <ul className="puja-option-dialog__benefits">
-          {detailsDialog.benefits.map(benefit => <li key={benefit}>{benefit}</li>)}
-        </ul>
-        <div className="puja-option-dialog__footer">
-          <div className="puja-option-dialog__offering">
-            <span>Total offering</span>
-            <strong>{detailsDialog.offering}</strong>
-          </div>
-          <button
-            type="button"
-            className="puja-option-dialog__continue"
-            disabled
-            aria-describedby="puja-option-continue-status"
-            data-testid={`${detailsDialogOptionId}-puja-continue`}
-          >
-            Continue
-          </button>
-        </div>
-        <p id="puja-option-continue-status" className="puja-option-dialog__status">
-          The next step is not available yet. Devotee details, booking, and payment are not configured.
-        </p>
+        {dialogStep === 'details' ? (
+          <>
+            <DialogTitle className="puja-option-dialog__title">{detailsDialog.heading}</DialogTitle>
+            <DialogDescription className="puja-option-dialog__intro">
+              {detailsDialog.intro}
+            </DialogDescription>
+            <ul className="puja-option-dialog__benefits">
+              {detailsDialog.benefits.map(benefit => <li key={benefit}>{benefit}</li>)}
+            </ul>
+            <div className="puja-option-dialog__footer">
+              <div className="puja-option-dialog__offering">
+                <span>Total offering</span>
+                <strong>{detailsDialog.offering}</strong>
+              </div>
+              <button
+                type="button"
+                className="puja-option-dialog__continue"
+                aria-describedby="puja-option-continue-status"
+                data-testid={`${detailsDialogOptionId}-puja-continue`}
+                onClick={() => setDialogStep('arpan')}
+              >
+                Continue
+              </button>
+            </div>
+            <p id="puja-option-continue-status" className="puja-option-dialog__status">
+              Continue opens the Arpan details area only; no booking or payment is submitted.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="puja-arpan-page__header">
+              <button
+                type="button"
+                className="puja-arpan-page__back"
+                onClick={() => setDialogStep('details')}
+                data-testid="puja-arpan-back"
+              >
+                <span aria-hidden="true">←</span> Back
+              </button>
+              <DialogTitle className="puja-arpan-page__title">Add Arpan to your Puja</DialogTitle>
+            </div>
+            <div className="puja-arpan-page__reserved">
+              <DialogDescription>Arpan details will be added here.</DialogDescription>
+            </div>
+          </>
+        )}
       </DialogContent>
     )}
     </Dialog>
