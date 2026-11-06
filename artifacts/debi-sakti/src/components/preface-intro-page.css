@@ -239,6 +239,12 @@
   cursor: pointer;
 }
 
+.preface-intro__portrait-promo-slot--middle .preface-intro__portrait-promo-artwork {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
 .preface-intro__portrait-promo-slot--middle:focus-visible {
   outline: 3px solid #b47b34;
   outline-offset: 3px;
@@ -256,6 +262,8 @@
 }
 
 .preface-intro__portrait-promo-artwork img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

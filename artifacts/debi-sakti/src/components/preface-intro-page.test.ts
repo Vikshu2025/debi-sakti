@@ -277,7 +277,8 @@ test('Preface adds three portrait placeholders beneath the existing lower promot
   assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*grid-template-rows:\s*minmax\(0,\s*2fr\)\s+minmax\(0,\s*1fr\)[^}]*aspect-ratio:\s*4 \/ 5/);
   assert.match(css, /\.preface-intro__portrait-promo-slot--middle\s*\{[^}]*aspect-ratio:\s*3 \/ 5/);
-  assert.match(css, /\.preface-intro__portrait-promo-artwork img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(css, /\.preface-intro__portrait-promo-slot--middle \.preface-intro__portrait-promo-artwork\s*\{[^}]*position:\s*relative[^}]*overflow:\s*hidden/);
+  assert.match(css, /\.preface-intro__portrait-promo-artwork img\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0[^}]*width:\s*100%[^}]*height:\s*100%[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__portrait-promo-copy\s*\{[^}]*background:\s*#8d174c[^}]*color:\s*#fff/);
   assert.match(css, /\.preface-intro__portrait-promo-dialog img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
