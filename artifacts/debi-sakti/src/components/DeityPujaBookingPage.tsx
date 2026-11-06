@@ -55,7 +55,7 @@ const regularPujaOptions = [
   price: string;
 }>;
 
-type PujaDetailsOptionId = 'single' | 'two-persons' | 'family';
+type PujaDetailsOptionId = 'single' | 'two-persons' | 'family' | 'large-family';
 
 const pujaOptionDetails: Record<PujaDetailsOptionId, {
   heading: string;
@@ -92,6 +92,16 @@ const pujaOptionDetails: Record<PujaDetailsOptionId, {
       'The Puja will be conducted during an auspicious Muhurat for the best spiritual benefits.',
     ],
     offering: 'Rs. 1,899/-',
+  },
+  'large-family': {
+    heading: 'Big Family / up to 6 Devotees',
+    intro: 'In this group puja, the priest will recite mantras and offer samagri in the name and gotras of up to 6 family members.',
+    benefits: [
+      'The Puja will be performed by the Pujariji with proper procedure in all your names and gotra.',
+      'The Puja picture and/or video will be sent to your registered mobile number.',
+      'The Puja will be conducted during an auspicious Muhurat for the best spiritual benefits.',
+    ],
+    offering: 'Rs.2,399/-',
   },
 };
 
@@ -236,7 +246,12 @@ export function DeityPujaBookingPage({
                   data-testid={`regular-puja-option-${option.id}`}
                   onClick={() => {
                     setSelectedPujaOptionId(option.id);
-                    if (option.id === 'single' || option.id === 'two-persons' || option.id === 'family') {
+                    if (
+                      option.id === 'single' ||
+                      option.id === 'two-persons' ||
+                      option.id === 'family' ||
+                      option.id === 'large-family'
+                    ) {
                       setDetailsDialogOptionId(option.id);
                     }
                   }}
