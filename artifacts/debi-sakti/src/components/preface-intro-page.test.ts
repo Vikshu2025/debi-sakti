@@ -258,13 +258,15 @@ test('Preface portrait row has three matching clickable single-segment design sl
   assert.equal((portraitContent.match(/data-testid="portrait-promotion-slot-/g) ?? []).length, 3);
   assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-slot"/g) ?? []).length, 3);
   assert.equal((portraitContent.match(/aria-haspopup="dialog"/g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/aria-label="Open promotional design:/g) ?? []).length, 2);
-  assert.equal((portraitContent.match(/aria-label="Open portrait promotional design slot /g) ?? []).length, 1);
-  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-image"/g) ?? []).length, 2);
-  assert.equal((portraitContent.match(/Complete design to be supplied/g) ?? []).length, 1);
+  assert.equal((portraitContent.match(/aria-label="Open promotional design:/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/aria-label="Open portrait promotional design slot /g) ?? []).length, 0);
+  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-image"/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/Complete design to be supplied/g) ?? []).length, 0);
   assert.match(portraitContent, /src="\/visuals\/preface-das-mahavidya-puja-user\.webp"/);
+  assert.match(portraitContent, /src="\/visuals\/preface-neel-saraswati-puja-user\.webp"/);
   assert.match(portraitContent, /src="\/visuals\/preface-bagalamukhi-rectified-promotion-user\.webp"/);
   assert.match(portraitContent, /alt="User-supplied Das Mahavidya Puja, Hawan &amp; Yagya artwork with embedded title, shown in full\."/);
+  assert.match(portraitContent, /alt="User-supplied Neel Saraswati Puja, Hawan &amp; Yagya artwork with embedded title, shown in full\."/);
   assert.match(portraitContent, /alt="User-supplied Maa Bagalamukhi Shatru Daman Puja artwork with embedded title, shown in full\."/);
   assert.doesNotMatch(portraitContent, /preface-bagalamukhi-shatru-daman-puja-user\.jpg|portrait-promo-copy|portrait-promo-artwork/);
   assert.match(portraitContent, /<dialog[^>]*aria-labelledby="preface-portrait-design-dialog-title"/);
@@ -281,7 +283,7 @@ test('Preface portrait row has three matching clickable single-segment design sl
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
 });
 
-test('the first two portrait buttons display the exact newly uploaded full-frame artwork', () => {
+test('the three portrait buttons display the assigned exact uploaded full-frame artworks in order', () => {
   const assets = [
     {
       publicPath: 'artifacts/debi-sakti/public/visuals/preface-das-mahavidya-puja-user.webp',
@@ -290,10 +292,16 @@ test('the first two portrait buttons display the exact newly uploaded full-frame
       page: '/preface: bottom portrait promotional button 1 only',
     },
     {
+      publicPath: 'artifacts/debi-sakti/public/visuals/preface-neel-saraswati-puja-user.webp',
+      uploadPath: 'attached_assets/0_14071_1793974454688.webp',
+      filename: '/visuals/preface-neel-saraswati-puja-user.webp',
+      page: '/preface: bottom portrait promotional button 2 only',
+    },
+    {
       publicPath: 'artifacts/debi-sakti/public/visuals/preface-bagalamukhi-rectified-promotion-user.webp',
       uploadPath: 'attached_assets/0_14067_1793971212596.webp',
       filename: '/visuals/preface-bagalamukhi-rectified-promotion-user.webp',
-      page: '/preface: bottom portrait promotional button 2 only',
+      page: '/preface: bottom portrait promotional button 3 only',
     },
   ];
   const manifest = readFileSync('artifacts/debi-sakti/src/asset-provenance.ts', 'utf8');

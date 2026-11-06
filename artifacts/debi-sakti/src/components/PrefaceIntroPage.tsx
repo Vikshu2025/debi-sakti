@@ -44,6 +44,13 @@ export const PREFACE_PORTRAIT_PROMOTION_ARTWORKS = [
     height: 1017,
   },
   {
+    src: '/visuals/preface-neel-saraswati-puja-user.webp',
+    alt: 'User-supplied Neel Saraswati Puja, Hawan & Yagya artwork with embedded title, shown in full.',
+    title: 'Neel Saraswati Puja, Hawan & Yagya',
+    width: 905,
+    height: 1017,
+  },
+  {
     src: '/visuals/preface-bagalamukhi-rectified-promotion-user.webp',
     alt: 'User-supplied Maa Bagalamukhi Shatru Daman Puja artwork with embedded title, shown in full.',
     title: 'Maa Bagalamukhi Shatru Daman Puja',
