@@ -270,6 +270,7 @@ test('Preface portrait row has three matching clickable single-segment design sl
   assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*place-items:\s*center[^}]*aspect-ratio:\s*3 \/ 5[^}]*background:\s*#f8f3e9[^}]*cursor:\s*pointer/);
   assert.doesNotMatch(css, /preface-intro__portrait-promo-slot--middle|portrait-promo-artwork|portrait-promo-copy/);
+  assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 75vw[^}]*height:\s*calc\(92\.5926vw - 33\.3333px\)[^}]*aspect-ratio:\s*auto/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
 });
 

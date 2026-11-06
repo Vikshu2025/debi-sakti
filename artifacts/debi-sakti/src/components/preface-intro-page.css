@@ -364,6 +364,12 @@
     padding-bottom: calc(var(--bottom-nav-total, 6.125rem) + 32px);
   }
 
+  .preface-intro__portrait-promo-slot {
+    flex: 0 0 75vw;
+    height: calc(92.5926vw - 33.3333px);
+    aspect-ratio: auto;
+  }
+
   .preface-intro__copy,
   .preface-intro__promotions,
   .preface-intro__portrait-promotions,
