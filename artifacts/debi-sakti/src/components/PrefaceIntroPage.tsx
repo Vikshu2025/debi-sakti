@@ -35,8 +35,6 @@ export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg'
 export const PREFACE_LOWER_PROMOTION_IMAGE_SRC = '/visuals/preface-shani-dosh-nivaran-puja-user.jpg';
 export const PREFACE_SECOND_PROMOTION_IMAGE_SRC = '/visuals/preface-manglik-dosh-nivaran-puja-user.jpg';
 export const PREFACE_THIRD_PROMOTION_IMAGE_SRC = '/visuals/preface-rahu-ketu-dosh-nivaran-puja-user.jpg';
-export const PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC = '/visuals/preface-bagalamukhi-shatru-daman-puja-user.jpg';
-export const PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT = 'User-supplied Maa Bagalamukhi Shatru Daman Puja promotional artwork, preserved in its full 3:5 frame.';
 const topicRoutes: Partial<Record<typeof PREFACE_TOPICS[number], string>> = {
   Panchang: '/panchang',
   'Forthcoming Events': '/events',
@@ -79,14 +77,14 @@ const portraitPromotionSlots = ['portrait-promotion-slot-1', 'portrait-promotion
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
   const [reminderOpen, setReminderOpen] = useState(false);
-  const [portraitPromotionPreviewOpen, setPortraitPromotionPreviewOpen] = useState(false);
+  const [portraitPromotionDialogOpen, setPortraitPromotionDialogOpen] = useState(false);
   const portraitPromotionDialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = portraitPromotionDialogRef.current;
     if (!dialog) return;
-    if (portraitPromotionPreviewOpen && !dialog.open) dialog.showModal();
-    if (!portraitPromotionPreviewOpen && dialog.open) dialog.close();
-  }, [portraitPromotionPreviewOpen]);
+    if (portraitPromotionDialogOpen && !dialog.open) dialog.showModal();
+    if (!portraitPromotionDialogOpen && dialog.open) dialog.close();
+  }, [portraitPromotionDialogOpen]);
   const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => {
     const artwork = topicArtwork[topic];
     return (
@@ -278,64 +276,41 @@ export default function PrefaceIntroPage() {
           tabIndex={0}
         >
           {portraitPromotionSlots.map((slot, index) => (
-            index === 1 ? (
-              <button
-                className="preface-intro__portrait-promo-slot preface-intro__portrait-promo-slot--middle"
-                type="button"
-                key={slot}
-                data-testid={slot}
-                aria-label="Open Maa Bagalamukhi Shatru Daman Puja promotional artwork preview"
-                aria-haspopup="dialog"
-                onClick={() => setPortraitPromotionPreviewOpen(true)}
-              >
-                <img
-                  src={PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC}
-                  alt={PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT}
-                  width={1200}
-                  height={2000}
-                  loading="eager"
-                  decoding="async"
-                />
-              </button>
-            ) : (
-              <article
-                className="preface-intro__portrait-promo-slot"
-                key={slot}
-                data-testid={slot}
-                aria-label={`Portrait promotional slot ${index === 0 ? '1' : '3'}; complete design to be supplied`}
-              >
-                Complete design to be supplied
-              </article>
-            )
+            <button
+              className="preface-intro__portrait-promo-slot"
+              type="button"
+              key={slot}
+              data-testid={slot}
+              aria-label={`Open portrait promotional design slot ${index + 1}`}
+              aria-haspopup="dialog"
+              onClick={() => setPortraitPromotionDialogOpen(true)}
+            >
+              Complete design to be supplied
+            </button>
           ))}
         </div>
       </section>
       <dialog
         ref={portraitPromotionDialogRef}
         className="preface-intro__portrait-promo-dialog"
-        aria-labelledby="preface-portrait-promo-dialog-title"
+        aria-labelledby="preface-portrait-design-dialog-title"
         onCancel={event => {
           event.preventDefault();
-          setPortraitPromotionPreviewOpen(false);
+          setPortraitPromotionDialogOpen(false);
         }}
-        onClose={() => setPortraitPromotionPreviewOpen(false)}
+        onClose={() => setPortraitPromotionDialogOpen(false)}
       >
         <div className="preface-intro__portrait-promo-dialog-content">
           <button
             className="preface-intro__portrait-promo-dialog-close"
             type="button"
-            aria-label="Close promotional artwork preview"
-            onClick={() => setPortraitPromotionPreviewOpen(false)}
+            aria-label="Close promotional design notice"
+            onClick={() => setPortraitPromotionDialogOpen(false)}
           >
             Close
           </button>
-          <h2 id="preface-portrait-promo-dialog-title">Maa Bagalamukhi Shatru Daman Puja</h2>
-          <img
-            src={PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC}
-            alt={PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT}
-            width={1200}
-            height={2000}
-          />
+          <h2 id="preface-portrait-design-dialog-title">Promotional design</h2>
+          <p>Complete artwork to be supplied for this slot.</p>
         </div>
       </dialog>
     </article>

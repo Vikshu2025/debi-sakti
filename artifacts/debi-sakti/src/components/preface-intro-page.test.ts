@@ -247,7 +247,7 @@ test('Preface shows all supplied lower promotional artworks in their assigned sl
   assert.match(css, /\.preface-intro__promo-track\s*\{[^}]*overflow-x:\s*auto/);
 });
 
-test('Preface adds three portrait placeholders beneath the existing lower promotional row', () => {
+test('Preface portrait row has three matching clickable single-segment design slots', () => {
   const html = renderPreface();
   const existingRow = html.indexOf('aria-label="Additional promotions"');
   const portraitRow = html.indexOf('aria-label="Portrait promotional designs"');
@@ -256,38 +256,28 @@ test('Preface adds three portrait placeholders beneath the existing lower promot
   const portraitContent = html.slice(portraitRow);
   assert.match(portraitContent, /aria-label="Three portrait promotional design slots"/);
   assert.equal((portraitContent.match(/data-testid="portrait-promotion-slot-/g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-artwork"/g) ?? []).length, 0);
-  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-copy"/g) ?? []).length, 0);
-  assert.equal((portraitContent.match(/Complete design to be supplied/g) ?? []).length, 2);
-  assert.doesNotMatch(portraitContent, /Text to be supplied|Artwork to be supplied/);
-  assert.match(
-    portraitContent,
-    /data-testid="portrait-promotion-slot-2"[^>]*aria-label="Open Maa Bagalamukhi Shatru Daman Puja promotional artwork preview"[^>]*aria-haspopup="dialog"/,
-  );
-  assert.match(
-    portraitContent,
-    /src="\/visuals\/preface-bagalamukhi-shatru-daman-puja-user\.jpg" alt="User-supplied Maa Bagalamukhi Shatru Daman Puja promotional artwork, preserved in its full 3:5 frame\." width="1200" height="2000" loading="eager"/,
-  );
-  assert.match(portraitContent, /Maa Bagalamukhi Shatru Daman Puja/);
-  assert.match(portraitContent, /<dialog[^>]*aria-labelledby="preface-portrait-promo-dialog-title"/);
-  assert.match(portraitContent, /aria-label="Close promotional artwork preview"/);
-  assert.equal((portraitContent.match(/preface-bagalamukhi-shatru-daman-puja-user\.jpg/g) ?? []).length, 2);
+  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-slot"/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/aria-haspopup="dialog"/g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/aria-label="Open portrait promotional design slot /g) ?? []).length, 3);
+  assert.equal((portraitContent.match(/Complete design to be supplied/g) ?? []).length, 3);
+  assert.doesNotMatch(portraitContent, /preface-bagalamukhi-shatru-daman-puja-user\.jpg|portrait-promo-copy|portrait-promo-artwork/);
+  assert.match(portraitContent, /<dialog[^>]*aria-labelledby="preface-portrait-design-dialog-title"/);
+  assert.match(portraitContent, /Promotional design/);
+  assert.match(portraitContent, /Complete artwork to be supplied for this slot\./);
+  assert.match(portraitContent, /aria-label="Close promotional design notice"/);
 
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
-  assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*place-items:\s*center[^}]*aspect-ratio:\s*4 \/ 5[^}]*background:\s*#f8f3e9/);
-  assert.match(css, /\.preface-intro__portrait-promo-slot--middle\s*\{[^}]*aspect-ratio:\s*3 \/ 5/);
-  assert.doesNotMatch(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*grid-template-rows:\s*minmax\(0,\s*2fr\)/);
-  assert.match(css, /\.preface-intro__portrait-promo-slot--middle img\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0[^}]*width:\s*100%[^}]*height:\s*100%[^}]*object-fit:\s*contain/);
-  assert.doesNotMatch(css, /\.preface-intro__portrait-promo-copy\s*\{/);
-  assert.match(css, /\.preface-intro__portrait-promo-dialog img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*place-items:\s*center[^}]*aspect-ratio:\s*3 \/ 5[^}]*background:\s*#f8f3e9[^}]*cursor:\s*pointer/);
+  assert.doesNotMatch(css, /preface-intro__portrait-promo-slot--middle|portrait-promo-artwork|portrait-promo-copy/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
 });
 
-test('the middle Preface portrait promotion is an unchanged user upload', () => {
+test('the removed portrait artwork remains unchanged in the project but is not rendered', () => {
   const asset = readFileSync('artifacts/debi-sakti/public/visuals/preface-bagalamukhi-shatru-daman-puja-user.jpg');
   const uploaded = readFileSync('attached_assets/Meta_AI_890970473_932496073130090_5521939460409796120_n_20261_1793960568832.webp');
   assert.deepEqual(asset, uploaded);
+  assert.doesNotMatch(renderPreface(), /preface-bagalamukhi-shatru-daman-puja-user\.jpg/);
   const manifest = readFileSync('artifacts/debi-sakti/src/asset-provenance.ts', 'utf8');
   assert.match(manifest, /filename: '\/visuals\/preface-bagalamukhi-shatru-daman-puja-user\.jpg'/);
   assert.match(manifest, /permittedPages: \['\/preface: middle portrait promotional tile only'\]/);
