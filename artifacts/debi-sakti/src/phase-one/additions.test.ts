@@ -96,6 +96,15 @@ test('all ten detail routes keep their appropriate informational structure witho
         html.indexOf('regular-puja-date-field') < html.indexOf('regular-puja-option-single'),
         'Date selector should appear before package options',
       );
+      assert.doesNotMatch(html, /class="regular-puja-devotees"/);
+      const bookingComponent = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+      const selectionStart = bookingComponent.indexOf('id={`${prefix}-selection`}');
+      const selectionEnd = bookingComponent.indexOf('<section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>');
+      assert.doesNotMatch(bookingComponent.slice(selectionStart, selectionEnd), /regular-puja-devotees/);
+      const packageBenefitsPosition = bookingComponent.indexOf('className="puja-option-dialog__benefits"');
+      const devoteeTablePosition = bookingComponent.indexOf('className="regular-puja-devotees"');
+      const offeringFooterPosition = bookingComponent.indexOf('className="puja-option-dialog__footer"');
+      assert.ok(packageBenefitsPosition < devoteeTablePosition && devoteeTablePosition < offeringFooterPosition);
       assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
       assert.match(html, /aria-label="Regular Puja participant options"/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));

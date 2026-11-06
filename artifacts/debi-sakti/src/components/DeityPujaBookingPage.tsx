@@ -322,64 +322,6 @@ export function DeityPujaBookingPage({
                 </button>
               ))}
             </div>
-            {selectedPujaOption && (
-              <section className="regular-puja-devotees" aria-labelledby={`${prefix}-devotee-details-title`}>
-                <h3 id={`${prefix}-devotee-details-title`}>Devotee Details</h3>
-                <p className="regular-puja-devotees__instruction">
-                  Complete one row for each of the {selectedPujaCapacity} devotee entries allowed by this package.
-                </p>
-                <p className="regular-puja-devotees__privacy">
-                  These details stay on this page only; they are not submitted or saved.
-                </p>
-                <div
-                  className="regular-puja-devotees__table-scroll"
-                  role="region"
-                  aria-label="Devotee details table; scroll horizontally on small screens if needed"
-                  tabIndex={0}
-                >
-                  <table className="regular-puja-devotees__table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Devotee</th>
-                        <th scope="col">Devotee Name</th>
-                        <th scope="col">Relationship</th>
-                        <th scope="col">Gotra</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {devoteeDetails.slice(0, selectedPujaCapacity).map((entry, index) => (
-                        <tr key={index}>
-                          <th scope="row">{index + 1}</th>
-                          {([
-                            ['name', 'Devotee Name'],
-                            ['relationship', 'Relationship'],
-                            ['gotra', 'Gotra'],
-                          ] as const).map(([field, label]) => (
-                            <td key={field}>
-                              <input
-                                type="text"
-                                autoComplete="off"
-                                value={entry[field]}
-                                aria-label={`Devotee ${index + 1} ${label}`}
-                                data-testid={`${prefix}-devotee-${index + 1}-${field}`}
-                                onChange={event => {
-                                  const value = event.target.value;
-                                  setDevoteeDetails(current => current.map((currentEntry, currentIndex) =>
-                                    currentIndex === index
-                                      ? { ...currentEntry, [field]: value }
-                                      : currentEntry,
-                                  ));
-                                }}
-                              />
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
           </>
         ) : (
           <div className="tara-service-section-heading">
@@ -537,6 +479,62 @@ export function DeityPujaBookingPage({
             <ul className="puja-option-dialog__benefits">
               {detailsDialog.benefits.map(benefit => <li key={benefit}>{benefit}</li>)}
             </ul>
+            <section className="regular-puja-devotees" aria-labelledby={`${prefix}-devotee-details-title`}>
+              <h3 id={`${prefix}-devotee-details-title`}>Devotee Details</h3>
+              <p className="regular-puja-devotees__instruction">
+                Complete one row for each of the {selectedPujaCapacity} devotee entries allowed by this package.
+              </p>
+              <p className="regular-puja-devotees__privacy">
+                These details stay on this page only; they are not submitted or saved.
+              </p>
+              <div
+                className="regular-puja-devotees__table-scroll"
+                role="region"
+                aria-label="Devotee details table; scroll horizontally on small screens if needed"
+                tabIndex={0}
+              >
+                <table className="regular-puja-devotees__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Devotee</th>
+                      <th scope="col">Devotee Name</th>
+                      <th scope="col">Relationship</th>
+                      <th scope="col">Gotra</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {devoteeDetails.slice(0, selectedPujaCapacity).map((entry, index) => (
+                      <tr key={index}>
+                        <th scope="row">{index + 1}</th>
+                        {([
+                          ['name', 'Devotee Name'],
+                          ['relationship', 'Relationship'],
+                          ['gotra', 'Gotra'],
+                        ] as const).map(([field, label]) => (
+                          <td key={field}>
+                            <input
+                              type="text"
+                              autoComplete="off"
+                              value={entry[field]}
+                              aria-label={`Devotee ${index + 1} ${label}`}
+                              data-testid={`${prefix}-devotee-${index + 1}-${field}`}
+                              onChange={event => {
+                                const value = event.target.value;
+                                setDevoteeDetails(current => current.map((currentEntry, currentIndex) =>
+                                  currentIndex === index
+                                    ? { ...currentEntry, [field]: value }
+                                    : currentEntry,
+                                ));
+                              }}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
             <div className="puja-option-dialog__footer">
               <div className="puja-option-dialog__offering">
                 <span>Total offering</span>
