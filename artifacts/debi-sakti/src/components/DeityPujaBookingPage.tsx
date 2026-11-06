@@ -55,6 +55,36 @@ const regularPujaOptions = [
   price: string;
 }>;
 
+type PujaDetailsOptionId = 'single' | 'two-persons';
+
+const pujaOptionDetails: Record<PujaDetailsOptionId, {
+  heading: string;
+  intro: string;
+  benefits: readonly string[];
+  offering: string;
+}> = {
+  single: {
+    heading: 'Single / 1 Devotee',
+    intro: 'In this group puja, the priest will recite mantras and offer samagri in your name and gotra.',
+    benefits: [
+      'The Puja will be performed by the Pujariji with proper procedure in your name and gotra.',
+      'The Puja picture and/or video will be sent to your registered mobile number.',
+      'The Puja will be conducted during an auspicious Muhurat for the best spiritual benefits.',
+    ],
+    offering: 'Rs. 999/-',
+  },
+  'two-persons': {
+    heading: 'People With Spouse / 2 Devotees',
+    intro: "In this group puja, the priest will recite mantras and offer samagri in your and your spouse's name and gotra.",
+    benefits: [
+      'The Puja will be performed by the Pujariji with proper procedure in your names and gotra.',
+      'The Puja picture and/or video will be sent to your registered mobile number.',
+      'The Puja will be conducted during an auspicious Muhurat for the best spiritual benefits.',
+    ],
+    offering: 'Rs.1,499/-',
+  },
+};
+
 const groupIllustrations: Record<PujaIllustrationType, readonly IllustratedPerson[]> = {
   single: [
     { x: 110, scale: 1, clothing: '#8b1748', accent: '#d8aa5e', skin: '#a76648' },
@@ -119,11 +149,17 @@ export function DeityPujaBookingPage({
   const prefix = `deity-booking-${deitySlug}`;
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
-  const [singleDetailsOpen, setSingleDetailsOpen] = useState(false);
+  const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
+  const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
 
   return (
-    <Dialog open={singleDetailsOpen} onOpenChange={setSingleDetailsOpen}>
+    <Dialog
+      open={detailsDialogOptionId !== null}
+      onOpenChange={open => {
+        if (!open) setDetailsDialogOptionId(null);
+      }}
+    >
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
       <PromotionSlot promotions={promotions} />
 
@@ -190,7 +226,9 @@ export function DeityPujaBookingPage({
                   data-testid={`regular-puja-option-${option.id}`}
                   onClick={() => {
                     setSelectedPujaOptionId(option.id);
-                    if (option.id === 'single') setSingleDetailsOpen(true);
+                    if (option.id === 'single' || option.id === 'two-persons') {
+                      setDetailsDialogOptionId(option.id);
+                    }
                   }}
                 >
                   <span className="regular-puja-option__art">
@@ -366,35 +404,38 @@ export function DeityPujaBookingPage({
         <Link href={relatedHref}>{relatedLabel}</Link>
       </nav>
     </main>
-    <DialogContent className="single-puja-dialog" data-testid="single-puja-details-dialog">
-      <DialogTitle className="single-puja-dialog__title">Single / 1 Devotee</DialogTitle>
-      <DialogDescription className="single-puja-dialog__intro">
-        In this group puja, the priest will recite mantras and offer samagri in your name and gotra.
-      </DialogDescription>
-      <ul className="single-puja-dialog__benefits">
-        <li>The Puja will be performed by the Pujariji with proper procedure in your name and gotra.</li>
-        <li>The Puja picture and/or video will be sent to your registered mobile number.</li>
-        <li>The Puja will be conducted during an auspicious Muhurat for the best spiritual benefits.</li>
-      </ul>
-      <div className="single-puja-dialog__footer">
-        <div className="single-puja-dialog__offering">
-          <span>Total offering</span>
-          <strong>Rs. 999/-</strong>
+    {detailsDialog && detailsDialogOptionId && (
+      <DialogContent
+        className="puja-option-dialog"
+        data-testid={`${detailsDialogOptionId}-puja-details-dialog`}
+      >
+        <DialogTitle className="puja-option-dialog__title">{detailsDialog.heading}</DialogTitle>
+        <DialogDescription className="puja-option-dialog__intro">
+          {detailsDialog.intro}
+        </DialogDescription>
+        <ul className="puja-option-dialog__benefits">
+          {detailsDialog.benefits.map(benefit => <li key={benefit}>{benefit}</li>)}
+        </ul>
+        <div className="puja-option-dialog__footer">
+          <div className="puja-option-dialog__offering">
+            <span>Total offering</span>
+            <strong>{detailsDialog.offering}</strong>
+          </div>
+          <button
+            type="button"
+            className="puja-option-dialog__continue"
+            disabled
+            aria-describedby="puja-option-continue-status"
+            data-testid={`${detailsDialogOptionId}-puja-continue`}
+          >
+            Continue
+          </button>
         </div>
-        <button
-          type="button"
-          className="single-puja-dialog__continue"
-          disabled
-          aria-describedby="single-puja-continue-status"
-          data-testid="single-puja-continue"
-        >
-          Continue
-        </button>
-      </div>
-      <p id="single-puja-continue-status" className="single-puja-dialog__status">
-        The next step is not available yet. Devotee details, booking, and payment are not configured.
-      </p>
-    </DialogContent>
+        <p id="puja-option-continue-status" className="puja-option-dialog__status">
+          The next step is not available yet. Devotee details, booking, and payment are not configured.
+        </p>
+      </DialogContent>
+    )}
     </Dialog>
   );
 }
