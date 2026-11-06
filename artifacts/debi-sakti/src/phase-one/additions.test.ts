@@ -75,7 +75,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /aria-pressed="false"/);
       assert.match(html, />Regular Puja<\/button>/);
       assert.match(html, />Special Puja<\/button>/);
-      assert.match(html, /Regular Puja selected\. Service choices are unavailable until approved catalogue data is provided\./);
+       assert.match(html, /Select a participant option below\. Specific puja services and secure booking are not configured\./);
       assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
       assert.match(html, />Know Your Deity: Kali<\/a>/);
@@ -90,6 +90,8 @@ test('all ten detail routes keep their appropriate informational structure witho
         assert.ok(html.includes(label), `Missing participant option label: ${label}`);
         assert.ok(html.includes(price), `Missing participant option price: ${price}`);
       }
+      assert.match(html, /type="date"[^>]*data-testid="deity-booking-kali-puja-date"/);
+      assert.match(html, /Date selection only; availability and booking are not confirmed\./);
       assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
       assert.match(html, /aria-label="Regular Puja participant options"/);
       assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
@@ -113,7 +115,7 @@ test('all ten detail routes keep their appropriate informational structure witho
         'Confirmation and updates',
       ];
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
-       assert.match(html, /Specific puja services, dates, availability and booking are not configured/);
+        assert.match(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.match(html, /Other service-specific choices, including Bidhi where applicable, are not configured/);
        assert.match(html, /Selected option price/);
       assert.match(html, /data-testid="deity-booking-kali-booking-unavailable"/);
@@ -123,6 +125,7 @@ test('all ten detail routes keep their appropriate informational structure witho
         const control = match[0];
          if (control.includes('data-puja-category')) continue;
          if (control.includes('data-testid="regular-puja-option-')) continue;
+          if (control.includes('data-testid="deity-booking-kali-puja-date"')) continue;
         assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
       }
       const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');

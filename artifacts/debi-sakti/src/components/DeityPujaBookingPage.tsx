@@ -169,6 +169,7 @@ export function DeityPujaBookingPage({
   const prefix = `deity-booking-${deitySlug}`;
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
+  const [selectedPujaDate, setSelectedPujaDate] = useState('');
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
@@ -271,11 +272,25 @@ export function DeityPujaBookingPage({
                 </button>
               ))}
             </div>
-            {selectedPujaOption && (
-              <p className="regular-puja-selection" role="status" aria-live="polite">
-                Selected: {selectedPujaOption.label} · {selectedPujaOption.price}
-              </p>
-            )}
+            <label className="regular-puja-date-field">
+              <span className="regular-puja-date-field__label">Select Puja Date</span>
+              <span className="regular-puja-date-field__control">
+                <input
+                  type="date"
+                  value={selectedPujaDate}
+                  onChange={event => setSelectedPujaDate(event.target.value)}
+                  aria-describedby={`${prefix}-date-selection-note`}
+                  data-testid={`${prefix}-puja-date`}
+                />
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M7 2v4M17 2v4M3.5 9h17M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Z" />
+                  <path d="M7.5 12.5h2m5 0h2m-9 4h2m5 0h2" />
+                </svg>
+              </span>
+              <span id={`${prefix}-date-selection-note`} className="regular-puja-date-field__note">
+                Date selection only; availability and booking are not confirmed.
+              </span>
+            </label>
           </>
         ) : (
           <div className="tara-service-section-heading">
@@ -286,7 +301,7 @@ export function DeityPujaBookingPage({
         )}
         <p className="tara-service-notice" role="status">
           {pujaCategory === 'Regular'
-            ? 'The participant group options and prices above are configured. Specific puja services, dates, availability and booking are not configured.'
+            ? 'The participant group options and prices above are configured. Date selection is available; service-specific availability and booking are not configured.'
             : 'Special Puja services, prices, dates and availability are not configured.'}
           {' '}General demo catalogue entries are not assigned to this deity.
         </p>
@@ -298,13 +313,6 @@ export function DeityPujaBookingPage({
             </select>
             <span id={`${prefix}-service-status`} className="tara-service-field-note">
               Service choices are unavailable until approved catalogue data is provided.
-            </span>
-          </label>
-          <label>
-            Date
-            <input type="date" disabled aria-describedby={`${prefix}-date-status`} />
-            <span id={`${prefix}-date-status`} className="tara-service-field-note">
-              Dates and availability are not configured.
             </span>
           </label>
           <div className="tara-service-fields__wide regular-puja-participant-summary" aria-live="polite">
