@@ -220,29 +220,27 @@
 .preface-intro__portrait-promo-slot {
   display: grid;
   flex: 0 0 66.6667%;
-  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+  place-items: center;
   min-width: 0;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 1px solid #8d174c;
   border-radius: 12px;
-  background: #8d174c;
+  padding: 14px;
+  background: #f8f3e9;
+  color: #705b63;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
   scroll-snap-align: start;
 }
 
 .preface-intro__portrait-promo-slot--middle {
   aspect-ratio: 3 / 5;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  text-align: inherit;
-  cursor: pointer;
-}
-
-.preface-intro__portrait-promo-slot--middle .preface-intro__portrait-promo-artwork {
   position: relative;
-  overflow: hidden;
   padding: 0;
+  font: inherit;
+  cursor: pointer;
 }
 
 .preface-intro__portrait-promo-slot--middle:focus-visible {
@@ -250,18 +248,7 @@
   outline-offset: 3px;
 }
 
-.preface-intro__portrait-promo-artwork {
-  display: grid;
-  min-height: 0;
-  padding: 14px;
-  place-items: center;
-  border-bottom: 1px solid #b09463;
-  background: #f8f3e9;
-  color: #705b63;
-  text-align: center;
-}
-
-.preface-intro__portrait-promo-artwork img {
+.preface-intro__portrait-promo-slot--middle img {
   position: absolute;
   inset: 0;
   display: block;
@@ -269,18 +256,6 @@
   height: 100%;
   object-fit: contain;
   object-position: center;
-}
-
-.preface-intro__portrait-promo-copy {
-  display: grid;
-  min-height: 0;
-  padding: 12px;
-  place-items: center;
-  background: #8d174c;
-  color: #fff;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  text-align: center;
 }
 
 .preface-intro__portrait-promo-dialog {

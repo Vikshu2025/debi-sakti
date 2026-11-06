@@ -270,11 +270,11 @@ export default function PrefaceIntroPage() {
           ))}
         </div>
       </section>
-      <section className="preface-intro__portrait-promotions" aria-label="Portrait promotional placeholders">
+      <section className="preface-intro__portrait-promotions" aria-label="Portrait promotional designs">
         <div
           className="preface-intro__portrait-promo-track"
           role="group"
-          aria-label="Three portrait promotional slots; artwork and text to be supplied"
+          aria-label="Three portrait promotional design slots"
           tabIndex={0}
         >
           {portraitPromotionSlots.map((slot, index) => (
@@ -288,33 +288,23 @@ export default function PrefaceIntroPage() {
                 aria-haspopup="dialog"
                 onClick={() => setPortraitPromotionPreviewOpen(true)}
               >
-                <div className="preface-intro__portrait-promo-artwork">
-                  <img
-                    src={PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC}
-                    alt={PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT}
-                    width={1200}
-                    height={2000}
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-                <div className="preface-intro__portrait-promo-copy">
-                  Maa Bagalamukhi Shatru Daman Puja
-                </div>
+                <img
+                  src={PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC}
+                  alt={PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT}
+                  width={1200}
+                  height={2000}
+                  loading="eager"
+                  decoding="async"
+                />
               </button>
             ) : (
               <article
                 className="preface-intro__portrait-promo-slot"
                 key={slot}
                 data-testid={slot}
-                aria-label={`Portrait promotional slot ${index === 0 ? '1' : '3'}; artwork and text not provided`}
+                aria-label={`Portrait promotional slot ${index === 0 ? '1' : '3'}; complete design to be supplied`}
               >
-                <div className="preface-intro__portrait-promo-artwork">
-                  Artwork to be supplied
-                </div>
-                <div className="preface-intro__portrait-promo-copy">
-                  Text to be supplied
-                </div>
+                Complete design to be supplied
               </article>
             )
           ))}
