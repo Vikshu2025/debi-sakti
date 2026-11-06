@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { kaliPujaEvent } from '../event-calendar';
 import './preface-intro-page.css';
@@ -35,6 +35,8 @@ export const PREFACE_GOOD_NEWS_IMAGE_SRC = '/visuals/preface-good-news-user.jpg'
 export const PREFACE_LOWER_PROMOTION_IMAGE_SRC = '/visuals/preface-shani-dosh-nivaran-puja-user.jpg';
 export const PREFACE_SECOND_PROMOTION_IMAGE_SRC = '/visuals/preface-manglik-dosh-nivaran-puja-user.jpg';
 export const PREFACE_THIRD_PROMOTION_IMAGE_SRC = '/visuals/preface-rahu-ketu-dosh-nivaran-puja-user.jpg';
+export const PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC = '/visuals/preface-bagalamukhi-shatru-daman-puja-user.jpg';
+export const PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT = 'User-supplied Maa Bagalamukhi Shatru Daman Puja promotional artwork, preserved in its full 3:5 frame.';
 const topicRoutes: Partial<Record<typeof PREFACE_TOPICS[number], string>> = {
   Panchang: '/panchang',
   'Forthcoming Events': '/events',
@@ -77,6 +79,14 @@ const portraitPromotionSlots = ['portrait-promotion-slot-1', 'portrait-promotion
 export default function PrefaceIntroPage() {
   const [pendingTopic, setPendingTopic] = useState<string | null>(null);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [portraitPromotionPreviewOpen, setPortraitPromotionPreviewOpen] = useState(false);
+  const portraitPromotionDialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = portraitPromotionDialogRef.current;
+    if (!dialog) return;
+    if (portraitPromotionPreviewOpen && !dialog.open) dialog.showModal();
+    if (!portraitPromotionPreviewOpen && dialog.open) dialog.close();
+  }, [portraitPromotionPreviewOpen]);
   const topicTileContent = (topic: typeof PREFACE_TOPICS[number]) => {
     const artwork = topicArtwork[topic];
     return (
@@ -268,22 +278,76 @@ export default function PrefaceIntroPage() {
           tabIndex={0}
         >
           {portraitPromotionSlots.map((slot, index) => (
-            <article
-              className="preface-intro__portrait-promo-slot"
-              key={slot}
-              data-testid={slot}
-              aria-label={`Portrait promotional slot ${index + 1}; artwork and text not provided`}
-            >
-              <div className="preface-intro__portrait-promo-artwork">
-                Artwork to be supplied
-              </div>
-              <div className="preface-intro__portrait-promo-copy">
-                Text to be supplied
-              </div>
-            </article>
+            index === 1 ? (
+              <button
+                className="preface-intro__portrait-promo-slot preface-intro__portrait-promo-slot--middle"
+                type="button"
+                key={slot}
+                data-testid={slot}
+                aria-label="Open Maa Bagalamukhi Shatru Daman Puja promotional artwork preview"
+                aria-haspopup="dialog"
+                onClick={() => setPortraitPromotionPreviewOpen(true)}
+              >
+                <div className="preface-intro__portrait-promo-artwork">
+                  <img
+                    src={PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC}
+                    alt={PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT}
+                    width={1200}
+                    height={2000}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+                <div className="preface-intro__portrait-promo-copy">
+                  Maa Bagalamukhi Shatru Daman Puja
+                </div>
+              </button>
+            ) : (
+              <article
+                className="preface-intro__portrait-promo-slot"
+                key={slot}
+                data-testid={slot}
+                aria-label={`Portrait promotional slot ${index === 0 ? '1' : '3'}; artwork and text not provided`}
+              >
+                <div className="preface-intro__portrait-promo-artwork">
+                  Artwork to be supplied
+                </div>
+                <div className="preface-intro__portrait-promo-copy">
+                  Text to be supplied
+                </div>
+              </article>
+            )
           ))}
         </div>
       </section>
+      <dialog
+        ref={portraitPromotionDialogRef}
+        className="preface-intro__portrait-promo-dialog"
+        aria-labelledby="preface-portrait-promo-dialog-title"
+        onCancel={event => {
+          event.preventDefault();
+          setPortraitPromotionPreviewOpen(false);
+        }}
+        onClose={() => setPortraitPromotionPreviewOpen(false)}
+      >
+        <div className="preface-intro__portrait-promo-dialog-content">
+          <button
+            className="preface-intro__portrait-promo-dialog-close"
+            type="button"
+            aria-label="Close promotional artwork preview"
+            onClick={() => setPortraitPromotionPreviewOpen(false)}
+          >
+            Close
+          </button>
+          <h2 id="preface-portrait-promo-dialog-title">Maa Bagalamukhi Shatru Daman Puja</h2>
+          <img
+            src={PREFACE_PORTRAIT_PROMOTION_IMAGE_SRC}
+            alt={PREFACE_PORTRAIT_PROMOTION_IMAGE_ALT}
+            width={1200}
+            height={2000}
+          />
+        </div>
+      </dialog>
     </article>
   );
 }

@@ -258,16 +258,39 @@ test('Preface adds three portrait placeholders beneath the existing lower promot
   assert.equal((portraitContent.match(/data-testid="portrait-promotion-slot-/g) ?? []).length, 3);
   assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-artwork"/g) ?? []).length, 3);
   assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-copy"/g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/Artwork to be supplied/g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/Text to be supplied/g) ?? []).length, 3);
-  assert.equal((portraitContent.match(/class="preface-intro__portrait-promo-artwork"[^>]*><img/g) ?? []).length, 0);
+  assert.equal((portraitContent.match(/Artwork to be supplied/g) ?? []).length, 2);
+  assert.equal((portraitContent.match(/Text to be supplied/g) ?? []).length, 2);
+  assert.match(
+    portraitContent,
+    /data-testid="portrait-promotion-slot-2"[^>]*aria-label="Open Maa Bagalamukhi Shatru Daman Puja promotional artwork preview"[^>]*aria-haspopup="dialog"/,
+  );
+  assert.match(
+    portraitContent,
+    /src="\/visuals\/preface-bagalamukhi-shatru-daman-puja-user\.jpg" alt="User-supplied Maa Bagalamukhi Shatru Daman Puja promotional artwork, preserved in its full 3:5 frame\." width="1200" height="2000" loading="eager"/,
+  );
+  assert.match(portraitContent, /Maa Bagalamukhi Shatru Daman Puja/);
+  assert.match(portraitContent, /<dialog[^>]*aria-labelledby="preface-portrait-promo-dialog-title"/);
+  assert.match(portraitContent, /aria-label="Close promotional artwork preview"/);
+  assert.equal((portraitContent.match(/preface-bagalamukhi-shatru-daman-puja-user\.jpg/g) ?? []).length, 2);
 
   const css = readFileSync('artifacts/debi-sakti/src/components/preface-intro-page.css', 'utf8');
   assert.match(css, /\.preface-intro__portrait-promo-track\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(css, /\.preface-intro__portrait-promo-slot\s*\{[^}]*flex:\s*0 0 66\.6667%[^}]*grid-template-rows:\s*minmax\(0,\s*2fr\)\s+minmax\(0,\s*1fr\)[^}]*aspect-ratio:\s*4 \/ 5/);
+  assert.match(css, /\.preface-intro__portrait-promo-slot--middle\s*\{[^}]*aspect-ratio:\s*3 \/ 5/);
   assert.match(css, /\.preface-intro__portrait-promo-artwork img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.preface-intro__portrait-promo-copy\s*\{[^}]*background:\s*#8d174c[^}]*color:\s*#fff/);
+  assert.match(css, /\.preface-intro__portrait-promo-dialog img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.preface-intro__portrait-promotions,[\s\S]*?\{[^}]*width:\s*min\(calc\(100% - 32px\),\s*980px\)/);
+});
+
+test('the middle Preface portrait promotion is an unchanged user upload', () => {
+  const asset = readFileSync('artifacts/debi-sakti/public/visuals/preface-bagalamukhi-shatru-daman-puja-user.jpg');
+  const uploaded = readFileSync('attached_assets/Meta_AI_890970473_932496073130090_5521939460409796120_n_20261_1793960568832.webp');
+  assert.deepEqual(asset, uploaded);
+  const manifest = readFileSync('artifacts/debi-sakti/src/asset-provenance.ts', 'utf8');
+  assert.match(manifest, /filename: '\/visuals\/preface-bagalamukhi-shatru-daman-puja-user\.jpg'/);
+  assert.match(manifest, /permittedPages: \['\/preface: middle portrait promotional tile only'\]/);
+  assert.match(manifest, /pixels: \{ width: 1200, height: 2000 \}/);
 });
 
 test('the portrait promotion below the welcome banner is the exact user upload', () => {

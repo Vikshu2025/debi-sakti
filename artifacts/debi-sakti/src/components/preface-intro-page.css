@@ -230,6 +230,20 @@
   scroll-snap-align: start;
 }
 
+.preface-intro__portrait-promo-slot--middle {
+  aspect-ratio: 3 / 5;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.preface-intro__portrait-promo-slot--middle:focus-visible {
+  outline: 3px solid #b47b34;
+  outline-offset: 3px;
+}
+
 .preface-intro__portrait-promo-artwork {
   display: grid;
   min-height: 0;
@@ -259,6 +273,60 @@
   font-size: 0.9rem;
   line-height: 1.4;
   text-align: center;
+}
+
+.preface-intro__portrait-promo-dialog {
+  box-sizing: border-box;
+  width: min(92vw, 560px);
+  max-width: 560px;
+  max-height: 90dvh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #b09463;
+  border-radius: 14px;
+  background: #fbf8f1;
+  color: #421a2e;
+}
+
+.preface-intro__portrait-promo-dialog::backdrop {
+  background: rgb(20 12 18 / 72%);
+}
+
+.preface-intro__portrait-promo-dialog-content {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.preface-intro__portrait-promo-dialog h2 {
+  margin: 0;
+  font-family: var(--app-font-serif);
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+}
+
+.preface-intro__portrait-promo-dialog img {
+  display: block;
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+  object-position: center;
+}
+
+.preface-intro__portrait-promo-dialog-close {
+  justify-self: end;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #8d174c;
+  border-radius: 8px;
+  background: #8d174c;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.preface-intro__portrait-promo-dialog-close:focus-visible {
+  outline: 3px solid #b47b34;
+  outline-offset: 3px;
 }
 
 .preface-intro__topics {
