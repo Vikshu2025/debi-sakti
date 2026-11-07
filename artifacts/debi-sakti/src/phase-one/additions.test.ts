@@ -423,7 +423,7 @@ test('Significant Temples follows Sacred Temples and is curated without an inven
   assert.doesNotMatch(html, /href="\/temples\//);
 });
 
-test('common Book Your Puja Arpan step offers the two configured selections without taking payment', () => {
+test('common Book Your Puja Arpan step keeps both segments optional and totals valid selections only', () => {
   const component = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
   const styles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
 
@@ -440,8 +440,31 @@ test('common Book Your Puja Arpan step offers the two configured selections with
     'Min. 501/-',
     'Delivered to you',
     'Offer at Temple and Distressed People',
+    'Red Garland',
+    'Mustard Oil',
+    'Black Sesame Seeds, Black Urad & Mustard Oil',
+    'Coconut',
+    'Fruit Basket',
+    'Contains five number of fruits including Coconut',
+    'Sweet Prasad',
+    'Bhog',
+    'Bastra (Shari)',
+    '11. Pranami Arpan to Pujariji',
+    'Rs.147/-',
+    'Rs.258/-',
+    'Rs.963/-',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
+  assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>\(\{\}\)/);
+  assert.match(component, /additionalFixedArpanOfferings\.reduce/);
+  assert.match(component, /additionalArpanSelections\[offering\.id\] \? offering\.price : 0/);
+  assert.match(component, /const \[additionalPranamiAmount, setAdditionalPranamiAmount\] = useState\(''\)/);
+  assert.match(component, /additionalPranamiAmountValid[\s\S]*enteredAdditionalPranamiAmount >= 501/);
+  assert.match(component, /enteredAdditionalPranamiAmount !== null && additionalPranamiAmountValid \? enteredAdditionalPranamiAmount : 0/);
+  assert.match(component, /additionalFixedArpanTotal[\s\S]*additionalPranamiAmountValid/);
+  assert.match(component, /data-testid="puja-arpan-additional-pranami-amount"/);
+  assert.match(component, /aria-invalid=\{!additionalPranamiAmountValid\}/);
+  assert.match(component, /isSelected \? ' is-selected' : ''/);
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-fulfilment\`\}[\s\S]*setArpanFulfilment/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
   assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
@@ -453,6 +476,8 @@ test('common Book Your Puja Arpan step offers the two configured selections with
   assert.match(component, /Selection only · no payment has been made\./);
   assert.match(styles, /\.puja-option-dialog--arpan\{[^}]*max-height:min\(88dvh,660px\)[^}]*grid-template-rows:auto minmax\(0,1fr\) auto[^}]*overflow:hidden/);
   assert.match(styles, /\.puja-arpan-page__scroll\{[^}]*min-height:0[^}]*overflow-y:auto/);
+  assert.match(styles, /\.puja-arpan-page__segment\{display:grid;gap:11px\}/);
+  assert.match(styles, /\.puja-arpan-offering--selectable\.is-selected/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*background:#791540/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*padding:6px 20px/);
 });

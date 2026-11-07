@@ -57,6 +57,19 @@ const regularPujaOptions = [
 
 type PujaDetailsOptionId = 'single' | 'two-persons' | 'family' | 'large-family';
 
+const additionalFixedArpanOfferings = [
+  { number: 3, id: 'red-garland', name: 'Red Garland', price: 147 },
+  { number: 4, id: 'mustard-oil', name: 'Mustard Oil', price: 147 },
+  { number: 5, id: 'black-sesame-urad-oil', name: 'Black Sesame Seeds, Black Urad & Mustard Oil', price: 147 },
+  { number: 6, id: 'coconut', name: 'Coconut', price: 147 },
+  { number: 7, id: 'fruit-basket', name: 'Fruit Basket', price: 258, note: 'Contains five number of fruits including Coconut' },
+  { number: 8, id: 'sweet-prasad', name: 'Sweet Prasad', price: 147 },
+  { number: 9, id: 'bhog', name: 'Bhog', price: 258 },
+  { number: 10, id: 'bastra-shari', name: 'Bastra (Shari)', price: 963 },
+] as const;
+
+type AdditionalFixedArpanOfferingId = typeof additionalFixedArpanOfferings[number]['id'];
+
 type DevoteeDetails = {
   name: string;
   relationship: string;
@@ -199,6 +212,8 @@ export function DeityPujaBookingPage({
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
   const [basicArpanSelected, setBasicArpanSelected] = useState(false);
   const [pranamiAmount, setPranamiAmount] = useState('');
+  const [additionalArpanSelections, setAdditionalArpanSelections] = useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>({});
+  const [additionalPranamiAmount, setAdditionalPranamiAmount] = useState('');
   const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
@@ -208,9 +223,18 @@ export function DeityPujaBookingPage({
   const enteredPranamiAmount = pranamiAmount.trim() === '' ? null : Number(pranamiAmount);
   const pranamiAmountValid = enteredPranamiAmount === null
     || (Number.isFinite(enteredPranamiAmount) && enteredPranamiAmount >= 501);
+  const enteredAdditionalPranamiAmount = additionalPranamiAmount.trim() === '' ? null : Number(additionalPranamiAmount);
+  const additionalPranamiAmountValid = enteredAdditionalPranamiAmount === null
+    || (Number.isFinite(enteredAdditionalPranamiAmount) && enteredAdditionalPranamiAmount >= 501);
+  const additionalFixedArpanTotal = additionalFixedArpanOfferings.reduce(
+    (sum, offering) => sum + (additionalArpanSelections[offering.id] ? offering.price : 0),
+    0,
+  );
   const arpanTotal = selectedPujaPrice
     + (basicArpanSelected ? 369 : 0)
-    + (enteredPranamiAmount !== null && pranamiAmountValid ? enteredPranamiAmount : 0);
+    + (enteredPranamiAmount !== null && pranamiAmountValid ? enteredPranamiAmount : 0)
+    + additionalFixedArpanTotal
+    + (enteredAdditionalPranamiAmount !== null && additionalPranamiAmountValid ? enteredAdditionalPranamiAmount : 0);
   const formattedArpanTotal = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(arpanTotal);
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
@@ -695,6 +719,92 @@ export function DeityPujaBookingPage({
                   {!pranamiAmountValid && 'Enter at least Rs.501/- or leave this field blank.'}
                 </p>
               </section>
+
+              <div className="puja-arpan-page__segment" data-testid="puja-arpan-second-segment">
+                {additionalFixedArpanOfferings.map(offering => {
+                  const isSelected = Boolean(additionalArpanSelections[offering.id]);
+                  const titleId = `puja-arpan-additional-${offering.id}-title`;
+                  return (
+                    <section
+                      key={offering.id}
+                      className={`puja-arpan-offering puja-arpan-offering--selectable${isSelected ? ' is-selected' : ''}`}
+                      aria-labelledby={titleId}
+                    >
+                      <div
+                        className="puja-arpan-offering__image"
+                        role="img"
+                        aria-label={`Image slot for ${offering.name} artwork`}
+                      >
+                        <span>Artwork slot</span>
+                      </div>
+                      <div className="puja-arpan-offering__heading">
+                        <div>
+                          <h2 id={titleId}>{offering.number}. {offering.name}</h2>
+                          <strong className="puja-arpan-offering__price">Rs.{offering.price}/-</strong>
+                        </div>
+                        <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            aria-label={`Select ${offering.name}`}
+                            onChange={event => setAdditionalArpanSelections(current => ({
+                              ...current,
+                              [offering.id]: event.target.checked,
+                            }))}
+                            data-testid={`puja-arpan-additional-${offering.id}-toggle`}
+                          />
+                          <span>Add offering</span>
+                        </label>
+                      </div>
+                      {'note' in offering && offering.note && (
+                        <p className="puja-arpan-offering__note">{offering.note}</p>
+                      )}
+                    </section>
+                  );
+                })}
+
+                <section className="puja-arpan-offering" aria-labelledby="puja-arpan-additional-pranami-title">
+                  <div
+                    className="puja-arpan-offering__image"
+                    role="img"
+                    aria-label="Image slot for additional Pranami Arpan to Pujariji artwork"
+                  >
+                    <span>Artwork slot</span>
+                  </div>
+                  <div className="puja-arpan-offering__heading">
+                    <div>
+                      <h2 id="puja-arpan-additional-pranami-title">11. Pranami Arpan to Pujariji</h2>
+                      <p className="puja-arpan-offering__minimum">Min. 501/-</p>
+                    </div>
+                  </div>
+                  <label className="puja-arpan-offering__amount-label">
+                    <span className="puja-arpan-offering__amount-control">
+                      <span aria-hidden="true">Rs.</span>
+                      <input
+                        type="number"
+                        min="501"
+                        step="1"
+                        inputMode="numeric"
+                        value={additionalPranamiAmount}
+                        onChange={event => setAdditionalPranamiAmount(event.target.value)}
+                        aria-label="Additional Pranami amount in rupees"
+                        aria-describedby="puja-arpan-additional-pranami-help"
+                        aria-invalid={!additionalPranamiAmountValid}
+                        onInvalid={event => event.currentTarget.setCustomValidity('Enter at least Rs.501/- or leave this field blank.')}
+                        onInput={event => event.currentTarget.setCustomValidity('')}
+                        data-testid="puja-arpan-additional-pranami-amount"
+                      />
+                    </span>
+                  </label>
+                  <p
+                    id="puja-arpan-additional-pranami-help"
+                    className={additionalPranamiAmountValid ? 'puja-arpan-offering__help' : 'puja-arpan-offering__help is-invalid'}
+                    role={additionalPranamiAmountValid ? undefined : 'alert'}
+                  >
+                    {!additionalPranamiAmountValid && 'Enter at least Rs.501/- or leave this field blank.'}
+                  </p>
+                </section>
+              </div>
             </div>
             <div className="puja-arpan-page__total" data-testid="puja-arpan-total" aria-live="polite">
               <div className="puja-arpan-page__total-amount">
