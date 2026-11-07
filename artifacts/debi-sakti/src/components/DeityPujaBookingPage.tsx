@@ -222,15 +222,23 @@ export function DeityPujaBookingPage({
   const enteredPranamiAmount = pranamiAmount.trim() === '' ? null : Number(pranamiAmount);
   const pranamiAmountValid = enteredPranamiAmount === null
     || (Number.isFinite(enteredPranamiAmount) && enteredPranamiAmount >= 501);
-  const additionalFixedArpanTotal = additionalFixedArpanOfferings.reduce(
-    (sum, offering) => sum + (additionalArpanSelections[offering.id] ? offering.price : 0),
-    0,
-  );
+  const selectedArpanItems = [
+    ...(basicArpanSelected
+      ? [{ id: 'basic-arpan', name: 'Debi Sakti Basic Arpan Basket', amount: 369 }]
+      : []),
+    ...(enteredPranamiAmount !== null && pranamiAmountValid
+      ? [{ id: 'first-pranami', name: 'Pranami Arpan to Pujariji', amount: enteredPranamiAmount }]
+      : []),
+    ...additionalFixedArpanOfferings
+      .filter(offering => additionalArpanSelections[offering.id])
+      .map(offering => ({ id: offering.id, name: offering.name, amount: offering.price })),
+  ];
+  const arpanSubtotal = selectedArpanItems.reduce((sum, offering) => sum + offering.amount, 0);
   const arpanTotal = selectedPujaPrice
-    + (basicArpanSelected ? 369 : 0)
-    + (enteredPranamiAmount !== null && pranamiAmountValid ? enteredPranamiAmount : 0)
-    + additionalFixedArpanTotal;
-  const formattedArpanTotal = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(arpanTotal);
+    + arpanSubtotal;
+  const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
+  const formattedArpanSubtotal = formatRupees(arpanSubtotal);
+  const formattedArpanTotal = formatRupees(arpanTotal);
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
@@ -362,6 +370,44 @@ export function DeityPujaBookingPage({
                 </button>
               ))}
             </div>
+            {selectedPujaOption && (
+              <section
+                className="regular-puja-summary"
+                aria-labelledby={`${prefix}-selected-summary-title`}
+                aria-live="polite"
+                data-testid={`${prefix}-selected-summary`}
+              >
+                <h3 id={`${prefix}-selected-summary-title`}>Puja and Arpan summary</h3>
+                <div className="regular-puja-summary__row">
+                  <span>Selected puja package · {selectedPujaOption.label}</span>
+                  <strong>Rs. {formatRupees(selectedPujaPrice)}/-</strong>
+                </div>
+                <div className="regular-puja-summary__items">
+                  <span className="regular-puja-summary__section-label">Selected Arpan</span>
+                  {selectedArpanItems.length > 0 ? (
+                    <ul>
+                      {selectedArpanItems.map(item => (
+                        <li key={item.id}>
+                          <span>{item.name}</span>
+                          <strong>Rs. {formatRupees(item.amount)}/-</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>No additional Arpan selected</p>
+                  )}
+                </div>
+                <div className="regular-puja-summary__row">
+                  <span>Arpan subtotal</span>
+                  <strong>Rs. {formattedArpanSubtotal}/-</strong>
+                </div>
+                <div className="regular-puja-summary__grand-total">
+                  <span>Grand total</span>
+                  <strong>Rs. {formattedArpanTotal}/-</strong>
+                </div>
+                <p className="regular-puja-summary__note">Summary only · no booking or payment has been submitted.</p>
+              </section>
+            )}
           </>
         ) : (
           <div className="tara-service-section-heading">

@@ -452,11 +452,20 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Rs.147/-',
     'Rs.258/-',
     'Rs.963/-',
+    'Puja and Arpan summary',
+    'Selected Arpan',
+    'No additional Arpan selected',
+    'Arpan subtotal',
+    'Grand total',
+    'Summary only · no booking or payment has been submitted.',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
   assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>\(\{\}\)/);
-  assert.match(component, /additionalFixedArpanOfferings\.reduce/);
-  assert.match(component, /additionalArpanSelections\[offering\.id\] \? offering\.price : 0/);
+  assert.match(component, /additionalFixedArpanOfferings[\s\S]*\.filter\(offering => additionalArpanSelections\[offering\.id\]\)/);
+  assert.match(component, /basicArpanSelected[\s\S]*name: 'Debi Sakti Basic Arpan Basket', amount: 369/);
+  assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid[\s\S]*name: 'Pranami Arpan to Pujariji'/);
+  assert.match(component, /const arpanSubtotal = selectedArpanItems\.reduce/);
+  assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);
   assert.doesNotMatch(component, /11\. Pranami Arpan to Pujariji|additionalPranamiAmount|additional-pranami/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-fulfilment\`\}[\s\S]*setArpanFulfilment/);
@@ -472,6 +481,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.puja-arpan-page__scroll\{[^}]*min-height:0[^}]*overflow-y:auto/);
   assert.match(styles, /\.puja-arpan-page__segment\{display:grid;gap:11px\}/);
   assert.match(styles, /\.puja-arpan-offering--selectable\.is-selected/);
+  assert.match(styles, /\.regular-puja-summary__grand-total/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*background:#791540/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*padding:6px 20px/);
 });
