@@ -457,7 +457,17 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Grand total',
     'Summary only · no booking or payment has been submitted.',
     'Choose Your Dan/Seva',
-    'Dan/Seva options will be added when provided.',
+    'Jeeva Seva',
+    'Prasad Seva',
+    'Dan/ Viksha',
+    'Rs.258/-',
+    'Rs.963/-',
+    'Enter contribution amount',
+    'Payment is not configured. No payment was started.',
+    'Total amount',
+    'Pay',
+    'Selected Dan/Seva',
+    'Dan/Seva subtotal',
     'Continue opens the Dan/Seva selection step only; no booking or payment is submitted.',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
@@ -473,7 +483,13 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.doesNotMatch(component, /Offer at Temple and Distressed People|arpan-fulfilment/);
   assert.match(component, /setDialogStep\('seva'\)[\s\S]*puja-arpan-continue-seva/);
   assert.match(component, /setDialogStep\('arpan'\)[\s\S]*puja-seva-back/);
-  assert.match(component, /className="puja-option-dialog__title">\{detailsDialog\.heading\}[\s\S]*Grand total/);
+  assert.match(component, /danSevaCompleted && \([\s\S]*selectedArpanItems\.map[\s\S]*selectedDanSevaItems\.map/);
+  assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
+  assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
+  assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);
+  assert.match(component, /const finalTotal = arpanTotal \+ danSevaSubtotal/);
+  assert.match(component, /disabled=\{!danVikshaAmountValid\}[\s\S]*setDanSevaCompleted\(true\)/);
+  assert.match(component, /onClick=\{\(\) => setPaymentNoticeVisible\(true\)\}[\s\S]*Payment is not configured/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
   assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
   assert.match(component, /aria-invalid=\{!pranamiAmountValid\}[\s\S]*onInvalid/);
@@ -489,4 +505,6 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.regular-puja-summary__grand-total/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*background:#791540/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*padding:6px 20px/);
+  assert.match(styles, /\.puja-arpan-page__total--seva \.puja-arpan-page__total-amount/);
+  assert.match(styles, /\.regular-puja-checkout__pay/);
 });

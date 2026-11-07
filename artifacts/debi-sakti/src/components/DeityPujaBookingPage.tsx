@@ -214,6 +214,11 @@ export function DeityPujaBookingPage({
   const [pranamiAmount, setPranamiAmount] = useState('');
   const [additionalArpanSelections, setAdditionalArpanSelections] = useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>({});
   const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | 'distressed' | null>(null);
+  const [jeevaSevaSelected, setJeevaSevaSelected] = useState(false);
+  const [prasadSevaSelected, setPrasadSevaSelected] = useState(false);
+  const [danVikshaAmount, setDanVikshaAmount] = useState('');
+  const [danSevaCompleted, setDanSevaCompleted] = useState(false);
+  const [paymentNoticeVisible, setPaymentNoticeVisible] = useState(false);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const selectedPujaPrice = selectedPujaOption
@@ -222,6 +227,13 @@ export function DeityPujaBookingPage({
   const enteredPranamiAmount = pranamiAmount.trim() === '' ? null : Number(pranamiAmount);
   const pranamiAmountValid = enteredPranamiAmount === null
     || (Number.isFinite(enteredPranamiAmount) && enteredPranamiAmount >= 501);
+  const enteredDanVikshaAmount = danVikshaAmount.trim() === '' ? null : Number(danVikshaAmount);
+  const danVikshaAmountValid = enteredDanVikshaAmount === null
+    || (
+      Number.isFinite(enteredDanVikshaAmount)
+      && enteredDanVikshaAmount >= 0
+      && Math.abs(enteredDanVikshaAmount * 100 - Math.round(enteredDanVikshaAmount * 100)) < 1e-8
+    );
   const selectedArpanItems = [
     ...(basicArpanSelected
       ? [{ id: 'basic-arpan', name: 'Debi Sakti Basic Arpan Basket', amount: 369 }]
@@ -236,8 +248,18 @@ export function DeityPujaBookingPage({
   const arpanSubtotal = selectedArpanItems.reduce((sum, offering) => sum + offering.amount, 0);
   const arpanTotal = selectedPujaPrice
     + arpanSubtotal;
+  const selectedDanSevaItems = [
+    ...(jeevaSevaSelected ? [{ id: 'jeeva-seva', name: 'Jeeva Seva', amount: 258 }] : []),
+    ...(prasadSevaSelected ? [{ id: 'prasad-seva', name: 'Prasad Seva', amount: 963 }] : []),
+    ...(enteredDanVikshaAmount !== null && enteredDanVikshaAmount > 0 && danVikshaAmountValid
+      ? [{ id: 'dan-viksha', name: 'Dan/ Viksha', amount: enteredDanVikshaAmount }]
+      : []),
+  ];
+  const danSevaSubtotal = selectedDanSevaItems.reduce((sum, offering) => sum + offering.amount, 0);
+  const finalTotal = arpanTotal + danSevaSubtotal;
   const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
   const formattedArpanTotal = formatRupees(arpanTotal);
+  const formattedFinalTotal = formatRupees(finalTotal);
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
@@ -400,9 +422,47 @@ export function DeityPujaBookingPage({
                     </label>
                   ))}
                 </fieldset>
+                {danSevaCompleted && (
+                  <>
+                    <div className="regular-puja-summary__items">
+                      <span className="regular-puja-summary__section-label">Selected Arpan</span>
+                      {selectedArpanItems.length > 0 ? (
+                        <ul>
+                          {selectedArpanItems.map(item => (
+                            <li key={item.id}>
+                              <span>{item.name}</span>
+                              <strong>Rs. {formatRupees(item.amount)}/-</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p>No additional Arpan selected</p>}
+                    </div>
+                    <div className="regular-puja-summary__row">
+                      <span>Arpan subtotal</span>
+                      <strong>Rs. {formatRupees(arpanSubtotal)}/-</strong>
+                    </div>
+                    <div className="regular-puja-summary__items">
+                      <span className="regular-puja-summary__section-label">Selected Dan/Seva</span>
+                      {selectedDanSevaItems.length > 0 ? (
+                        <ul>
+                          {selectedDanSevaItems.map(item => (
+                            <li key={item.id}>
+                              <span>{item.name}</span>
+                              <strong>Rs. {formatRupees(item.amount)}/-</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p>No Dan/Seva selected</p>}
+                    </div>
+                    <div className="regular-puja-summary__row">
+                      <span>Dan/Seva subtotal</span>
+                      <strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong>
+                    </div>
+                  </>
+                )}
                 <div className="regular-puja-summary__grand-total">
                   <span>Grand total</span>
-                  <strong>Rs. {formattedArpanTotal}/-</strong>
+                  <strong>Rs. {formattedFinalTotal}/-</strong>
                 </div>
                 <p className="regular-puja-summary__note">Summary only · no booking or payment has been submitted.</p>
               </section>
@@ -549,6 +609,27 @@ export function DeityPujaBookingPage({
         <Link href={informationHref}>Know Your Deity: {deityName}</Link>
         <Link href={relatedHref}>{relatedLabel}</Link>
       </nav>
+      {danSevaCompleted && (
+        <section className="regular-puja-checkout" aria-labelledby={`${prefix}-checkout-title`}>
+          <div>
+            <h2 id={`${prefix}-checkout-title`}>Total amount</h2>
+            <strong>Rs. {formattedFinalTotal}/-</strong>
+          </div>
+          <button
+            type="button"
+            className="regular-puja-checkout__pay"
+            onClick={() => setPaymentNoticeVisible(true)}
+            data-testid={`${prefix}-pay-unavailable`}
+          >
+            Pay
+          </button>
+          {paymentNoticeVisible && (
+            <p role="status" className="regular-puja-checkout__notice">
+              Payment is not configured. No payment was started.
+            </p>
+          )}
+        </section>
+      )}
     </main>
     {detailsDialog && detailsDialogOptionId && (
       <DialogContent
@@ -817,14 +898,112 @@ export function DeityPujaBookingPage({
               <DialogTitle className="puja-arpan-page__title">Choose Your Dan/Seva</DialogTitle>
             </div>
             <div className="puja-arpan-page__scroll puja-seva-page__scroll" data-testid="puja-seva-content">
-              <div className="puja-seva-page__reserved" aria-label="Dan/Seva options reserved for future content">
-                Dan/Seva options will be added when provided.
-              </div>
+              <section
+                className={`puja-arpan-offering puja-arpan-offering--selectable${jeevaSevaSelected ? ' is-selected' : ''}`}
+                aria-labelledby="puja-seva-jeeva-title"
+              >
+                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Jeeva Seva artwork">
+                  <span>Artwork slot</span>
+                </div>
+                <div className="puja-arpan-offering__heading">
+                  <div>
+                    <h2 id="puja-seva-jeeva-title">1. Jeeva Seva</h2>
+                    <strong className="puja-arpan-offering__price">Rs.258/-</strong>
+                  </div>
+                  <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
+                    <input
+                      type="checkbox"
+                      checked={jeevaSevaSelected}
+                      onChange={event => setJeevaSevaSelected(event.target.checked)}
+                      aria-label="Select Jeeva Seva"
+                      data-testid="puja-seva-jeeva-toggle"
+                    />
+                    <span>Add service</span>
+                  </label>
+                </div>
+              </section>
+
+              <section
+                className={`puja-arpan-offering puja-arpan-offering--selectable${prasadSevaSelected ? ' is-selected' : ''}`}
+                aria-labelledby="puja-seva-prasad-title"
+              >
+                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Prasad Seva artwork">
+                  <span>Artwork slot</span>
+                </div>
+                <div className="puja-arpan-offering__heading">
+                  <div>
+                    <h2 id="puja-seva-prasad-title">2. Prasad Seva</h2>
+                    <strong className="puja-arpan-offering__price">Rs.963/-</strong>
+                  </div>
+                  <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
+                    <input
+                      type="checkbox"
+                      checked={prasadSevaSelected}
+                      onChange={event => setPrasadSevaSelected(event.target.checked)}
+                      aria-label="Select Prasad Seva"
+                      data-testid="puja-seva-prasad-toggle"
+                    />
+                    <span>Add service</span>
+                  </label>
+                </div>
+              </section>
+
+              <section className="puja-arpan-offering" aria-labelledby="puja-seva-dan-title">
+                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Dan/ Viksha artwork">
+                  <span>Artwork slot</span>
+                </div>
+                <div className="puja-arpan-offering__heading">
+                  <div>
+                    <h2 id="puja-seva-dan-title">3. Dan/ Viksha</h2>
+                  </div>
+                </div>
+                <label className="puja-arpan-offering__amount-label">
+                  <span>Enter contribution amount</span>
+                  <span className="puja-arpan-offering__amount-control">
+                    <span aria-hidden="true">Rs.</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputMode="decimal"
+                      value={danVikshaAmount}
+                      onChange={event => setDanVikshaAmount(event.target.value)}
+                      aria-label="Dan/ Viksha amount in rupees"
+                      aria-describedby="puja-seva-dan-help"
+                      aria-invalid={!danVikshaAmountValid}
+                      onInvalid={event => event.currentTarget.setCustomValidity('Enter zero or a positive amount with up to two decimal places.')}
+                      onInput={event => event.currentTarget.setCustomValidity('')}
+                      data-testid="puja-seva-dan-amount"
+                    />
+                  </span>
+                </label>
+                <p
+                  id="puja-seva-dan-help"
+                  className={danVikshaAmountValid ? 'puja-arpan-offering__help' : 'puja-arpan-offering__help is-invalid'}
+                  role={danVikshaAmountValid ? undefined : 'alert'}
+                >
+                  {!danVikshaAmountValid && 'Enter zero or a positive amount with up to two decimal places; negative amounts are not accepted.'}
+                </p>
+              </section>
             </div>
-            <div className="puja-arpan-page__total" data-testid="puja-seva-total" aria-live="polite">
+            <div className="puja-arpan-page__total puja-arpan-page__total--seva" data-testid="puja-seva-total" aria-live="polite">
               <div className="puja-arpan-page__total-amount">
                 <span>Total offering</span>
-                <strong>Rs. {formattedArpanTotal}/-</strong>
+                <strong>Rs. {formattedFinalTotal}/-</strong>
+                <button
+                  type="button"
+                  className="puja-seva-page__continue"
+                  disabled={!danVikshaAmountValid}
+                  onClick={() => {
+                    setDanSevaCompleted(true);
+                    setDetailsDialogOptionId(null);
+                    setDialogStep('details');
+                    setArpanDialogBounds(null);
+                  }}
+                  data-testid="puja-seva-complete"
+                >
+                  Continue
+                </button>
               </div>
               <span className="puja-arpan-page__total-note">Selection only · no payment has been made.</span>
             </div>
