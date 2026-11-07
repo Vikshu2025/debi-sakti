@@ -32,6 +32,12 @@
 .regular-puja-summary__grand-total{padding-top:10px;border-top:1px solid #dec6d1;color:#791540;font-size:.96rem;font-weight:750}
 .regular-puja-summary__grand-total strong{font-size:1.08rem;white-space:nowrap}
 .regular-puja-summary__note{margin:0;color:#6c5c62;font-size:.76rem;line-height:1.4}
+.regular-puja-destination{display:grid;gap:6px;margin:0;padding:0;border:0}
+.regular-puja-destination legend{margin-bottom:2px;color:#514249;font-size:.88rem;font-weight:750}
+.regular-puja-destination label{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 10px;border:1px solid #e5d4c4;border-radius:9px;background:#fffdf9;color:#514249;font-size:.87rem;font-weight:650;cursor:pointer}
+.regular-puja-destination label.is-selected{border-color:#791540;background:#f9edf1;color:#791540;box-shadow:0 0 0 2px rgba(121,21,64,.08)}
+.regular-puja-destination input{width:18px;height:18px;margin:0;accent-color:#791540;flex:none}
+.regular-puja-destination label:focus-within{outline:2px solid #b09463;outline-offset:2px}
 .regular-puja-date-field{display:grid;gap:8px;margin:0 0 18px;padding:14px;border:1px solid #eadfd4;border-radius:12px;background:#fffaf5;color:#421a2e}
 .regular-puja-date-field__label{font-size:.98rem;font-weight:750}
 .regular-puja-date-field__control{position:relative;display:block}
@@ -68,20 +74,19 @@
 .puja-option-dialog__continue{min-width:112px;min-height:46px;padding:10px 18px;border:0;border-radius:999px;background:#791540;color:#fff;font-family:inherit;font-size:1rem;font-weight:700;line-height:1.2}
 .puja-option-dialog__continue:disabled{opacity:.5;cursor:not-allowed}
 .puja-option-dialog__status{margin:-5px 0 0;color:#6c5c62;font-size:.76rem;line-height:1.38}
-.puja-option-dialog--arpan{box-sizing:border-box;display:grid;width:min(calc(100vw - 24px),440px);max-width:440px;max-height:min(88dvh,660px);grid-template-rows:auto minmax(0,1fr) auto;gap:0;overflow:hidden;padding:58px 0 0}
-.puja-option-dialog--arpan>button{right:14px;left:auto}
+.puja-option-dialog--flow{box-sizing:border-box;display:grid;width:min(calc(100vw - 24px),440px);max-width:440px;max-height:min(88dvh,660px);grid-template-rows:auto minmax(0,1fr) auto;gap:0;overflow:hidden;padding:58px 0 0}
+.puja-option-dialog--flow>button{right:14px;left:auto}
 .puja-arpan-page__header{display:grid;align-content:start;gap:8px;min-height:48px;padding:0 18px 8px}
 .puja-arpan-page__back{position:absolute;top:14px;left:14px;min-height:38px;padding:0 12px;border:1px solid #e5d4c4;border-radius:999px;background:#f5e8e7;color:#791540;font-family:inherit;font-size:.9rem;font-weight:600;line-height:1;cursor:pointer}
 .puja-arpan-page__back:hover{background:#eed9df}
 .puja-arpan-page__back:focus-visible{outline:3px solid #b09463;outline-offset:2px}
 .puja-arpan-page__title{padding:0 34px;color:#791540;font:700 clamp(1.16rem,4.8vw,1.48rem)/1.25 var(--app-font-serif);text-align:center}
-.puja-arpan-page__fulfilment{display:grid;gap:5px;margin:0;padding:0;border:0}
-.puja-arpan-page__fulfilment legend{margin-bottom:1px;color:#68575d;font-size:.77rem;font-weight:750}
-.puja-arpan-page__fulfilment label{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 9px;border:1px solid #e5d4c4;border-radius:9px;background:#fffdf9;color:#514249;font-size:.85rem;font-weight:650;cursor:pointer}
-.puja-arpan-page__fulfilment label.is-selected{border-color:#791540;background:#f9edf1;color:#791540;box-shadow:0 0 0 2px rgba(121,21,64,.08)}
-.puja-arpan-page__fulfilment input{width:18px;height:18px;margin:0;accent-color:#791540;flex:none}
-.puja-arpan-page__fulfilment label:focus-within{outline:2px solid #b09463;outline-offset:2px}
 .puja-arpan-page__scroll{display:grid;min-height:0;align-content:start;gap:11px;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 12px}
+.puja-arpan-page__continue-wrap{display:grid;justify-items:center;gap:7px;padding:8px 0 2px}
+.puja-arpan-page__continue{width:min(100%,220px)}
+.puja-arpan-page__continue-wrap .puja-option-dialog__status{margin:0;text-align:center}
+.puja-seva-page__scroll{align-content:stretch}
+.puja-seva-page__reserved{display:grid;min-height:100%;place-items:center;border:1px dashed #ba9da3;border-radius:12px;background:#fffdf9;color:#7b626b;font-size:.9rem;text-align:center}
 .puja-arpan-offering{display:grid;gap:10px;padding:12px;border:1px solid #e5d4c4;border-radius:14px;background:#fffdf9}
 .puja-arpan-offering__image{display:grid;min-height:112px;aspect-ratio:16/7;place-items:center;border:1px dashed #ba9da3;border-radius:10px;background:linear-gradient(145deg,#fbf2eb,#f6e9e8);color:#7b626b;font-size:.9rem;font-weight:650}
 .puja-arpan-offering__heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -120,4 +125,4 @@
 @media(max-width:600px){.deity-booking-category-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.deity-booking-category-actions .btn{width:100%;box-sizing:border-box;padding-inline:12px}}
 @media(max-width:480px){.deity-booking-page{padding:0 12px 32px}.deity-booking-page .tara-service-hero,.deity-booking-page .tara-service-panel{padding:16px}.regular-puja-summary{padding:13px}.regular-puja-summary__row,.regular-puja-summary__items li{gap:8px}.regular-puja-summary__items li{font-size:.85rem}}
 @media(max-width:380px){.puja-option-dialog{padding:28px 17px 16px}.puja-option-dialog__benefits{font-size:.9rem}.puja-option-dialog__continue{min-width:98px;padding-inline:14px}}
-@media(max-width:380px){.puja-option-dialog--arpan{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}.puja-arpan-page__fulfilment label{font-size:.84rem}}
+@media(max-width:380px){.puja-option-dialog--flow{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}.regular-puja-destination label{font-size:.84rem}}

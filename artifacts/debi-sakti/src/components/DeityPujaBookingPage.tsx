@@ -209,11 +209,11 @@ export function DeityPujaBookingPage({
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
-  const [dialogStep, setDialogStep] = useState<'details' | 'arpan'>('details');
+  const [dialogStep, setDialogStep] = useState<'details' | 'arpan' | 'seva'>('details');
   const [basicArpanSelected, setBasicArpanSelected] = useState(false);
   const [pranamiAmount, setPranamiAmount] = useState('');
   const [additionalArpanSelections, setAdditionalArpanSelections] = useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>({});
-  const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | null>(null);
+  const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | 'distressed' | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const selectedPujaPrice = selectedPujaOption
@@ -237,7 +237,6 @@ export function DeityPujaBookingPage({
   const arpanTotal = selectedPujaPrice
     + arpanSubtotal;
   const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
-  const formattedArpanSubtotal = formatRupees(arpanSubtotal);
   const formattedArpanTotal = formatRupees(arpanTotal);
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
@@ -382,25 +381,25 @@ export function DeityPujaBookingPage({
                   <span>Selected puja package · {selectedPujaOption.label}</span>
                   <strong>Rs. {formatRupees(selectedPujaPrice)}/-</strong>
                 </div>
-                <div className="regular-puja-summary__items">
-                  <span className="regular-puja-summary__section-label">Selected Arpan</span>
-                  {selectedArpanItems.length > 0 ? (
-                    <ul>
-                      {selectedArpanItems.map(item => (
-                        <li key={item.id}>
-                          <span>{item.name}</span>
-                          <strong>Rs. {formatRupees(item.amount)}/-</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>No additional Arpan selected</p>
-                  )}
-                </div>
-                <div className="regular-puja-summary__row">
-                  <span>Arpan subtotal</span>
-                  <strong>Rs. {formattedArpanSubtotal}/-</strong>
-                </div>
+                <fieldset className="regular-puja-destination">
+                  <legend>Arpan destination</legend>
+                  {([
+                    ['delivered', 'Delivered to you'],
+                    ['temple', 'Offer at Temple'],
+                    ['distressed', 'Distressed People'],
+                  ] as const).map(([value, label]) => (
+                    <label key={value} className={arpanFulfilment === value ? 'is-selected' : ''}>
+                      <input
+                        type="radio"
+                        name={`${prefix}-arpan-destination`}
+                        value={value}
+                        checked={arpanFulfilment === value}
+                        onChange={() => setArpanFulfilment(value)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
                 <div className="regular-puja-summary__grand-total">
                   <span>Grand total</span>
                   <strong>Rs. {formattedArpanTotal}/-</strong>
@@ -553,9 +552,9 @@ export function DeityPujaBookingPage({
     </main>
     {detailsDialog && detailsDialogOptionId && (
       <DialogContent
-        className={`puja-option-dialog${dialogStep === 'arpan' ? ' puja-option-dialog--arpan' : ''}`}
+        className={`puja-option-dialog${dialogStep !== 'details' ? ' puja-option-dialog--flow' : ''}`}
         data-testid={`${detailsDialogOptionId}-puja-${dialogStep}-dialog`}
-        style={dialogStep === 'arpan' && arpanDialogBounds
+        style={dialogStep !== 'details' && arpanDialogBounds
           ? { width: `${arpanDialogBounds.width}px`, height: `${arpanDialogBounds.height}px` }
           : undefined}
       >
@@ -650,7 +649,7 @@ export function DeityPujaBookingPage({
               Continue opens the Arpan details area only; no booking or payment is submitted.
             </p>
           </>
-        ) : (
+        ) : dialogStep === 'arpan' ? (
           <>
             <DialogDescription className="sr-only">
               Choose optional Arpan offerings and review the updated total. No payment is taken.
@@ -664,29 +663,6 @@ export function DeityPujaBookingPage({
               >
                 <span aria-hidden="true">←</span> Back
               </button>
-              <fieldset className="puja-arpan-page__fulfilment">
-                <legend>Choose fulfilment</legend>
-                <label className={arpanFulfilment === 'delivered' ? 'is-selected' : ''}>
-                  <input
-                    type="radio"
-                    name={`${prefix}-arpan-fulfilment`}
-                    value="delivered"
-                    checked={arpanFulfilment === 'delivered'}
-                    onChange={() => setArpanFulfilment('delivered')}
-                  />
-                  <span>Delivered to you</span>
-                </label>
-                <label className={arpanFulfilment === 'temple' ? 'is-selected' : ''}>
-                  <input
-                    type="radio"
-                    name={`${prefix}-arpan-fulfilment`}
-                    value="temple"
-                    checked={arpanFulfilment === 'temple'}
-                    onChange={() => setArpanFulfilment('temple')}
-                  />
-                  <span>Offer at Temple and Distressed People</span>
-                </label>
-              </fieldset>
               <DialogTitle className="puja-arpan-page__title">Add Arpan to your Puja</DialogTitle>
             </div>
             <div className="puja-arpan-page__scroll" data-testid="puja-arpan-content">
@@ -804,9 +780,48 @@ export function DeityPujaBookingPage({
                   );
                 })}
 
+                <div className="puja-arpan-page__continue-wrap">
+                  <button
+                    type="button"
+                    className="puja-option-dialog__continue puja-arpan-page__continue"
+                    onClick={() => setDialogStep('seva')}
+                    data-testid="puja-arpan-continue-seva"
+                  >
+                    Continue
+                  </button>
+                  <span className="puja-option-dialog__status">
+                    Continue opens the Dan/Seva selection step only; no booking or payment is submitted.
+                  </span>
+                </div>
               </div>
             </div>
             <div className="puja-arpan-page__total" data-testid="puja-arpan-total" aria-live="polite">
+              <div className="puja-arpan-page__total-amount">
+                <span>Total offering</span>
+                <strong>Rs. {formattedArpanTotal}/-</strong>
+              </div>
+              <span className="puja-arpan-page__total-note">Selection only · no payment has been made.</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="puja-arpan-page__header">
+              <button
+                type="button"
+                className="puja-arpan-page__back"
+                onClick={() => setDialogStep('arpan')}
+                data-testid="puja-seva-back"
+              >
+                <span aria-hidden="true">←</span> Back
+              </button>
+              <DialogTitle className="puja-arpan-page__title">Choose Your Dan/Seva</DialogTitle>
+            </div>
+            <div className="puja-arpan-page__scroll puja-seva-page__scroll" data-testid="puja-seva-content">
+              <div className="puja-seva-page__reserved" aria-label="Dan/Seva options reserved for future content">
+                Dan/Seva options will be added when provided.
+              </div>
+            </div>
+            <div className="puja-arpan-page__total" data-testid="puja-seva-total" aria-live="polite">
               <div className="puja-arpan-page__total-amount">
                 <span>Total offering</span>
                 <strong>Rs. {formattedArpanTotal}/-</strong>

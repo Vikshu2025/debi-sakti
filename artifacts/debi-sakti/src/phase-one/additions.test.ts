@@ -439,7 +439,8 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'This contribution helps Pujariji to earn his livelihood',
     'Min. 501/-',
     'Delivered to you',
-    'Offer at Temple and Distressed People',
+    'Offer at Temple',
+    'Distressed People',
     'Red Garland',
     'Mustard Oil',
     'Black Sesame Seeds, Black Urad & Mustard Oil',
@@ -453,11 +454,11 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Rs.258/-',
     'Rs.963/-',
     'Puja and Arpan summary',
-    'Selected Arpan',
-    'No additional Arpan selected',
-    'Arpan subtotal',
     'Grand total',
     'Summary only · no booking or payment has been submitted.',
+    'Choose Your Dan/Seva',
+    'Dan/Seva options will be added when provided.',
+    'Continue opens the Dan/Seva selection step only; no booking or payment is submitted.',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
   assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>\(\{\}\)/);
@@ -468,7 +469,11 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);
   assert.doesNotMatch(component, /11\. Pranami Arpan to Pujariji|additionalPranamiAmount|additional-pranami/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
-  assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-fulfilment\`\}[\s\S]*setArpanFulfilment/);
+  assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-destination\`\}[\s\S]*setArpanFulfilment/);
+  assert.doesNotMatch(component, /Offer at Temple and Distressed People|arpan-fulfilment/);
+  assert.match(component, /setDialogStep\('seva'\)[\s\S]*puja-arpan-continue-seva/);
+  assert.match(component, /setDialogStep\('arpan'\)[\s\S]*puja-seva-back/);
+  assert.match(component, /className="puja-option-dialog__title">\{detailsDialog\.heading\}[\s\S]*Grand total/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
   assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
   assert.match(component, /aria-invalid=\{!pranamiAmountValid\}[\s\S]*onInvalid/);
@@ -477,7 +482,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /selectedPujaPrice[\s\S]*basicArpanSelected \? 369 : 0/);
   assert.match(component, /getBoundingClientRect\(\)[\s\S]*setArpanDialogBounds/);
   assert.match(component, /Selection only · no payment has been made\./);
-  assert.match(styles, /\.puja-option-dialog--arpan\{[^}]*max-height:min\(88dvh,660px\)[^}]*grid-template-rows:auto minmax\(0,1fr\) auto[^}]*overflow:hidden/);
+  assert.match(styles, /\.puja-option-dialog--flow\{[^}]*max-height:min\(88dvh,660px\)[^}]*grid-template-rows:auto minmax\(0,1fr\) auto[^}]*overflow:hidden/);
   assert.match(styles, /\.puja-arpan-page__scroll\{[^}]*min-height:0[^}]*overflow-y:auto/);
   assert.match(styles, /\.puja-arpan-page__segment\{display:grid;gap:11px\}/);
   assert.match(styles, /\.puja-arpan-offering--selectable\.is-selected/);
