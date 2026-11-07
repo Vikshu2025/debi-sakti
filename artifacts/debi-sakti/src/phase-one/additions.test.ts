@@ -80,14 +80,15 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
       assert.match(html, />Know Your Deity: Kali<\/a>/);
       const regularOptions = [
-        ['single', 'Single', '₹999/-', 1],
-        ['two-persons', '2 persons', '₹1,499/-', 2],
-        ['family', '3–4 persons', '₹1,899/-', 4],
-        ['large-family', '4–6 persons', '₹2,399/-', 6],
+        ['single', 'Single', '1 Person', '₹999/-', 1],
+        ['two-persons', 'Couple', '2 Persons', '₹1,499/-', 2],
+        ['family', 'Family', '3–4 Persons', '₹1,899/-', 4],
+        ['large-family', 'Big Family', '5–6 Persons', '₹2,399/-', 6],
       ];
-      for (const [id, label, price, capacity] of regularOptions) {
+      for (const [id, label, peopleCount, price, capacity] of regularOptions) {
         assert.match(html, new RegExp(`data-testid="regular-puja-option-${id}"[^>]*data-devotee-capacity="${capacity}"`));
-        assert.ok(html.includes(label), `Missing participant option label: ${label}`);
+        assert.ok(html.includes(label), `Missing package name: ${label}`);
+        assert.ok(html.includes(peopleCount), `Missing participant count: ${peopleCount}`);
         assert.ok(html.includes(price), `Missing participant option price: ${price}`);
       }
       assert.match(html, /type="date"[^>]*data-testid="deity-booking-kali-puja-date"/);
@@ -130,8 +131,10 @@ test('all ten detail routes keep their appropriate informational structure witho
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
         assert.match(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.match(html, /Other service-specific choices, including Bidhi where applicable, are not configured/);
-       assert.match(html, /Selected option price/);
-      assert.match(html, /data-testid="deity-booking-kali-booking-unavailable"/);
+      assert.doesNotMatch(html, /Selected option price|The displayed price is for the selected participant option only/);
+      assert.match(html, /data-testid="deity-booking-kali-pay"/);
+      assert.doesNotMatch(html, /data-testid="deity-booking-kali-pay-unavailable"|Booking &amp; payment · unavailable/);
+      assert.equal((html.match(/>Pay<\/button>/g) ?? []).length, 1);
       assert.doesNotMatch(html, /A Living Kali Puja Experience from Kalighat|The Hindu Mission, 32B Harish Chatterjee Street|8 November 2026|Virtual participation worldwide|Participant countries|Post-event archive|Sponsorship|Voluntary Contribution/);
       assert.doesNotMatch(html, /<form\b/);
       for (const match of html.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) {
@@ -139,6 +142,7 @@ test('all ten detail routes keep their appropriate informational structure witho
          if (control.includes('data-puja-category')) continue;
          if (control.includes('data-testid="regular-puja-option-')) continue;
           if (control.includes('data-testid="deity-booking-kali-puja-date"')) continue;
+         if (control.includes('data-testid="deity-booking-kali-pay"')) continue;
         assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
       }
       const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
@@ -450,9 +454,9 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Sweet Prasad',
     'Bhog',
     'Bastra (Shari)',
-    'Rs.147/-',
-    'Rs.258/-',
-    'Rs.963/-',
+    'price: 147',
+    'price: 258',
+    'price: 963',
     'Puja and Arpan summary',
     'Grand total',
     'Summary only · no booking or payment has been submitted.',
@@ -464,7 +468,6 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Rs.963/-',
     'Enter contribution amount',
     'Payment is not configured. No payment was started.',
-    'Total amount',
     'Pay',
     'Arpan subtotal',
     'Seva subtotal',
@@ -487,6 +490,10 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /<SummaryOfferingList items=\{selectedDanSevaItems\}/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-destination\`\}[\s\S]*setArpanFulfilment/);
+  assert.doesNotMatch(component, /Selected option price|The displayed price is for the selected participant option only/);
+  assert.doesNotMatch(component, /regular-puja-checkout|pay-unavailable|booking-unavailable/);
+  assert.match(component, /label: 'Couple', peopleCount: '2 Persons'/);
+  assert.match(component, /label: 'Big Family', peopleCount: '5–6 Persons'/);
   assert.doesNotMatch(component, /Offer at Temple and Distressed People|arpan-fulfilment/);
   assert.match(component, /setDialogStep\('seva'\)[\s\S]*puja-arpan-continue-seva/);
   assert.match(component, /setDialogStep\('arpan'\)[\s\S]*puja-seva-back/);
@@ -494,20 +501,20 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /<legend>Seva<\/legend>[\s\S]*selectedDanSevaItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedDanSevaItems\}/);
   assert.doesNotMatch(component, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
   assert.doesNotMatch(component, /Selected puja package/);
-  assert.match(component, /Participant option[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaPrice/);
+  assert.match(component, /Participant option[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaOption\.price/);
   assert.match(component, /Grand total[\s\S]*formattedFinalTotal/);
   assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
   assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);
   assert.match(component, /const finalTotal = arpanTotal \+ danSevaSubtotal/);
-  assert.match(component, /disabled=\{!danVikshaAmountValid\}[\s\S]*setDanSevaCompleted\(true\)/);
-  assert.match(component, /onClick=\{\(\) => setPaymentNoticeVisible\(true\)\}[\s\S]*Payment is not configured/);
+  assert.match(component, /disabled=\{!danVikshaAmountValid\}[\s\S]*setDetailsDialogOptionId\(null\)/);
+  assert.match(component, /setPaymentNoticeVisible\(true\)[\s\S]*Payment is not configured/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
   assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
   assert.match(component, /aria-invalid=\{!pranamiAmountValid\}[\s\S]*onInvalid/);
   assert.doesNotMatch(component, /Leave blank if you do not wish to add this offering|Optional amount|puja-arpan-offering__optional|Punariji/);
-  assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid \? enteredPranamiAmount : 0/);
-  assert.match(component, /selectedPujaPrice[\s\S]*basicArpanSelected \? 369 : 0/);
+  assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid[\s\S]*amount: enteredPranamiAmount/);
+  assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*arpanSubtotal/);
   assert.match(component, /getBoundingClientRect\(\)[\s\S]*setArpanDialogBounds/);
   assert.match(component, /Selection only · no payment has been made\./);
   assert.match(styles, /\.puja-option-dialog--flow\{[^}]*max-height:min\(88dvh,660px\)[^}]*grid-template-rows:auto minmax\(0,1fr\) auto[^}]*overflow:hidden/);
@@ -518,5 +525,5 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*background:#791540/);
   assert.match(styles, /\.puja-arpan-page__total\{[^}]*padding:6px 20px/);
   assert.match(styles, /\.puja-arpan-page__total--seva \.puja-arpan-page__total-amount/);
-  assert.match(styles, /\.regular-puja-checkout__pay/);
+  assert.match(styles, /\.regular-puja-option__people-count/);
 });

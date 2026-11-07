@@ -44,14 +44,15 @@ type IllustratedPerson = {
 };
 
 const regularPujaOptions = [
-  { id: 'single', illustration: 'single', label: 'Single', price: '₹999/-' },
-  { id: 'two-persons', illustration: 'couple', label: '2 persons', price: '₹1,499/-' },
-  { id: 'family', illustration: 'family', label: '3–4 persons', price: '₹1,899/-' },
-  { id: 'large-family', illustration: 'large-family', label: '4–6 persons', price: '₹2,399/-' },
+  { id: 'single', illustration: 'single', label: 'Single', peopleCount: '1 Person', price: '₹999/-' },
+  { id: 'two-persons', illustration: 'couple', label: 'Couple', peopleCount: '2 Persons', price: '₹1,499/-' },
+  { id: 'family', illustration: 'family', label: 'Family', peopleCount: '3–4 Persons', price: '₹1,899/-' },
+  { id: 'large-family', illustration: 'large-family', label: 'Big Family', peopleCount: '5–6 Persons', price: '₹2,399/-' },
 ] as const satisfies ReadonlyArray<{
   id: string;
   illustration: PujaIllustrationType;
   label: string;
+  peopleCount: string;
   price: string;
 }>;
 
@@ -260,7 +261,6 @@ export function DeityPujaBookingPage({
   const [jeevaSevaSelected, setJeevaSevaSelected] = useState(false);
   const [prasadSevaSelected, setPrasadSevaSelected] = useState(false);
   const [danVikshaAmount, setDanVikshaAmount] = useState('');
-  const [danSevaCompleted, setDanSevaCompleted] = useState(false);
   const [paymentNoticeVisible, setPaymentNoticeVisible] = useState(false);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
@@ -414,6 +414,7 @@ export function DeityPujaBookingPage({
                   type="button"
                   className={`regular-puja-option${selectedPujaOptionId === option.id ? ' is-selected' : ''}`}
                   aria-pressed={selectedPujaOptionId === option.id}
+                  aria-label={`${option.label}, ${option.peopleCount}, ${option.price}`}
                   data-testid={`regular-puja-option-${option.id}`}
                   data-devotee-capacity={devoteeCapacityByOption[option.id]}
                   onClick={() => {
@@ -436,9 +437,10 @@ export function DeityPujaBookingPage({
                 >
                   <span className="regular-puja-option__art">
                     <PujaGroupIllustration group={option.illustration} />
+                    <span className="regular-puja-option__label">{option.label}</span>
                   </span>
                   <span className="regular-puja-option__details">
-                    <span className="regular-puja-option__label">{option.label}</span>
+                    <span className="regular-puja-option__people-count">{option.peopleCount}</span>
                     <span className="regular-puja-option__price">{option.price}</span>
                   </span>
                 </button>
@@ -613,18 +615,17 @@ export function DeityPujaBookingPage({
           <input type="checkbox" disabled />
           <span>Terms acceptance is unavailable until approved terms are configured.</span>
         </label>
-        <div className="tara-service-total" aria-live="polite">
-          <span>Selected option price</span>
-          <strong>{pujaCategory === 'Special' ? 'Unavailable' : selectedPujaOption?.price ?? 'Not selected'}</strong>
-          <p>
-            {pujaCategory === 'Special'
-              ? 'Special Puja prices and final bill calculation are not configured.'
-              : 'The displayed price is for the selected participant option only. Final bill calculation, add-ons and payment are not configured.'}
-          </p>
-        </div>
-        <button type="button" className="btn" disabled aria-disabled="true" data-testid={`${prefix}-booking-unavailable`}>
-          Booking &amp; payment · unavailable
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setPaymentNoticeVisible(true)}
+          data-testid={`${prefix}-pay`}
+        >
+          Pay
         </button>
+        {paymentNoticeVisible && (
+          <p role="status" className="tara-service-notice">{'Payment is not configured. No payment was started.'}</p>
+        )}
         <p className="tara-service-safety">
           No puja, package, price, date, availability, eligibility or outcome is promised.
         </p>
@@ -634,27 +635,6 @@ export function DeityPujaBookingPage({
         <Link href={informationHref}>Know Your Deity: {deityName}</Link>
         <Link href={relatedHref}>{relatedLabel}</Link>
       </nav>
-      {danSevaCompleted && (
-        <section className="regular-puja-checkout" aria-labelledby={`${prefix}-checkout-title`}>
-          <div>
-            <h2 id={`${prefix}-checkout-title`}>Total amount</h2>
-            <strong>Rs. {formattedFinalTotal}/-</strong>
-          </div>
-          <button
-            type="button"
-            className="regular-puja-checkout__pay"
-            onClick={() => setPaymentNoticeVisible(true)}
-            data-testid={`${prefix}-pay-unavailable`}
-          >
-            Pay
-          </button>
-          {paymentNoticeVisible && (
-            <p role="status" className="regular-puja-checkout__notice">
-              Payment is not configured. No payment was started.
-            </p>
-          )}
-        </section>
-      )}
     </main>
     {detailsDialog && detailsDialogOptionId && (
       <DialogContent
@@ -1020,7 +1000,6 @@ export function DeityPujaBookingPage({
                   className="puja-seva-page__continue"
                   disabled={!danVikshaAmountValid}
                   onClick={() => {
-                    setDanSevaCompleted(true);
                     setDetailsDialogOptionId(null);
                     setDialogStep('details');
                     setArpanDialogBounds(null);
