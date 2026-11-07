@@ -446,36 +446,6 @@ export function DeityPujaBookingPage({
                 </button>
               ))}
             </div>
-            {selectedPujaOption && (
-              <section
-                className="regular-puja-summary"
-                aria-labelledby={`${prefix}-selected-summary-title`}
-                aria-live="polite"
-                data-testid={`${prefix}-selected-summary`}
-              >
-                <h3 id={`${prefix}-selected-summary-title`}>Puja and Arpan summary</h3>
-                <fieldset className="regular-puja-destination">
-                  <legend>Arpan destination</legend>
-                  {([
-                    ['delivered', 'Delivered to you'],
-                    ['temple', 'Offer at Temple'],
-                    ['distressed', 'Distressed People'],
-                  ] as const).map(([value, label]) => (
-                    <label key={value} className={arpanFulfilment === value ? 'is-selected' : ''}>
-                      <input
-                        type="radio"
-                        name={`${prefix}-arpan-destination`}
-                        value={value}
-                        checked={arpanFulfilment === value}
-                        onChange={() => setArpanFulfilment(value)}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </fieldset>
-                <p className="regular-puja-summary__note">Summary only · no booking or payment has been submitted.</p>
-              </section>
-            )}
           </>
         ) : (
           <div className="tara-service-section-heading">
@@ -544,6 +514,37 @@ export function DeityPujaBookingPage({
           <strong>Rs. {formattedFinalTotal}/-</strong>
         </div>
       </section>
+
+      {selectedPujaOption && (
+        <section
+          className="regular-puja-summary"
+          aria-labelledby={`${prefix}-selected-summary-title`}
+          aria-live="polite"
+          data-testid={`${prefix}-selected-summary`}
+        >
+          <h3 id={`${prefix}-selected-summary-title`}>Puja and Arpan summary</h3>
+          <fieldset className="regular-puja-destination">
+            <legend>Arpan destination</legend>
+            {([
+              ['delivered', 'Delivered to you'],
+              ['temple', 'Offer at Temple'],
+              ['distressed', 'Distressed People'],
+            ] as const).map(([value, label]) => (
+              <label key={value} className={arpanFulfilment === value ? 'is-selected' : ''}>
+                <input
+                  type="radio"
+                  name={`${prefix}-arpan-destination`}
+                  value={value}
+                  checked={arpanFulfilment === value}
+                  onChange={() => setArpanFulfilment(value)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="regular-puja-summary__note">Summary only · no booking or payment has been submitted.</p>
+        </section>
+      )}
 
       <section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>
         <div className="tara-service-section-heading">
