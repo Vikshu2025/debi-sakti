@@ -556,7 +556,7 @@ export function DeityPujaBookingPage({
         </p>
         <div className="tara-service-fields">
           <label className="tara-service-fields__wide">
-            Sankalp / purpose
+            <span className="sr-only">Sankalp / purpose</span>
             <textarea disabled rows={4} placeholder="Not configured" />
           </label>
         </div>

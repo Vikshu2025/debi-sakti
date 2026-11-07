@@ -131,6 +131,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
         assert.match(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
+      assert.equal((html.match(/class="tara-service-panel" aria-labelledby="deity-booking-kali-devotee-title"/g) ?? []).length, 1);
+      assert.match(html, /<h2 id="deity-booking-kali-devotee-title">Sankalp \/ purpose<\/h2>[\s\S]*<label class="tara-service-fields__wide"><span class="sr-only">Sankalp \/ purpose<\/span><textarea disabled="" rows="4" placeholder="Not configured"><\/textarea><\/label>/);
       assert.doesNotMatch(html, /Selected option price|The displayed price is for the selected participant option only/);
       assert.match(html, /data-testid="deity-booking-kali-pay"/);
       assert.doesNotMatch(html, /data-testid="deity-booking-kali-pay-unavailable"|Booking &amp; payment · unavailable/);
