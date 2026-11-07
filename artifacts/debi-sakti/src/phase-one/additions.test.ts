@@ -493,6 +493,9 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /<legend>Arpan<\/legend>[\s\S]*selectedArpanItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedArpanItems\}/);
   assert.match(component, /<legend>Seva<\/legend>[\s\S]*selectedDanSevaItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedDanSevaItems\}/);
   assert.doesNotMatch(component, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
+  assert.doesNotMatch(component, /Selected puja package/);
+  assert.match(component, /Participant option[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaPrice/);
+  assert.match(component, /Grand total[\s\S]*formattedFinalTotal/);
   assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
   assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);

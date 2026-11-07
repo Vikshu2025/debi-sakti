@@ -452,10 +452,6 @@ export function DeityPujaBookingPage({
                 data-testid={`${prefix}-selected-summary`}
               >
                 <h3 id={`${prefix}-selected-summary-title`}>Puja and Arpan summary</h3>
-                <div className="regular-puja-summary__row">
-                  <span>Selected puja package · {selectedPujaOption.label}</span>
-                  <strong>Rs. {formatRupees(selectedPujaPrice)}/-</strong>
-                </div>
                 <fieldset className="regular-puja-destination">
                   <legend>Arpan destination</legend>
                   {([
