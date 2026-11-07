@@ -449,7 +449,6 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Sweet Prasad',
     'Bhog',
     'Bastra (Shari)',
-    '11. Pranami Arpan to Pujariji',
     'Rs.147/-',
     'Rs.258/-',
     'Rs.963/-',
@@ -458,12 +457,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>\(\{\}\)/);
   assert.match(component, /additionalFixedArpanOfferings\.reduce/);
   assert.match(component, /additionalArpanSelections\[offering\.id\] \? offering\.price : 0/);
-  assert.match(component, /const \[additionalPranamiAmount, setAdditionalPranamiAmount\] = useState\(''\)/);
-  assert.match(component, /additionalPranamiAmountValid[\s\S]*enteredAdditionalPranamiAmount >= 501/);
-  assert.match(component, /enteredAdditionalPranamiAmount !== null && additionalPranamiAmountValid \? enteredAdditionalPranamiAmount : 0/);
-  assert.match(component, /additionalFixedArpanTotal[\s\S]*additionalPranamiAmountValid/);
-  assert.match(component, /data-testid="puja-arpan-additional-pranami-amount"/);
-  assert.match(component, /aria-invalid=\{!additionalPranamiAmountValid\}/);
+  assert.doesNotMatch(component, /11\. Pranami Arpan to Pujariji|additionalPranamiAmount|additional-pranami/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-fulfilment\`\}[\s\S]*setArpanFulfilment/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
