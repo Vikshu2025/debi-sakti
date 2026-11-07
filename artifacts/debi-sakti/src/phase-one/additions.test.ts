@@ -439,7 +439,7 @@ test('common Book Your Puja Arpan step offers the two configured selections with
     'This contribution helps Pujariji to earn his livelihood',
     'Min. 501/-',
     'Delivered to you',
-    'Offer at Temple Or distressed',
+    'Offer at Temple and Distressed People',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-fulfilment\`\}[\s\S]*setArpanFulfilment/);

@@ -619,7 +619,7 @@ export function DeityPujaBookingPage({
                     checked={arpanFulfilment === 'temple'}
                     onChange={() => setArpanFulfilment('temple')}
                   />
-                  <span>Offer at Temple Or distressed</span>
+                  <span>Offer at Temple and Distressed People</span>
                 </label>
               </fieldset>
               <DialogTitle className="puja-arpan-page__title">Add Arpan to your Puja</DialogTitle>
