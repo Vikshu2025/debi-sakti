@@ -466,8 +466,10 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Payment is not configured. No payment was started.',
     'Total amount',
     'Pay',
-    'Selected Dan/Seva',
-    'Dan/Seva subtotal',
+    'Arpan subtotal',
+    'Seva subtotal',
+    'No Arpan selected',
+    'No Seva selected',
     'Continue opens the Dan/Seva selection step only; no booking or payment is submitted.',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
 
@@ -478,12 +480,19 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /const arpanSubtotal = selectedArpanItems\.reduce/);
   assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);
   assert.doesNotMatch(component, /11\. Pranami Arpan to Pujariji|additionalPranamiAmount|additional-pranami/);
+  assert.match(component, /function SummaryOfferingList/);
+  assert.match(component, /item\.artworkSrc \?/);
+  assert.match(component, /artwork has not been supplied/);
+  assert.match(component, /<SummaryOfferingList items=\{selectedArpanItems\}/);
+  assert.match(component, /<SummaryOfferingList items=\{selectedDanSevaItems\}/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-destination\`\}[\s\S]*setArpanFulfilment/);
   assert.doesNotMatch(component, /Offer at Temple and Distressed People|arpan-fulfilment/);
   assert.match(component, /setDialogStep\('seva'\)[\s\S]*puja-arpan-continue-seva/);
   assert.match(component, /setDialogStep\('arpan'\)[\s\S]*puja-seva-back/);
-  assert.match(component, /danSevaCompleted && \([\s\S]*selectedArpanItems\.map[\s\S]*selectedDanSevaItems\.map/);
+  assert.match(component, /<legend>Arpan<\/legend>[\s\S]*selectedArpanItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedArpanItems\}/);
+  assert.match(component, /<legend>Seva<\/legend>[\s\S]*selectedDanSevaItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedDanSevaItems\}/);
+  assert.doesNotMatch(component, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
   assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
   assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);

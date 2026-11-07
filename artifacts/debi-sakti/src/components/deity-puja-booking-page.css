@@ -26,8 +26,11 @@
 .regular-puja-summary__items{display:grid;gap:5px}
 .regular-puja-summary__section-label{color:#514249;font-size:.88rem;font-weight:750}
 .regular-puja-summary__items ul{display:grid;gap:0;margin:0;padding:0;list-style:none}
-.regular-puja-summary__items li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #eee2e5;font-size:.88rem;line-height:1.4}
-.regular-puja-summary__items li span{min-width:0}
+.regular-puja-summary__items li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee2e5;font-size:.88rem;line-height:1.4}
+.regular-puja-summary__artwork{box-sizing:border-box;display:grid;width:64px;aspect-ratio:4/3;place-items:center;overflow:hidden;border:1px solid #e5d4c4;border-radius:8px;background:#fffdf9;object-fit:contain}
+.regular-puja-summary__artwork--pending{border-style:dashed;background:linear-gradient(145deg,#fbf2eb,#f6e9e8);color:#7b626b;text-align:center}
+.regular-puja-summary__artwork--pending span{font-size:.62rem;font-weight:650;line-height:1.2}
+.regular-puja-summary__offering-name{min-width:0}
 .regular-puja-summary__items p{margin:0;color:#6c5c62;font-size:.87rem}
 .regular-puja-summary__grand-total{padding-top:10px;border-top:1px solid #dec6d1;color:#791540;font-size:.96rem;font-weight:750}
 .regular-puja-summary__grand-total strong{font-size:1.08rem;white-space:nowrap}
@@ -134,7 +137,7 @@
 @media(min-width:701px){#main-content:has(.deity-booking-page){height:calc(100dvh - 150px - var(--bottom-nav-total))}}
 @media(max-width:700px){.deity-booking-page .tara-service-hero__image img{max-height:min(340px,48vh)}}
 @media(max-width:600px){.deity-booking-category-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.deity-booking-category-actions .btn{width:100%;box-sizing:border-box;padding-inline:12px}}
-@media(max-width:480px){.deity-booking-page{padding:0 12px 32px}.deity-booking-page .tara-service-hero,.deity-booking-page .tara-service-panel{padding:16px}.regular-puja-summary{padding:13px}.regular-puja-summary__row,.regular-puja-summary__items li{gap:8px}.regular-puja-summary__items li{font-size:.85rem}}
+@media(max-width:480px){.deity-booking-page{padding:0 12px 32px}.deity-booking-page .tara-service-hero,.deity-booking-page .tara-service-panel{padding:16px}.regular-puja-summary{padding:13px}.regular-puja-summary__row,.regular-puja-summary__items li{gap:8px}.regular-puja-summary__items li{grid-template-columns:56px minmax(0,1fr) auto;font-size:.85rem}.regular-puja-summary__artwork{width:56px}}
 @media(max-width:380px){.regular-puja-checkout{gap:8px;padding:13px}.regular-puja-checkout__pay{min-width:88px;padding-inline:12px}.puja-arpan-page__total--seva{padding-inline:12px}.puja-seva-page__continue{min-width:86px;padding-inline:10px}}
 @media(max-width:380px){.puja-option-dialog{padding:28px 17px 16px}.puja-option-dialog__benefits{font-size:.9rem}.puja-option-dialog__continue{min-width:98px;padding-inline:14px}}
 @media(max-width:380px){.puja-option-dialog--flow{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}.regular-puja-destination label{font-size:.84rem}}

@@ -81,6 +81,49 @@ type DialogBounds = {
   height: number;
 };
 
+type SummaryOffering = {
+  id: string;
+  name: string;
+  amount: number;
+  displayAmount?: string;
+  artworkSrc?: string;
+  artworkAlt?: string;
+};
+
+function SummaryOfferingList({
+  items,
+  formatRupees,
+}: {
+  items: SummaryOffering[];
+  formatRupees: (amount: number) => string;
+}) {
+  return (
+    <ul>
+      {items.map(item => (
+        <li key={item.id} className="regular-puja-summary__offering">
+          {item.artworkSrc ? (
+            <img
+              className="regular-puja-summary__artwork"
+              src={item.artworkSrc}
+              alt={item.artworkAlt ?? `${item.name} artwork`}
+            />
+          ) : (
+            <div
+              className="regular-puja-summary__artwork regular-puja-summary__artwork--pending"
+              role="img"
+              aria-label={`${item.name} artwork has not been supplied`}
+            >
+              <span>Artwork<br />not supplied</span>
+            </div>
+          )}
+          <span className="regular-puja-summary__offering-name">{item.name}</span>
+          <strong>Rs. {item.displayAmount ?? formatRupees(item.amount)}/-</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const devoteeCapacityByOption: Record<PujaDetailsOptionId, number> = {
   single: 1,
   'two-persons': 2,
@@ -234,12 +277,17 @@ export function DeityPujaBookingPage({
       && enteredDanVikshaAmount >= 0
       && Math.abs(enteredDanVikshaAmount * 100 - Math.round(enteredDanVikshaAmount * 100)) < 1e-8
     );
-  const selectedArpanItems = [
+  const selectedArpanItems: SummaryOffering[] = [
     ...(basicArpanSelected
       ? [{ id: 'basic-arpan', name: 'Debi Sakti Basic Arpan Basket', amount: 369 }]
       : []),
     ...(enteredPranamiAmount !== null && pranamiAmountValid
-      ? [{ id: 'first-pranami', name: 'Pranami Arpan to Pujariji', amount: enteredPranamiAmount }]
+      ? [{
+        id: 'first-pranami',
+        name: 'Pranami Arpan to Pujariji',
+        amount: enteredPranamiAmount,
+        displayAmount: pranamiAmount.trim(),
+      }]
       : []),
     ...additionalFixedArpanOfferings
       .filter(offering => additionalArpanSelections[offering.id])
@@ -248,11 +296,16 @@ export function DeityPujaBookingPage({
   const arpanSubtotal = selectedArpanItems.reduce((sum, offering) => sum + offering.amount, 0);
   const arpanTotal = selectedPujaPrice
     + arpanSubtotal;
-  const selectedDanSevaItems = [
+  const selectedDanSevaItems: SummaryOffering[] = [
     ...(jeevaSevaSelected ? [{ id: 'jeeva-seva', name: 'Jeeva Seva', amount: 258 }] : []),
     ...(prasadSevaSelected ? [{ id: 'prasad-seva', name: 'Prasad Seva', amount: 963 }] : []),
     ...(enteredDanVikshaAmount !== null && enteredDanVikshaAmount > 0 && danVikshaAmountValid
-      ? [{ id: 'dan-viksha', name: 'Dan/ Viksha', amount: enteredDanVikshaAmount }]
+      ? [{
+        id: 'dan-viksha',
+        name: 'Dan/ Viksha',
+        amount: enteredDanVikshaAmount,
+        displayAmount: danVikshaAmount.trim(),
+      }]
       : []),
   ];
   const danSevaSubtotal = selectedDanSevaItems.reduce((sum, offering) => sum + offering.amount, 0);
@@ -422,44 +475,6 @@ export function DeityPujaBookingPage({
                     </label>
                   ))}
                 </fieldset>
-                {danSevaCompleted && (
-                  <>
-                    <div className="regular-puja-summary__items">
-                      <span className="regular-puja-summary__section-label">Selected Arpan</span>
-                      {selectedArpanItems.length > 0 ? (
-                        <ul>
-                          {selectedArpanItems.map(item => (
-                            <li key={item.id}>
-                              <span>{item.name}</span>
-                              <strong>Rs. {formatRupees(item.amount)}/-</strong>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p>No additional Arpan selected</p>}
-                    </div>
-                    <div className="regular-puja-summary__row">
-                      <span>Arpan subtotal</span>
-                      <strong>Rs. {formatRupees(arpanSubtotal)}/-</strong>
-                    </div>
-                    <div className="regular-puja-summary__items">
-                      <span className="regular-puja-summary__section-label">Selected Dan/Seva</span>
-                      {selectedDanSevaItems.length > 0 ? (
-                        <ul>
-                          {selectedDanSevaItems.map(item => (
-                            <li key={item.id}>
-                              <span>{item.name}</span>
-                              <strong>Rs. {formatRupees(item.amount)}/-</strong>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p>No Dan/Seva selected</p>}
-                    </div>
-                    <div className="regular-puja-summary__row">
-                      <span>Dan/Seva subtotal</span>
-                      <strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong>
-                    </div>
-                  </>
-                )}
                 <div className="regular-puja-summary__grand-total">
                   <span>Grand total</span>
                   <strong>Rs. {formattedFinalTotal}/-</strong>
@@ -515,13 +530,27 @@ export function DeityPujaBookingPage({
         <div className="tara-service-optional-grid">
           <fieldset>
             <legend>Arpan</legend>
-            <p>Options are not configured.</p>
-            <button type="button" disabled>Choose Arpan · unavailable</button>
+            <div className="regular-puja-summary__items" aria-live="polite">
+              {selectedArpanItems.length > 0 ? (
+                <SummaryOfferingList items={selectedArpanItems} formatRupees={formatRupees} />
+              ) : <p>No Arpan selected</p>}
+            </div>
+            <div className="regular-puja-summary__row">
+              <span>Arpan subtotal</span>
+              <strong>Rs. {formatRupees(arpanSubtotal)}/-</strong>
+            </div>
           </fieldset>
           <fieldset>
             <legend>Seva</legend>
-            <p>Options are not configured.</p>
-            <button type="button" disabled>Choose Seva · unavailable</button>
+            <div className="regular-puja-summary__items" aria-live="polite">
+              {selectedDanSevaItems.length > 0 ? (
+                <SummaryOfferingList items={selectedDanSevaItems} formatRupees={formatRupees} />
+              ) : <p>No Seva selected</p>}
+            </div>
+            <div className="regular-puja-summary__row">
+              <span>Seva subtotal</span>
+              <strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong>
+            </div>
           </fieldset>
         </div>
         <p className="tara-service-notice" role="status">
