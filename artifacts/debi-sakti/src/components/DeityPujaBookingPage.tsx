@@ -473,10 +473,6 @@ export function DeityPujaBookingPage({
                     </label>
                   ))}
                 </fieldset>
-                <div className="regular-puja-summary__grand-total">
-                  <span>Grand total</span>
-                  <strong>Rs. {formattedFinalTotal}/-</strong>
-                </div>
                 <p className="regular-puja-summary__note">Summary only · no booking or payment has been submitted.</p>
               </section>
             )}
@@ -504,28 +500,20 @@ export function DeityPujaBookingPage({
               Service choices are unavailable until approved catalogue data is provided.
             </span>
           </label>
-          <div className="tara-service-fields__wide regular-puja-participant-summary" aria-live="polite">
-            <span>Participant option</span>
-            <strong>
-              {pujaCategory === 'Special'
-                ? 'Special Puja options are not configured'
-                : selectedPujaOption
-                  ? `${selectedPujaOption.label} · ${selectedPujaOption.price}`
-                  : 'Select one option above'}
-            </strong>
-          </div>
-          <label className="tara-service-fields__wide">
-            Package
-            <select disabled defaultValue="" aria-describedby={`${prefix}-package-status`}>
-              <option value="">Not configured</option>
-            </select>
-            <span id={`${prefix}-package-status`} className="tara-service-field-note">
-              No approved package is available to select.
-            </span>
-          </label>
         </div>
 
         <div className="tara-service-optional-grid">
+          <fieldset>
+            <legend>Participation</legend>
+            <div className="regular-puja-summary__items" aria-live="polite" data-testid={`${prefix}-participation-summary`}>
+              {selectedPujaOption ? (
+                <div className="regular-puja-summary__row">
+                  <span>{selectedPujaOption.label}</span>
+                  <strong>{selectedPujaOption.price}</strong>
+                </div>
+              ) : <p>No participation option selected</p>}
+            </div>
+          </fieldset>
           <fieldset>
             <legend>Arpan</legend>
             <div className="regular-puja-summary__items" aria-live="polite">
@@ -551,9 +539,10 @@ export function DeityPujaBookingPage({
             </div>
           </fieldset>
         </div>
-        <p className="tara-service-notice" role="status">
-          Other service-specific choices, including Bidhi where applicable, are not configured.
-        </p>
+        <div className="regular-puja-summary__grand-total regular-puja-summary__grand-total--booking" aria-live="polite">
+          <span>Grand Total</span>
+          <strong>Rs. {formattedFinalTotal}/-</strong>
+        </div>
       </section>
 
       <section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>

@@ -130,7 +130,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       ];
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
         assert.match(html, /Date selection is available; service-specific availability and booking are not configured/);
-      assert.match(html, /Other service-specific choices, including Bidhi where applicable, are not configured/);
+      assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
       assert.doesNotMatch(html, /Selected option price|The displayed price is for the selected participant option only/);
       assert.match(html, /data-testid="deity-booking-kali-pay"/);
       assert.doesNotMatch(html, /data-testid="deity-booking-kali-pay-unavailable"|Booking &amp; payment · unavailable/);
@@ -458,7 +458,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'price: 258',
     'price: 963',
     'Puja and Arpan summary',
-    'Grand total',
+    'Grand Total',
     'Summary only · no booking or payment has been submitted.',
     'Choose Your Dan/Seva',
     'Jeeva Seva',
@@ -501,8 +501,14 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /<legend>Seva<\/legend>[\s\S]*selectedDanSevaItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedDanSevaItems\}/);
   assert.doesNotMatch(component, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
   assert.doesNotMatch(component, /Selected puja package/);
-  assert.match(component, /Participant option[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaOption\.price/);
-  assert.match(component, /Grand total[\s\S]*formattedFinalTotal/);
+  assert.match(component, /<legend>Participation<\/legend>[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaOption\.price/);
+  assert.match(component, /regular-puja-summary__grand-total--booking[\s\S]*Grand Total[\s\S]*formattedFinalTotal/);
+  assert.doesNotMatch(component, /No approved package is available to select|Package not configured|Other service-specific choices, including Bidhi where applicable, are not configured/);
+  assert.ok(
+    component.indexOf('regular-puja-summary__grand-total--booking')
+      > component.indexOf('<legend>Seva</legend>'),
+    'Grand Total should follow the Seva summary section',
+  );
   assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
   assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);

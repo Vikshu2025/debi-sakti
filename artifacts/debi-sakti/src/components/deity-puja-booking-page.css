@@ -35,6 +35,7 @@
 .regular-puja-summary__items p{margin:0;color:#6c5c62;font-size:.87rem}
 .regular-puja-summary__grand-total{padding-top:10px;border-top:1px solid #dec6d1;color:#791540;font-size:.96rem;font-weight:750}
 .regular-puja-summary__grand-total strong{font-size:1.08rem;white-space:nowrap}
+.regular-puja-summary__grand-total--booking{margin-top:2px;padding:12px 4px 0}
 .regular-puja-summary__note{margin:0;color:#6c5c62;font-size:.76rem;line-height:1.4}
 .puja-seva-page__continue:focus-visible{outline:3px solid #e8c77b;outline-offset:2px}
 .regular-puja-destination{display:grid;gap:6px;margin:0;padding:0;border:0}
@@ -43,6 +44,7 @@
 .regular-puja-destination label.is-selected{border-color:#791540;background:#f9edf1;color:#791540;box-shadow:0 0 0 2px rgba(121,21,64,.08)}
 .regular-puja-destination input{width:18px;height:18px;margin:0;accent-color:#791540;flex:none}
 .regular-puja-destination label:focus-within{outline:2px solid #b09463;outline-offset:2px}
+.deity-booking-page .tara-service-optional-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .regular-puja-date-field{display:grid;gap:8px;margin:0 0 18px;padding:14px;border:1px solid #eadfd4;border-radius:12px;background:#fffaf5;color:#421a2e}
 .regular-puja-date-field__label{font-size:.98rem;font-weight:750}
 .regular-puja-date-field__control{position:relative;display:block}
@@ -133,6 +135,7 @@
 @media(max-width:700px){.deity-booking-page .tara-service-hero__image img{max-height:min(340px,48vh)}}
 @media(max-width:600px){.deity-booking-category-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.deity-booking-category-actions .btn{width:100%;box-sizing:border-box;padding-inline:12px}}
 @media(max-width:480px){.deity-booking-page{padding:0 12px 32px}.deity-booking-page .tara-service-hero,.deity-booking-page .tara-service-panel{padding:16px}.regular-puja-summary{padding:13px}.regular-puja-summary__row,.regular-puja-summary__items li{gap:8px}.regular-puja-summary__items li{grid-template-columns:56px minmax(0,1fr) auto;font-size:.85rem}.regular-puja-summary__artwork{width:56px}}
+@media(max-width:480px){.deity-booking-page .tara-service-optional-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){.puja-arpan-page__total--seva{padding-inline:12px}.puja-seva-page__continue{min-width:86px;padding-inline:10px}}
 @media(max-width:380px){.puja-option-dialog{padding:28px 17px 16px}.puja-option-dialog__benefits{font-size:.9rem}.puja-option-dialog__continue{min-width:98px;padding-inline:14px}}
 @media(max-width:380px){.puja-option-dialog--flow{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}.regular-puja-destination label{font-size:.84rem}}
