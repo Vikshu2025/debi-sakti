@@ -774,13 +774,12 @@ export function DeityPujaBookingPage({
                 </div>
               </section>
 
-              <section className="puja-arpan-offering" aria-labelledby="puja-arpan-pranami-title">
-                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Pranami Arpan artwork">
+              <section className="puja-arpan-offering" aria-label="Pranami Arpan contribution">
+                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Pranami Arpan artwork" data-testid="puja-arpan-pranami-image">
                   <span>Artwork slot</span>
                 </div>
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <h2 id="puja-arpan-pranami-title">Pranami Arpan to Pujariji</h2>
                     <p className="puja-arpan-offering__minimum">Min. 501/-</p>
                   </div>
                 </div>
