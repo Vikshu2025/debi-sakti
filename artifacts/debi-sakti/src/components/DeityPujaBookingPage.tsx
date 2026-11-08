@@ -252,6 +252,7 @@ export function DeityPujaBookingPage({
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
+  const [completedPujaOptionId, setCompletedPujaOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan' | 'seva'>('details');
   const [basicArpanSelected, setBasicArpanSelected] = useState(false);
@@ -316,6 +317,15 @@ export function DeityPujaBookingPage({
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
+  const participantSummaryRows = devoteeDetails.slice(0, selectedPujaCapacity);
+  const participantDetailsAvailable = participantSummaryRows.some(entry =>
+    [entry.name, entry.relationship, entry.gotra].some(value => value.trim() !== ''),
+  );
+  const showParticipantSummary = completedPujaOptionId !== null
+    && completedPujaOptionId === selectedPujaOptionId
+    && selectedPujaCapacity > 0
+    && participantSummaryRows.length === selectedPujaCapacity
+    && participantDetailsAvailable;
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
 
   return (
@@ -418,6 +428,7 @@ export function DeityPujaBookingPage({
                   data-testid={`regular-puja-option-${option.id}`}
                   data-devotee-capacity={devoteeCapacityByOption[option.id]}
                   onClick={() => {
+                    if (selectedPujaOptionId !== option.id) setCompletedPujaOptionId(null);
                     setSelectedPujaOptionId(option.id);
                     setDevoteeDetails(existing => Array.from(
                       { length: devoteeCapacityByOption[option.id] },
@@ -446,6 +457,36 @@ export function DeityPujaBookingPage({
                 </button>
               ))}
             </div>
+            {showParticipantSummary && (
+              <section
+                className="regular-puja-participant-summary"
+                aria-label="Completed participant details"
+                data-testid="regular-puja-participant-summary"
+              >
+                <h3>Participant details</h3>
+                <div className="regular-puja-participant-summary__list">
+                  {participantSummaryRows.map((entry, index) => (
+                    <article className="regular-puja-participant-summary__person" key={index}>
+                      <h4>Participant {index + 1}</h4>
+                      <dl className="regular-puja-participant-summary__fields">
+                        <div>
+                          <dt>Name</dt>
+                          <dd>{entry.name.trim() || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt>Relationship</dt>
+                          <dd>{entry.relationship.trim() || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt>Gotra</dt>
+                          <dd>{entry.gotra.trim() || '—'}</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
           </>
         ) : (
           <div className="tara-service-section-heading">
@@ -454,12 +495,11 @@ export function DeityPujaBookingPage({
             <p className="tara-service-notice">Special Puja options have not been configured.</p>
           </div>
         )}
-        <p className="tara-service-notice" role="status">
-          {pujaCategory === 'Regular'
-            ? 'The participant group options and prices above are configured. Date selection is available; service-specific availability and booking are not configured.'
-            : 'Special Puja services, prices, dates and availability are not configured.'}
-          {' '}General demo catalogue entries are not assigned to this deity.
-        </p>
+        {pujaCategory === 'Special' && (
+          <p className="tara-service-notice" role="status">
+            Special Puja services, prices, dates and availability are not configured. General demo catalogue entries are not assigned to this deity.
+          </p>
+        )}
         <div className="tara-service-fields">
           <label className="tara-service-fields__wide">
             {pujaCategory} {deityName} puja / service
@@ -1103,6 +1143,9 @@ export function DeityPujaBookingPage({
                   className="puja-seva-page__continue"
                   disabled={!danVikshaAmountValid}
                   onClick={() => {
+                    if (detailsDialogOptionId !== null) {
+                      setCompletedPujaOptionId(detailsDialogOptionId);
+                    }
                     setDetailsDialogOptionId(null);
                     setDialogStep('details');
                     setArpanDialogBounds(null);

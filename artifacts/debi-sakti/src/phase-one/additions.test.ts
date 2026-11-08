@@ -68,7 +68,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /data-testid="deity-booking-page-kali"/);
       assert.match(html, /<h1 id="deity-booking-kali-title">Book Your Puja<\/h1>/);
       assert.ok(html.includes('For many devotees, sincere prayer serves as a divine shield—granting protection from negative forces and bringing swift relief from fear and enemy-related obstacles. Through devotion, seekers receive blessings of courage, strength, and inner power to overcome adversity, ultimately paving the way for lasting overall growth and prosperity in every aspect of life.'));
-      assert.match(html, /The participant group options and prices above are configured\./);
+      assert.doesNotMatch(html, /The participant group options and prices above are configured\.|General demo catalogue entries are not assigned to this deity\./);
       assert.match(html, /data-puja-category="regular"/);
       assert.match(html, /data-puja-category="special"/);
       assert.match(html, /aria-pressed="true"/);
@@ -129,7 +129,7 @@ test('all ten detail routes keep their appropriate informational structure witho
         'Confirmation and updates',
       ];
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
-        assert.match(html, /Date selection is available; service-specific availability and booking are not configured/);
+        assert.doesNotMatch(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
       assert.equal((html.match(/class="tara-service-panel" aria-labelledby="deity-booking-kali-devotee-title"/g) ?? []).length, 1);
       assert.match(html, /<h2 id="deity-booking-kali-devotee-title">Sankalp \/ purpose<\/h2>[\s\S]*<label class="tara-service-fields__wide"><span class="sr-only">Sankalp \/ purpose<\/span><textarea disabled="" rows="4" placeholder="Not configured"><\/textarea><\/label>/);
@@ -533,6 +533,17 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.doesNotMatch(component, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
   assert.doesNotMatch(component, /Selected puja package/);
   assert.match(component, /<legend>Participation<\/legend>[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaOption\.price/);
+  assert.match(component, /const \[completedPujaOptionId, setCompletedPujaOptionId\] = useState<PujaDetailsOptionId \| null>\(null\)/);
+  assert.match(component, /setCompletedPujaOptionId\(detailsDialogOptionId\)/);
+  assert.match(component, /completedPujaOptionId === selectedPujaOptionId/);
+  assert.match(component, /data-testid="regular-puja-participant-summary"/);
+  assert.match(component, /entry\.name\.trim\(\) \|\| '—'[\s\S]*?entry\.relationship\.trim\(\) \|\| '—'[\s\S]*?entry\.gotra\.trim\(\) \|\| '—'/);
+  assert.doesNotMatch(component, /The participant group options and prices above are configured\./);
+  assert.ok(
+    component.indexOf('data-testid="regular-puja-participant-summary"')
+      > component.indexOf('data-testid={`regular-puja-option-${option.id}`}'),
+    'Participant details should appear below the package buttons',
+  );
   assert.match(component, /regular-puja-summary__grand-total--booking[\s\S]*Grand Total[\s\S]*formattedFinalTotal/);
   assert.doesNotMatch(component, /No approved package is available to select|Package not configured|Other service-specific choices, including Bidhi where applicable, are not configured/);
   assert.ok(

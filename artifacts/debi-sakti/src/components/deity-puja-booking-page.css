@@ -64,9 +64,16 @@
 .regular-puja-devotees__table tbody td:last-child{border-right:1px solid #eadfd4;border-radius:0 8px 8px 0}
 .regular-puja-devotees__table input{box-sizing:border-box;width:100%;min-width:130px;min-height:42px;padding:8px 9px;border:1px solid #d7c9c4;border-radius:7px;background:#fffdfb;color:#421a2e;font:inherit;font-size:.9rem}
 .regular-puja-devotees__table input:focus-visible{outline:3px solid rgba(139,23,72,.22);border-color:#8b1748}
-.regular-puja-participant-summary{display:grid;gap:6px;color:#4b3c40}
-.regular-puja-participant-summary>span{font-weight:700}
-.regular-puja-participant-summary>strong{font-size:.95rem;color:#74173e}
+.regular-puja-participant-summary{display:grid;gap:9px;margin-top:12px;padding:12px;border:1px solid #eadfd4;border-radius:12px;background:#fffaf5;color:#421a2e}
+.regular-puja-participant-summary>h3{margin:0;color:#791540;font:700 1rem/1.3 var(--app-font-serif)}
+.regular-puja-participant-summary__list{display:grid;gap:8px}
+.regular-puja-participant-summary__person{display:grid;gap:7px;padding:10px;border:1px solid #eee1d8;border-radius:9px;background:#fff}
+.regular-puja-participant-summary__person h4{margin:0;color:#74173e;font-size:.88rem;font-weight:750}
+.regular-puja-participant-summary__fields{display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+.regular-puja-participant-summary__fields>div{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);gap:8px;align-items:baseline}
+.regular-puja-participant-summary__fields dt{color:#6c5c62;font-size:.78rem;font-weight:700}
+.regular-puja-participant-summary__fields dd{min-width:0;margin:0;color:#3f3036;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
+@media (min-width:600px){.regular-puja-participant-summary__fields{grid-template-columns:repeat(3,minmax(0,1fr))}.regular-puja-participant-summary__fields>div{grid-template-columns:1fr;gap:2px}}
 .puja-option-dialog{box-sizing:border-box;width:min(calc(100vw - 24px),440px);max-width:440px;max-height:min(88dvh,660px);overflow-y:auto;padding:28px 20px 16px;gap:11px;border:1px solid #e5d4c4;border-radius:18px;background:#fffaf5;color:#421a2e;box-shadow:0 24px 70px rgba(41,14,29,.3)}
 .puja-option-dialog>button{top:14px;right:auto;left:14px;display:grid;width:38px;height:38px;place-items:center;border-radius:50%;background:#f5e8e7;color:#791540;opacity:1}
 .puja-option-dialog>button:hover{background:#eed9df}
