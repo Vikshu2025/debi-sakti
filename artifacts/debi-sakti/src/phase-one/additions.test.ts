@@ -452,7 +452,8 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /src="\/visuals\/arpan-fruit-basket-user\.jpg"[\s\S]*?alt="User-supplied Arpan Fruits artwork with embedded title"[\s\S]*?data-testid="puja-arpan-fruit-basket-image"/);
   assert.match(component, /src="\/visuals\/arpan-sweet-prasad-user\.jpg"[\s\S]*?alt="User-supplied Arpan Sweets artwork with embedded title"[\s\S]*?data-testid="puja-arpan-sweet-prasad-image"/);
   assert.match(component, /src="\/visuals\/arpan-bhog-user\.jpg"[\s\S]*?alt="User-supplied Arpan Bhog artwork with embedded title"[\s\S]*?data-testid="puja-arpan-bhog-image"/);
-  assert.match(component, /const hasArtworkTitle = \[[\s\S]*?'red-garland',[\s\S]*?'mustard-oil',[\s\S]*?'black-sesame-urad-oil',[\s\S]*?'coconut',[\s\S]*?'fruit-basket',[\s\S]*?'sweet-prasad',[\s\S]*?'bhog',[\s\S]*?\]\.includes\(offering\.id\)/);
+  assert.match(component, /src="\/visuals\/arpan-bastra-shari-user\.jpg"[\s\S]*?alt="User-supplied Arpan Bastra artwork with embedded title"[\s\S]*?data-testid="puja-arpan-bastra-shari-image"/);
+  assert.match(component, /const hasArtworkTitle = \[[\s\S]*?'red-garland',[\s\S]*?'mustard-oil',[\s\S]*?'black-sesame-urad-oil',[\s\S]*?'coconut',[\s\S]*?'fruit-basket',[\s\S]*?'sweet-prasad',[\s\S]*?'bhog',[\s\S]*?'bastra-shari',[\s\S]*?\]\.includes\(offering\.id\)/);
   assert.match(component, /\{!hasArtworkTitle && \([\s\S]*?<h2 id=\{titleId\}>/);
   assert.match(component, /id: 'sweet-prasad', name: 'Sweet Prasad', price: 258/);
   assert.match(component, /id: 'bhog', name: 'Bhog', price: 369/);

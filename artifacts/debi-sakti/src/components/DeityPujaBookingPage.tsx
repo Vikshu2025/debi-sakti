@@ -829,6 +829,7 @@ export function DeityPujaBookingPage({
                     'fruit-basket',
                     'sweet-prasad',
                     'bhog',
+                    'bastra-shari',
                   ].includes(offering.id);
                   return (
                     <section
@@ -914,11 +915,22 @@ export function DeityPujaBookingPage({
                           decoding="async"
                           data-testid="puja-arpan-bhog-image"
                         />
+                      ) : offering.id === 'bastra-shari' ? (
+                        <img
+                          className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                          src="/visuals/arpan-bastra-shari-user.jpg"
+                          alt="User-supplied Arpan Bastra artwork with embedded title"
+                          width={2304}
+                          height={1008}
+                          loading="lazy"
+                          decoding="async"
+                          data-testid="puja-arpan-bastra-shari-image"
+                        />
                       ) : (
                         <div
                           className="puja-arpan-offering__image"
                           role="img"
-                          aria-label={`Image slot for ${offering.name} artwork`}
+                          aria-label="Offering artwork slot"
                         >
                           <span>Artwork slot</span>
                         </div>
