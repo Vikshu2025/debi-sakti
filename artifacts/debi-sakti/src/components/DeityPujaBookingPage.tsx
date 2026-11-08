@@ -1067,7 +1067,7 @@ export function DeityPujaBookingPage({
               <div>
                 <dt>Participation package</dt>
                 <dd>{selectedPujaOption
-                  ? <>{selectedPujaOption.label} · {selectedPujaOption.peopleCount} · {displayPriceForOption(selectedPujaOption)}</>
+                  ? <>{selectedPujaOption.label} · {selectedPujaOption.peopleCount}</>
                   : 'Not selected'}</dd>
               </div>
               <div>
@@ -1126,6 +1126,18 @@ export function DeityPujaBookingPage({
             <p className="booking-review__muted">This is a browser-state draft and will not be submitted.</p>
           </section>
 
+          <section className="booking-review__card" aria-labelledby={`${prefix}-review-participation`}>
+            <h3 id={`${prefix}-review-participation`}>Participation</h3>
+            {selectedPujaOption ? (
+              <div className="booking-review__subtotal" data-testid={`${prefix}-participation-review`}>
+                <span>{selectedPujaOption.label} · {selectedPujaOption.peopleCount}</span>
+                <strong>{displayPriceForOption(selectedPujaOption)}</strong>
+              </div>
+            ) : (
+              <p className="booking-review__empty">No participation package selected</p>
+            )}
+          </section>
+
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-arpan`}>
             <h3 id={`${prefix}-review-arpan`}>Arpan</h3>
             {selectedArpanItems.length > 0 ? (
@@ -1158,10 +1170,6 @@ export function DeityPujaBookingPage({
 
           <section className="booking-review__card booking-review__card--total" aria-labelledby={`${prefix}-review-total`}>
             <h3 id={`${prefix}-review-total`}>Itemised total</h3>
-            <div className="booking-review__subtotal">
-              <span>{selectedPujaOption ? `${selectedPujaOption.label} package` : 'Participation package'}</span>
-              <strong>{specialDateRequired ? 'Choose a marked date' : `Rs. ${formatRupees(selectedPujaPrice)}/-`}</strong>
-            </div>
             <div className="booking-review__subtotal"><span>Arpan</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
             <div className="booking-review__subtotal"><span>Seva / Dan</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
             <div className="booking-review__grand-total">

@@ -135,7 +135,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /class="regular-puja-devotees"/);
       const bookingComponent = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
       assert.match(bookingComponent, /pujaCategoryLabel = pujaCategory === 'Special' \? 'Special Day Puja' : 'Regular Puja'/);
-      assert.match(bookingComponent, /handlePujaDateSelect = \(value: string\) => \{[\s\S]*?setSelectedPujaDate\(value\);[\s\S]*?if \(!isSpecialPujaDate\(value\)\) \{[\s\S]*?setPujaCategory\('Regular'\);[\s\S]*?setSpecialReviewStage\(false\);/);
+      assert.match(bookingComponent, /handlePujaDateSelect = \(value: string\) => \{[\s\S]*?setSelectedPujaDate\(value\);[\s\S]*?if \(!isSpecialPujaDate\(value\)\) \{[\s\S]*?setPujaCategory\('Regular'\);[\s\S]*?setReviewStage\(false\);/);
       assert.match(bookingComponent, /specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow/);
       assert.match(bookingComponent, /specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular'/);
       assert.match(bookingComponent, /isReviewStage = reviewStage/);
@@ -144,6 +144,18 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(bookingComponent, /pujaCategory === 'Regular' \|\| isReviewStage/);
       assert.match(bookingComponent, /open-review/);
       assert.match(bookingComponent, /review-back-to-edit/);
+      const requestReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-request`}');
+      const participantReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-participation`}');
+      const arpanReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-arpan`}');
+      const itemisedTotalStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-total`}');
+      assert.ok(requestReviewStart >= 0 && participantReviewStart > requestReviewStart);
+      assert.ok(arpanReviewStart > participantReviewStart, 'Participation review should appear immediately before Arpan');
+      const requestReview = bookingComponent.slice(requestReviewStart, participantReviewStart);
+      const participationReview = bookingComponent.slice(participantReviewStart, arpanReviewStart);
+      const itemisedTotal = bookingComponent.slice(itemisedTotalStart, bookingComponent.indexOf('</section>', itemisedTotalStart));
+      assert.doesNotMatch(requestReview, /displayPriceForOption\(selectedPujaOption\)/);
+      assert.match(participationReview, /displayPriceForOption\(selectedPujaOption\)/);
+      assert.doesNotMatch(itemisedTotal, /selectedPujaPrice/);
       assert.match(bookingComponent, /disabled=\{specialDayGateActive && category === 'Regular'\}/);
       assert.match(bookingComponent, /disabled=\{specialDateRequired \|\| specialDayGateActive\}/);
       assert.match(bookingComponent, /Booking controls are paused\. Change to an ordinary date, or press Special Day Puja to continue\./);
