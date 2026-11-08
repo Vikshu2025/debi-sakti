@@ -516,6 +516,9 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /artwork has not been supplied/);
   assert.match(component, /<SummaryOfferingList items=\{selectedArpanItems\}/);
   assert.match(component, /<SummaryOfferingList items=\{selectedDanSevaItems\}/);
+  assert.match(component, /src="\/visuals\/jeeva-seva-user\.jpg"[\s\S]*?alt="User-supplied Jeeva Seva artwork with embedded title"[\s\S]*?data-testid="puja-seva-jeeva-image"/);
+  assert.doesNotMatch(component, /<h2 id="puja-seva-jeeva-title">1\. Jeeva Seva<\/h2>/);
+  assert.match(component, /aria-label="Select Jeeva Seva"[\s\S]*?data-testid="puja-seva-jeeva-toggle"/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
   assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-destination\`\}[\s\S]*setArpanFulfilment/);
   assert.doesNotMatch(component, /Selected option price|The displayed price is for the selected participant option only/);

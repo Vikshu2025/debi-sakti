@@ -1002,14 +1002,20 @@ export function DeityPujaBookingPage({
             <div className="puja-arpan-page__scroll puja-seva-page__scroll" data-testid="puja-seva-content">
               <section
                 className={`puja-arpan-offering puja-arpan-offering--selectable${jeevaSevaSelected ? ' is-selected' : ''}`}
-                aria-labelledby="puja-seva-jeeva-title"
+                aria-label="Jeeva Seva offering"
               >
-                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Jeeva Seva artwork">
-                  <span>Artwork slot</span>
-                </div>
+                <img
+                  className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                  src="/visuals/jeeva-seva-user.jpg"
+                  alt="User-supplied Jeeva Seva artwork with embedded title"
+                  width={2304}
+                  height={1008}
+                  loading="lazy"
+                  decoding="async"
+                  data-testid="puja-seva-jeeva-image"
+                />
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <h2 id="puja-seva-jeeva-title">1. Jeeva Seva</h2>
                     <strong className="puja-arpan-offering__price">Rs.258/-</strong>
                   </div>
                   <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
