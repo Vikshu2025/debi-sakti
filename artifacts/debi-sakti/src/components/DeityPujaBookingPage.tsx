@@ -541,12 +541,17 @@ export function DeityPujaBookingPage({
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
+  const handlePujaDateSelect = (value: string) => {
+    setSelectedPujaDate(value);
+    if (!isSpecialPujaDate(value)) setPujaCategory('Regular');
+  };
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const pujaCategoryLabel = pujaCategory === 'Special' ? 'Special Day Puja' : 'Regular Puja';
   const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
   const selectedDateIsSpecial = isSpecialPujaDate(selectedPujaDate);
   const selectedDateIsWithinWindow = isWithinPujaBookingWindow(selectedPujaDate, minimumPujaDate, maximumPujaDate);
   const specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow;
+  const specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular';
   const specialPricingActive = pujaCategory === 'Special'
     && specialDatePricingPreviewActive;
   const specialDateRequired = pujaCategory === 'Special'
@@ -641,6 +646,11 @@ export function DeityPujaBookingPage({
     : 0;
   const participantSummaryRows = devoteeDetails.slice(0, selectedPujaCapacity);
   const reviewValidationIssues: string[] = [];
+  if (selectedDateIsSpecial && pujaCategory === 'Regular') {
+    reviewValidationIssues.push(
+      'A marked Tuesday or Saturday requires explicitly selecting Special Day Puja, or choosing an ordinary date.',
+    );
+  }
   if (pujaCategory === 'Special' && specialDateRequired) {
     reviewValidationIssues.push('Choose a Tuesday or Saturday within the permitted date window to request Special Day Puja.');
   }
@@ -739,6 +749,7 @@ export function DeityPujaBookingPage({
                 aria-pressed={pujaCategory === category}
                 aria-controls={`${prefix}-selection`}
                 data-puja-category={category.toLowerCase()}
+                disabled={specialDayGateActive && category === 'Regular'}
                 onClick={() => setPujaCategory(category)}
               >
                 {category === 'Special' ? 'Special Day Puja' : 'Regular Puja'}
@@ -759,7 +770,7 @@ export function DeityPujaBookingPage({
             value={selectedPujaDate}
             minimumDate={minimumPujaDate}
             maximumDate={maximumPujaDate}
-            onSelect={setSelectedPujaDate}
+            onSelect={handlePujaDateSelect}
           />
         </div>
         {specialDateRequired && (
@@ -781,6 +792,15 @@ export function DeityPujaBookingPage({
             >
               You have chosen a special day puja. Press the Special Day Puja button to proceed.
             </p>
+            {specialDayGateActive && (
+              <p
+                className="special-puja-pricing-notice__gate"
+                role="status"
+                data-testid="special-day-booking-gate"
+              >
+                Booking controls are paused. Change to an ordinary date, or press Special Day Puja to continue.
+              </p>
+            )}
             <p>
               {pujaCategory === 'Special'
                 ? `The selected category uses provisional 150% rates, rounded up, for the package, fixed-price Arpan offerings, and fixed-price Dan/Seva services. Pranami minimum: Rs.${formatRupees(pranamiMinimum)}/-. Entered Dan/Viksha amounts are unchanged. These rates are not final approved prices.`
@@ -788,7 +808,12 @@ export function DeityPujaBookingPage({
             </p>
           </aside>
         )}
-        <div className="regular-puja-options" role="group" aria-label={`${pujaCategoryLabel} participation options`}>
+        <div
+          className={`regular-puja-options${specialDayGateActive ? ' is-gated' : ''}`}
+          role="group"
+          aria-label={`${pujaCategoryLabel} participation options`}
+          aria-disabled={specialDayGateActive || undefined}
+        >
           {regularPujaOptions.map(option => (
             <button
               key={option.id}
@@ -796,12 +821,12 @@ export function DeityPujaBookingPage({
               className={`regular-puja-option${selectedPujaOptionId === option.id ? ' is-selected' : ''}`}
               aria-pressed={selectedPujaOptionId === option.id}
               aria-label={participationButtonAriaLabel(option)}
-              aria-disabled={specialDateRequired || undefined}
-              disabled={specialDateRequired}
+              aria-disabled={specialDateRequired || specialDayGateActive || undefined}
+              disabled={specialDateRequired || specialDayGateActive}
               data-testid={`regular-puja-option-${option.id}`}
               data-devotee-capacity={devoteeCapacityByOption[option.id]}
               onClick={() => {
-                if (specialDateRequired) return;
+                if (specialDateRequired || specialDayGateActive) return;
                 if (selectedPujaOptionId !== option.id) setCompletedPujaOptionId(null);
                 setSelectedPujaOptionId(option.id);
                 setDevoteeDetails(existing => Array.from(
@@ -920,12 +945,14 @@ export function DeityPujaBookingPage({
         className="regular-puja-summary"
         aria-labelledby={`${prefix}-selected-summary-title`}
         aria-live="polite"
+          aria-disabled={specialDayGateActive || undefined}
         data-testid={`${prefix}-selected-summary`}
       >
         <h3 id={`${prefix}-selected-summary-title`}>Items Delivery/ Use Details</h3>
         <fieldset
           className="regular-puja-destination"
           aria-labelledby={`${prefix}-selected-summary-title`}
+          disabled={specialDayGateActive}
         >
           {([
             ['delivered', 'Delivered to you'],
@@ -947,7 +974,11 @@ export function DeityPujaBookingPage({
         <p className="regular-puja-summary__note">Summary only · no booking or payment has been submitted.</p>
       </section>
 
-      <section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>
+      <section
+        className={`tara-service-panel${specialDayGateActive ? ' is-special-day-gated' : ''}`}
+        aria-labelledby={`${prefix}-devotee-title`}
+        aria-disabled={specialDayGateActive || undefined}
+      >
         <div className="tara-service-section-heading">
           <span className="eyebrow">Step 3 · Purpose</span>
           <h2 id={`${prefix}-devotee-title`}>Sankalp / purpose</h2>
@@ -958,6 +989,7 @@ export function DeityPujaBookingPage({
             <textarea
               rows={4}
               value={sankalpText}
+              disabled={specialDayGateActive}
               onChange={event => setSankalpText(event.target.value)}
               placeholder="Write your Sankalp or wish here…"
               aria-describedby={`${prefix}-sankalp-note`}
@@ -970,7 +1002,11 @@ export function DeityPujaBookingPage({
         </div>
       </section>
 
-      <section className="tara-service-panel" aria-labelledby={`${prefix}-review-title`}>
+      <section
+        className={`tara-service-panel${specialDayGateActive ? ' is-special-day-gated' : ''}`}
+        aria-labelledby={`${prefix}-review-title`}
+        aria-disabled={specialDayGateActive || undefined}
+      >
         <div className="tara-service-section-heading">
           <span className="eyebrow">Step 4 · Review request</span>
           <h2 id={`${prefix}-review-title`}>Review and booking status</h2>
@@ -1124,6 +1160,7 @@ export function DeityPujaBookingPage({
           <input
             type="checkbox"
             checked={requestDeclarationAccepted}
+            disabled={specialDayGateActive}
             onChange={event => setRequestDeclarationAccepted(event.target.checked)}
             data-testid={`${prefix}-request-declaration`}
           />
@@ -1142,7 +1179,7 @@ export function DeityPujaBookingPage({
         <button
           type="button"
           className="btn"
-          disabled={!requestSubmissionAvailable || reviewValidationIssues.length > 0}
+          disabled={specialDayGateActive || !requestSubmissionAvailable || reviewValidationIssues.length > 0}
           aria-describedby={`${prefix}-submit-status`}
           data-testid={`${prefix}-submit-request`}
         >
@@ -1209,6 +1246,7 @@ export function DeityPujaBookingPage({
                               type="text"
                               autoComplete="off"
                               value={entry[field]}
+                              disabled={specialDayGateActive}
                               aria-label={`Devotee ${index + 1} ${label}`}
                               data-testid={`${prefix}-devotee-${index + 1}-${field}`}
                               onChange={event => {
@@ -1245,6 +1283,7 @@ export function DeityPujaBookingPage({
               <button
                 type="button"
                 className="puja-option-dialog__continue"
+                disabled={specialDateRequired || specialDayGateActive}
                 aria-describedby="puja-option-continue-status"
                 data-testid={`${detailsDialogOptionId}-puja-continue`}
                 onClick={event => {
@@ -1295,6 +1334,7 @@ export function DeityPujaBookingPage({
                     <input
                       type="checkbox"
                       checked={basicArpanSelected}
+                      disabled={specialDayGateActive}
                       onChange={event => setBasicArpanSelected(event.target.checked)}
                       data-testid="puja-arpan-basic-toggle"
                     />
@@ -1335,6 +1375,7 @@ export function DeityPujaBookingPage({
                       step="1"
                       inputMode="numeric"
                       value={pranamiAmount}
+                      disabled={specialDayGateActive}
                       onChange={event => setPranamiAmount(event.target.value)}
                       aria-label="Pranami amount in rupees"
                       aria-describedby="puja-arpan-pranami-help"
@@ -1486,6 +1527,7 @@ export function DeityPujaBookingPage({
                           <input
                             type="checkbox"
                             checked={isSelected}
+                            disabled={specialDayGateActive}
                             aria-label={`Select ${offering.name}`}
                             onChange={event => setAdditionalArpanSelections(current => ({
                               ...current,
@@ -1507,6 +1549,7 @@ export function DeityPujaBookingPage({
                   <button
                     type="button"
                     className="puja-option-dialog__continue puja-arpan-page__continue"
+                    disabled={specialDayGateActive}
                     onClick={() => setDialogStep('seva')}
                     data-testid="puja-arpan-continue-seva"
                   >
@@ -1562,6 +1605,7 @@ export function DeityPujaBookingPage({
                     <input
                       type="checkbox"
                       checked={jeevaSevaSelected}
+                      disabled={specialDayGateActive}
                       onChange={event => setJeevaSevaSelected(event.target.checked)}
                       aria-label="Select Jeeva Seva"
                       data-testid="puja-seva-jeeva-toggle"
@@ -1593,6 +1637,7 @@ export function DeityPujaBookingPage({
                     <input
                       type="checkbox"
                       checked={prasadSevaSelected}
+                      disabled={specialDayGateActive}
                       onChange={event => setPrasadSevaSelected(event.target.checked)}
                       aria-label="Select Prasad Seva"
                       data-testid="puja-seva-prasad-toggle"
@@ -1628,6 +1673,7 @@ export function DeityPujaBookingPage({
                       step="0.01"
                       inputMode="decimal"
                       value={danVikshaAmount}
+                      disabled={specialDayGateActive}
                       onChange={event => setDanVikshaAmount(event.target.value)}
                       aria-label="Dan/ Viksha amount in rupees"
                       aria-describedby="puja-seva-dan-help"
@@ -1654,7 +1700,7 @@ export function DeityPujaBookingPage({
                 <button
                   type="button"
                   className="puja-seva-page__continue"
-                  disabled={!danVikshaAmountValid}
+                  disabled={specialDayGateActive || !danVikshaAmountValid}
                   onClick={() => {
                     if (detailsDialogOptionId !== null) {
                       setCompletedPujaOptionId(detailsDialogOptionId);
