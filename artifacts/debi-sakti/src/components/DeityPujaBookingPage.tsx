@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PromotionSlot, type Promotion } from './PromotionSlot';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import {
   getMinimumPujaDate,
   getMaximumPujaDate,
@@ -75,6 +75,25 @@ const additionalFixedArpanOfferings = [
   { number: 9, id: 'bhog', name: 'Bhog', price: 369 },
   { number: 10, id: 'bastra-shari', name: 'Bastra (Shari)', price: 963 },
 ] as const;
+
+const fixedDanSevaOfferings = [
+  { id: 'jeeva-seva', name: 'Jeeva Seva', price: 258 },
+  { id: 'prasad-seva', name: 'Prasad Seva', price: 963 },
+] as const;
+
+const arpanRateComparisonItems = [
+  { name: 'Debi Sakti Basic Arpan Basket', regularPrice: 369, specialPrice: 369 },
+  ...additionalFixedArpanOfferings.map(offering => ({
+    name: offering.name,
+    regularPrice: offering.price,
+    specialPrice: offering.price,
+  })),
+  {
+    name: 'Pranami Arpan to Pujariji · minimum',
+    regularPrice: 501,
+    specialPrice: getProvisionalSpecialDayPrice(501),
+  },
+];
 
 type AdditionalFixedArpanOfferingId = typeof additionalFixedArpanOfferings[number]['id'];
 
@@ -152,6 +171,86 @@ function formatCalendarDate(value: string) {
     : 'Choose a date';
 }
 
+function PujaRateComparison({ onBack }: { onBack: () => void }) {
+  const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
+  const sections = [
+    {
+      title: 'Participation packages',
+      rows: regularPujaOptions.map(option => {
+        const regularPrice = Number.parseInt(option.price.replace(/\D/g, ''), 10);
+        return {
+          name: `${option.label} · ${option.peopleCount}`,
+          regular: `₹${formatRupees(regularPrice)}/-`,
+          special: `₹${formatRupees(getProvisionalSpecialDayPrice(regularPrice))}/-`,
+        };
+      }),
+    },
+    {
+      title: 'Arpan offerings',
+      rows: arpanRateComparisonItems.map(item => ({
+        name: item.name,
+        regular: item.name.includes('minimum')
+          ? `Min. ₹${formatRupees(item.regularPrice)}/-`
+          : `₹${formatRupees(item.regularPrice)}/-`,
+        special: item.name.includes('minimum')
+          ? `Min. ₹${formatRupees(item.specialPrice)}/-`
+          : `₹${formatRupees(item.specialPrice)}/-`,
+      })),
+    },
+    {
+      title: 'Dan/Seva offerings',
+      rows: [
+        ...fixedDanSevaOfferings.map(item => ({
+          name: item.name,
+          regular: `₹${formatRupees(item.price)}/-`,
+          special: `₹${formatRupees(item.price)}/-`,
+        })),
+        { name: 'Dan/Viksha', regular: 'Entered amount', special: 'Entered amount' },
+      ],
+    },
+  ];
+
+  return (
+    <section className="puja-rate-comparison" data-testid="puja-rate-comparison">
+      <button className="puja-rate-comparison__back" type="button" onClick={onBack}>
+        ‹ Back to calendar
+      </button>
+      <h3>Compare Puja Rates</h3>
+      <p className="puja-rate-comparison__notice">
+        Special Day package prices and the Pranami minimum use the provisional 150% rule, rounded up.
+        Fixed-price Arpan and Dan/Seva items remain at their listed prices in this flow; Dan/Viksha
+        is entered by the devotee and remains unchanged. Special Day figures are not final approved prices.
+        This comparison does not change your date, category, or selections.
+      </p>
+      {sections.map(section => (
+        <section className="puja-rate-comparison__section" key={section.title} aria-label={section.title}>
+          <h4>{section.title}</h4>
+          <div className="puja-rate-comparison__table-scroll">
+            <table className="puja-rate-comparison__table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Regular Puja</th>
+                  <th scope="col">Special Day Puja<br /><span>provisional</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {section.rows.map(row => (
+                  <tr key={row.name}>
+                    <th scope="row">{row.name}</th>
+                    <td>{row.regular}</td>
+                    <td>{row.special}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </section>
+  );
+}
+
 function PujaDateCalendar({
   value,
   minimumDate,
@@ -163,6 +262,8 @@ function PujaDateCalendar({
   maximumDate: string;
   onSelect: (date: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const [showComparison, setShowComparison] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1, 12);
@@ -182,85 +283,136 @@ function PujaDateCalendar({
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   return (
-    <div className="puja-date-calendar" data-testid="puja-date-calendar">
-      <div className="puja-date-calendar__selected">
-        <span>Selected puja date</span>
-        <strong data-testid="puja-selected-date">{formatCalendarDate(value)}</strong>
-      </div>
-      <div className="puja-date-calendar__navigation">
+    <Dialog
+      open={open}
+      onOpenChange={nextOpen => {
+        setOpen(nextOpen);
+        if (!nextOpen) setShowComparison(false);
+      }}
+    >
+      <DialogTrigger asChild>
         <button
+          className="regular-puja-date-field__control"
           type="button"
-          aria-label="Show previous month"
-          onClick={() => setVisibleMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1, 12))}
+          aria-label={value ? `Selected puja date: ${formatCalendarDate(value)}. Open date picker.` : 'Select Puja Date. Open date picker.'}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-testid="puja-date-trigger"
         >
-          ‹
+          <span className={value ? '' : 'is-placeholder'}>
+            {value ? formatCalendarDate(value) : 'Choose a date'}
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z" />
+          </svg>
         </button>
-        <strong aria-live="polite">
-          {new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(monthStart)}
-        </strong>
-        <button
-          type="button"
-          aria-label="Show next month"
-          disabled={!canGoForward}
-          onClick={() => setVisibleMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1, 12))}
-        >
-          ›
-        </button>
-      </div>
-      <div className="puja-date-calendar__grid" role="group" aria-label="Choose a puja date">
-        {weekdays.map(day => (
-          <span key={day} className="puja-date-calendar__weekday">{day}</span>
-        ))}
-        {days.map(date => {
-          const key = [
-            date.getFullYear(),
-            String(date.getMonth() + 1).padStart(2, '0'),
-            String(date.getDate()).padStart(2, '0'),
-          ].join('-');
-          const isCurrentMonth = date.getMonth() === monthStart.getMonth();
-          const isSpecial = isSpecialPujaDate(key);
-          const beforeToday = key < minimumDate;
-          const beyondWindow = key > maximumDate;
-          const disabled = beforeToday || beyondWindow;
-          const spokenDate = new Intl.DateTimeFormat('en-GB', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }).format(date);
+      </DialogTrigger>
+      <DialogContent className="puja-date-dialog">
+        <DialogTitle className="puja-date-dialog__title">
+          {showComparison ? 'Compare Puja Rates' : 'Select Puja Date'}
+        </DialogTitle>
+        <DialogDescription className="puja-date-dialog__description">
+          {showComparison
+            ? 'Compare the current Regular and provisional Special Day rates.'
+            : 'Tuesday and Saturday dates are marked as Special Day Puja.'}
+        </DialogDescription>
+        {showComparison ? (
+          <PujaRateComparison onBack={() => setShowComparison(false)} />
+        ) : (
+          <div className="puja-date-calendar" data-testid="puja-date-calendar">
+            <div className="puja-date-calendar__selected">
+              <span>Selected puja date</span>
+              <strong data-testid="puja-selected-date">{formatCalendarDate(value)}</strong>
+            </div>
+            <div className="puja-date-calendar__navigation">
+              <button
+                type="button"
+                aria-label="Show previous month"
+                onClick={() => setVisibleMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1, 12))}
+              >
+                ‹
+              </button>
+              <strong aria-live="polite">
+                {new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(monthStart)}
+              </strong>
+              <button
+                type="button"
+                aria-label="Show next month"
+                disabled={!canGoForward}
+                onClick={() => setVisibleMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1, 12))}
+              >
+                ›
+              </button>
+            </div>
+            <div className="puja-date-calendar__grid" role="group" aria-label="Choose a puja date">
+              {weekdays.map(day => (
+                <span key={day} className="puja-date-calendar__weekday">{day}</span>
+              ))}
+              {days.map(date => {
+                const key = [
+                  date.getFullYear(),
+                  String(date.getMonth() + 1).padStart(2, '0'),
+                  String(date.getDate()).padStart(2, '0'),
+                ].join('-');
+                const isCurrentMonth = date.getMonth() === monthStart.getMonth();
+                const isSpecial = isSpecialPujaDate(key);
+                const beforeToday = key < minimumDate;
+                const beyondWindow = key > maximumDate;
+                const disabled = beforeToday || beyondWindow;
+                const spokenDate = new Intl.DateTimeFormat('en-GB', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                }).format(date);
 
-          return (
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={[
+                      'puja-date-calendar__day',
+                      isCurrentMonth ? '' : 'is-outside-month',
+                      isSpecial ? 'is-special-day' : '',
+                      value === key ? 'is-selected' : '',
+                    ].filter(Boolean).join(' ')}
+                    disabled={disabled}
+                    aria-label={`${spokenDate}${isSpecial ? ', Special Day Puja' : ''}${beforeToday ? ', before today' : beyondWindow ? ', beyond the three-month booking window' : ''}`}
+                    aria-pressed={value === key}
+                    aria-current={value === key ? 'date' : undefined}
+                    data-special-day={isSpecial ? 'true' : undefined}
+                    data-testid={`puja-calendar-day-${key}`}
+                    onClick={() => {
+                      onSelect(key);
+                      setOpen(false);
+                      setShowComparison(false);
+                    }}
+                  >
+                    <span>{date.getDate()}</span>
+                    {isSpecial && <small>Special</small>}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="puja-date-calendar__legend">
+              <span className="puja-date-calendar__legend-marker" aria-hidden="true" />
+              Tuesday and Saturday · Special Day Puja
+            </p>
+            <p className="puja-date-calendar__limit">
+              Select today or a future date through {formatCalendarDate(maximumDate)}. No additional minimum booking lead time applies.
+            </p>
             <button
-              key={key}
+              className="puja-date-calendar__compare"
               type="button"
-              className={[
-                'puja-date-calendar__day',
-                isCurrentMonth ? '' : 'is-outside-month',
-                isSpecial ? 'is-special-day' : '',
-                value === key ? 'is-selected' : '',
-              ].filter(Boolean).join(' ')}
-              disabled={disabled}
-              aria-label={`${spokenDate}${isSpecial ? ', Special Day Puja' : ''}${beforeToday ? ', before today' : beyondWindow ? ', beyond the three-month booking window' : ''}`}
-              aria-pressed={value === key}
-              aria-current={value === key ? 'date' : undefined}
-              data-special-day={isSpecial ? 'true' : undefined}
-              data-testid={`puja-calendar-day-${key}`}
-              onClick={() => onSelect(key)}
+              data-testid="puja-date-compare"
+              onClick={() => setShowComparison(true)}
             >
-              <span>{date.getDate()}</span>
-              {isSpecial && <small>Special</small>}
+              Compare
             </button>
-          );
-        })}
-      </div>
-      <p className="puja-date-calendar__legend">
-        <span className="puja-date-calendar__legend-marker" aria-hidden="true" />
-        Tuesday and Saturday · Special Day Puja
-      </p>
-      <p className="puja-date-calendar__limit">
-        Select today or a future date through {formatCalendarDate(maximumDate)}. No additional minimum booking lead time applies.
-      </p>
-    </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -367,7 +519,6 @@ export function DeityPujaBookingPage({
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
-  const [showRateComparison, setShowRateComparison] = useState(false);
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
@@ -441,8 +592,20 @@ export function DeityPujaBookingPage({
   const arpanTotal = selectedPujaPrice
     + arpanSubtotal;
   const selectedDanSevaItems: SummaryOffering[] = [
-    ...(jeevaSevaSelected ? [{ id: 'jeeva-seva', name: 'Jeeva Seva', amount: 258 }] : []),
-    ...(prasadSevaSelected ? [{ id: 'prasad-seva', name: 'Prasad Seva', amount: 963 }] : []),
+    ...(jeevaSevaSelected
+      ? [{
+        id: fixedDanSevaOfferings[0].id,
+        name: fixedDanSevaOfferings[0].name,
+        amount: fixedDanSevaOfferings[0].price,
+      }]
+      : []),
+    ...(prasadSevaSelected
+      ? [{
+        id: fixedDanSevaOfferings[1].id,
+        name: fixedDanSevaOfferings[1].name,
+        amount: fixedDanSevaOfferings[1].price,
+      }]
+      : []),
     ...(enteredDanVikshaAmount !== null && enteredDanVikshaAmount > 0 && danVikshaAmountValid
       ? [{
         id: 'dan-viksha',
@@ -558,10 +721,7 @@ export function DeityPujaBookingPage({
                 aria-pressed={pujaCategory === category}
                 aria-controls={`${prefix}-selection`}
                 data-puja-category={category.toLowerCase()}
-                onClick={() => {
-                  setPujaCategory(category);
-                  setShowRateComparison(false);
-                }}
+                onClick={() => setPujaCategory(category)}
               >
                 {category === 'Special' ? 'Special Day Puja' : 'Regular Puja'}
               </button>
@@ -600,50 +760,6 @@ export function DeityPujaBookingPage({
               This is provisional only, not final approved pricing. Pranami minimum: Rs.{formatRupees(pranamiMinimum)}/-;
               entered Dan/Viksha amounts are unchanged.
             </p>
-            <ul aria-label="Regular and provisional Special Day package rates">
-              {regularPujaOptions.map(option => (
-                <li key={option.id}>
-                  <span>{option.label}</span>
-                  <span>Regular ₹{formatRupees(regularPriceFor(option))}/-</span>
-                  <strong>Special ₹{formatRupees(getProvisionalSpecialDayPrice(regularPriceFor(option)))}/-</strong>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                setShowRateComparison(true);
-                setPujaCategory('Regular');
-              }}
-            >
-              Compare Regular Puja Rates
-            </button>
-          </aside>
-        )}
-        {showRateComparison && pujaCategory === 'Regular' && (
-          <aside className="special-puja-pricing-notice" role="status" data-testid={`${prefix}-rate-comparison`}>
-            <h3>Regular and provisional Special Day Puja rates</h3>
-            <p>Special Day amounts remain provisional and are shown for comparison only.</p>
-            <ul aria-label="Regular and provisional Special Day package rates">
-              {regularPujaOptions.map(option => (
-                <li key={option.id}>
-                  <span>{option.label}</span>
-                  <span>Regular ₹{formatRupees(regularPriceFor(option))}/-</span>
-                  <strong>Special ₹{formatRupees(getProvisionalSpecialDayPrice(regularPriceFor(option)))}/-</strong>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                setPujaCategory('Special');
-                setShowRateComparison(false);
-              }}
-            >
-              Use Special Day Puja rates
-            </button>
           </aside>
         )}
         <div className="regular-puja-options" role="group" aria-label={`${pujaCategoryLabel} participation options`}>
@@ -833,47 +949,14 @@ export function DeityPujaBookingPage({
           <span className="eyebrow">Step 4 · Review request</span>
           <h2 id={`${prefix}-review-title`}>Review and booking status</h2>
         </div>
-        {(specialPricingActive || showRateComparison) && (
+        {specialPricingActive && (
           <aside className="special-puja-pricing-notice" role="note" data-testid={`${prefix}-special-pricing-notice`}>
             <div>
-              <h3>{specialPricingActive ? 'Provisional Special Day Puja pricing' : 'Regular and provisional Special Day Puja rates'}</h3>
-              <p>{specialPricingActive
-                ? <>Tuesday and Saturday are configured as Special Day Puja dates. Package rates are provisionally calculated at 150% of each Regular Puja rate, rounded up to the next whole rupee. This pricing is provisional only and is not final approved pricing. The Pranami minimum is provisionally adjusted by the same rule to Rs.{formatRupees(pranamiMinimum)}/-. Your entered Dan/Viksha amount is unchanged.</>
-                : <>Special Day amounts are shown for comparison only and remain provisional, not final approved pricing. Your current category is Regular Puja.</>}
+              <h3>Provisional Special Day Puja pricing</h3>
+              <p>
+                Tuesday and Saturday are configured as Special Day Puja dates. Package rates are provisionally calculated at 150% of each Regular Puja rate, rounded up to the next whole rupee. This pricing is provisional only and is not final approved pricing. The Pranami minimum is provisionally adjusted by the same rule to Rs.{formatRupees(pranamiMinimum)}/-. Your entered Dan/Viksha amount is unchanged.
               </p>
             </div>
-            <ul aria-label="Regular and provisional Special Day package rates">
-              {regularPujaOptions.map(option => (
-                <li key={option.id}>
-                  <span>{option.label}</span>
-                  <span>Regular ₹{formatRupees(regularPriceFor(option))}/-</span>
-                  <strong>Special ₹{formatRupees(getProvisionalSpecialDayPrice(regularPriceFor(option)))}/-</strong>
-                </li>
-              ))}
-            </ul>
-            {specialPricingActive ? (
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => {
-                  setShowRateComparison(true);
-                  setPujaCategory('Regular');
-                }}
-              >
-                Compare Regular Puja Rates
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => {
-                  setShowRateComparison(false);
-                  setPujaCategory('Special');
-                }}
-              >
-                Use Special Day Puja rates
-              </button>
-            )}
           </aside>
         )}
         <div className="booking-review__blocker" role="status" data-testid={`${prefix}-submission-prerequisite`}>
@@ -1126,18 +1209,6 @@ export function DeityPujaBookingPage({
                   This is not final approved pricing. The Pranami minimum is Rs.{formatRupees(pranamiMinimum)}/-; Dan/Viksha
                   amounts remain unchanged.
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setShowRateComparison(true);
-                    setPujaCategory('Regular');
-                    setDetailsDialogOptionId(null);
-                    setArpanDialogBounds(null);
-                  }}
-                >
-                  Compare Regular Puja Rates
-                </button>
               </aside>
             )}
             <div className="puja-option-dialog__footer">

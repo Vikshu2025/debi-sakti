@@ -121,11 +121,9 @@ test('all ten detail routes keep their appropriate informational structure witho
         assert.ok(html.includes(peopleCount), `Missing participant count: ${peopleCount}`);
         assert.ok(html.includes(price), `Missing participant option price: ${price}`);
       }
-      assert.match(html, /data-testid="puja-date-calendar"/);
-      assert.match(html, /Tuesday and Saturday · Special Day Puja/);
-      assert.match(html, /No additional minimum booking lead time applies\./);
-      assert.match(html, /data-special-day="true"/);
-      assert.match(html, /data-testid="puja-calendar-day-/);
+      assert.match(html, /data-testid="puja-date-trigger"/);
+      assert.match(html, /aria-haspopup="dialog"/);
+      assert.doesNotMatch(html, /data-testid="puja-date-calendar"|data-testid="puja-calendar-day-/);
       assert.match(html, /Date selection only; service availability and booking are not confirmed\./);
       assert.ok(
         html.indexOf('regular-puja-date-field') < html.indexOf('regular-puja-option-single'),
@@ -135,6 +133,24 @@ test('all ten detail routes keep their appropriate informational structure witho
       const bookingComponent = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
       assert.match(bookingComponent, /pujaCategoryLabel = pujaCategory === 'Special' \? 'Special Day Puja' : 'Regular Puja'/);
       assert.doesNotMatch(bookingComponent, /'Special Puja'|"Special Puja"/);
+      assert.match(bookingComponent, /<DialogContent className="puja-date-dialog">[\s\S]*?data-testid="puja-date-calendar"/);
+      assert.match(bookingComponent, /data-testid="puja-date-compare"[\s\S]*?Compare/);
+      assert.match(bookingComponent, /This comparison does not change your date, category, or selections/);
+      assert.match(bookingComponent, /Pranami Arpan to Pujariji · minimum/);
+      for (const offering of [
+        'Debi Sakti Basic Arpan Basket',
+        'Red Garland',
+        'Mustard Oil',
+        'Black Sesame Seeds, Black Urad & Mustard Oil',
+        'Coconut',
+        'Fruit Basket',
+        'Sweet Prasad',
+        'Bhog',
+        'Bastra (Shari)',
+        'Jeeva Seva',
+        'Prasad Seva',
+        'Dan/Viksha',
+      ]) assert.ok(bookingComponent.includes(offering), `Rate comparison is missing ${offering}`);
       const selectionStart = bookingComponent.indexOf('id={`${prefix}-selection`}');
       const selectionEnd = bookingComponent.indexOf('<section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>');
       assert.doesNotMatch(bookingComponent.slice(selectionStart, selectionEnd), /regular-puja-devotees/);
@@ -195,9 +211,7 @@ test('all ten detail routes keep their appropriate informational structure witho
         const control = match[0];
          if (control.includes('data-puja-category')) continue;
          if (control.includes('data-testid="regular-puja-option-')) continue;
-           if (control.includes('puja-date-calendar__')) continue;
-            if (control.includes('aria-label="Show previous month"') || control.includes('aria-label="Show next month"')) continue;
-           if (control.includes('data-testid="puja-calendar-day-')) continue;
+          if (control.includes('data-testid="puja-date-trigger"')) continue;
          if (control.includes('data-testid="deity-booking-kali-sankalp"')) continue;
           if (control.includes('name="deity-booking-kali-arpan-destination"')) continue;
           if (control.includes('data-testid="deity-booking-kali-request-declaration"')) continue;

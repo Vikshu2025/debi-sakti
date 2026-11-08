@@ -47,10 +47,10 @@
 .deity-booking-page .tara-service-optional-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .regular-puja-date-field{display:grid;gap:8px;margin:0 0 18px;padding:14px;border:1px solid #eadfd4;border-radius:12px;background:#fffaf5;color:#421a2e}
 .regular-puja-date-field__label{font-size:.98rem;font-weight:750}
-.regular-puja-date-field__control{position:relative;display:block}
-.regular-puja-date-field__control input{box-sizing:border-box;width:100%;min-height:50px;padding:11px 48px 11px 14px;border:1px solid #cdb9b5;border-radius:9px;background:#fff;color:#421a2e;font:inherit;font-size:1rem;cursor:pointer}
-.regular-puja-date-field__control input:focus-visible{outline:3px solid rgba(139,23,72,.24);border-color:#8b1748}
-.regular-puja-date-field__control svg{position:absolute;top:50%;right:15px;width:21px;height:21px;transform:translateY(-50%);fill:none;stroke:#8b1748;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.regular-puja-date-field__control{box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:11px 14px;border:1px solid #cdb9b5;border-radius:9px;background:#fff;color:#421a2e;font:inherit;font-size:1rem;text-align:left;cursor:pointer}
+.regular-puja-date-field__control:focus-visible{outline:3px solid rgba(139,23,72,.24);border-color:#8b1748}
+.regular-puja-date-field__control .is-placeholder{color:#776970}
+.regular-puja-date-field__control svg{flex:none;width:21px;height:21px;fill:none;stroke:#8b1748;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .regular-puja-date-field__note{color:#6c5c62;font-size:.83rem;line-height:1.4}
 .regular-puja-devotees{display:grid;gap:8px;margin-top:18px;padding:16px;border:1px solid #eadfd4;border-radius:12px;background:#fffaf5;color:#421a2e}
 .regular-puja-devotees h3{margin:0;color:#791540;font:700 1.15rem/1.3 var(--app-font-serif)}
@@ -210,6 +210,25 @@
 .puja-date-calendar__legend{display:flex;align-items:center;gap:8px;margin:0;color:#514249;font-size:.78rem;font-weight:700}
 .puja-date-calendar__legend-marker{width:12px;height:12px;flex:none;border:1px solid #c39545;border-radius:4px;background:#fff2d7}
 .puja-date-calendar__limit{margin:0;color:#6c5c62;font-size:.76rem;line-height:1.4}
+.puja-date-calendar__compare{width:100%;min-height:44px;padding:9px 14px;border:1px solid #791540;border-radius:9px;background:#791540;color:#fff;font:inherit;font-size:.9rem;font-weight:750;cursor:pointer}
+.puja-date-calendar__compare:focus-visible,.puja-rate-comparison__back:focus-visible{outline:3px solid rgba(139,23,72,.28);outline-offset:2px}
+.puja-date-dialog{box-sizing:border-box;width:min(calc(100vw - 24px),480px);max-width:480px;max-height:min(88dvh,760px);gap:10px;overflow-y:auto;padding:16px;border:1px solid #e5d4c4;border-radius:16px;background:#fffaf5;color:#421a2e;box-shadow:0 24px 70px rgba(41,14,29,.3)}
+.puja-date-dialog__title{padding:0 28px 0 2px;color:#791540;font:700 1.2rem/1.3 var(--app-font-serif)}
+.puja-date-dialog__description{margin:0;color:#6c5c62;font-size:.82rem;line-height:1.4}
+.puja-rate-comparison{display:grid;gap:12px;min-width:0}
+.puja-rate-comparison__back{justify-self:start;min-height:42px;padding:7px 10px;border:1px solid #d8c7c0;border-radius:8px;background:#fff;color:#791540;font:inherit;font-size:.86rem;font-weight:750;cursor:pointer}
+.puja-rate-comparison h3{margin:0;color:#791540;font:700 1.15rem/1.3 var(--app-font-serif)}
+.puja-rate-comparison__notice{margin:0;padding:10px 11px;border-left:3px solid #b77d2f;border-radius:6px;background:#fff7e8;color:#594521;font-size:.8rem;line-height:1.45}
+.puja-rate-comparison__section{display:grid;gap:6px;min-width:0}
+.puja-rate-comparison__section h4{margin:0;color:#421a2e;font-size:.9rem;font-weight:800}
+.puja-rate-comparison__table-scroll{width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.puja-rate-comparison__table{width:100%;table-layout:fixed;border-collapse:collapse;color:#421a2e;font-size:.72rem;line-height:1.35}
+.puja-rate-comparison__table th,.puja-rate-comparison__table td{padding:6px 4px;border-bottom:1px solid #eadfd4;vertical-align:top;overflow-wrap:anywhere}
+.puja-rate-comparison__table thead th{color:#674b20;font-size:.67rem;font-weight:800;text-align:right}
+.puja-rate-comparison__table thead th:first-child{text-align:left}
+.puja-rate-comparison__table thead th span{font-size:.61rem;font-weight:650}
+.puja-rate-comparison__table tbody th{font-weight:650;text-align:left}
+.puja-rate-comparison__table tbody td{text-align:right;white-space:nowrap}
 .puja-date-calendar__special-note{margin:0 0 12px;padding:10px 12px;border-left:3px solid #b77d2f;border-radius:6px;background:#fff7e8;color:#69470f;font-size:.86rem;line-height:1.4}
 .regular-puja-option:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .regular-puja-option:disabled:hover{transform:none;box-shadow:none}
@@ -225,4 +244,4 @@
 .puja-option-dialog__special-pricing{display:grid;gap:8px;padding:10px;border:1px solid #d7bc83;border-radius:9px;background:#fff8e8}
 .puja-option-dialog__special-pricing p{margin:0;color:#514249;font-size:.78rem;line-height:1.4}
 .puja-option-dialog__special-pricing .btn{justify-self:start;min-height:42px;padding:8px 12px;font-size:.82rem}
-@media(max-width:390px){.puja-date-calendar{padding:8px;gap:8px}.puja-date-calendar__grid{gap:2px}.puja-date-calendar__day{min-height:43px;font-size:.82rem}.puja-date-calendar__day small{font-size:.47rem}.special-puja-pricing-notice{padding:11px}.special-puja-pricing-notice li{grid-template-columns:minmax(62px,1fr) auto auto;gap:5px;font-size:.69rem}}
+@media(max-width:390px){.puja-date-calendar{padding:8px;gap:8px}.puja-date-calendar__grid{gap:2px}.puja-date-calendar__day{min-height:43px;font-size:.82rem}.puja-date-calendar__day small{font-size:.47rem}.puja-date-dialog{padding:14px}.special-puja-pricing-notice{padding:11px}.special-puja-pricing-notice li{grid-template-columns:minmax(62px,1fr) auto auto;gap:5px;font-size:.69rem}.puja-rate-comparison__table{font-size:.68rem}.puja-rate-comparison__table thead th{font-size:.62rem}}
