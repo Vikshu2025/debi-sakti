@@ -646,24 +646,19 @@ html:has(.app-shell--compact) {
   display:flex;
   flex:1 1 auto;
   align-items:center;
+  justify-content:flex-end;
   gap:8px;
   min-width:0;
   height:100%;
-  overflow-x:auto;
-  overflow-y:hidden;
-  overscroll-behavior-x:contain;
-  scrollbar-width:thin;
-  scrollbar-color:#b09463 transparent;
   white-space:nowrap;
-  -webkit-overflow-scrolling:touch;
+}
+.app-shell--compact .navlinks,
+.app-shell--compact .nav-actions,
+.app-shell--compact .nav-ai-sevak {
+  display:none!important;
 }
 .app-shell--compact .navlinks {
-  display:flex;
   flex:none;
-  align-items:center;
-  gap:3px;
-  width:max-content;
-  min-width:max-content;
 }
 .app-shell--compact .navlinks a {
   box-sizing:border-box;
@@ -712,6 +707,7 @@ html:has(.app-shell--compact) {
 }
 .app-shell--compact .mobile-toggle {
   box-sizing:border-box;
+  display:grid;
   flex:none;
   width:44px;
   height:44px;
@@ -720,14 +716,54 @@ html:has(.app-shell--compact) {
   padding:0;
 }
 .app-shell--compact .mobile-nav {
+  display:grid;
+  gap:0;
   position:absolute;
   top:100%;
-  right:0;
-  left:0;
+  right:8px;
+  left:auto;
+  width:min(380px,calc(100vw - 16px));
   max-height:calc(100dvh - 54px);
   overflow-y:auto;
+  padding:6px 18px 14px;
+  background:#faf7f0;
   border-top:1px solid #e9e0d4;
   box-shadow:0 14px 24px rgba(54,24,39,.14);
+}
+.app-shell--compact .mobile-nav a,
+.app-shell--compact .mobile-nav button {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-height:44px;
+  padding:10px 4px;
+  border:0;
+  border-bottom:1px solid #ece2d8;
+  background:transparent;
+  color:#4b3c40;
+  font-size:.84rem;
+  font-weight:700;
+  text-align:left;
+}
+.app-shell--compact .mobile-nav button:disabled {
+  color:#8b8580;
+  opacity:.62;
+  cursor:not-allowed;
+}
+.app-shell--compact .mobile-nav__supplemental {
+  display:grid;
+  margin-top:6px;
+  padding-top:5px;
+  border-top:1px solid #e3d6cb;
+}
+.app-shell--compact .mobile-nav label {
+  display:grid;
+  gap:6px;
+  padding:12px 4px 2px;
+}
+.app-shell--compact .mobile-nav .select-field {
+  min-height:44px;
 }
 .app-shell--compact #main-content:has(.deity-booking-page) {
   height:calc(100dvh - 54px - var(--bottom-nav-total));
@@ -764,11 +800,12 @@ html:has(.app-shell--compact) {
 @media(max-width:850px) {
  .app-shell--compact .header .navrow { display:flex; justify-content:flex-start; gap:6px; }
  .app-shell--compact .nav-rail { display:flex; }
- .app-shell--compact .navlinks,.app-shell--compact .nav-actions { display:flex; }
+ .app-shell--compact .navlinks,.app-shell--compact .nav-actions { display:none!important; }
  .app-shell--compact .identity-controls { grid-column:auto; grid-row:auto; justify-self:auto; }
  .app-shell--compact .identity-control { padding:4px 8px; font-size:.66rem; }
  .app-shell--compact .nav-utility { grid-column:auto; grid-row:auto; justify-self:auto; }
  .app-shell--compact .mobile-nav { display:grid; }
+ .app-shell--compact .mobile-nav { right:0; left:0; width:auto; }
 }
 @media(max-width:560px) {
  .wrap { width:calc(100% - 30px); }

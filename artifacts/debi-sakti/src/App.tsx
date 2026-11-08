@@ -99,6 +99,9 @@ const navTranslations: Record<string, Record<string, string>> = {
   বাংলা: { '/discover':'আবিষ্কার', '/events':'উৎসব ও অনুষ্ঠান', '/gallery':'গ্যালারি', '/search':'অনুসন্ধান' },
   हिन्दी: { '/discover':'खोजें', '/events':'उत्सव एवं आयोजन', '/gallery':'गैलरी', '/search':'खोज' },
 };
+const supplementalMenuItems = navItems.filter(([, href]) =>
+  !launchMenuItems.some(item => item.href === href),
+);
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [currentPath] = useLocation();
@@ -131,6 +134,29 @@ function Shell({ children }: { children: React.ReactNode }) {
         {launchMenuItems.map(({ label, href, key, disabled }) => disabled
           ? <button key={key} type="button" disabled aria-disabled="true" data-testid={`mobile-link-${key}`}>{label}</button>
           : <Link key={key} aria-current={currentPath===href?'page':undefined} onClick={() => setMenuOpen(false)} href={href!} data-testid={`mobile-link-${key}`}>{label}</Link>)}
+        {!isLandingPage && <>
+          <div className="mobile-nav__supplemental" role="group" aria-label="More site navigation">
+            {supplementalMenuItems.map(([label, href]) => (
+              <Link
+                key={href}
+                aria-current={currentPath===href?'page':undefined}
+                onClick={() => setMenuOpen(false)}
+                href={href}
+                data-testid={`supplemental-link-${href.slice(1).replaceAll('/', '-')}`}
+              >
+                {navTranslations[language]?.[href]||label}
+              </Link>
+            ))}
+            <Link
+              href="/ai-sevak"
+              aria-current={currentPath==='/ai-sevak'?'page':undefined}
+              onClick={() => setMenuOpen(false)}
+              data-testid="supplemental-link-ai-sevak"
+            >
+              AI Sevak
+            </Link>
+          </div>
+        </>}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>
