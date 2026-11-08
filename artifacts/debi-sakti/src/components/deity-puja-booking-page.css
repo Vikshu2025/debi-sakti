@@ -189,3 +189,40 @@
 @media(max-width:380px){.puja-arpan-page__total--seva{padding-inline:12px}.puja-seva-page__continue{min-width:86px;padding-inline:10px}}
 @media(max-width:380px){.puja-option-dialog{padding:28px 17px 16px}.puja-option-dialog__benefits{font-size:.9rem}.puja-option-dialog__continue{min-width:98px;padding-inline:14px}}
 @media(max-width:380px){.puja-option-dialog--flow{padding-top:58px}.puja-arpan-page__header{padding-inline:14px}.puja-arpan-page__scroll{padding-inline:14px}.puja-arpan-page__total{padding-inline:14px}.puja-arpan-page__title{padding-inline:28px}.puja-arpan-offering{padding:12px}.regular-puja-destination label{font-size:.84rem}}
+
+.puja-date-calendar{display:grid;gap:10px;padding:12px;border:1px solid #eadfd4;border-radius:10px;background:#fff;color:#421a2e}
+.puja-date-calendar__selected{display:grid;gap:3px;padding:10px 12px;border-radius:8px;background:#f9edf1}
+.puja-date-calendar__selected span{color:#6c5c62;font-size:.75rem;font-weight:700}
+.puja-date-calendar__selected strong{color:#791540;font:700 1rem/1.3 var(--app-font-serif)}
+.puja-date-calendar__navigation{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;text-align:center}
+.puja-date-calendar__navigation strong{color:#421a2e;font:700 1rem/1.3 var(--app-font-serif)}
+.puja-date-calendar__navigation button{width:44px;height:44px;border:1px solid #e5d4c4;border-radius:9px;background:#fffaf5;color:#791540;font-size:1.6rem;line-height:1;cursor:pointer}
+.puja-date-calendar__navigation button:disabled{opacity:.42;cursor:not-allowed}
+.puja-date-calendar__navigation button:focus-visible,.puja-date-calendar__day:focus-visible{outline:3px solid rgba(139,23,72,.28);outline-offset:1px}
+.puja-date-calendar__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.puja-date-calendar__weekday{display:grid;min-height:28px;place-items:center;color:#6c5c62;font-size:.72rem;font-weight:750}
+.puja-date-calendar__day{box-sizing:border-box;display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:1px solid transparent;border-radius:8px;background:#fffaf5;color:#421a2e;font:inherit;font-size:.9rem;font-weight:650;line-height:1.1;cursor:pointer}
+.puja-date-calendar__day.is-outside-month{color:#8e7c83;background:#faf7f4}
+.puja-date-calendar__day.is-special-day{border-color:#c39545;background:#fff2d7;color:#613c08}
+.puja-date-calendar__day.is-selected{border-color:#791540;background:#791540;color:#fff;box-shadow:0 0 0 2px rgba(121,21,64,.15)}
+.puja-date-calendar__day:disabled{opacity:.34;cursor:not-allowed}
+.puja-date-calendar__day small{font-size:.53rem;font-weight:800;line-height:1.05}
+.puja-date-calendar__legend{display:flex;align-items:center;gap:8px;margin:0;color:#514249;font-size:.78rem;font-weight:700}
+.puja-date-calendar__legend-marker{width:12px;height:12px;flex:none;border:1px solid #c39545;border-radius:4px;background:#fff2d7}
+.puja-date-calendar__limit{margin:0;color:#6c5c62;font-size:.76rem;line-height:1.4}
+.puja-date-calendar__special-note{margin:0 0 12px;padding:10px 12px;border-left:3px solid #b77d2f;border-radius:6px;background:#fff7e8;color:#69470f;font-size:.86rem;line-height:1.4}
+.regular-puja-option:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.regular-puja-option:disabled:hover{transform:none;box-shadow:none}
+.special-puja-pricing-notice{display:grid;gap:10px;margin:0 0 16px;padding:14px;border:1px solid #d7bc83;border-radius:12px;background:#fff8e8;color:#4b3715}
+.special-puja-pricing-notice--selection{margin-top:0}
+.special-puja-pricing-notice h3{margin:0;color:#68480d;font:700 1rem/1.3 var(--app-font-serif)}
+.special-puja-pricing-notice p{margin:0;color:#514249;font-size:.84rem;line-height:1.48}
+.special-puja-pricing-notice ul{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.special-puja-pricing-notice li{display:grid;grid-template-columns:minmax(78px,1fr) auto auto;gap:9px;align-items:center;padding:8px 0;border-top:1px solid #eadbb8;font-size:.78rem;line-height:1.35}
+.special-puja-pricing-notice li strong{color:#791540;white-space:nowrap}
+.special-puja-pricing-notice .btn{justify-self:start;min-height:44px}
+.booking-review__date-error{color:#9d1b31!important;font-weight:700}
+.puja-option-dialog__special-pricing{display:grid;gap:8px;padding:10px;border:1px solid #d7bc83;border-radius:9px;background:#fff8e8}
+.puja-option-dialog__special-pricing p{margin:0;color:#514249;font-size:.78rem;line-height:1.4}
+.puja-option-dialog__special-pricing .btn{justify-self:start;min-height:42px;padding:8px 12px;font-size:.82rem}
+@media(max-width:390px){.puja-date-calendar{padding:8px;gap:8px}.puja-date-calendar__grid{gap:2px}.puja-date-calendar__day{min-height:43px;font-size:.82rem}.puja-date-calendar__day small{font-size:.47rem}.special-puja-pricing-notice{padding:11px}.special-puja-pricing-notice li{grid-template-columns:minmax(62px,1fr) auto auto;gap:5px;font-size:.69rem}}

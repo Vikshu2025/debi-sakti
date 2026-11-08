@@ -4,6 +4,15 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
+import {
+  addCalendarMonthsClamped,
+  getMinimumPujaDate,
+  getMaximumPujaDate,
+  getProvisionalSpecialDayPrice,
+  isSpecialPujaDate,
+  isWithinPujaBookingWindow,
+  specialPujaCalendarConfig,
+} from '../components/puja-date-rules';
 import { assetManifest } from '../asset-provenance';
 import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraKnowYourDeityPath } from './mahavidya-content';
@@ -35,6 +44,26 @@ const approved = [
   ['Matangi', 'Expression and wisdom; she governs speech, music, and creative power.'],
   ['Kamala', 'Abundance and grace; she grants both spiritual and material prosperity.'],
 ];
+
+test('Puja date rules mark Tuesdays and Saturdays and clamp the three-calendar-month limit', () => {
+  assert.deepEqual(specialPujaCalendarConfig.weeklySpecialWeekdays, [2, 6]);
+  assert.deepEqual(specialPujaCalendarConfig.additionalSpecialDates, []);
+  assert.equal(isSpecialPujaDate('2026-11-10'), true);
+  assert.equal(isSpecialPujaDate('2026-11-14'), true);
+  assert.equal(isSpecialPujaDate('2026-11-11'), false);
+  assert.equal(isSpecialPujaDate('2026-02-30'), false);
+  assert.equal(getMinimumPujaDate(new Date(2026, 0, 31, 12)), '2026-01-31');
+  assert.equal(getMaximumPujaDate(new Date(2026, 0, 31, 12)), '2026-04-30');
+  assert.equal(addCalendarMonthsClamped(new Date(2026, 0, 31, 12), 3).getDate(), 30);
+  assert.equal(isWithinPujaBookingWindow('2026-04-30', '2026-01-31', '2026-04-30'), true);
+  assert.equal(isWithinPujaBookingWindow('2026-05-01', '2026-01-31', '2026-04-30'), false);
+  assert.equal(isWithinPujaBookingWindow('2026-01-30', '2026-01-31', '2026-04-30'), false);
+  assert.equal(getProvisionalSpecialDayPrice(999), 1499);
+  assert.equal(getProvisionalSpecialDayPrice(1499), 2249);
+  assert.equal(getProvisionalSpecialDayPrice(1899), 2849);
+  assert.equal(getProvisionalSpecialDayPrice(2399), 3599);
+  assert.equal(getProvisionalSpecialDayPrice(501), 752);
+});
 
 test('Dash Mahavidya has exactly the supplied ten names and introductions in order', () => {
   assert.deepEqual(mahavidyas.map(m => [m.name, m.description]), approved);
@@ -74,7 +103,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /aria-pressed="true"/);
       assert.match(html, /aria-pressed="false"/);
       assert.match(html, />Regular Puja<\/button>/);
-      assert.match(html, />Special Puja<\/button>/);
+       assert.match(html, />Special Day Puja<\/button>/);
+      assert.doesNotMatch(html, /Special Puja/);
        assert.match(html, /Select a participant option below\. Specific puja services and secure booking are not configured\./);
       assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
@@ -91,14 +121,20 @@ test('all ten detail routes keep their appropriate informational structure witho
         assert.ok(html.includes(peopleCount), `Missing participant count: ${peopleCount}`);
         assert.ok(html.includes(price), `Missing participant option price: ${price}`);
       }
-      assert.match(html, /type="date"[^>]*data-testid="deity-booking-kali-puja-date"/);
-      assert.match(html, /Date selection only; availability and booking are not confirmed\./);
+      assert.match(html, /data-testid="puja-date-calendar"/);
+      assert.match(html, /Tuesday and Saturday · Special Day Puja/);
+      assert.match(html, /No additional minimum booking lead time applies\./);
+      assert.match(html, /data-special-day="true"/);
+      assert.match(html, /data-testid="puja-calendar-day-/);
+      assert.match(html, /Date selection only; service availability and booking are not confirmed\./);
       assert.ok(
         html.indexOf('regular-puja-date-field') < html.indexOf('regular-puja-option-single'),
         'Date selector should appear before package options',
       );
       assert.doesNotMatch(html, /class="regular-puja-devotees"/);
       const bookingComponent = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+      assert.match(bookingComponent, /pujaCategoryLabel = pujaCategory === 'Special' \? 'Special Day Puja' : 'Regular Puja'/);
+      assert.doesNotMatch(bookingComponent, /'Special Puja'|"Special Puja"/);
       const selectionStart = bookingComponent.indexOf('id={`${prefix}-selection`}');
       const selectionEnd = bookingComponent.indexOf('<section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>');
       assert.doesNotMatch(bookingComponent.slice(selectionStart, selectionEnd), /regular-puja-devotees/);
@@ -107,7 +143,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       const offeringFooterPosition = bookingComponent.indexOf('className="puja-option-dialog__footer"');
       assert.ok(packageBenefitsPosition < devoteeTablePosition && devoteeTablePosition < offeringFooterPosition);
       assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
-      assert.match(html, /aria-label="Regular Puja participant options"/);
+       assert.match(html, /aria-label="Regular Puja participation options"/);
       assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
       assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
       assert.ok(html.includes('href="/promotions/kali-puja-mahalakshmi"'));
@@ -153,13 +189,15 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /Not Paid · Payment Not Started/);
        assert.doesNotMatch(html, /data-testid="deity-booking-kali-pay"|>Pay<\/button>/);
        assert.doesNotMatch(html, /Approved service-specific terms are not configured/);
-      assert.doesNotMatch(html, /A Living Kali Puja Experience from Kalighat|The Hindu Mission, 32B Harish Chatterjee Street|8 November 2026|Virtual participation worldwide|Participant countries|Post-event archive|Sponsorship|Voluntary Contribution/);
+       assert.doesNotMatch(html, /A Living Kali Puja Experience from Kalighat|The Hindu Mission, 32B Harish Chatterjee Street|Virtual participation worldwide|Participant countries|Post-event archive|Sponsorship|Voluntary Contribution/);
       assert.doesNotMatch(html, /<form\b/);
       for (const match of html.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) {
         const control = match[0];
          if (control.includes('data-puja-category')) continue;
          if (control.includes('data-testid="regular-puja-option-')) continue;
-          if (control.includes('data-testid="deity-booking-kali-puja-date"')) continue;
+           if (control.includes('puja-date-calendar__')) continue;
+            if (control.includes('aria-label="Show previous month"') || control.includes('aria-label="Show next month"')) continue;
+           if (control.includes('data-testid="puja-calendar-day-')) continue;
          if (control.includes('data-testid="deity-booking-kali-sankalp"')) continue;
           if (control.includes('name="deity-booking-kali-arpan-destination"')) continue;
           if (control.includes('data-testid="deity-booking-kali-request-declaration"')) continue;
@@ -461,7 +499,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(basicArpanMarkup, /Rs\.369\/-/);
   assert.match(pranamiMarkup, /<img[\s\S]*?src="\/visuals\/pranami-arpan-pujariji-user\.jpg"[\s\S]*?data-testid="puja-arpan-pranami-image"/);
   assert.doesNotMatch(pranamiMarkup, /<h2[^>]*>Pranami Arpan to Pujariji<\/h2>/);
-  assert.match(pranamiMarkup, /Min\. 501\/-/);
+   assert.match(pranamiMarkup, /Min\. \{formatRupees\(pranamiMinimum\)\}/);
   assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7;[^}]*object-fit:contain/);
   assert.match(styles, /\.puja-arpan-offering__image\{[^}]*aspect-ratio:16\/7/);
   assert.match(component, /src="\/visuals\/arpan-red-garland-user\.jpg"[\s\S]*?alt="User-supplied Red Garland artwork with embedded title"[\s\S]*?data-testid="puja-arpan-red-garland-image"/);
@@ -487,7 +525,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'd) Prasad',
     'Pranami Arpan to Pujariji',
     'This contribution helps Pujariji to earn his livelihood',
-    'Min. 501/-',
+    'Min. {formatRupees(pranamiMinimum)}',
     'Delivered to you',
     'Offer at Temple',
     'Distressed People',
@@ -532,7 +570,10 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /const arpanSubtotal = selectedArpanItems\.reduce/);
   assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);
   assert.match(component, /const requestSubmissionAvailable = false/);
-  assert.match(component, /if \(!isCalendarDate\(selectedPujaDate\)\)/);
+   assert.match(component, /if \(!parseCalendarDate\(selectedPujaDate\)\)/);
+   assert.match(component, /!isWithinPujaBookingWindow\(selectedPujaDate, minimumPujaDate, maximumPujaDate\)/);
+    assert.match(component, /if \(pujaCategory === 'Special' && specialDateRequired\)/);
+   assert.match(component, /getProvisionalSpecialDayPrice\(regularPrice\)/);
   assert.match(component, /Complete each participant’s name, relationship, and gotra/);
   assert.match(component, /setRequestDeclarationAccepted/);
   assert.doesNotMatch(component, /paymentNoticeVisible|setPaymentNoticeVisible|data-testid=\{\`\$\{prefix\}-pay\`\}/);
@@ -561,7 +602,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /<legend>Seva<\/legend>[\s\S]*selectedDanSevaItems\.length > 0[\s\S]*<SummaryOfferingList items=\{selectedDanSevaItems\}/);
   assert.doesNotMatch(component, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
   assert.doesNotMatch(component, /Selected puja package/);
-  assert.match(component, /<legend>Participation<\/legend>[\s\S]*selectedPujaOption\.label[\s\S]*selectedPujaOption\.price/);
+   assert.match(component, /<legend>Participation<\/legend>[\s\S]*selectedPujaOption\.label[\s\S]*displayPriceForOption\(selectedPujaOption\)/);
   assert.match(component, /const \[completedPujaOptionId, setCompletedPujaOptionId\] = useState<PujaDetailsOptionId \| null>\(null\)/);
   assert.match(component, /setCompletedPujaOptionId\(detailsDialogOptionId\)/);
   assert.match(component, /completedPujaOptionId === selectedPujaOptionId/);
@@ -599,7 +640,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /disabled=\{!danVikshaAmountValid\}[\s\S]*setDetailsDialogOptionId\(null\)/);
   assert.doesNotMatch(component, /setPaymentNoticeVisible|Payment is not configured/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
-  assert.match(component, /type="number"[\s\S]*min="501"[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
+   assert.match(component, /type="number"[\s\S]*min=\{pranamiMinimum\}[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
   assert.match(component, /aria-invalid=\{!pranamiAmountValid\}[\s\S]*onInvalid/);
   assert.doesNotMatch(component, /Leave blank if you do not wish to add this offering|Optional amount|puja-arpan-offering__optional|Punariji/);
   assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid[\s\S]*amount: enteredPranamiAmount/);
