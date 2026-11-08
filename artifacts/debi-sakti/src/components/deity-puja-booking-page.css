@@ -1,21 +1,21 @@
 #main-content:has(.deity-booking-page){box-sizing:border-box;height:calc(100dvh - 130px - var(--bottom-nav-total));min-height:0;overflow-y:auto;overscroll-behavior-y:auto;margin-bottom:calc(var(--bottom-nav-total) + 24px)}
 .deity-booking-page{padding-bottom:32px}
 .deity-booking-page .tara-service-hero__image img{box-shadow:0 14px 34px rgba(69,35,44,.12)}
-.deity-booking-page .tara-service-hero__content .eyebrow{display:block;color:#8b1748;font-weight:800;letter-spacing:.15em}
 .deity-booking-page .tara-service-hero__content h1{font-size:clamp(2.1rem,5vw,3.2rem)}
 .deity-booking-page .tara-service-hero__content h2{margin-top:0}
+.deity-booking-page .tara-service-hero__image figcaption.deity-booking-page__kali-caption{font-size:.94rem;font-weight:650}
 .deity-booking-category-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .deity-booking-category-actions .btn{min-height:44px;cursor:pointer}
 .deity-booking-category-actions .btn[aria-pressed="true"]{box-shadow:0 5px 14px rgba(121,21,64,.2)}
 .regular-puja-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.regular-puja-option{box-sizing:border-box;width:100%;min-width:0;aspect-ratio:4/5;padding:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);border:1px solid #e7ded2;border-radius:14px;background:#fffdf8;color:#421a2e;text-align:center;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.regular-puja-option{box-sizing:border-box;position:relative;width:100%;min-width:0;aspect-ratio:4/5;padding:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);border:1px solid #e7ded2;border-radius:14px;background:#fffdf8;color:#421a2e;text-align:center;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
 .regular-puja-option:hover{transform:translateY(-2px);border-color:#b77d83;box-shadow:0 8px 20px rgba(66,26,46,.1)}
 .regular-puja-option.is-selected{border:2px solid #8b1748;box-shadow:0 0 0 3px rgba(139,23,72,.12),0 8px 20px rgba(66,26,46,.1)}
 .regular-puja-option:focus-visible{outline:3px solid #b09463;outline-offset:3px}
-.regular-puja-option__art{position:relative;display:block;min-height:0;overflow:hidden;background:#f7ece8}
+.regular-puja-option__art{position:static;display:block;min-height:0;overflow:hidden;background:#f7ece8}
 .regular-puja-option__art svg{display:block;width:100%;height:100%}
 .regular-puja-option__details{min-height:0;padding:10px;display:grid;align-content:center;justify-items:center;gap:8px;border-top:1px solid #eadfd4;background:#fffdf8}
-.regular-puja-option__label{position:absolute;top:9px;left:50%;max-width:calc(100% - 20px);padding:5px 10px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(121,21,64,.92);color:#fff;font:700 clamp(.85rem,1.4vw,1rem)/1.2 var(--app-font-serif);white-space:nowrap}
+.regular-puja-option__label{position:absolute;z-index:1;top:50%;left:50%;max-width:calc(100% - 20px);padding:5px 10px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(121,21,64,.94);color:#fff;font:700 clamp(.85rem,1.4vw,1rem)/1.2 var(--app-font-serif);white-space:nowrap}
 .regular-puja-option__people-count{font:600 clamp(.9rem,1.4vw,1.05rem)/1.25 var(--app-font-serif);color:#421a2e}
 .regular-puja-option__price{font-size:1rem;font-weight:800;line-height:1.2;color:#8b1748}
 .regular-puja-selection{margin:0;color:#74173e;font-size:.92rem;font-weight:700}

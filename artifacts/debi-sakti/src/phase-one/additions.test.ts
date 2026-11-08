@@ -96,6 +96,9 @@ test('all ten detail routes keep their appropriate informational structure witho
     if (m.slug === 'kali') {
       assert.match(html, /data-testid="deity-booking-page-kali"/);
       assert.match(html, /<h1 id="deity-booking-kali-title">Book Your Puja<\/h1>/);
+      assert.doesNotMatch(html, /DEBI SAKTI · PUJA &amp; KRIYA/);
+      assert.doesNotMatch(html, /<h2>Kali<\/h2>/);
+      assert.match(html, /<figcaption class="deity-booking-page__kali-caption">Maa Kali of Kalighat<\/figcaption>/);
       assert.ok(html.includes('For many devotees, sincere prayer serves as a divine shield—granting protection from negative forces and bringing swift relief from fear and enemy-related obstacles. Through devotion, seekers receive blessings of courage, strength, and inner power to overcome adversity, ultimately paving the way for lasting overall growth and prosperity in every aspect of life.'));
       assert.doesNotMatch(html, /The participant group options and prices above are configured\.|General demo catalogue entries are not assigned to this deity\./);
       assert.match(html, /data-puja-category="regular"/);
