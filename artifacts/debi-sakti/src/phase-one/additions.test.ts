@@ -448,7 +448,10 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /src="\/visuals\/arpan-red-garland-user\.jpg"[\s\S]*?alt="User-supplied Red Garland artwork with embedded title"[\s\S]*?data-testid="puja-arpan-red-garland-image"/);
   assert.match(component, /src="\/visuals\/arpan-mustard-oil-user\.jpg"[\s\S]*?alt="User-supplied Mustard Oil Arpan artwork with embedded title"[\s\S]*?data-testid="puja-arpan-mustard-oil-image"/);
   assert.match(component, /src="\/visuals\/arpan-black-sesame-urad-oil-user\.jpg"[\s\S]*?alt="User-supplied Black Sesame Seeds, Black Urad and Mustard Oil Arpan artwork with embedded title"[\s\S]*?data-testid="puja-arpan-black-sesame-urad-oil-image"/);
-  assert.match(component, /offering\.id !== 'red-garland' &&\s*offering\.id !== 'mustard-oil' &&\s*offering\.id !== 'black-sesame-urad-oil' && \([\s\S]*?<h2 id=\{titleId\}>/);
+  assert.match(component, /src="\/visuals\/arpan-coconut-user\.jpg"[\s\S]*?alt="User-supplied Arpan Coconut artwork with embedded title"[\s\S]*?data-testid="puja-arpan-coconut-image"/);
+  assert.match(component, /src="\/visuals\/arpan-fruit-basket-user\.jpg"[\s\S]*?alt="User-supplied Arpan Fruits artwork with embedded title"[\s\S]*?data-testid="puja-arpan-fruit-basket-image"/);
+  assert.match(component, /const hasArtworkTitle = \[[\s\S]*?'red-garland',[\s\S]*?'mustard-oil',[\s\S]*?'black-sesame-urad-oil',[\s\S]*?'coconut',[\s\S]*?'fruit-basket',[\s\S]*?\]\.includes\(offering\.id\)/);
+  assert.match(component, /\{!hasArtworkTitle && \([\s\S]*?<h2 id=\{titleId\}>/);
 
   for (const text of [
     'Add Arpan to your Puja',

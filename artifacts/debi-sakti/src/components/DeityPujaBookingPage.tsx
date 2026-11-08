@@ -821,26 +821,19 @@ export function DeityPujaBookingPage({
                 {additionalFixedArpanOfferings.map(offering => {
                   const isSelected = Boolean(additionalArpanSelections[offering.id]);
                   const titleId = `puja-arpan-additional-${offering.id}-title`;
+                  const hasArtworkTitle = [
+                    'red-garland',
+                    'mustard-oil',
+                    'black-sesame-urad-oil',
+                    'coconut',
+                    'fruit-basket',
+                  ].includes(offering.id);
                   return (
                     <section
                       key={offering.id}
                       className={`puja-arpan-offering puja-arpan-offering--selectable${isSelected ? ' is-selected' : ''}`}
-                      aria-labelledby={
-                        offering.id === 'red-garland' ||
-                        offering.id === 'mustard-oil' ||
-                        offering.id === 'black-sesame-urad-oil'
-                          ? undefined
-                          : titleId
-                      }
-                      aria-label={
-                        offering.id === 'red-garland'
-                          ? 'Red Garland offering'
-                          : offering.id === 'mustard-oil'
-                            ? 'Mustard Oil offering'
-                            : offering.id === 'black-sesame-urad-oil'
-                              ? 'Black Sesame Seeds, Black Urad & Mustard Oil offering'
-                            : undefined
-                      }
+                      aria-labelledby={hasArtworkTitle ? undefined : titleId}
+                      aria-label={hasArtworkTitle ? `${offering.name} offering` : undefined}
                     >
                       {offering.id === 'red-garland' ? (
                         <img
@@ -875,6 +868,28 @@ export function DeityPujaBookingPage({
                           decoding="async"
                           data-testid="puja-arpan-black-sesame-urad-oil-image"
                         />
+                      ) : offering.id === 'coconut' ? (
+                        <img
+                          className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                          src="/visuals/arpan-coconut-user.jpg"
+                          alt="User-supplied Arpan Coconut artwork with embedded title"
+                          width={2304}
+                          height={1008}
+                          loading="lazy"
+                          decoding="async"
+                          data-testid="puja-arpan-coconut-image"
+                        />
+                      ) : offering.id === 'fruit-basket' ? (
+                        <img
+                          className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                          src="/visuals/arpan-fruit-basket-user.jpg"
+                          alt="User-supplied Arpan Fruits artwork with embedded title"
+                          width={2304}
+                          height={1008}
+                          loading="lazy"
+                          decoding="async"
+                          data-testid="puja-arpan-fruit-basket-image"
+                        />
                       ) : (
                         <div
                           className="puja-arpan-offering__image"
@@ -886,9 +901,7 @@ export function DeityPujaBookingPage({
                       )}
                       <div className="puja-arpan-offering__heading">
                         <div>
-                          {offering.id !== 'red-garland' &&
-                            offering.id !== 'mustard-oil' &&
-                            offering.id !== 'black-sesame-urad-oil' && (
+                          {!hasArtworkTitle && (
                             <h2 id={titleId}>{offering.number}. {offering.name}</h2>
                           )}
                           <strong className="puja-arpan-offering__price">Rs.{offering.price}/-</strong>
