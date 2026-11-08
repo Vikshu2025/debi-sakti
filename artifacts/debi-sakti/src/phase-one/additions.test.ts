@@ -139,8 +139,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(bookingComponent, /specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow/);
       assert.match(bookingComponent, /specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular'/);
       assert.match(bookingComponent, /isSpecialDayReviewStage = pujaCategory === 'Special' && specialReviewStage/);
-      assert.match(bookingComponent, /!\s*isSpecialDayReviewStage && \(\s*<>/);
-      assert.match(bookingComponent, /pujaCategory === 'Regular' && \(\s*<>[\s\S]*?tara-service-optional-grid/);
+      assert.match(bookingComponent, /!\s*isSpecialDayReviewStage && \(\s*<>[\s\S]*?tara-service-optional-grid/);
+      assert.doesNotMatch(bookingComponent, /pujaCategory === 'Regular' && \(\s*<>[\s\S]*?tara-service-optional-grid/);
       assert.match(bookingComponent, /pujaCategory === 'Regular' \|\| isSpecialDayReviewStage \?/);
       assert.match(bookingComponent, /open-special-review/);
       assert.match(bookingComponent, /review-back-to-edit/);

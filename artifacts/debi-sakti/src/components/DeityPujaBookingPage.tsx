@@ -908,8 +908,6 @@ export function DeityPujaBookingPage({
           </label>
         </div>
 
-        {pujaCategory === 'Regular' && (
-          <>
         <div className="tara-service-optional-grid">
           <fieldset>
             <legend>Participation</legend>
@@ -951,8 +949,6 @@ export function DeityPujaBookingPage({
           <span>Grand Total</span>
           <strong>{specialDateRequired ? 'Choose a marked Tuesday or Saturday' : `Rs. ${formattedFinalTotal}/-`}</strong>
         </div>
-          </>
-        )}
       </section>
 
       <section
