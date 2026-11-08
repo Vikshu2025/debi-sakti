@@ -434,10 +434,11 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   const styles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
   const basicArpanMarkup = component.match(/<section className="puja-arpan-offering" aria-label="Basic Arpan Basket offering">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(basicArpanMarkup, 'Basic Arpan Basket section remains available');
-  assert.match(basicArpanMarkup, /data-testid="puja-arpan-basic-image"/);
+  assert.match(basicArpanMarkup, /<img[\s\S]*?src="\/visuals\/debi-sakti-basic-arpan-basket-user\.jpg"[\s\S]*?data-testid="puja-arpan-basic-image"/);
   assert.doesNotMatch(basicArpanMarkup, /<h2[^>]*>Debi Sakti Basic Arpan Basket<\/h2>/);
+  assert.doesNotMatch(basicArpanMarkup, /Artwork slot/);
   assert.match(basicArpanMarkup, /Rs\.369\/-/);
-  assert.match(styles, /\.puja-arpan-offering__image\{[^}]*aspect-ratio:16\/7/);
+  assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7;[^}]*object-fit:contain/);
 
   for (const text of [
     'Add Arpan to your Puja',

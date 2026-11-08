@@ -743,9 +743,12 @@ export function DeityPujaBookingPage({
             </div>
             <div className="puja-arpan-page__scroll" data-testid="puja-arpan-content">
               <section className="puja-arpan-offering" aria-label="Basic Arpan Basket offering">
-                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Debi Sakti Basic Arpan Basket artwork" data-testid="puja-arpan-basic-image">
-                  <span>Artwork slot</span>
-                </div>
+                <img
+                  className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                  src="/visuals/debi-sakti-basic-arpan-basket-user.jpg"
+                  alt="User-supplied Debi Sakti Arpan Basket artwork with embedded title"
+                  data-testid="puja-arpan-basic-image"
+                />
                 <div className="puja-arpan-offering__heading">
                   <div>
                     <strong className="puja-arpan-offering__price">Rs.369/-</strong>
