@@ -432,6 +432,12 @@ test('Significant Temples follows Sacred Temples and is curated without an inven
 test('common Book Your Puja Arpan step keeps both segments optional and totals valid selections only', () => {
   const component = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
   const styles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
+  const basicArpanMarkup = component.match(/<section className="puja-arpan-offering" aria-label="Basic Arpan Basket offering">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(basicArpanMarkup, 'Basic Arpan Basket section remains available');
+  assert.match(basicArpanMarkup, /data-testid="puja-arpan-basic-image"/);
+  assert.doesNotMatch(basicArpanMarkup, /<h2[^>]*>Debi Sakti Basic Arpan Basket<\/h2>/);
+  assert.match(basicArpanMarkup, /Rs\.369\/-/);
+  assert.match(styles, /\.puja-arpan-offering__image\{[^}]*aspect-ratio:16\/7/);
 
   for (const text of [
     'Add Arpan to your Puja',
