@@ -78,7 +78,7 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /Select a participant option below\. Specific puja services and secure booking are not configured\./);
       assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
-      assert.match(html, />Know Your Deity: Kali<\/a>/);
+      assert.doesNotMatch(html, /class="tara-service-related"|>Know Your Deity: Kali<\/a>/);
       const regularOptions = [
         ['single', 'Single', '1 Person', '₹999/-', 1],
         ['two-persons', 'Couple', '2 Persons', '₹1,499/-', 2],
@@ -108,7 +108,6 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.ok(packageBenefitsPosition < devoteeTablePosition && devoteeTablePosition < offeringFooterPosition);
       assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
       assert.match(html, /aria-label="Regular Puja participant options"/);
-      assert.ok(html.includes(`href="${kaliKnowYourDeityPath}"`));
       assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
       assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
       assert.ok(html.includes('href="/promotions/kali-puja-mahalakshmi"'));

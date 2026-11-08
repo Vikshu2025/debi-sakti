@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'wouter';
 import { PromotionSlot, type Promotion } from './PromotionSlot';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import './maa-tara-service-page.css';
@@ -241,10 +240,7 @@ export function DeityPujaBookingPage({
   deityName,
   deitySlug,
   profileImage,
-  informationHref,
   promotions,
-  relatedHref,
-  relatedLabel,
 }: DeityPujaBookingPageProps) {
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
@@ -650,10 +646,6 @@ export function DeityPujaBookingPage({
         </p>
       </section>
 
-      <nav className="tara-service-related" aria-label={`Related ${deityName} pages`}>
-        <Link href={informationHref}>Know Your Deity: {deityName}</Link>
-        <Link href={relatedHref}>{relatedLabel}</Link>
-      </nav>
     </main>
     {detailsDialog && detailsDialogOptionId && (
       <DialogContent
