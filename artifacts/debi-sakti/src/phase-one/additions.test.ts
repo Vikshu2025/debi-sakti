@@ -558,6 +558,11 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
        && component.indexOf('Items Delivery/ Use Details') < component.indexOf('Step 3 · Purpose'),
      'Items Delivery/ Use Details should appear between Grand Total and Step 3',
   );
+  assert.doesNotMatch(
+    component,
+    /\{selectedPujaOption && \([\s\S]{0,500}Items Delivery\/ Use Details/,
+    'Items Delivery/ Use Details should not depend on package selection',
+  );
   assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
   assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);
