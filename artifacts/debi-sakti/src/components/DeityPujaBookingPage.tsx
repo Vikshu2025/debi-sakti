@@ -610,30 +610,6 @@ export function DeityPujaBookingPage({
         </div>
       </section>
 
-      <section className="tara-service-panel" aria-labelledby={`${prefix}-location-title`}>
-        <div className="tara-service-section-heading">
-          <span className="eyebrow">Step 4 · Location</span>
-          <h2 id={`${prefix}-location-title`}>Choose location and participation mode</h2>
-        </div>
-        <p className="tara-service-notice" role="status">
-          No service-specific location or participation mode has been approved or configured.
-        </p>
-        <div className="tara-service-fields">
-          <label>
-            Location
-            <select disabled defaultValue="">
-              <option value="">Not configured</option>
-            </select>
-          </label>
-          <label>
-            Participation mode
-            <select disabled defaultValue="">
-              <option value="">Not configured</option>
-            </select>
-          </label>
-        </div>
-      </section>
-
       <section className="tara-service-panel" aria-labelledby={`${prefix}-review-title`}>
         <div className="tara-service-section-heading">
           <span className="eyebrow">Steps 5–8 · Review and confirmation</span>

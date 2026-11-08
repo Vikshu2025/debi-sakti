@@ -123,12 +123,12 @@ test('all ten detail routes keep their appropriate informational structure witho
       const bookingSteps = [
          'regular-puja-options',
         'Sankalp / purpose',
-        'Choose location and participation mode',
         'Review and booking status',
         'Booking and payment',
         'Confirmation and updates',
       ];
       for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
+      assert.doesNotMatch(html, /Step 4 · Location|Choose location and participation mode|No service-specific location or participation mode has been approved or configured\./);
         assert.doesNotMatch(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
       assert.equal((html.match(/class="tara-service-panel" aria-labelledby="deity-booking-kali-devotee-title"/g) ?? []).length, 1);
