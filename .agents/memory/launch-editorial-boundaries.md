@@ -81,11 +81,11 @@ Keep the ten owner-approved Mahavidya short descriptions verbatim as introductor
 
 **How to apply:** Attribute each added note to its actual source and scope. A museum object's date is not a deity's origin date; a publisher catalogue is not proof that the full book was reviewed. Peetha counts/mappings require named texts and editions, not inferred equivalences.
 
-Keep each deity/temple experience split between Page A operational services and Page B “Know Your Deity” information. Page A owns package/service choice, Arpan/Seva, bill calculation, booking and payment; Page B is a continuous informational page and must not duplicate transaction controls.
+Keep each deity/temple experience split between Page A operational services and Page B “Know Your Deity” information. Page A owns package/service choice, Arpan/Seva, bill calculation, booking and payment; Page B is a continuous informational page and must not duplicate transaction controls. Special Day Puja uses a distinct edit/review stage: show the consolidated read-only summary only after an explicit review action, not alongside its live editor; Regular Puja retains its existing layout.
 
-**Why:** The owner approved this two-page architecture to separate devotional/editorial content from operational transactions.
+**Why:** The owner approved this two-page architecture to separate devotional/editorial content from operational transactions, and requested one authoritative Special Day summary without simultaneous duplicate detail cards.
 
-**How to apply:** Link between the experiences only through existing, accurately labelled destinations. If the operational route is still a preview, say so; do not make the informational page imply a live booking, payment, or service.
+**How to apply:** Link between the experiences only through existing, accurately labelled destinations. Keep Special Day edit and review views mutually exclusive without resetting state; preserve Regular Puja’s layout. If the operational route is still a preview, say so; do not make the informational page imply a live booking, payment, or service.
 
 Promotional artwork placed on a deity's service page does not establish that the depicted deity or subject is an approved service there. Keep unconfigured promotion details neutral, disable booking until the service is approved and supported, and label an item “Advertisement” or “Sponsored” only when its paid status is confirmed.
 

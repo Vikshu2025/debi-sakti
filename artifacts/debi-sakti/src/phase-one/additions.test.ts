@@ -135,9 +135,15 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /class="regular-puja-devotees"/);
       const bookingComponent = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
       assert.match(bookingComponent, /pujaCategoryLabel = pujaCategory === 'Special' \? 'Special Day Puja' : 'Regular Puja'/);
-      assert.match(bookingComponent, /handlePujaDateSelect = \(value: string\) => \{[\s\S]*?setSelectedPujaDate\(value\);[\s\S]*?if \(!isSpecialPujaDate\(value\)\) setPujaCategory\('Regular'\)/);
+      assert.match(bookingComponent, /handlePujaDateSelect = \(value: string\) => \{[\s\S]*?setSelectedPujaDate\(value\);[\s\S]*?if \(!isSpecialPujaDate\(value\)\) \{[\s\S]*?setPujaCategory\('Regular'\);[\s\S]*?setSpecialReviewStage\(false\);/);
       assert.match(bookingComponent, /specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow/);
       assert.match(bookingComponent, /specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular'/);
+      assert.match(bookingComponent, /isSpecialDayReviewStage = pujaCategory === 'Special' && specialReviewStage/);
+      assert.match(bookingComponent, /!\s*isSpecialDayReviewStage && \(\s*<>/);
+      assert.match(bookingComponent, /pujaCategory === 'Regular' && \(\s*<>[\s\S]*?tara-service-optional-grid/);
+      assert.match(bookingComponent, /pujaCategory === 'Regular' \|\| isSpecialDayReviewStage \?/);
+      assert.match(bookingComponent, /open-special-review/);
+      assert.match(bookingComponent, /review-back-to-edit/);
       assert.match(bookingComponent, /disabled=\{specialDayGateActive && category === 'Regular'\}/);
       assert.match(bookingComponent, /disabled=\{specialDateRequired \|\| specialDayGateActive\}/);
       assert.match(bookingComponent, /Booking controls are paused\. Change to an ordinary date, or press Special Day Puja to continue\./);

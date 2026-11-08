@@ -538,12 +538,16 @@ export function DeityPujaBookingPage({
   const [danVikshaAmount, setDanVikshaAmount] = useState('');
   const [requestDeclarationAccepted, setRequestDeclarationAccepted] = useState(false);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
+  const [specialReviewStage, setSpecialReviewStage] = useState(false);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
   const handlePujaDateSelect = (value: string) => {
     setSelectedPujaDate(value);
-    if (!isSpecialPujaDate(value)) setPujaCategory('Regular');
+    if (!isSpecialPujaDate(value)) {
+      setPujaCategory('Regular');
+      setSpecialReviewStage(false);
+    }
   };
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const pujaCategoryLabel = pujaCategory === 'Special' ? 'Special Day Puja' : 'Regular Puja';
@@ -552,6 +556,7 @@ export function DeityPujaBookingPage({
   const selectedDateIsWithinWindow = isWithinPujaBookingWindow(selectedPujaDate, minimumPujaDate, maximumPujaDate);
   const specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow;
   const specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular';
+  const isSpecialDayReviewStage = pujaCategory === 'Special' && specialReviewStage;
   const specialPricingActive = pujaCategory === 'Special'
     && specialDatePricingPreviewActive;
   const specialDateRequired = pujaCategory === 'Special'
@@ -710,6 +715,8 @@ export function DeityPujaBookingPage({
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
       <PromotionSlot promotions={promotions} />
 
+      {!isSpecialDayReviewStage && (
+        <>
       <section className="tara-service-hero" aria-labelledby={`${prefix}-title`}>
         <figure className="tara-service-hero__image">
           <img
@@ -750,7 +757,10 @@ export function DeityPujaBookingPage({
                 aria-controls={`${prefix}-selection`}
                 data-puja-category={category.toLowerCase()}
                 disabled={specialDayGateActive && category === 'Regular'}
-                onClick={() => setPujaCategory(category)}
+                onClick={() => {
+                  setPujaCategory(category);
+                  setSpecialReviewStage(false);
+                }}
               >
                 {category === 'Special' ? 'Special Day Puja' : 'Regular Puja'}
               </button>
@@ -856,7 +866,7 @@ export function DeityPujaBookingPage({
             </button>
           ))}
         </div>
-        {showParticipantSummary && (
+        {showParticipantSummary && !(pujaCategory === 'Special' && detailsDialogOptionId !== null) && (
           <section
             className="regular-puja-participant-summary"
             aria-label="Completed participant details"
@@ -898,6 +908,8 @@ export function DeityPujaBookingPage({
           </label>
         </div>
 
+        {pujaCategory === 'Regular' && (
+          <>
         <div className="tara-service-optional-grid">
           <fieldset>
             <legend>Participation</legend>
@@ -939,6 +951,8 @@ export function DeityPujaBookingPage({
           <span>Grand Total</span>
           <strong>{specialDateRequired ? 'Choose a marked Tuesday or Saturday' : `Rs. ${formattedFinalTotal}/-`}</strong>
         </div>
+          </>
+        )}
       </section>
 
       <section
@@ -1001,7 +1015,24 @@ export function DeityPujaBookingPage({
           </label>
         </div>
       </section>
+        </>
+      )}
 
+      {isSpecialDayReviewStage && (
+        <header className="special-puja-review-stage__header">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setSpecialReviewStage(false)}
+            data-testid={`${prefix}-review-back-to-edit`}
+          >
+            Back to editing
+          </button>
+          <h1>Book Your Puja · Special Day Puja</h1>
+        </header>
+      )}
+
+      {pujaCategory === 'Regular' || isSpecialDayReviewStage ? (
       <section
         className={`tara-service-panel${specialDayGateActive ? ' is-special-day-gated' : ''}`}
         aria-labelledby={`${prefix}-review-title`}
@@ -1190,6 +1221,20 @@ export function DeityPujaBookingPage({
           and server-side validation and persistence are available. No payment is connected.
         </p>
       </section>
+      ) : (
+        <div className="special-puja-review-stage__prompt">
+          <button
+            type="button"
+            className="btn"
+            disabled={specialDateRequired}
+            onClick={() => setSpecialReviewStage(true)}
+            data-testid={`${prefix}-open-special-review`}
+          >
+            Review Special Day Puja details
+          </button>
+          <p>Review your selected participants, Arpan, Dan/Seva, Sankalp, delivery choice and total before proceeding.</p>
+        </div>
+      )}
 
     </main>
     {detailsDialog && detailsDialogOptionId && (
