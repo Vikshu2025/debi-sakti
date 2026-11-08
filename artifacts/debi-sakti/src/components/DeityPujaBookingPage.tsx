@@ -1116,9 +1116,16 @@ export function DeityPujaBookingPage({
               </section>
 
               <section className="puja-arpan-offering" aria-labelledby="puja-seva-dan-title">
-                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Dan/ Viksha artwork">
-                  <span>Artwork slot</span>
-                </div>
+                <img
+                  className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                  src="/visuals/dan-viksha-user.jpg"
+                  alt="User-supplied Dan/Viksha artwork with embedded title"
+                  width={2304}
+                  height={1008}
+                  loading="lazy"
+                  decoding="async"
+                  data-testid="puja-seva-dan-image"
+                />
                 <div className="puja-arpan-offering__heading">
                   <div>
                     <h2 id="puja-seva-dan-title">3. Dan/ Viksha</h2>
