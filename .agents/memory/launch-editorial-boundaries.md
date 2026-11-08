@@ -3,11 +3,11 @@ name: Launch and editorial boundaries
 description: Informational-first rollout, approved event facts versus unverified claims, and safety prerequisites.
 ---
 
-Treat the DEBI SAKTI rollout as informational first. Public devotional posting, registration, practitioner requests/scheduling and payments require a separately approved secure implementation, not activation of browser-only prototype simulations.
+The user has authorized a real, database-backed booking-request and status workflow for the common Deity Page A, while keeping payment disabled and separate. Do not enable submission, private retrieval or staff status changes until secure devotee identity, staff authorization, approved service data, server-side validation and privacy/retention controls are in place. Browser-only simulations are not substitutes.
 
-**Why:** The user explicitly authorized an informational first phase while prohibiting real bookings, public-feed persistence claims, payments and premature deployment. Client-only account/admin demonstrations are not authorization.
+**Why:** The user explicitly changed the scope to permit verified booking requests, but required secure identity and admin authorization and explicitly excluded payment processing. The app currently has neither identity nor operational staff authorization.
 
-**How to apply:** Preserve existing work without promoting demo state into a real service. Require reviewed storage/migrations, authentication/authorization, consent/privacy, validation and moderation/rate limiting where applicable before enabling transactions or posting.
+**How to apply:** Build the review and validation experience without storing private data when these prerequisites are absent. Never generate a demo booking reference or confirmation. Keep payment separate, and keep the Kali Puja event-registration flow untouched.
 
 Private event registration can be tested with synthetic development contacts without connecting the demo account/admin to private records. Public collection remains blocked while the owner-confirmed deletion contact, retention duration and deletion process are missing.
 

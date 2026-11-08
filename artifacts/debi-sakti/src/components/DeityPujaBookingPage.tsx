@@ -137,6 +137,12 @@ const emptyDevoteeDetails = (): DevoteeDetails => ({
   gotra: '',
 });
 
+function isCalendarDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 const pujaOptionDetails: Record<PujaDetailsOptionId, {
   heading: string;
   intro: string;
@@ -259,7 +265,7 @@ export function DeityPujaBookingPage({
   const [jeevaSevaSelected, setJeevaSevaSelected] = useState(false);
   const [prasadSevaSelected, setPrasadSevaSelected] = useState(false);
   const [danVikshaAmount, setDanVikshaAmount] = useState('');
-  const [paymentNoticeVisible, setPaymentNoticeVisible] = useState(false);
+  const [requestDeclarationAccepted, setRequestDeclarationAccepted] = useState(false);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
   const selectedPujaPrice = selectedPujaOption
@@ -315,6 +321,38 @@ export function DeityPujaBookingPage({
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
   const participantSummaryRows = devoteeDetails.slice(0, selectedPujaCapacity);
+  const reviewValidationIssues: string[] = [];
+  if (pujaCategory !== 'Regular') {
+    reviewValidationIssues.push('Special Puja options are not configured.');
+  }
+  if (!selectedPujaOption) {
+    reviewValidationIssues.push('Select a participation package.');
+  }
+  if (!isCalendarDate(selectedPujaDate)) {
+    reviewValidationIssues.push('Select a valid puja date.');
+  }
+  if (selectedPujaCapacity > 0) {
+    if (participantSummaryRows.length !== selectedPujaCapacity) {
+      reviewValidationIssues.push(`Enter details for all ${selectedPujaCapacity} participant rows.`);
+    } else if (participantSummaryRows.some(entry =>
+      !entry.name.trim() || !entry.relationship.trim() || !entry.gotra.trim(),
+    )) {
+      reviewValidationIssues.push('Complete each participant’s name, relationship, and gotra.');
+    }
+  }
+  if (!arpanFulfilment) {
+    reviewValidationIssues.push('Choose one Items Delivery/ Use Details option.');
+  }
+  if (!pranamiAmountValid) {
+    reviewValidationIssues.push('Enter at least Rs.501/- for Pranami Arpan or leave that field blank.');
+  }
+  if (!danVikshaAmountValid) {
+    reviewValidationIssues.push('Enter a valid zero or positive Dan/ Viksha amount.');
+  }
+  if (!requestDeclarationAccepted) {
+    reviewValidationIssues.push('Confirm the booking-request declaration.');
+  }
+  const requestSubmissionAvailable = false;
   const participantDetailsAvailable = participantSummaryRows.some(entry =>
     [entry.name, entry.relationship, entry.gotra].some(value => value.trim() !== ''),
   );
@@ -608,41 +646,165 @@ export function DeityPujaBookingPage({
 
       <section className="tara-service-panel" aria-labelledby={`${prefix}-review-title`}>
         <div className="tara-service-section-heading">
-          <span className="eyebrow">Steps 5–8 · Review and confirmation</span>
+          <span className="eyebrow">Step 4 · Review request</span>
           <h2 id={`${prefix}-review-title`}>Review and booking status</h2>
         </div>
-        <p className="tara-service-notice" role="status">
-          Review and booking cannot begin until approved service details and secure backend support are available.
-        </p>
-        <ol className="tara-service-journey">
-          <li>
-            <strong>Sankalp / purpose</strong>
-            <span data-testid={`${prefix}-sankalp-review`}>
-              {sankalpText.trim() || 'No Sankalp entered'} · draft only; not submitted.
-            </span>
-          </li>
-          <li><strong>Review request</strong><span>Not configured.</span></li>
-          <li><strong>Terms acceptance</strong><span>Approved service-specific terms are not configured.</span></li>
-          <li><strong>Booking and payment</strong><span>Disabled; no request or transaction will be submitted.</span></li>
-          <li><strong>Confirmation and updates</strong><span>No booking reference or confirmation can be issued.</span></li>
-        </ol>
-        <label className="tara-service-terms">
-          <input type="checkbox" disabled />
-          <span>Terms acceptance is unavailable until approved terms are configured.</span>
+        <div className="booking-review__blocker" role="status" data-testid={`${prefix}-submission-prerequisite`}>
+          <strong>Booking-request submission is not available yet.</strong>
+          <span>
+            This app does not currently have secure devotee accounts, authorised staff access, or an approved
+            service catalogue for this request. Your selections remain in this page’s browser state only.
+            Nothing will be submitted or stored, no reference will be issued, and no payment will be taken.
+          </span>
+        </div>
+
+        <div className="booking-review__grid">
+          <section className="booking-review__card" aria-labelledby={`${prefix}-review-request`}>
+            <h3 id={`${prefix}-review-request`}>Request details</h3>
+            <dl className="booking-review__details">
+              <div><dt>Deity</dt><dd>{deityName}</dd></div>
+              <div><dt>Puja category</dt><dd>{pujaCategory} Puja</dd></div>
+              <div><dt>Specific puja/service</dt><dd>Not configured</dd></div>
+              <div>
+                <dt>Participation package</dt>
+                <dd>{selectedPujaOption
+                  ? <>{selectedPujaOption.label} · {selectedPujaOption.peopleCount} · {selectedPujaOption.price}</>
+                  : 'Not selected'}</dd>
+              </div>
+              <div>
+                <dt>Requested date</dt>
+                <dd>
+                  {isCalendarDate(selectedPujaDate) ? selectedPujaDate : 'Not selected'}
+                  <small>Preferred date only; service availability and auspiciousness have not been verified.</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Items Delivery/ Use Details</dt>
+                <dd>{arpanFulfilment === 'delivered'
+                  ? 'Delivered to you'
+                  : arpanFulfilment === 'temple'
+                    ? 'Offer at Temple'
+                    : arpanFulfilment === 'distressed'
+                      ? 'Distressed People'
+                      : 'Not selected'}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="booking-review__card" aria-labelledby={`${prefix}-review-participants`}>
+            <h3 id={`${prefix}-review-participants`}>Participant details</h3>
+            {selectedPujaOption && participantSummaryRows.length > 0 ? (
+              <ol className="booking-review__participants">
+                {participantSummaryRows.map((entry, index) => (
+                  <li key={index}>
+                    <strong>Participant {index + 1}</strong>
+                    <span><b>Name</b>{entry.name.trim() || 'Not entered'}</span>
+                    <span><b>Relationship</b>{entry.relationship.trim() || 'Not entered'}</span>
+                    <span><b>Gotra</b>{entry.gotra.trim() || 'Not entered'}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="booking-review__empty">Select a participation package to review participant details.</p>
+            )}
+          </section>
+
+          <section className="booking-review__card" aria-labelledby={`${prefix}-review-sankalp`}>
+            <h3 id={`${prefix}-review-sankalp`}>Sankalp / purpose</h3>
+            <p className="booking-review__sankalp" data-testid={`${prefix}-sankalp-review`}>
+              {sankalpText.trim() || 'No Sankalp entered'}
+            </p>
+            <p className="booking-review__muted">This is a browser-state draft and will not be submitted.</p>
+          </section>
+
+          <section className="booking-review__card" aria-labelledby={`${prefix}-review-arpan`}>
+            <h3 id={`${prefix}-review-arpan`}>Arpan</h3>
+            {selectedArpanItems.length > 0 ? (
+              <ul className="booking-review__items">
+                {selectedArpanItems.map(item => (
+                  <li key={item.id}>
+                    <span>{item.name}</span>
+                    <strong>Rs. {item.displayAmount ?? formatRupees(item.amount)}/-</strong>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="booking-review__empty">No Arpan selected</p>}
+            <div className="booking-review__subtotal"><span>Arpan subtotal</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
+          </section>
+
+          <section className="booking-review__card" aria-labelledby={`${prefix}-review-seva`}>
+            <h3 id={`${prefix}-review-seva`}>Seva / Dan</h3>
+            {selectedDanSevaItems.length > 0 ? (
+              <ul className="booking-review__items">
+                {selectedDanSevaItems.map(item => (
+                  <li key={item.id}>
+                    <span>{item.name}</span>
+                    <strong>Rs. {item.displayAmount ?? formatRupees(item.amount)}/-</strong>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="booking-review__empty">No Seva selected</p>}
+            <div className="booking-review__subtotal"><span>Seva / Dan subtotal</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
+          </section>
+
+          <section className="booking-review__card booking-review__card--total" aria-labelledby={`${prefix}-review-total`}>
+            <h3 id={`${prefix}-review-total`}>Itemised total</h3>
+            <div className="booking-review__subtotal">
+              <span>{selectedPujaOption ? `${selectedPujaOption.label} package` : 'Participation package'}</span>
+              <strong>Rs. {formatRupees(selectedPujaPrice)}/-</strong>
+            </div>
+            <div className="booking-review__subtotal"><span>Arpan</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
+            <div className="booking-review__subtotal"><span>Seva / Dan</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
+            <div className="booking-review__grand-total">
+              <span>Grand Total</span>
+              <strong>Rs. {formattedFinalTotal}/-</strong>
+            </div>
+            <p className="booking-review__muted">Displayed total is calculated in this browser and has not been server-validated. It is not a charge.</p>
+          </section>
+        </div>
+
+        <section className="booking-review__readiness" aria-labelledby={`${prefix}-review-readiness`}>
+          <h3 id={`${prefix}-review-readiness`}>Review checks</h3>
+          {reviewValidationIssues.length > 0 ? (
+            <ul>
+              {reviewValidationIssues.map(issue => <li key={issue}>{issue}</li>)}
+            </ul>
+          ) : (
+            <p>Required review fields are complete in this browser. The request still cannot be submitted until secure account/staff access and approved service data are configured.</p>
+          )}
+        </section>
+
+        <label className="booking-review__declaration">
+          <input
+            type="checkbox"
+            checked={requestDeclarationAccepted}
+            onChange={event => setRequestDeclarationAccepted(event.target.checked)}
+            data-testid={`${prefix}-request-declaration`}
+          />
+          <span>
+            I confirm these details are correct. I understand that this action submits a booking request for
+            verification only; it is not a confirmed booking, and no payment will be taken.
+          </span>
         </label>
+        <p className="booking-review__terms-note">
+          No approved service-specific terms are configured. This declaration does not accept or imply any such terms.
+        </p>
+        <div className="booking-review__statuses" aria-label="Booking and payment status">
+          <div><strong>Booking status</strong><span>Not submitted · no booking record or reference exists</span></div>
+          <div><strong>Payment status</strong><span>Not Paid · Payment Not Started</span></div>
+        </div>
         <button
           type="button"
           className="btn"
-          onClick={() => setPaymentNoticeVisible(true)}
-          data-testid={`${prefix}-pay`}
+          disabled={!requestSubmissionAvailable || reviewValidationIssues.length > 0}
+          aria-describedby={`${prefix}-submit-status`}
+          data-testid={`${prefix}-submit-request`}
         >
-          Pay
+          Submit booking request
         </button>
-        {paymentNoticeVisible && (
-          <p role="status" className="tara-service-notice">{'Payment is not configured. No payment was started.'}</p>
-        )}
-        <p className="tara-service-safety">
-          No puja, package, price, date, availability, eligibility or outcome is promised.
+        <p id={`${prefix}-submit-status`} className="booking-review__submit-status booking-review__muted">
+          Submission stays disabled until secure user identity, authorised staff review, approved service data,
+          and server-side validation and persistence are available. No payment is connected.
         </p>
       </section>
 
