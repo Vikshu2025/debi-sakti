@@ -102,23 +102,26 @@ const navTranslations: Record<string, Record<string, string>> = {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [currentPath] = useLocation();
+  const isLandingPage = currentPath === '/' || currentPath === '/home';
   const menuButton = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [language, setLanguage] = useState(localStorage.getItem('debi-language') || 'English');
   const selectLanguage = (value: string) => { setLanguage(value); localStorage.setItem('debi-language', value); };
-  return <LanguageContext.Provider value={language}><div className="app-shell">
+  return <LanguageContext.Provider value={language}><div className={`app-shell${isLandingPage ? '' : ' app-shell--compact'}`}>
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="header" onKeyDown={e=>{if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuButton.current?.focus();}}}>
       <div className="wrap navrow">
-        <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt="DEBI SAKTI — The Divine Within" /></Link>
-        <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} aria-current={currentPath===href?'page':undefined} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
-        <div className="nav-actions">
-          <select className="lang-select" aria-label="Choose language" data-testid="select-language" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
+        <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt={isLandingPage ? 'DEBI SAKTI — The Divine Within' : 'DEBI SAKTI monogram'} /></Link>
+        <div className="nav-rail">
+          <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} aria-current={currentPath===href?'page':undefined} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
+          <div className="nav-actions">
+            <select className="lang-select" aria-label="Choose language" data-testid="select-language" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
+          </div>
+          <nav className="identity-controls" aria-label="Profile and Account">
+            <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
+            <AccountControl active={currentPath==='/account'} onNavigate={()=>setMenuOpen(false)}/>
+          </nav>
         </div>
-        <nav className="identity-controls" aria-label="Profile and Account">
-          <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
-          <AccountControl active={currentPath==='/account'} onNavigate={()=>setMenuOpen(false)}/>
-        </nav>
         <div className="nav-utility">
           <Link className="nav-ai-sevak" href="/ai-sevak" aria-current={currentPath==='/ai-sevak'?'page':undefined} data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak</Link>
           <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>

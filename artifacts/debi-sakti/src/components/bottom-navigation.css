@@ -50,6 +50,35 @@ html { scroll-padding-bottom: calc(var(--bottom-nav-total) + 16px); }
 @media (max-width: 359px) {
   .bottom-nav__logo { width: 60px; height: 60px; }
 }
+
+.app-shell--compact .bottom-nav__inner {
+  min-height: var(--bottom-nav-bar-h);
+}
+.app-shell--compact .bottom-nav__link {
+  min-height:44px;
+  padding:2px 2px 3px;
+  gap:1px;
+}
+.app-shell--compact .bottom-nav__icon {
+  width:18px;
+  height:18px;
+}
+.app-shell--compact .bottom-nav__label {
+  font-size:.625rem;
+  line-height:1.05;
+}
+.app-shell--compact .bottom-nav__link--home {
+  justify-content:center;
+}
+.app-shell--compact .bottom-nav__logo {
+  width:34px;
+  height:24px;
+  margin-top:0;
+  object-fit:cover;
+  object-position:center top;
+  background:transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav__link { transition: none; }
   html { scroll-behavior: auto; }

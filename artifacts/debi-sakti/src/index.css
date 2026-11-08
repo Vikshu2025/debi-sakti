@@ -591,6 +591,149 @@
 .menu-list a:hover { color:#8d174c; border-color:#d2aeba; }
 .result-row { display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid #e9dfd4; }
 .toast-note { color:#6d183e; background:#f5e8eb; border-radius:8px; padding:12px 15px; margin:15px 0; }
+
+/* Compact fixed shell on every route except the original landing page. */
+html:has(.app-shell--compact) {
+  --bottom-nav-bar-h: 3.25rem;
+  --bottom-nav-lift: 0rem;
+  scroll-padding-top: 66px;
+  scroll-padding-bottom: calc(var(--bottom-nav-total) + 12px);
+}
+.nav-rail { display:contents; }
+.app-shell--compact {
+  box-sizing:border-box;
+  padding-top:54px;
+}
+.app-shell--compact .header {
+  position:fixed;
+  inset:0 0 auto;
+  height:54px;
+  overflow:visible;
+}
+.app-shell--compact .header .navrow {
+  box-sizing:border-box;
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:flex-start;
+  gap:8px;
+  width:min(1200px,calc(100% - 16px));
+  max-width:1200px;
+  height:54px;
+  min-height:54px;
+  margin-inline:auto;
+  padding:0;
+}
+.app-shell--compact .navrow > [data-testid="link-home-logo"] {
+  box-sizing:border-box;
+  display:grid;
+  flex:none;
+  place-items:center;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+}
+.app-shell--compact .header .navrow .brand-img {
+  display:block;
+  width:36px;
+  height:25px;
+  object-fit:cover;
+  object-position:center top;
+  border-radius:0;
+  background:transparent;
+}
+.app-shell--compact .nav-rail {
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  height:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#b09463 transparent;
+  white-space:nowrap;
+  -webkit-overflow-scrolling:touch;
+}
+.app-shell--compact .navlinks {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:3px;
+  width:max-content;
+  min-width:max-content;
+}
+.app-shell--compact .navlinks a {
+  box-sizing:border-box;
+  display:inline-flex;
+  flex:none;
+  align-items:center;
+  min-height:44px;
+  padding:0 8px;
+  border-radius:999px;
+  font-size:.68rem;
+  line-height:1.1;
+}
+.app-shell--compact .navlinks a[aria-current="page"] {
+  background:#f4e8ec;
+  color:#791540;
+}
+.app-shell--compact .nav-actions,
+.app-shell--compact .identity-controls,
+.app-shell--compact .nav-utility {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:4px;
+}
+.app-shell--compact .lang-select {
+  box-sizing:border-box;
+  min-height:44px;
+  padding:0 6px;
+  font-size:.68rem;
+}
+.app-shell--compact .profile-control {
+  box-sizing:border-box;
+  min-width:44px;
+  min-height:44px;
+  padding:4px 8px;
+  gap:4px;
+  font-size:.66rem;
+}
+.app-shell--compact .nav-ai-sevak {
+  box-sizing:border-box;
+  min-width:44px;
+  min-height:44px;
+  padding:4px 8px;
+  gap:4px;
+  font-size:.68rem;
+}
+.app-shell--compact .mobile-toggle {
+  box-sizing:border-box;
+  flex:none;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+}
+.app-shell--compact .mobile-nav {
+  position:absolute;
+  top:100%;
+  right:0;
+  left:0;
+  max-height:calc(100dvh - 54px);
+  overflow-y:auto;
+  border-top:1px solid #e9e0d4;
+  box-shadow:0 14px 24px rgba(54,24,39,.14);
+}
+.app-shell--compact #main-content:has(.deity-booking-page) {
+  height:calc(100dvh - 54px - var(--bottom-nav-total));
+  margin-bottom:0;
+}
+
 @media(max-width:1050px) {
  .navlinks { gap:13px; } .navlinks a { font-size:.76rem; }
  .nav-actions { gap:8px; } .brand-img { width:120px; }
@@ -617,6 +760,15 @@
  .pillars { grid-template-columns:repeat(3,1fr); }
  .pillar:nth-child(3) { border-right:0; }
  .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:850px) {
+ .app-shell--compact .header .navrow { display:flex; justify-content:flex-start; gap:6px; }
+ .app-shell--compact .nav-rail { display:flex; }
+ .app-shell--compact .navlinks,.app-shell--compact .nav-actions { display:flex; }
+ .app-shell--compact .identity-controls { grid-column:auto; grid-row:auto; justify-self:auto; }
+ .app-shell--compact .identity-control { padding:4px 8px; font-size:.66rem; }
+ .app-shell--compact .nav-utility { grid-column:auto; grid-row:auto; justify-self:auto; }
+ .app-shell--compact .mobile-nav { display:grid; }
 }
 @media(max-width:560px) {
  .wrap { width:calc(100% - 30px); }

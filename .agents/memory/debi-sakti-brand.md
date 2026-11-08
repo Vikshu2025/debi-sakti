@@ -12,3 +12,9 @@ Use the supplied approved logo exactly as provided. Do not redraw, reinterpret, 
 **Why:** the owner later asked to remove only the cream field from the landing-screen logo while keeping the mark and master unchanged elsewhere.
 
 **How to apply:** use the transparent presentation variant only for the landing welcome header. Do not substitute it in deity pages, standard headers, footers, metadata or bottom navigation.
+
+For non-landing fixed header and bottom navigation placements, the owner explicitly approved showing only the monogram from the approved master logo; keep the master file intact and crop only its display frame to exclude the wordmark and tagline. The original landing page remains unchanged.
+
+**Why:** the owner requested compact fixed panels with the logo monogram only on every page except the landing page.
+
+**How to apply:** limit the monogram-only crop to those non-landing fixed panels. Do not crop the full logo in page content, the ordinary page footer, or the landing interface.

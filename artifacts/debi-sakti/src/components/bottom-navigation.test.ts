@@ -98,3 +98,22 @@ test('scoped styling reserves content space, accommodates safe areas and keeps t
   assert.match(logoStyle, /object-fit:\s*contain/);
   assert.doesNotMatch(logoStyle, /filter:|clip-path:|object-fit:\s*cover|border-radius:/);
 });
+
+test('compact non-landing shell keeps the header and footer controls on one responsive row', () => {
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  const headerCss = readFileSync('artifacts/debi-sakti/src/index.css', 'utf8');
+  const bottomCss = readFileSync('artifacts/debi-sakti/src/components/bottom-navigation.css', 'utf8');
+
+  assert.match(app, /isLandingPage\s*=\s*currentPath\s*===\s*'\/'\s*\|\|\s*currentPath\s*===\s*'\/home'/);
+  assert.match(app, /className=\{`app-shell\$\{isLandingPage\s*\?\s*''\s*:\s*' app-shell--compact'\}`\}/);
+  assert.match(app, /<div className="nav-rail">[\s\S]*<nav className="navlinks"[\s\S]*<div className="nav-actions">[\s\S]*<nav className="identity-controls"/);
+  assert.match(headerCss, /\.app-shell--compact \.header\s*\{[^}]*position:\s*fixed/);
+  assert.match(headerCss, /\.app-shell--compact \.nav-rail\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(headerCss, /\.app-shell--compact \.navlinks\s*\{[^}]*display:\s*flex/);
+  assert.match(headerCss, /\.app-shell--compact \.navlinks a\s*\{[^}]*min-height:\s*44px/);
+  assert.match(headerCss, /\.app-shell--compact \.header \.navrow\s*\{[^}]*flex-wrap:\s*nowrap/);
+  assert.match(headerCss, /\.app-shell--compact \.header \.navrow \.brand-img\s*\{[^}]*object-fit:\s*cover[^}]*object-position:\s*center top/);
+  assert.match(bottomCss, /\.app-shell--compact \.bottom-nav__link\s*\{[^}]*min-height:\s*44px/);
+  assert.match(bottomCss, /\.app-shell--compact \.bottom-nav__logo\s*\{[^}]*object-fit:\s*cover[^}]*object-position:\s*center top/);
+  assert.match(headerCss, /html:has\(\.app-shell--compact\)\s*\{[^}]*--bottom-nav-bar-h:\s*3\.25rem/);
+});
