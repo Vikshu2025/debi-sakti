@@ -774,6 +774,13 @@ export function DeityPujaBookingPage({
                 ? 'Special Day Puja selected · provisional rates'
                 : 'Your selected date falls on a Special Day'}
             </h3>
+            <p
+              className="special-puja-pricing-notice__instruction"
+              role="status"
+              data-testid="special-day-category-instruction"
+            >
+              You have chosen a special day puja. Press the Special Day Puja button to proceed.
+            </p>
             <p>
               {pujaCategory === 'Special'
                 ? `The selected category uses provisional 150% rates, rounded up, for the package, fixed-price Arpan offerings, and fixed-price Dan/Seva services. Pranami minimum: Rs.${formatRupees(pranamiMinimum)}/-. Entered Dan/Viksha amounts are unchanged. These rates are not final approved prices.`

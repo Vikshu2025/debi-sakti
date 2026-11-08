@@ -138,6 +138,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(bookingComponent, /specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow/);
       assert.match(bookingComponent, /pujaCategory === 'Regular' && specialDatePricingPreviewActive/);
       assert.match(bookingComponent, /Your selected date falls on a Special Day/);
+      assert.match(bookingComponent, /You have chosen a special day puja\. Press the Special Day Puja button to proceed\./);
+      assert.match(bookingComponent, /data-testid="special-day-category-instruction"/);
       assert.match(bookingComponent, /active Regular Puja price/);
       assert.match(bookingComponent, /cataloguePriceFor\(offering\.price\)/);
       assert.match(bookingComponent, /specialPrice: getProvisionalSpecialDayPrice\(offering\.price\)/);
