@@ -138,11 +138,11 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(bookingComponent, /handlePujaDateSelect = \(value: string\) => \{[\s\S]*?setSelectedPujaDate\(value\);[\s\S]*?if \(!isSpecialPujaDate\(value\)\) \{[\s\S]*?setPujaCategory\('Regular'\);[\s\S]*?setSpecialReviewStage\(false\);/);
       assert.match(bookingComponent, /specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow/);
       assert.match(bookingComponent, /specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular'/);
-      assert.match(bookingComponent, /isSpecialDayReviewStage = pujaCategory === 'Special' && specialReviewStage/);
-      assert.match(bookingComponent, /!\s*isSpecialDayReviewStage && \(\s*<>[\s\S]*?tara-service-optional-grid/);
-      assert.doesNotMatch(bookingComponent, /pujaCategory === 'Regular' && \(\s*<>[\s\S]*?tara-service-optional-grid/);
-      assert.match(bookingComponent, /pujaCategory === 'Regular' \|\| isSpecialDayReviewStage \?/);
-      assert.match(bookingComponent, /open-special-review/);
+      assert.match(bookingComponent, /isReviewStage = reviewStage/);
+      assert.match(bookingComponent, /!\s*isReviewStage && \(\s*<>[\s\S]*?tara-service-optional-grid/);
+      assert.match(bookingComponent, /\{isReviewStage \?/);
+      assert.doesNotMatch(bookingComponent, /pujaCategory === 'Regular' \|\| isReviewStage/);
+      assert.match(bookingComponent, /open-review/);
       assert.match(bookingComponent, /review-back-to-edit/);
       assert.match(bookingComponent, /disabled=\{specialDayGateActive && category === 'Regular'\}/);
       assert.match(bookingComponent, /disabled=\{specialDateRequired \|\| specialDayGateActive\}/);

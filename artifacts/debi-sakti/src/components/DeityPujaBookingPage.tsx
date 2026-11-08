@@ -538,7 +538,7 @@ export function DeityPujaBookingPage({
   const [danVikshaAmount, setDanVikshaAmount] = useState('');
   const [requestDeclarationAccepted, setRequestDeclarationAccepted] = useState(false);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
-  const [specialReviewStage, setSpecialReviewStage] = useState(false);
+  const [reviewStage, setReviewStage] = useState(false);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
@@ -546,7 +546,7 @@ export function DeityPujaBookingPage({
     setSelectedPujaDate(value);
     if (!isSpecialPujaDate(value)) {
       setPujaCategory('Regular');
-      setSpecialReviewStage(false);
+      setReviewStage(false);
     }
   };
   const selectedPujaOption = regularPujaOptions.find(option => option.id === selectedPujaOptionId);
@@ -556,7 +556,7 @@ export function DeityPujaBookingPage({
   const selectedDateIsWithinWindow = isWithinPujaBookingWindow(selectedPujaDate, minimumPujaDate, maximumPujaDate);
   const specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow;
   const specialDayGateActive = specialDatePricingPreviewActive && pujaCategory === 'Regular';
-  const isSpecialDayReviewStage = pujaCategory === 'Special' && specialReviewStage;
+  const isReviewStage = reviewStage;
   const specialPricingActive = pujaCategory === 'Special'
     && specialDatePricingPreviewActive;
   const specialDateRequired = pujaCategory === 'Special'
@@ -715,7 +715,7 @@ export function DeityPujaBookingPage({
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
       <PromotionSlot promotions={promotions} />
 
-      {!isSpecialDayReviewStage && (
+      {!isReviewStage && (
         <>
       <section className="tara-service-hero" aria-labelledby={`${prefix}-title`}>
         <figure className="tara-service-hero__image">
@@ -759,7 +759,7 @@ export function DeityPujaBookingPage({
                 disabled={specialDayGateActive && category === 'Regular'}
                 onClick={() => {
                   setPujaCategory(category);
-                  setSpecialReviewStage(false);
+                  setReviewStage(false);
                 }}
               >
                 {category === 'Special' ? 'Special Day Puja' : 'Regular Puja'}
@@ -1014,21 +1014,21 @@ export function DeityPujaBookingPage({
         </>
       )}
 
-      {isSpecialDayReviewStage && (
-        <header className="special-puja-review-stage__header">
+      {isReviewStage && (
+        <header className="puja-review-stage__header">
           <button
             type="button"
             className="btn btn-outline"
-            onClick={() => setSpecialReviewStage(false)}
+            onClick={() => setReviewStage(false)}
             data-testid={`${prefix}-review-back-to-edit`}
           >
             Back to editing
           </button>
-          <h1>Book Your Puja · Special Day Puja</h1>
+          <h1>Book Your Puja · {pujaCategoryLabel}</h1>
         </header>
       )}
 
-      {pujaCategory === 'Regular' || isSpecialDayReviewStage ? (
+      {isReviewStage ? (
       <section
         className={`tara-service-panel${specialDayGateActive ? ' is-special-day-gated' : ''}`}
         aria-labelledby={`${prefix}-review-title`}
@@ -1218,15 +1218,15 @@ export function DeityPujaBookingPage({
         </p>
       </section>
       ) : (
-        <div className="special-puja-review-stage__prompt">
+        <div className="puja-review-stage__prompt">
           <button
             type="button"
             className="btn"
-            disabled={specialDateRequired}
-            onClick={() => setSpecialReviewStage(true)}
-            data-testid={`${prefix}-open-special-review`}
+            disabled={specialDateRequired || specialDayGateActive}
+            onClick={() => setReviewStage(true)}
+            data-testid={`${prefix}-open-review`}
           >
-            Review Special Day Puja details
+            Review booking details
           </button>
           <p>Review your selected participants, Arpan, Dan/Seva, Sankalp, delivery choice and total before proceeding.</p>
         </div>

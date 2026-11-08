@@ -81,11 +81,11 @@ Keep the ten owner-approved Mahavidya short descriptions verbatim as introductor
 
 **How to apply:** Attribute each added note to its actual source and scope. A museum object's date is not a deity's origin date; a publisher catalogue is not proof that the full book was reviewed. Peetha counts/mappings require named texts and editions, not inferred equivalences.
 
-Keep each deity/temple experience split between Page A operational services and Page B “Know Your Deity” information. Page A owns package/service choice, Arpan/Seva, bill calculation, booking and payment; Page B is a continuous informational page and must not duplicate transaction controls. Special Day Puja uses a distinct edit/review stage: show the consolidated read-only summary only after an explicit review action, not alongside its live editor; Regular Puja retains its existing layout.
+Keep each deity/temple experience split between Page A operational services and Page B “Know Your Deity” information. Page A owns package/service choice, Arpan/Seva, bill calculation, booking and payment; Page B is a continuous informational page and must not duplicate transaction controls. Regular Puja and Special Day Puja share the same edit/review stages: show live summaries during editing and the consolidated read-only summary only after an explicit review action, never alongside the editor. Category affects pricing, not page architecture.
 
-**Why:** The owner approved this two-page architecture to separate devotional/editorial content from operational transactions, and requested one authoritative Special Day summary without simultaneous duplicate detail cards.
+**Why:** The owner approved this two-page architecture to separate devotional/editorial content from operational transactions, and requested identical Regular/Special Day page architecture with one authoritative review summary.
 
-**How to apply:** Link between the experiences only through existing, accurately labelled destinations. Keep Special Day edit and review views mutually exclusive without resetting state; preserve Regular Puja’s layout. If the operational route is still a preview, say so; do not make the informational page imply a live booking, payment, or service.
+**How to apply:** Link between the experiences only through existing, accurately labelled destinations. Keep edit and review views mutually exclusive for both categories without resetting state; change only applicable pricing by category. If the operational route is still a preview, say so; do not make the informational page imply a live booking, payment, or service.
 
 Promotional artwork placed on a deity's service page does not establish that the depicted deity or subject is an approved service there. Keep unconfigured promotion details neutral, disable booking until the service is approved and supported, and label an item “Advertisement” or “Sponsored” only when its paid status is confirmed.
 

@@ -249,13 +249,13 @@
 .special-puja-pricing-notice li strong{color:#791540;white-space:nowrap}
 .special-puja-pricing-notice .btn{justify-self:start;min-height:44px}
 .booking-review__date-error{color:#9d1b31!important;font-weight:700}
-.special-puja-review-stage__header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 14px}
-.special-puja-review-stage__header h1{margin:0;color:#421a2e;font:700 clamp(1.55rem,5vw,2.2rem)/1.2 var(--app-font-serif)}
-.special-puja-review-stage__prompt{display:grid;justify-items:start;gap:8px;margin:14px 0 0;padding:14px;border:1px solid #e5d4c4;border-radius:12px;background:#fffdf9}
-.special-puja-review-stage__prompt .btn{min-height:44px}
-.special-puja-review-stage__prompt p{margin:0;color:#6c5c62;font-size:.86rem;line-height:1.45}
-.special-puja-review-stage__header .btn{min-height:44px}
+.puja-review-stage__header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 14px}
+.puja-review-stage__header h1{margin:0;color:#421a2e;font:700 clamp(1.55rem,5vw,2.2rem)/1.2 var(--app-font-serif)}
+.puja-review-stage__prompt{display:grid;justify-items:start;gap:8px;margin:14px 0 0;padding:14px;border:1px solid #e5d4c4;border-radius:12px;background:#fffdf9}
+.puja-review-stage__prompt .btn{min-height:44px}
+.puja-review-stage__prompt p{margin:0;color:#6c5c62;font-size:.86rem;line-height:1.45}
+.puja-review-stage__header .btn{min-height:44px}
 .puja-option-dialog__special-pricing{display:grid;gap:8px;padding:10px;border:1px solid #d7bc83;border-radius:9px;background:#fff8e8}
 .puja-option-dialog__special-pricing p{margin:0;color:#514249;font-size:.78rem;line-height:1.4}
 .puja-option-dialog__special-pricing .btn{justify-self:start;min-height:42px;padding:8px 12px;font-size:.82rem}
-@media(max-width:390px){.puja-date-calendar{padding:8px;gap:8px}.puja-date-calendar__grid{gap:2px}.puja-date-calendar__day{min-height:43px;font-size:.82rem}.puja-date-calendar__day small{font-size:.47rem}.puja-date-dialog{padding:14px}.special-puja-pricing-notice{padding:11px}.special-puja-pricing-notice li{grid-template-columns:minmax(62px,1fr) auto auto;gap:5px;font-size:.69rem}.puja-rate-comparison__table{font-size:.68rem}.puja-rate-comparison__table thead th{font-size:.62rem}.special-puja-review-stage__header{grid-template-columns:1fr;align-items:start}.special-puja-review-stage__header .btn{justify-self:start}.special-puja-review-stage__prompt .btn{width:100%}}
+@media(max-width:390px){.puja-date-calendar{padding:8px;gap:8px}.puja-date-calendar__grid{gap:2px}.puja-date-calendar__day{min-height:43px;font-size:.82rem}.puja-date-calendar__day small{font-size:.47rem}.puja-date-dialog{padding:14px}.special-puja-pricing-notice{padding:11px}.special-puja-pricing-notice li{grid-template-columns:minmax(62px,1fr) auto auto;gap:5px;font-size:.69rem}.puja-rate-comparison__table{font-size:.68rem}.puja-rate-comparison__table thead th{font-size:.62rem}.puja-review-stage__header{grid-template-columns:1fr;align-items:start}.puja-review-stage__header .btn{justify-self:start}.puja-review-stage__prompt .btn{width:100%}}
