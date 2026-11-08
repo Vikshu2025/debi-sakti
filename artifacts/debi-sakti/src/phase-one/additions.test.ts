@@ -127,7 +127,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, /data-testid="puja-date-trigger"/);
       assert.match(html, /aria-haspopup="dialog"/);
       assert.doesNotMatch(html, /data-testid="puja-date-calendar"|data-testid="puja-calendar-day-/);
-      assert.match(html, /Date selection only; service availability and booking are not confirmed\./);
+      assert.doesNotMatch(html, /Date selection only; service availability and booking are not confirmed\./);
       assert.ok(
         html.indexOf('regular-puja-date-field') < html.indexOf('regular-puja-option-single'),
         'Date selector should appear before package options',

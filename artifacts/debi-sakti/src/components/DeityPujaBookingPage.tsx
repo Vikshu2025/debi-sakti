@@ -744,9 +744,6 @@ export function DeityPujaBookingPage({
             maximumDate={maximumPujaDate}
             onSelect={setSelectedPujaDate}
           />
-          <span id={`${prefix}-date-selection-note`} className="regular-puja-date-field__note">
-            Date selection only; service availability and booking are not confirmed.
-          </span>
         </div>
         {specialDateRequired && (
           <p className="puja-date-calendar__special-note" role="status">
