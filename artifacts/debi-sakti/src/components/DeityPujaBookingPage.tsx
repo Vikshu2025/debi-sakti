@@ -825,18 +825,34 @@ export function DeityPujaBookingPage({
                     <section
                       key={offering.id}
                       className={`puja-arpan-offering puja-arpan-offering--selectable${isSelected ? ' is-selected' : ''}`}
-                      aria-labelledby={titleId}
+                      aria-labelledby={offering.id === 'red-garland' ? undefined : titleId}
+                      aria-label={offering.id === 'red-garland' ? 'Red Garland offering' : undefined}
                     >
-                      <div
-                        className="puja-arpan-offering__image"
-                        role="img"
-                        aria-label={`Image slot for ${offering.name} artwork`}
-                      >
-                        <span>Artwork slot</span>
-                      </div>
+                      {offering.id === 'red-garland' ? (
+                        <img
+                          className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                          src="/visuals/arpan-red-garland-user.jpg"
+                          alt="User-supplied Red Garland artwork with embedded title"
+                          width={2304}
+                          height={1008}
+                          loading="lazy"
+                          decoding="async"
+                          data-testid="puja-arpan-red-garland-image"
+                        />
+                      ) : (
+                        <div
+                          className="puja-arpan-offering__image"
+                          role="img"
+                          aria-label={`Image slot for ${offering.name} artwork`}
+                        >
+                          <span>Artwork slot</span>
+                        </div>
+                      )}
                       <div className="puja-arpan-offering__heading">
                         <div>
-                          <h2 id={titleId}>{offering.number}. {offering.name}</h2>
+                          {offering.id !== 'red-garland' && (
+                            <h2 id={titleId}>{offering.number}. {offering.name}</h2>
+                          )}
                           <strong className="puja-arpan-offering__price">Rs.{offering.price}/-</strong>
                         </div>
                         <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">

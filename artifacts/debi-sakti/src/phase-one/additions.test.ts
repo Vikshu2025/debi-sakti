@@ -445,6 +445,8 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(pranamiMarkup, /Min\. 501\/-/);
   assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7;[^}]*object-fit:contain/);
   assert.match(styles, /\.puja-arpan-offering__image\{[^}]*aspect-ratio:16\/7/);
+  assert.match(component, /src="\/visuals\/arpan-red-garland-user\.jpg"[\s\S]*?alt="User-supplied Red Garland artwork with embedded title"[\s\S]*?data-testid="puja-arpan-red-garland-image"/);
+  assert.match(component, /offering\.id !== 'red-garland' && \([\s\S]*?<h2 id=\{titleId\}>/);
 
   for (const text of [
     'Add Arpan to your Puja',
