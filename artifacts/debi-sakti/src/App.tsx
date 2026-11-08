@@ -27,7 +27,10 @@ import { imagePresentation } from './asset-provenance';
 import BottomNavigation from './components/BottomNavigation';
 import AiSevakPage from './components/AiSevakPage';
 import DevotionalHome from './components/DevotionalHome';
-import PrefaceIntroPage from './components/PrefaceIntroPage';
+import PrefaceIntroPage, {
+  PREFACE_BANNER_PROMOTION_IMAGE_ALT,
+  PREFACE_BANNER_PROMOTION_IMAGE_SRC,
+} from './components/PrefaceIntroPage';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 import { kriyaBidhiOptions } from './service-catalog';
 import { adyaMaaServicePath, launchMenuItems, launchSelectionRoutes } from './launch-menu';
@@ -230,6 +233,16 @@ export function DirectoryPage({path}:{path:string}) {
     }));
   },[isPujaKriya]);
   return <>{isPujaKriya ? <PujaArpanBanner /> : <PageIntro title={content.title} intro={content.intro} />}{path==='/devis'&&<section className="section" style={{paddingBottom:0}}><div className="wrap"><CollectionSourceNote provided/></div></section>}
+  {isPujaKriya&&<section className="puja-arpan-page-promotion" aria-label="Maa Ganga promotional artwork">
+    <img
+      src={PREFACE_BANNER_PROMOTION_IMAGE_SRC}
+      alt={PREFACE_BANNER_PROMOTION_IMAGE_ALT}
+      width={1280}
+      height={1600}
+      loading="lazy"
+      decoding="async"
+    />
+  </section>}
   {isPujaKriya&&<section className="section" aria-label="Puja and Kriya choices"><div className="wrap">
     <div className="mini-actions" role="group" aria-label="Puja and Kriya">
       <button type="button" className={activeOffering==='Puja'?'btn':'btn btn-outline'} aria-pressed={activeOffering==='Puja'} onClick={()=>{setActiveOffering('Puja');setCategory('All');setSearch('');}}>Puja</button>

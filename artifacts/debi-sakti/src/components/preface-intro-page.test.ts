@@ -331,5 +331,6 @@ test('the portrait promotion below the welcome banner is the exact user upload',
   const manifest = readFileSync('artifacts/debi-sakti/src/asset-provenance.ts', 'utf8');
   assert.match(manifest, /filename: '\/visuals\/preface-ganga-promotion-user\.jpg'/);
   assert.match(manifest, /pixels: \{ width: 1280, height: 1600 \}/);
-  assert.match(manifest, /\/preface: separate promotional artwork directly below the welcome banner only/);
+  assert.match(manifest, /\/preface: separate promotional artwork directly below the welcome banner/);
+  assert.match(manifest, /\/puja-seva: promotional artwork directly below the Puja \/ Arpan banner/);
 });

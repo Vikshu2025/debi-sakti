@@ -12,13 +12,25 @@ const uploadedBanner = 'attached_assets/0_13806_1793677455595.jpg';
 test('Puja/Arpan page places the original banner before its choices and only on that destination', () => {
   const appSource = readFileSync(`${projectRoot}/src/App.tsx`, 'utf8');
   const bannerPosition = appSource.indexOf('{isPujaKriya');
+  const promotionPosition = appSource.indexOf('className="puja-arpan-page-promotion"', bannerPosition);
+  const choicesPosition = appSource.indexOf('aria-label="Puja and Kriya choices"', bannerPosition);
   const pageIntroPosition = appSource.indexOf('<PageIntro title={content.title} intro={content.intro}', bannerPosition);
 
   assert.ok(bannerPosition >= 0);
+  assert.ok(promotionPosition > bannerPosition);
+  assert.ok(choicesPosition > promotionPosition);
   assert.ok(pageIntroPosition > bannerPosition);
   assert.match(appSource, /\{isPujaKriya\s*\?\s*<PujaArpanBanner\s*\/>\s*:\s*<PageIntro/);
   assert.match(appSource, /const isPujaKriya=path==='\/puja-seva';/);
+  assert.match(appSource, /src=\{PREFACE_BANNER_PROMOTION_IMAGE_SRC\}/);
   assert.match(appSource, /<section className="section" aria-label="Puja and Kriya choices">/);
+  const promotion = assetManifest.find(asset => asset.filename === '/visuals/preface-ganga-promotion-user.jpg');
+  assert.ok(promotion);
+  assert.deepEqual(promotion.pixels, { width: 1280, height: 1600 });
+  assert.ok(promotion.permittedPages.includes('/puja-seva: promotional artwork directly below the Puja / Arpan banner'));
+  const styles = readFileSync(`${projectRoot}/src/components/puja-arpan-banner.css`, 'utf8');
+  assert.match(styles, /\.puja-arpan-page-promotion\s*\{[^}]*width:\s*min\(calc\(100% - 32px\), 432px\)/);
+  assert.match(styles, /\.puja-arpan-page-promotion img\s*\{[^}]*aspect-ratio:\s*4 \/ 5;[^}]*object-fit:\s*contain/);
 });
 
 test('Puja/Arpan banner preserves the uploaded image bytes and native aspect ratio', () => {
