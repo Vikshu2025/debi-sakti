@@ -825,8 +825,14 @@ export function DeityPujaBookingPage({
                     <section
                       key={offering.id}
                       className={`puja-arpan-offering puja-arpan-offering--selectable${isSelected ? ' is-selected' : ''}`}
-                      aria-labelledby={offering.id === 'red-garland' ? undefined : titleId}
-                      aria-label={offering.id === 'red-garland' ? 'Red Garland offering' : undefined}
+                      aria-labelledby={offering.id === 'red-garland' || offering.id === 'mustard-oil' ? undefined : titleId}
+                      aria-label={
+                        offering.id === 'red-garland'
+                          ? 'Red Garland offering'
+                          : offering.id === 'mustard-oil'
+                            ? 'Mustard Oil offering'
+                            : undefined
+                      }
                     >
                       {offering.id === 'red-garland' ? (
                         <img
@@ -839,6 +845,17 @@ export function DeityPujaBookingPage({
                           decoding="async"
                           data-testid="puja-arpan-red-garland-image"
                         />
+                      ) : offering.id === 'mustard-oil' ? (
+                        <img
+                          className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                          src="/visuals/arpan-mustard-oil-user.jpg"
+                          alt="User-supplied Mustard Oil Arpan artwork with embedded title"
+                          width={2304}
+                          height={1008}
+                          loading="lazy"
+                          decoding="async"
+                          data-testid="puja-arpan-mustard-oil-image"
+                        />
                       ) : (
                         <div
                           className="puja-arpan-offering__image"
@@ -850,7 +867,7 @@ export function DeityPujaBookingPage({
                       )}
                       <div className="puja-arpan-offering__heading">
                         <div>
-                          {offering.id !== 'red-garland' && (
+                          {offering.id !== 'red-garland' && offering.id !== 'mustard-oil' && (
                             <h2 id={titleId}>{offering.number}. {offering.name}</h2>
                           )}
                           <strong className="puja-arpan-offering__price">Rs.{offering.price}/-</strong>
