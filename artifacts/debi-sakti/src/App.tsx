@@ -120,13 +120,14 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="nav-actions">
             <select className="lang-select" aria-label="Choose language" data-testid="select-language" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
           </div>
-          <nav className="identity-controls" aria-label="Profile and Account">
+          <nav className="identity-controls" aria-label={isLandingPage ? 'Profile and Account' : 'AI Sevak, Profile and Account'}>
+            {!isLandingPage && <Link className="nav-ai-sevak" href="/ai-sevak" aria-current={currentPath==='/ai-sevak'?'page':undefined} data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak</Link>}
             <ProfileControl active={currentPath==='/profile'} onNavigate={()=>setMenuOpen(false)}/>
             <AccountControl active={currentPath==='/account'} onNavigate={()=>setMenuOpen(false)}/>
           </nav>
         </div>
         <div className="nav-utility">
-          <Link className="nav-ai-sevak" href="/ai-sevak" aria-current={currentPath==='/ai-sevak'?'page':undefined} data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak</Link>
+          {isLandingPage && <Link className="nav-ai-sevak" href="/ai-sevak" data-testid="link-ai-sevak"><span aria-hidden="true">✦</span> AI Sevak</Link>}
           <button ref={menuButton} className="mobile-toggle" data-testid="button-mobile-menu" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} aria-hidden="true"/> : <Menu size={19} aria-hidden="true"/>}</button>
         </div>
       </div>

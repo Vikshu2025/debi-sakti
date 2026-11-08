@@ -99,7 +99,7 @@ test('scoped styling reserves content space, accommodates safe areas and keeps t
   assert.doesNotMatch(logoStyle, /filter:|clip-path:|object-fit:\s*cover|border-radius:/);
 });
 
-test('compact non-landing top panel contains only the monogram, profile, account, and menu controls', () => {
+test('compact non-landing top panel contains the monogram, AI Sevak, profile, account, and menu in order', () => {
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
   const headerCss = readFileSync('artifacts/debi-sakti/src/index.css', 'utf8');
   const bottomCss = readFileSync('artifacts/debi-sakti/src/components/bottom-navigation.css', 'utf8');
@@ -107,11 +107,12 @@ test('compact non-landing top panel contains only the monogram, profile, account
   assert.match(app, /isLandingPage\s*=\s*currentPath\s*===\s*'\/'\s*\|\|\s*currentPath\s*===\s*'\/home'/);
   assert.match(app, /className=\{`app-shell\$\{isLandingPage\s*\?\s*''\s*:\s*' app-shell--compact'\}`\}/);
   assert.match(app, /<div className="nav-rail">[\s\S]*<nav className="navlinks"[\s\S]*<div className="nav-actions">[\s\S]*<nav className="identity-controls"/);
-  assert.match(app, /data-testid="link-home-logo"[\s\S]*?<nav className="identity-controls"[\s\S]*?<ProfileControl[\s\S]*?<AccountControl[\s\S]*?data-testid="button-mobile-menu"/);
+  assert.match(app, /data-testid="link-home-logo"[\s\S]*?<nav className="identity-controls"[\s\S]*?!isLandingPage && <Link className="nav-ai-sevak" href="\/ai-sevak"[\s\S]*?<ProfileControl[\s\S]*?<AccountControl[\s\S]*?data-testid="button-mobile-menu"/);
   assert.match(app, /!isLandingPage && <>[\s\S]*className="mobile-nav__supplemental"[\s\S]*data-testid="supplemental-link-ai-sevak"/);
   assert.match(headerCss, /\.app-shell--compact \.header\s*\{[^}]*position:\s*fixed/);
-  assert.match(headerCss, /\.app-shell--compact \.navlinks,[\s\S]*?\.app-shell--compact \.nav-ai-sevak\s*\{[^}]*display:\s*none!important/);
+  assert.match(headerCss, /\.app-shell--compact \.navlinks,[\s\S]*?\.app-shell--compact \.nav-actions\s*\{[^}]*display:\s*none!important/);
   assert.match(headerCss, /\.app-shell--compact \.nav-rail\s*\{[^}]*justify-content:flex-end/);
+  assert.match(headerCss, /\.app-shell--compact \.header \.navrow \.brand-img\s*\{[^}]*width:40px;[^}]*height:28px/);
   assert.match(headerCss, /\.app-shell--compact \.profile-control\s*\{[^}]*min-height:44px/);
   assert.match(headerCss, /\.app-shell--compact \.mobile-toggle\s*\{[^}]*display:grid/);
   assert.match(headerCss, /\.app-shell--compact \.mobile-nav\s*\{[^}]*display:grid/);

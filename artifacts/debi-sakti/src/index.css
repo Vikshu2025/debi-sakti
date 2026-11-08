@@ -635,8 +635,8 @@ html:has(.app-shell--compact) {
 }
 .app-shell--compact .header .navrow .brand-img {
   display:block;
-  width:36px;
-  height:25px;
+  width:40px;
+  height:28px;
   object-fit:cover;
   object-position:center top;
   border-radius:0;
@@ -653,8 +653,7 @@ html:has(.app-shell--compact) {
   white-space:nowrap;
 }
 .app-shell--compact .navlinks,
-.app-shell--compact .nav-actions,
-.app-shell--compact .nav-ai-sevak {
+.app-shell--compact .nav-actions {
   display:none!important;
 }
 .app-shell--compact .navlinks {

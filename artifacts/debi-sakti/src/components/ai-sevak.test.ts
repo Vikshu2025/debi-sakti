@@ -27,10 +27,11 @@ test('conversation is ephemeral, bounded, cancellable, consent-controlled and sa
   assert.match(source,/controller.current\?\.abort/);assert.match(source,/id !== gen.current/);
   assert.match(source,/consent && !pending/);assert.match(source,/rel="noopener noreferrer"/);
 });
-test('AI Sevak entry sits in the top navigation beside the menu and stays separate from bottom navigation',()=>{
+test('AI Sevak uses the existing route in compact header and remains in the landing header only there',()=>{
   const app=readFileSync('artifacts/debi-sakti/src/App.tsx','utf8');
   const bottom=readFileSync('artifacts/debi-sakti/src/components/BottomNavigation.tsx','utf8');
-  assert.match(app,/<div className="nav-utility">[\s\S]*?className="nav-ai-sevak" href="\/ai-sevak"[\s\S]*?className="mobile-toggle"/);
+  assert.match(app,/<nav className="identity-controls"[\s\S]*?!isLandingPage && <Link className="nav-ai-sevak" href="\/ai-sevak"[\s\S]*?<ProfileControl/);
+  assert.match(app,/<div className="nav-utility">[\s\S]*?isLandingPage && <Link className="nav-ai-sevak" href="\/ai-sevak"[\s\S]*?className="mobile-toggle"/);
   assert.doesNotMatch(app,/A living cultural platform for Devi Shakti traditions/);
   assert.doesNotMatch(app,/className="sevak-entry"/);
   assert.match(app,/if\(path==='\/ai-sevak'\) return <AiSevakPage\/>/);
