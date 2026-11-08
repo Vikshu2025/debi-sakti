@@ -65,7 +65,7 @@ const additionalFixedArpanOfferings = [
   { number: 6, id: 'coconut', name: 'Coconut', price: 147 },
   { number: 7, id: 'fruit-basket', name: 'Fruit Basket', price: 258, note: 'Contains five number of fruits including Coconut' },
   { number: 8, id: 'sweet-prasad', name: 'Sweet Prasad', price: 258 },
-  { number: 9, id: 'bhog', name: 'Bhog', price: 258 },
+  { number: 9, id: 'bhog', name: 'Bhog', price: 369 },
   { number: 10, id: 'bastra-shari', name: 'Bastra (Shari)', price: 963 },
 ] as const;
 
@@ -828,6 +828,7 @@ export function DeityPujaBookingPage({
                     'coconut',
                     'fruit-basket',
                     'sweet-prasad',
+                    'bhog',
                   ].includes(offering.id);
                   return (
                     <section
@@ -901,6 +902,17 @@ export function DeityPujaBookingPage({
                           loading="lazy"
                           decoding="async"
                           data-testid="puja-arpan-sweet-prasad-image"
+                        />
+                      ) : offering.id === 'bhog' ? (
+                        <img
+                          className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                          src="/visuals/arpan-bhog-user.jpg"
+                          alt="User-supplied Arpan Bhog artwork with embedded title"
+                          width={2304}
+                          height={1008}
+                          loading="lazy"
+                          decoding="async"
+                          data-testid="puja-arpan-bhog-image"
                         />
                       ) : (
                         <div

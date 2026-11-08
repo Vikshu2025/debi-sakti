@@ -193,6 +193,20 @@ test('Sweet Prasad Arpan uses the exact user artwork in its full 16:7 slot', () 
   );
 });
 
+test('Bhog Arpan uses the exact user artwork in its full 16:7 slot', () => {
+  const artwork = assetManifest.find(asset => asset.filename === '/visuals/arpan-bhog-user.jpg')!;
+  assert.ok(artwork);
+  assert.equal(artwork.assetType, 'illustration');
+  assert.equal(artwork.verification, 'pending');
+  assert.deepEqual(artwork.pixels, { width: 2304, height: 1008 });
+  assert.equal(artwork.pixels.width * 7, artwork.pixels.height * 16);
+  assert.deepEqual(artwork.permittedPages, ['common Deity Page A / Add Arpan to your Puja: Bhog image only']);
+  assert.deepEqual(
+    readFileSync(`${root}/public${artwork.filename}`),
+    readFileSync('attached_assets/Meta_AI_895257386_1643197167504773_8095063366120203094_n_20261_1794129052513.jpg'),
+  );
+});
+
 test('white wordmark presentation is a landing-only variant; the master logo remains separate', () => {
   const landingVariant = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-landing-white-wordmark.png')!;
   const master = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-approved-master.jpg')!;
