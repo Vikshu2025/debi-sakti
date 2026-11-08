@@ -1086,14 +1086,20 @@ export function DeityPujaBookingPage({
 
               <section
                 className={`puja-arpan-offering puja-arpan-offering--selectable${prasadSevaSelected ? ' is-selected' : ''}`}
-                aria-labelledby="puja-seva-prasad-title"
+                aria-label="Prasad Seva offering"
               >
-                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Prasad Seva artwork">
-                  <span>Artwork slot</span>
-                </div>
+                <img
+                  className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                  src="/visuals/prasad-seva-user.jpg"
+                  alt="User-supplied Anna Seva artwork with embedded title, shown in the Prasad Seva slot"
+                  width={2304}
+                  height={1008}
+                  loading="lazy"
+                  decoding="async"
+                  data-testid="puja-seva-prasad-image"
+                />
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <h2 id="puja-seva-prasad-title">2. Prasad Seva</h2>
                     <strong className="puja-arpan-offering__price">Rs.963/-</strong>
                   </div>
                   <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">

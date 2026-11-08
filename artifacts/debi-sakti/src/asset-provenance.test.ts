@@ -235,6 +235,22 @@ test('Jeeva Seva uses the exact user artwork in its full 16:7 slot', () => {
   );
 });
 
+test('Prasad Seva uses the exact user artwork in its full 16:7 slot', () => {
+  const artwork = assetManifest.find(asset => asset.filename === '/visuals/prasad-seva-user.jpg')!;
+  assert.ok(artwork);
+  assert.equal(artwork.assetType, 'illustration');
+  assert.equal(artwork.verification, 'pending');
+  assert.deepEqual(artwork.pixels, { width: 2304, height: 1008 });
+  assert.equal(artwork.pixels.width * 7, artwork.pixels.height * 16);
+  assert.deepEqual(artwork.permittedPages, ['common Deity Page A / Choose Your Dan/Seva: Prasad Seva image only']);
+  assert.deepEqual(
+    readFileSync(`${root}/public${artwork.filename}`),
+    readFileSync('attached_assets/Meta_AI_898928664_1053215964408240_5036175545658081085_n_20261_1794150400007.jpg'),
+  );
+  const styles = readFileSync(`${root}/src/components/deity-puja-booking-page.css`, 'utf8');
+  assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7;[^}]*object-fit:contain/);
+});
+
 test('white wordmark presentation is a landing-only variant; the master logo remains separate', () => {
   const landingVariant = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-landing-white-wordmark.png')!;
   const master = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-approved-master.jpg')!;
