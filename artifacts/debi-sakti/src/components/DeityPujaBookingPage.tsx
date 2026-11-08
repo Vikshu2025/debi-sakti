@@ -252,6 +252,7 @@ export function DeityPujaBookingPage({
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
+  const [sankalpText, setSankalpText] = useState('');
   const [completedPujaOptionId, setCompletedPujaOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan' | 'seva'>('details');
@@ -591,14 +592,20 @@ export function DeityPujaBookingPage({
           <span className="eyebrow">Step 3 · Purpose</span>
           <h2 id={`${prefix}-devotee-title`}>Sankalp / purpose</h2>
         </div>
-        <p className="tara-service-notice" role="status">
-          Devotee details above stay on this page only and are not submitted. Sankalp collection
-          and secure data handling are not configured.
+        <p id={`${prefix}-sankalp-note`} className="tara-service-notice" role="status">
+          Your Sankalp remains in this page’s browser state only; it is not submitted or saved to a secure booking service.
         </p>
         <div className="tara-service-fields">
           <label className="tara-service-fields__wide">
-            <span className="sr-only">Sankalp / purpose</span>
-            <textarea disabled rows={4} placeholder="Not configured" />
+            <span className="sr-only">Sankalp or wish</span>
+            <textarea
+              rows={4}
+              value={sankalpText}
+              onChange={event => setSankalpText(event.target.value)}
+              placeholder="Write your Sankalp or wish here…"
+              aria-describedby={`${prefix}-sankalp-note`}
+              data-testid={`${prefix}-sankalp`}
+            />
           </label>
         </div>
       </section>
@@ -636,6 +643,12 @@ export function DeityPujaBookingPage({
           Review and booking cannot begin until approved service details and secure backend support are available.
         </p>
         <ol className="tara-service-journey">
+          <li>
+            <strong>Sankalp / purpose</strong>
+            <span data-testid={`${prefix}-sankalp-review`}>
+              {sankalpText.trim() || 'No Sankalp entered'} · draft only; not submitted.
+            </span>
+          </li>
           <li><strong>Review request</strong><span>Not configured.</span></li>
           <li><strong>Terms acceptance</strong><span>Approved service-specific terms are not configured.</span></li>
           <li><strong>Booking and payment</strong><span>Disabled; no request or transaction will be submitted.</span></li>

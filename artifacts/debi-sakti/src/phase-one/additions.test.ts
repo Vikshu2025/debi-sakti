@@ -132,7 +132,9 @@ test('all ten detail routes keep their appropriate informational structure witho
         assert.doesNotMatch(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
       assert.equal((html.match(/class="tara-service-panel" aria-labelledby="deity-booking-kali-devotee-title"/g) ?? []).length, 1);
-      assert.match(html, /<h2 id="deity-booking-kali-devotee-title">Sankalp \/ purpose<\/h2>[\s\S]*<label class="tara-service-fields__wide"><span class="sr-only">Sankalp \/ purpose<\/span><textarea disabled="" rows="4" placeholder="Not configured"><\/textarea><\/label>/);
+      assert.match(html, /<h2 id="deity-booking-kali-devotee-title">Sankalp \/ purpose<\/h2>[\s\S]*<label class="tara-service-fields__wide"><span class="sr-only">Sankalp or wish<\/span><textarea rows="4" placeholder="Write your Sankalp or wish here…"/);
+      assert.equal((html.match(/data-testid="deity-booking-kali-sankalp"/g) ?? []).length, 1);
+      assert.match(html, /data-testid="deity-booking-kali-sankalp-review">No Sankalp entered · draft only; not submitted\./);
       assert.doesNotMatch(html, /Selected option price|The displayed price is for the selected participant option only/);
       assert.match(html, /data-testid="deity-booking-kali-pay"/);
       assert.doesNotMatch(html, /data-testid="deity-booking-kali-pay-unavailable"|Booking &amp; payment · unavailable/);
@@ -144,6 +146,7 @@ test('all ten detail routes keep their appropriate informational structure witho
          if (control.includes('data-puja-category')) continue;
          if (control.includes('data-testid="regular-puja-option-')) continue;
           if (control.includes('data-testid="deity-booking-kali-puja-date"')) continue;
+         if (control.includes('data-testid="deity-booking-kali-sankalp"')) continue;
          if (control.includes('data-testid="deity-booking-kali-pay"')) continue;
         assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
       }
