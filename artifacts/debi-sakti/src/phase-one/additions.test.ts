@@ -447,7 +447,8 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.puja-arpan-offering__image\{[^}]*aspect-ratio:16\/7/);
   assert.match(component, /src="\/visuals\/arpan-red-garland-user\.jpg"[\s\S]*?alt="User-supplied Red Garland artwork with embedded title"[\s\S]*?data-testid="puja-arpan-red-garland-image"/);
   assert.match(component, /src="\/visuals\/arpan-mustard-oil-user\.jpg"[\s\S]*?alt="User-supplied Mustard Oil Arpan artwork with embedded title"[\s\S]*?data-testid="puja-arpan-mustard-oil-image"/);
-  assert.match(component, /offering\.id !== 'red-garland' && offering\.id !== 'mustard-oil' && \([\s\S]*?<h2 id=\{titleId\}>/);
+  assert.match(component, /src="\/visuals\/arpan-black-sesame-urad-oil-user\.jpg"[\s\S]*?alt="User-supplied Black Sesame Seeds, Black Urad and Mustard Oil Arpan artwork with embedded title"[\s\S]*?data-testid="puja-arpan-black-sesame-urad-oil-image"/);
+  assert.match(component, /offering\.id !== 'red-garland' &&\s*offering\.id !== 'mustard-oil' &&\s*offering\.id !== 'black-sesame-urad-oil' && \([\s\S]*?<h2 id=\{titleId\}>/);
 
   for (const text of [
     'Add Arpan to your Puja',
