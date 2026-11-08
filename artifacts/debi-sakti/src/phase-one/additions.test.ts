@@ -440,7 +440,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.doesNotMatch(basicArpanMarkup, /<h2[^>]*>Debi Sakti Basic Arpan Basket<\/h2>/);
   assert.doesNotMatch(basicArpanMarkup, /Artwork slot/);
   assert.match(basicArpanMarkup, /Rs\.369\/-/);
-  assert.match(pranamiMarkup, /data-testid="puja-arpan-pranami-image"[\s\S]*Artwork slot/);
+  assert.match(pranamiMarkup, /<img[\s\S]*?src="\/visuals\/pranami-arpan-pujariji-user\.jpg"[\s\S]*?data-testid="puja-arpan-pranami-image"/);
   assert.doesNotMatch(pranamiMarkup, /<h2[^>]*>Pranami Arpan to Pujariji<\/h2>/);
   assert.match(pranamiMarkup, /Min\. 501\/-/);
   assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7;[^}]*object-fit:contain/);

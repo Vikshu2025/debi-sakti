@@ -775,9 +775,12 @@ export function DeityPujaBookingPage({
               </section>
 
               <section className="puja-arpan-offering" aria-label="Pranami Arpan contribution">
-                <div className="puja-arpan-offering__image" role="img" aria-label="Image slot for Pranami Arpan artwork" data-testid="puja-arpan-pranami-image">
-                  <span>Artwork slot</span>
-                </div>
+                <img
+                  className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
+                  src="/visuals/pranami-arpan-pujariji-user.jpg"
+                  alt="User-supplied Pranami Arpan to Pujariji artwork with embedded title"
+                  data-testid="puja-arpan-pranami-image"
+                />
                 <div className="puja-arpan-offering__heading">
                   <div>
                     <p className="puja-arpan-offering__minimum">Min. 501/-</p>

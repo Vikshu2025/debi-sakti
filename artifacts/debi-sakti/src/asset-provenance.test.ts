@@ -93,6 +93,20 @@ test('Basic Arpan Basket uses the exact uploaded artwork in its full 16:7 slot',
   );
 });
 
+test('Pranami Arpan uses the exact uploaded artwork in its full 16:7 slot', () => {
+  const artwork = assetManifest.find(asset => asset.filename === '/visuals/pranami-arpan-pujariji-user.jpg')!;
+  assert.ok(artwork);
+  assert.equal(artwork.assetType, 'illustration');
+  assert.equal(artwork.verification, 'pending');
+  assert.deepEqual(artwork.pixels, { width: 2304, height: 1008 });
+  assert.equal(artwork.pixels.width * 7, artwork.pixels.height * 16);
+  assert.deepEqual(artwork.permittedPages, ['common Deity Page A / Add Arpan to your Puja: Pranami Arpan image only']);
+  assert.deepEqual(
+    readFileSync(`${root}/public${artwork.filename}`),
+    readFileSync('attached_assets/Meta_AI_896201826_2173616733237991_3904645251259527521_n_2026_1794123400554.webp'),
+  );
+});
+
 test('white wordmark presentation is a landing-only variant; the master logo remains separate', () => {
   const landingVariant = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-landing-white-wordmark.png')!;
   const master = assetManifest.find(asset => asset.filename === '/brand/debi-sakti-approved-master.jpg')!;
