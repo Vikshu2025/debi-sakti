@@ -108,7 +108,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(html, />Regular Puja<\/button>/);
        assert.match(html, />Special Day Puja<\/button>/);
       assert.doesNotMatch(html, /Special Puja/);
-       assert.match(html, /Select a participant option below\. Specific puja services and secure booking are not configured\./);
+      assert.doesNotMatch(html, /Select a participant option below\. Specific puja services and secure booking are not configured\./);
       assert.doesNotMatch(html, /deity-booking-special-event|DEBI SAKTI KALI PUJA 2026|Open event page/);
       assert.doesNotMatch(html, />Know Your Deity<\/a>/);
       assert.doesNotMatch(html, /class="tara-service-related"|>Know Your Deity: Kali<\/a>/);

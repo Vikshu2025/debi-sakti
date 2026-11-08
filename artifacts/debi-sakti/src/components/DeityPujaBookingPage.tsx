@@ -704,15 +704,15 @@ export function DeityPujaBookingPage({
               For many devotees, sincere prayer serves as a divine shield—granting protection from negative forces and bringing swift relief from fear and enemy-related obstacles. Through devotion, seekers receive blessings of courage, strength, and inner power to overcome adversity, ultimately paving the way for lasting overall growth and prosperity in every aspect of life.
             </p>
           )}
-          <p>
-            {pujaCategory === 'Regular'
-              ? 'Select a participant option below. Specific puja services and secure booking are not configured.'
-              : selectedDateIsSpecial
+          {pujaCategory !== 'Regular' && (
+            <p>
+              {selectedDateIsSpecial
                 ? specialPricingActive
                   ? 'Special Day Puja uses provisional package rates on this marked date. The rates are not final approved prices.'
                   : 'Choose a future Tuesday or Saturday within the permitted date window to view Special Day Puja rates.'
                 : 'Special Day Puja is configured only for Tuesdays and Saturdays; choose a marked date to view its provisional rates.'}
-          </p>
+            </p>
+          )}
           <div className="deity-booking-category-actions" role="group" aria-label="Puja category">
             {(['Regular', 'Special'] as const).map(category => (
               <button
