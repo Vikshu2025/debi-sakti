@@ -592,9 +592,6 @@ export function DeityPujaBookingPage({
           <span className="eyebrow">Step 3 · Purpose</span>
           <h2 id={`${prefix}-devotee-title`}>Sankalp / purpose</h2>
         </div>
-        <p id={`${prefix}-sankalp-note`} className="tara-service-notice" role="status">
-          Your Sankalp remains in this page’s browser state only; it is not submitted or saved to a secure booking service.
-        </p>
         <div className="tara-service-fields">
           <label className="tara-service-fields__wide">
             <span className="sr-only">Sankalp or wish</span>
@@ -606,6 +603,9 @@ export function DeityPujaBookingPage({
               aria-describedby={`${prefix}-sankalp-note`}
               data-testid={`${prefix}-sankalp`}
             />
+            <span id={`${prefix}-sankalp-note`} className="tara-service-field-note">
+              Your Sankalp remains in this page’s browser state only; it is not submitted or saved to a secure booking service.
+            </span>
           </label>
         </div>
       </section>

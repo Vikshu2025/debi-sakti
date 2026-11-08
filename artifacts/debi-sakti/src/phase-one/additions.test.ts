@@ -133,6 +133,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
       assert.equal((html.match(/class="tara-service-panel" aria-labelledby="deity-booking-kali-devotee-title"/g) ?? []).length, 1);
       assert.match(html, /<h2 id="deity-booking-kali-devotee-title">Sankalp \/ purpose<\/h2>[\s\S]*<label class="tara-service-fields__wide"><span class="sr-only">Sankalp or wish<\/span><textarea rows="4" placeholder="Write your Sankalp or wish here…"/);
+      assert.match(html, /<textarea rows="4" placeholder="Write your Sankalp or wish here…" aria-describedby="deity-booking-kali-sankalp-note" data-testid="deity-booking-kali-sankalp"><\/textarea><span id="deity-booking-kali-sankalp-note" class="tara-service-field-note">Your Sankalp remains in this page’s browser state only; it is not submitted or saved to a secure booking service\.<\/span>/);
+      assert.doesNotMatch(html, /<p id="deity-booking-kali-sankalp-note"/);
       assert.equal((html.match(/data-testid="deity-booking-kali-sankalp"/g) ?? []).length, 1);
       assert.match(html, /data-testid="deity-booking-kali-sankalp-review">No Sankalp entered · draft only; not submitted\./);
       assert.doesNotMatch(html, /Selected option price|The displayed price is for the selected participant option only/);
