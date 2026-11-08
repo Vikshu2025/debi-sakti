@@ -485,7 +485,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'price: 147',
     'price: 258',
     'price: 963',
-    'Puja and Arpan summary',
+    'Items Delivery/ Use Details',
     'Grand Total',
     'Summary only · no booking or payment has been submitted.',
     'Choose Your Dan/Seva',
@@ -551,11 +551,12 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
       > component.indexOf('<legend>Seva</legend>'),
     'Grand Total should follow the Seva summary section',
   );
-  assert.equal((component.match(/Puja and Arpan summary/g) ?? []).length, 1);
+   assert.equal((component.match(/Items Delivery\/ Use Details/g) ?? []).length, 1);
+   assert.doesNotMatch(component, /Puja and Arpan summary|Arpan destination/);
   assert.ok(
-    component.indexOf('Puja and Arpan summary') > component.indexOf('Grand Total')
-      && component.indexOf('Puja and Arpan summary') < component.indexOf('Step 3 · Purpose'),
-    'Puja and Arpan summary should appear between Grand Total and Step 3',
+     component.indexOf('Items Delivery/ Use Details') > component.indexOf('Grand Total')
+       && component.indexOf('Items Delivery/ Use Details') < component.indexOf('Step 3 · Purpose'),
+     'Items Delivery/ Use Details should appear between Grand Total and Step 3',
   );
   assert.match(component, /const \[jeevaSevaSelected, setJeevaSevaSelected\] = useState\(false\)/);
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);

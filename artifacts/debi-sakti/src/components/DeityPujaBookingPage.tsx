@@ -562,9 +562,11 @@ export function DeityPujaBookingPage({
           aria-live="polite"
           data-testid={`${prefix}-selected-summary`}
         >
-          <h3 id={`${prefix}-selected-summary-title`}>Puja and Arpan summary</h3>
-          <fieldset className="regular-puja-destination">
-            <legend>Arpan destination</legend>
+          <h3 id={`${prefix}-selected-summary-title`}>Items Delivery/ Use Details</h3>
+          <fieldset
+            className="regular-puja-destination"
+            aria-labelledby={`${prefix}-selected-summary-title`}
+          >
             {([
               ['delivered', 'Delivered to you'],
               ['temple', 'Offer at Temple'],
