@@ -9,11 +9,11 @@ The user has authorized a real, database-backed booking-request and status workf
 
 **How to apply:** Build the review and validation experience without storing private data when these prerequisites are absent. Never generate a demo booking reference or confirmation. Keep payment separate, and keep the Kali Puja event-registration flow untouched.
 
-For common Deity Page A, Tuesday and Saturday are the only currently configured Special Day Puja dates. The provisional package rate is 150% of each fixed Regular Puja package price, rounded up to a whole rupee; configured contribution minimums follow the same provisional rule, while devotee-entered Dan/Viksha amounts stay unchanged. The maximum advance window is three calendar months, with no added minimum lead time.
+For common Deity Page A, Tuesday and Saturday are the only currently configured Special Day Puja dates. The active puja category, not the weekday alone, determines the prices used in totals and review. On a marked date with Regular Puja active, the participation buttons show clearly labelled provisional Special Day price previews, but Regular remains selected and Regular rates remain active until the devotee explicitly selects Special Day Puja. Special Day rates provisionally apply the 150% rounded-up rule to the package, fixed-price Arpan and fixed-price Dan/Seva offerings, plus configured contribution minimums; devotee-entered Dan/Viksha amounts stay unchanged. The maximum advance window is three calendar months, with no added minimum lead time.
 
 **Why:** The owner specified these calendar and pricing rules while explicitly keeping Special Day prices provisional rather than finally approved.
 
-**How to apply:** Keep other weekdays unmarked, label provisional calculations clearly, and do not introduce an additional minimum booking lead time or turn the provisional rates into approved pricing.
+**How to apply:** Keep other weekdays unmarked, distinguish preview prices from active category prices, label provisional calculations clearly, and do not introduce an additional minimum booking lead time or turn the provisional rates into approved pricing.
 
 Private event registration can be tested with synthetic development contacts without connecting the demo account/admin to private records. Public collection remains blocked while the owner-confirmed deletion contact, retention duration and deletion process are missing.
 

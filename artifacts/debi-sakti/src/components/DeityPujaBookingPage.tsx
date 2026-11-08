@@ -82,11 +82,15 @@ const fixedDanSevaOfferings = [
 ] as const;
 
 const arpanRateComparisonItems = [
-  { name: 'Debi Sakti Basic Arpan Basket', regularPrice: 369, specialPrice: 369 },
+  {
+    name: 'Debi Sakti Basic Arpan Basket',
+    regularPrice: 369,
+    specialPrice: getProvisionalSpecialDayPrice(369),
+  },
   ...additionalFixedArpanOfferings.map(offering => ({
     name: offering.name,
     regularPrice: offering.price,
-    specialPrice: offering.price,
+    specialPrice: getProvisionalSpecialDayPrice(offering.price),
   })),
   {
     name: 'Pranami Arpan to Pujariji · minimum',
@@ -203,7 +207,7 @@ function PujaRateComparison({ onBack }: { onBack: () => void }) {
         ...fixedDanSevaOfferings.map(item => ({
           name: item.name,
           regular: `₹${formatRupees(item.price)}/-`,
-          special: `₹${formatRupees(item.price)}/-`,
+          special: `₹${formatRupees(getProvisionalSpecialDayPrice(item.price))}/-`,
         })),
         { name: 'Dan/Viksha', regular: 'Entered amount', special: 'Entered amount' },
       ],
@@ -217,9 +221,8 @@ function PujaRateComparison({ onBack }: { onBack: () => void }) {
       </button>
       <h3>Compare Puja Rates</h3>
       <p className="puja-rate-comparison__notice">
-        Special Day package prices and the Pranami minimum use the provisional 150% rule, rounded up.
-        Fixed-price Arpan and Dan/Seva items remain at their listed prices in this flow; Dan/Viksha
-        is entered by the devotee and remains unchanged. Special Day figures are not final approved prices.
+        Fixed-price packages, Arpan offerings, and Dan/Seva services use the provisional 150% rule, rounded up.
+        Pranami minimums follow the same rule; entered Dan/Viksha amounts remain unchanged. Special Day figures are not final approved prices.
         This comparison does not change your date, category, or selections.
       </p>
       {sections.map(section => (
@@ -543,13 +546,15 @@ export function DeityPujaBookingPage({
   const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
   const selectedDateIsSpecial = isSpecialPujaDate(selectedPujaDate);
   const selectedDateIsWithinWindow = isWithinPujaBookingWindow(selectedPujaDate, minimumPujaDate, maximumPujaDate);
+  const specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow;
   const specialPricingActive = pujaCategory === 'Special'
-    && selectedDateIsSpecial
-    && selectedDateIsWithinWindow;
+    && specialDatePricingPreviewActive;
   const specialDateRequired = pujaCategory === 'Special'
-    && !(selectedDateIsSpecial && selectedDateIsWithinWindow);
+    && !specialDatePricingPreviewActive;
   const regularPriceFor = (option: typeof regularPujaOptions[number]) =>
     Number.parseInt(option.price.replace(/\D/g, ''), 10);
+  const cataloguePriceFor = (regularPrice: number) =>
+    specialPricingActive ? getProvisionalSpecialDayPrice(regularPrice) : regularPrice;
   const priceForOption = (option: typeof regularPujaOptions[number]) => {
     const regularPrice = regularPriceFor(option);
     if (pujaCategory === 'Regular') return regularPrice;
@@ -559,6 +564,18 @@ export function DeityPujaBookingPage({
     if (specialDateRequired) return 'Select Tue/Sat';
     const amount = priceForOption(option);
     return `₹${formatRupees(amount)}/-`;
+  };
+  const displayParticipationButtonPrice = (option: typeof regularPujaOptions[number]) => {
+    if (pujaCategory === 'Regular' && specialDatePricingPreviewActive) {
+      return `₹${formatRupees(getProvisionalSpecialDayPrice(regularPriceFor(option)))}/-`;
+    }
+    return displayPriceForOption(option);
+  };
+  const participationButtonAriaLabel = (option: typeof regularPujaOptions[number]) => {
+    if (pujaCategory === 'Regular' && specialDatePricingPreviewActive) {
+      return `${option.label}, ${option.peopleCount}, indicative Special Day Puja price ${displayParticipationButtonPrice(option)}; active Regular Puja price ${displayPriceForOption(option)}`;
+    }
+    return `${option.label}, ${option.peopleCount}, ${displayPriceForOption(option)}`;
   };
   const selectedPujaPrice = selectedPujaOption ? priceForOption(selectedPujaOption) : 0;
   const pranamiMinimum = specialPricingActive ? getProvisionalSpecialDayPrice(501) : 501;
@@ -574,7 +591,7 @@ export function DeityPujaBookingPage({
     );
   const selectedArpanItems: SummaryOffering[] = [
     ...(basicArpanSelected
-      ? [{ id: 'basic-arpan', name: 'Debi Sakti Basic Arpan Basket', amount: 369 }]
+      ? [{ id: 'basic-arpan', name: 'Debi Sakti Basic Arpan Basket', amount: cataloguePriceFor(369) }]
       : []),
     ...(enteredPranamiAmount !== null && pranamiAmountValid
       ? [{
@@ -586,7 +603,7 @@ export function DeityPujaBookingPage({
       : []),
     ...additionalFixedArpanOfferings
       .filter(offering => additionalArpanSelections[offering.id])
-      .map(offering => ({ id: offering.id, name: offering.name, amount: offering.price })),
+      .map(offering => ({ id: offering.id, name: offering.name, amount: cataloguePriceFor(offering.price) })),
   ];
   const arpanSubtotal = selectedArpanItems.reduce((sum, offering) => sum + offering.amount, 0);
   const arpanTotal = selectedPujaPrice
@@ -596,14 +613,14 @@ export function DeityPujaBookingPage({
       ? [{
         id: fixedDanSevaOfferings[0].id,
         name: fixedDanSevaOfferings[0].name,
-        amount: fixedDanSevaOfferings[0].price,
+        amount: cataloguePriceFor(fixedDanSevaOfferings[0].price),
       }]
       : []),
     ...(prasadSevaSelected
       ? [{
         id: fixedDanSevaOfferings[1].id,
         name: fixedDanSevaOfferings[1].name,
-        amount: fixedDanSevaOfferings[1].price,
+        amount: cataloguePriceFor(fixedDanSevaOfferings[1].price),
       }]
       : []),
     ...(enteredDanVikshaAmount !== null && enteredDanVikshaAmount > 0 && danVikshaAmountValid
@@ -708,7 +725,7 @@ export function DeityPujaBookingPage({
             <p>
               {selectedDateIsSpecial
                 ? specialPricingActive
-                  ? 'Special Day Puja uses provisional package rates on this marked date. The rates are not final approved prices.'
+                  ? 'Special Day Puja uses provisional package and fixed-price Arpan/Seva rates on this marked date. These rates are not final approved prices.'
                   : 'Choose a future Tuesday or Saturday within the permitted date window to view Special Day Puja rates.'
                 : 'Special Day Puja is configured only for Tuesdays and Saturdays; choose a marked date to view its provisional rates.'}
             </p>
@@ -750,13 +767,17 @@ export function DeityPujaBookingPage({
             Choose a marked Tuesday or Saturday before selecting a Special Day Puja package.
           </p>
         )}
-        {specialPricingActive && (
+        {specialDatePricingPreviewActive && (
           <aside className="special-puja-pricing-notice special-puja-pricing-notice--selection" role="note">
-            <h3>Special Day Puja rates are provisional</h3>
+            <h3>
+              {pujaCategory === 'Special'
+                ? 'Special Day Puja selected · provisional rates'
+                : 'Your selected date falls on a Special Day'}
+            </h3>
             <p>
-              Each fixed Regular Puja package rate is multiplied by 150% and rounded up to the next whole rupee.
-              This is provisional only, not final approved pricing. Pranami minimum: Rs.{formatRupees(pranamiMinimum)}/-;
-              entered Dan/Viksha amounts are unchanged.
+              {pujaCategory === 'Special'
+                ? `The selected category uses provisional 150% rates, rounded up, for the package, fixed-price Arpan offerings, and fixed-price Dan/Seva services. Pranami minimum: Rs.${formatRupees(pranamiMinimum)}/-. Entered Dan/Viksha amounts are unchanged. These rates are not final approved prices.`
+                : 'The participation prices shown on the buttons are indicative Special Day rates, calculated provisionally at 150% and rounded up. Regular Puja remains active, so your package, Arpan and Seva totals use Regular rates unless you explicitly select Special Day Puja. The provisional Special Day rates are not final approved prices.'}
             </p>
           </aside>
         )}
@@ -767,7 +788,7 @@ export function DeityPujaBookingPage({
               type="button"
               className={`regular-puja-option${selectedPujaOptionId === option.id ? ' is-selected' : ''}`}
               aria-pressed={selectedPujaOptionId === option.id}
-              aria-label={`${option.label}, ${option.peopleCount}, ${displayPriceForOption(option)}`}
+              aria-label={participationButtonAriaLabel(option)}
               aria-disabled={specialDateRequired || undefined}
               disabled={specialDateRequired}
               data-testid={`regular-puja-option-${option.id}`}
@@ -798,7 +819,7 @@ export function DeityPujaBookingPage({
               </span>
               <span className="regular-puja-option__details">
                 <span className="regular-puja-option__people-count">{option.peopleCount}</span>
-                <span className="regular-puja-option__price">{displayPriceForOption(option)}</span>
+                <span className="regular-puja-option__price">{displayParticipationButtonPrice(option)}</span>
               </span>
             </button>
           ))}
@@ -952,7 +973,7 @@ export function DeityPujaBookingPage({
             <div>
               <h3>Provisional Special Day Puja pricing</h3>
               <p>
-                Tuesday and Saturday are configured as Special Day Puja dates. Package rates are provisionally calculated at 150% of each Regular Puja rate, rounded up to the next whole rupee. This pricing is provisional only and is not final approved pricing. The Pranami minimum is provisionally adjusted by the same rule to Rs.{formatRupees(pranamiMinimum)}/-. Your entered Dan/Viksha amount is unchanged.
+                Tuesday and Saturday are configured as Special Day Puja dates. Package rates, fixed-price Arpan offerings, and fixed-price Dan/Seva services use 150% of their Regular Puja rates, rounded up to the next whole rupee. This pricing is provisional only and is not final approved pricing. The Pranami minimum is Rs.{formatRupees(pranamiMinimum)}/-. Your entered Dan/Viksha amount is unchanged.
               </p>
             </div>
           </aside>
@@ -1203,8 +1224,8 @@ export function DeityPujaBookingPage({
             {specialPricingActive && (
               <aside className="puja-option-dialog__special-pricing" role="note">
                 <p>
-                  Provisional Special Day rate only: 150% of the Regular Puja package rate, rounded up to the next whole rupee.
-                  This is not final approved pricing. The Pranami minimum is Rs.{formatRupees(pranamiMinimum)}/-; Dan/Viksha
+                  Package, fixed-price Arpan, and fixed-price Dan/Seva rates use provisional 150% pricing, rounded up to the next whole rupee.
+                  This is not final approved pricing. The Pranami minimum is Rs.{formatRupees(pranamiMinimum)}/-; entered Dan/Viksha
                   amounts remain unchanged.
                 </p>
               </aside>
@@ -1261,7 +1282,7 @@ export function DeityPujaBookingPage({
                 />
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <strong className="puja-arpan-offering__price">Rs.369/-</strong>
+                    <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(369))}/-</strong>
                   </div>
                   <label className="puja-arpan-offering__select">
                     <input
@@ -1452,7 +1473,7 @@ export function DeityPujaBookingPage({
                           {!hasArtworkTitle && (
                             <h2 id={titleId}>{offering.number}. {offering.name}</h2>
                           )}
-                          <strong className="puja-arpan-offering__price">Rs.{offering.price}/-</strong>
+                          <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(offering.price))}/-</strong>
                         </div>
                         <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
                           <input
@@ -1528,7 +1549,7 @@ export function DeityPujaBookingPage({
                 />
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <strong className="puja-arpan-offering__price">Rs.258/-</strong>
+                    <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(fixedDanSevaOfferings[0].price))}/-</strong>
                   </div>
                   <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
                     <input
@@ -1559,7 +1580,7 @@ export function DeityPujaBookingPage({
                 />
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <strong className="puja-arpan-offering__price">Rs.963/-</strong>
+                    <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(fixedDanSevaOfferings[1].price))}/-</strong>
                   </div>
                   <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
                     <input

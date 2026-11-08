@@ -135,6 +135,13 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.doesNotMatch(html, /class="regular-puja-devotees"/);
       const bookingComponent = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
       assert.match(bookingComponent, /pujaCategoryLabel = pujaCategory === 'Special' \? 'Special Day Puja' : 'Regular Puja'/);
+      assert.match(bookingComponent, /specialDatePricingPreviewActive = selectedDateIsSpecial && selectedDateIsWithinWindow/);
+      assert.match(bookingComponent, /pujaCategory === 'Regular' && specialDatePricingPreviewActive/);
+      assert.match(bookingComponent, /Your selected date falls on a Special Day/);
+      assert.match(bookingComponent, /active Regular Puja price/);
+      assert.match(bookingComponent, /cataloguePriceFor\(offering\.price\)/);
+      assert.match(bookingComponent, /specialPrice: getProvisionalSpecialDayPrice\(offering\.price\)/);
+      assert.doesNotMatch(bookingComponent, /Fixed-price Arpan and Dan\/Seva items remain at their listed prices/);
       assert.doesNotMatch(bookingComponent, /'Special Puja'|"Special Puja"/);
       assert.match(bookingComponent, /<DialogContent className="puja-date-dialog">[\s\S]*?data-testid="puja-date-calendar"/);
       assert.match(bookingComponent, /data-testid="puja-date-compare"[\s\S]*?Compare/);
@@ -513,7 +520,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7[^}]*object-fit:contain/);
   assert.doesNotMatch(basicArpanMarkup, /<h2[^>]*>Debi Sakti Basic Arpan Basket<\/h2>/);
   assert.doesNotMatch(basicArpanMarkup, /Artwork slot/);
-  assert.match(basicArpanMarkup, /Rs\.369\/-/);
+  assert.match(basicArpanMarkup, /cataloguePriceFor\(369\)/);
   assert.match(pranamiMarkup, /<img[\s\S]*?src="\/visuals\/pranami-arpan-pujariji-user\.jpg"[\s\S]*?data-testid="puja-arpan-pranami-image"/);
   assert.doesNotMatch(pranamiMarkup, /<h2[^>]*>Pranami Arpan to Pujariji<\/h2>/);
    assert.match(pranamiMarkup, /Min\. \{formatRupees\(pranamiMinimum\)\}/);
@@ -535,7 +542,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   for (const text of [
     'Add Arpan to your Puja',
     'Debi Sakti Basic Arpan Basket',
-    'Rs.369/-',
+    'cataloguePriceFor(369)',
     'a) flowers mostly red hibiscus, marigold &amp; Bilva Patra.',
     'b) Incense &amp; Diya',
     'c) Red dye and Vermilion (Alta &amp; Sindoor)',
@@ -565,8 +572,8 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Jeeva Seva',
     'Prasad Seva',
     'Dan/ Viksha',
-    'Rs.258/-',
-    'Rs.963/-',
+    'cataloguePriceFor(fixedDanSevaOfferings[0].price)',
+    'cataloguePriceFor(fixedDanSevaOfferings[1].price)',
     'Enter contribution amount',
     'Booking-request submission is not available yet.',
     'Submit booking request',
