@@ -746,7 +746,7 @@ export function DeityPujaBookingPage({
                 <img
                   className="puja-arpan-offering__image puja-arpan-offering__image--artwork"
                   src="/visuals/debi-sakti-basic-arpan-basket-user.jpg"
-                  alt="User-supplied Debi Sakti Arpan Basket artwork with embedded title"
+                  alt="User-supplied DEBI SAKTI Basic Arpan Basket artwork with embedded title"
                   data-testid="puja-arpan-basic-image"
                 />
                 <div className="puja-arpan-offering__heading">
