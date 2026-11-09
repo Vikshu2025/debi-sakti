@@ -275,6 +275,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
       assert.doesNotMatch(html, /data-tara-section="identity"/);
       assert.match(html, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+       assert.doesNotMatch(html, /class="promotion-strip"/);
       assert.match(html, /width="1086" height="1448"/);
        assert.match(html, /<figcaption>Maa Tara<\/figcaption>/);
        assert.doesNotMatch(html, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);

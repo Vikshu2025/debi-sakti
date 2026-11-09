@@ -133,6 +133,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   assert.match(pageA, /data-testid="bhavatarini-service-page"/);
   assert.match(pageA, /<h1 id="bhavatarini-service-title">Maa Bhavatarini<\/h1>/);
   assert.match(pageA, /class="tara-service-hero__image bhavatarini-service-profile-image"/);
+  assert.doesNotMatch(pageA, /class="promotion-strip"/);
   assert.match(pageA, /Know Your Deity/);
   assert.ok(pageA.includes(`href="${bhavatariniKnowYourDeityPath}"`));
   assert.match(pageA, /No approved Maa Bhavatarini service, package, price or availability is configured/);

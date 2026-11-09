@@ -90,6 +90,8 @@ test('primary Dash Mahavidya Tara entry opens Page A; Page B is secondary and un
   assert.match(primary, /data-testid="maa-tara-service-page"/);
   assert.match(primary, /Booking &amp; payment · unavailable/);
   assert.doesNotMatch(primary, /data-tara-section="identity"/);
+  assert.doesNotMatch(primary, /class="promotion-strip"/);
+  assert.match(primary, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
 
   const pageB = renderToStaticMarkup(createElement(
     Router,

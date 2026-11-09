@@ -1,8 +1,6 @@
 import { Link } from 'wouter';
 import { assetManifest } from '../asset-provenance';
 import { serviceCatalog } from '../service-catalog';
-import { PromotionSlot } from './PromotionSlot';
-import { specimenPromotions } from './specimen-promotions';
 import './maa-tara-service-page.css';
 import { taraKnowYourDeityPath } from '../phase-one/mahavidya-content';
 
@@ -18,7 +16,6 @@ export function MaaTaraServicePage() {
 
   return (
     <main className="tara-service-page" data-testid="maa-tara-service-page">
-      <PromotionSlot promotions={specimenPromotions} />
       <section className="tara-service-hero" aria-labelledby="tara-service-title">
         <figure className="tara-service-hero__image tara-profile-image">
           <img

@@ -1,6 +1,5 @@
 import { Link } from 'wouter';
 import { assetManifest } from '../asset-provenance';
-import { PromotionSlot } from '../components/PromotionSlot';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
 import './phase-one.css';
@@ -18,7 +17,6 @@ const bhavatariniMapEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?
 export function BhavatariniServicePage() {
   return (
     <main className="tara-service-page" data-testid="bhavatarini-service-page">
-      <PromotionSlot />
       <section className="tara-service-hero" aria-labelledby="bhavatarini-service-title">
         <figure className="tara-service-hero__image bhavatarini-service-profile-image">
           <img
