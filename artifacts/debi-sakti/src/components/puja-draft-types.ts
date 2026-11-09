@@ -51,6 +51,29 @@ export type PujaDeliveryAddress = {
   instructions: string;
 };
 
+export type PujaDeliveryAddressChangeEvent = {
+  currentTarget: { value: string } | null;
+};
+
+export type PujaDeliveryAddressUpdater = (
+  current: PujaDeliveryAddress,
+) => PujaDeliveryAddress;
+
+/**
+ * Capture the field value synchronously while React's event currentTarget is
+ * still available. The returned state updater can safely run after dispatch.
+ */
+export function capturePujaDeliveryAddressFieldChange(
+  event: PujaDeliveryAddressChangeEvent,
+  field: keyof PujaDeliveryAddress,
+): PujaDeliveryAddressUpdater | null {
+  const target = event.currentTarget;
+  if (target === null) return null;
+
+  const value = target.value;
+  return current => ({ ...current, [field]: value });
+}
+
 export type PujaDraftData = {
   deitySlug: PujaDeitySlug;
   deityName: PujaDeityName;
