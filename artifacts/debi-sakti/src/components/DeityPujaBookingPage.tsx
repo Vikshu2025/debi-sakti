@@ -1,16 +1,21 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { SignInButton, useAuth } from '@clerk/react';
+import { SignInButton, SignUpButton, useAuth } from '@clerk/react';
 import { Link } from 'wouter';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './clerk-ui-context';
 import {
   createEmptyPujaDeliveryAddress,
+  PUJA_GOTRA_OPTIONS,
   PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  PujaGotraEditorParticipant,
+  PujaGotraOption,
   PujaDeityName,
   PujaDeitySlug,
   PujaDeliveryAddress,
   PujaDraftData,
   PujaDraftResponse,
+  resolvePujaGotra,
+  restorePujaGotraState,
   SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
   validatePujaDeliveryAddress,
 } from './puja-draft-types';
@@ -113,11 +118,7 @@ const arpanRateComparisonItems = [
 
 type AdditionalFixedArpanOfferingId = typeof additionalFixedArpanOfferings[number]['id'];
 
-type DevoteeDetails = {
-  name: string;
-  relationship: string;
-  gotra: string;
-};
+type DevoteeDetails = PujaGotraEditorParticipant;
 
 const deliveryAddressFields: {
   key: keyof PujaDeliveryAddress;
@@ -170,11 +171,20 @@ function PujaDraftSaveAction({
   if (!isLoaded) return <button type="button" className="btn" disabled>Checking account…</button>;
   if (!isSignedIn) {
     return (
-      <SignInButton mode="modal">
-        <button type="button" className="btn btn-outline">
-          Sign in to save a draft
-        </button>
-      </SignInButton>
+      <div className="puja-draft-save-auth">
+        <p>
+          An account is required to save this draft. Your selections and entered details remain in this preview while
+          you sign in or create an account.
+        </p>
+        <div className="puja-draft-save-auth__actions">
+          <SignUpButton mode="modal">
+            <button type="button" className="btn">Create account to save</button>
+          </SignUpButton>
+          <SignInButton mode="modal">
+            <button type="button" className="btn btn-outline">Sign in to save</button>
+          </SignInButton>
+        </div>
+      </div>
     );
   }
   return (
@@ -235,7 +245,8 @@ const devoteeMinimumByOption: Record<PujaDetailsOptionId, number> = {
 const emptyDevoteeDetails = (): DevoteeDetails => ({
   name: '',
   relationship: '',
-  gotra: '',
+  gotraOverride: '',
+  gotraOverrideOther: '',
 });
 
 function formatParticipantCount(count: number) {
@@ -618,6 +629,8 @@ export function DeityPujaBookingPage({
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
   const [selectedParticipantCount, setSelectedParticipantCount] = useState(0);
   const [participantCountsByOption, setParticipantCountsByOption] = useState<Partial<Record<PujaDetailsOptionId, number>>>({});
+  const [commonGotra, setCommonGotra] = useState<PujaGotraOption | ''>('');
+  const [commonGotraOther, setCommonGotraOther] = useState('');
   const [sankalpText, setSankalpText] = useState('');
   const [completedPujaOptionId, setCompletedPujaOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
@@ -648,6 +661,12 @@ export function DeityPujaBookingPage({
   const draftOwnerUserId = useRef<string | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const [reviewStage, setReviewStage] = useState(false);
+  const effectiveGotraFor = (participant: DevoteeDetails) => resolvePujaGotra(
+    commonGotra,
+    commonGotraOther,
+    participant.gotraOverride,
+    participant.gotraOverrideOther,
+  );
   useEffect(() => {
     if (!deliveryAddressDialogOpen || typeof window === 'undefined') {
       setDeliveryDialogViewport(null);
@@ -692,6 +711,8 @@ export function DeityPujaBookingPage({
       setDevoteeDetails([]);
       setSelectedParticipantCount(0);
       setParticipantCountsByOption({});
+       setCommonGotra('');
+       setCommonGotraOther('');
       setSankalpText('');
       setBasicArpanSelected(false);
       setPranamiAmount('');
@@ -737,9 +758,16 @@ export function DeityPujaBookingPage({
       setPujaCategory(data.category);
       setSelectedPujaOptionId(data.packageId);
       setSelectedPujaDate(data.pujaDate);
+       const restoredGotraState = restorePujaGotraState(
+         data.participants,
+         data.commonGotra,
+         data.commonGotraOther ?? '',
+       );
+       setCommonGotra(restoredGotraState.commonGotra);
+       setCommonGotraOther(restoredGotraState.commonGotraOther);
       setDevoteeDetails(Array.from(
         { length: participantCapacity },
-        (_, index) => data.participants[index] ? { ...data.participants[index] } : emptyDevoteeDetails(),
+         (_, index) => restoredGotraState.participants[index] ?? emptyDevoteeDetails(),
       ));
       setSelectedParticipantCount(data.participants.length);
       setParticipantCountsByOption({ [data.packageId]: data.participants.length });
@@ -917,9 +945,19 @@ export function DeityPujaBookingPage({
       const noun = selectedPujaCapacity === 1 ? 'participant' : 'participants';
       reviewValidationIssues.push(`Enter details for ${allowedCounts} ${noun}.`);
     } else if (participantSummaryRows.some(entry =>
-      !entry.name.trim() || !entry.relationship.trim() || !entry.gotra.trim(),
+       !entry.name.trim() || !entry.relationship.trim(),
     )) {
-      reviewValidationIssues.push('Complete each participant’s name, relationship, and gotra.');
+       reviewValidationIssues.push('Complete each participant’s name and relationship.');
+     } else if (!commonGotra) {
+       reviewValidationIssues.push('Select a Common Gotra, or choose “Don’t Know” if it is unknown.');
+     } else if (commonGotra === 'Other' && !commonGotraOther.trim()) {
+       reviewValidationIssues.push('Enter the common Gotra selected as Other.');
+     } else if (participantSummaryRows.some(entry =>
+       entry.gotraOverride === 'Other' && !entry.gotraOverrideOther.trim(),
+     )) {
+       reviewValidationIssues.push('Enter a Gotra for each participant whose individual override is Other.');
+     } else if (participantSummaryRows.some(entry => !effectiveGotraFor(entry))) {
+       reviewValidationIssues.push('Complete the common Gotra or individual Gotra overrides.');
     }
   }
   if (!arpanFulfilment) {
@@ -983,7 +1021,7 @@ export function DeityPujaBookingPage({
     setDeliveryAddressDialogOpen(false);
   };
   const participantDetailsAvailable = participantSummaryRows.some(entry =>
-    [entry.name, entry.relationship, entry.gotra].some(value => value.trim() !== ''),
+     [entry.name, entry.relationship, effectiveGotraFor(entry)].some(value => value.trim() !== ''),
   );
   const showParticipantSummary = completedPujaOptionId !== null
     && completedPujaOptionId === selectedPujaOptionId
@@ -1001,10 +1039,14 @@ export function DeityPujaBookingPage({
       category: pujaCategory,
       packageId: selectedPujaOption.id,
       pujaDate: selectedPujaDate,
+       commonGotra: commonGotra || null,
+       commonGotraOther,
       participants: participantSummaryRows.map(person => ({
         name: person.name.trim(),
         relationship: person.relationship.trim(),
-        gotra: person.gotra.trim(),
+         gotra: effectiveGotraFor(person),
+         gotraOverride: person.gotraOverride || null,
+         gotraOverrideOther: person.gotraOverrideOther,
       })),
       sankalp: sankalpText,
       fulfilment: arpanFulfilment!,
@@ -1254,8 +1296,8 @@ export function DeityPujaBookingPage({
                       <dd>{entry.relationship.trim() || '—'}</dd>
                     </div>
                     <div>
-                      <dt>Gotra</dt>
-                      <dd>{entry.gotra.trim() || '—'}</dd>
+                      <dt>Gotra for priest Sankalp</dt>
+                      <dd>{effectiveGotraFor(entry) || '—'}</dd>
                     </div>
                   </dl>
                 </article>
@@ -1507,7 +1549,7 @@ export function DeityPujaBookingPage({
                     <strong>Participant {index + 1}</strong>
                     <span><b>Name</b>{entry.name.trim() || 'Not entered'}</span>
                     <span><b>Relationship</b>{entry.relationship.trim() || 'Not entered'}</span>
-                    <span><b>Gotra</b>{entry.gotra.trim() || 'Not entered'}</span>
+                    <span><b>Gotra for priest Sankalp</b>{effectiveGotraFor(entry) || 'Not entered'}</span>
                   </li>
                 ))}
               </ol>
@@ -1717,6 +1759,47 @@ export function DeityPujaBookingPage({
                   </select>
                 </label>
               )}
+              <div className="regular-puja-devotees__common-gotra">
+                <label htmlFor={`${prefix}-common-gotra`}>
+                  Common Gotra
+                  <select
+                    id={`${prefix}-common-gotra`}
+                    className="select-field"
+                    value={commonGotra}
+                    required
+                    aria-required="true"
+                    aria-describedby={`${prefix}-common-gotra-help`}
+                    disabled={specialDayGateActive}
+                    data-testid={`${prefix}-common-gotra`}
+                    onChange={event => setCommonGotra(event.target.value as PujaGotraOption | '')}
+                  >
+                    <option value="">Select a Common Gotra</option>
+                    {PUJA_GOTRA_OPTIONS.map(option => (
+                      <option value={option} key={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+                {commonGotra === 'Other' && (
+                  <label htmlFor={`${prefix}-common-gotra-other`}>
+                    Specify the Common Gotra
+                    <input
+                      id={`${prefix}-common-gotra-other`}
+                      type="text"
+                      className="select-field"
+                      value={commonGotraOther}
+                      maxLength={100}
+                      required
+                      aria-required="true"
+                      disabled={specialDayGateActive}
+                      data-testid={`${prefix}-common-gotra-other`}
+                      onChange={event => setCommonGotraOther(event.currentTarget.value)}
+                    />
+                  </label>
+                )}
+                <p id={`${prefix}-common-gotra-help`}>
+                  Used for every participant in the priest’s Sankalp unless an individual override is selected. Choose “Don’t Know” if you are unsure; no guess is required.
+                </p>
+              </div>
               <div
                 className="regular-puja-devotees__table-scroll"
                 role="region"
@@ -1729,7 +1812,8 @@ export function DeityPujaBookingPage({
                       <th scope="col">Devotee</th>
                       <th scope="col">Devotee Name</th>
                       <th scope="col">Relationship</th>
-                      <th scope="col">Gotra</th>
+                        <th scope="col">Individual Gotra override (optional)</th>
+                        <th scope="col">Effective Gotra</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1739,7 +1823,6 @@ export function DeityPujaBookingPage({
                         {([
                           ['name', 'Devotee Name'],
                           ['relationship', 'Relationship'],
-                          ['gotra', 'Gotra'],
                         ] as const).map(([field, label]) => (
                           <td key={field}>
                             <input
@@ -1760,6 +1843,58 @@ export function DeityPujaBookingPage({
                             />
                           </td>
                         ))}
+                        <td className="regular-puja-devotees__gotra-override">
+                          <label htmlFor={`${prefix}-devotee-${index + 1}-gotra-override`}>
+                            <span className="sr-only">Individual Gotra override for participant {index + 1}</span>
+                            <select
+                              id={`${prefix}-devotee-${index + 1}-gotra-override`}
+                              className="select-field"
+                              value={entry.gotraOverride}
+                              disabled={specialDayGateActive}
+                              aria-label={`Participant ${index + 1} individual Gotra override`}
+                              data-testid={`${prefix}-devotee-${index + 1}-gotra-override`}
+                              onChange={event => {
+                                const value = event.target.value as PujaGotraOption | '';
+                                setDevoteeDetails(current => current.map((currentEntry, currentIndex) =>
+                                  currentIndex === index
+                                    ? { ...currentEntry, gotraOverride: value }
+                                    : currentEntry,
+                                ));
+                              }}
+                            >
+                              <option value="">Use Common Gotra</option>
+                              {PUJA_GOTRA_OPTIONS.map(option => (
+                                <option value={option} key={option}>{option}</option>
+                              ))}
+                            </select>
+                            {entry.gotraOverride === 'Other' && (
+                              <input
+                                type="text"
+                                value={entry.gotraOverrideOther}
+                                maxLength={100}
+                                disabled={specialDayGateActive}
+                                aria-label={`Participant ${index + 1} other Gotra`}
+                                data-testid={`${prefix}-devotee-${index + 1}-gotra-override-other`}
+                                onChange={event => {
+                                  const value = event.currentTarget.value;
+                                  setDevoteeDetails(current => current.map((currentEntry, currentIndex) =>
+                                    currentIndex === index
+                                      ? { ...currentEntry, gotraOverrideOther: value }
+                                      : currentEntry,
+                                  ));
+                                }}
+                              />
+                            )}
+                          </label>
+                        </td>
+                        <td>
+                          <span
+                            className="regular-puja-devotees__effective-gotra"
+                            data-testid={`${prefix}-devotee-${index + 1}-effective-gotra`}
+                          >
+                            {effectiveGotraFor(entry) || 'Choose a Common Gotra'}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

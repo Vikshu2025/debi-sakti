@@ -1,6 +1,42 @@
 export type PujaDeitySlug = "kali" | "tara" | "bhavatarini" | "adya-maa";
 export type PujaDeityName = "Kali" | "Maa Tara" | "Maa Bhavatarini" | "Maa Adya";
 export const PUJA_DRAFT_PRIVACY_NOTICE_VERSION = "saved-puja-drafts-2026-11-delivery-v1";
+export const PUJA_GOTRA_OPTIONS = [
+  "Atri",
+  "Bharadwaja",
+  "Jamadagni (Bhrigu)",
+  "Gautama",
+  "Kashyapa",
+  "Vashistha (Basistha)",
+  "Vishwamitra",
+  "Agastya",
+  "Other",
+  "Don't Know",
+] as const;
+export type PujaGotraOption = typeof PUJA_GOTRA_OPTIONS[number];
+
+export type PujaDraftParticipant = {
+  name: string;
+  relationship: string;
+  /** The effective gotra used in participant and review summaries. */
+  gotra: string;
+  /** Missing only on drafts created before the common-gotra form. */
+  gotraOverride?: PujaGotraOption | null;
+  gotraOverrideOther?: string;
+};
+
+export type PujaGotraEditorParticipant = {
+  name: string;
+  relationship: string;
+  gotraOverride: PujaGotraOption | "";
+  gotraOverrideOther: string;
+};
+
+export type RestoredPujaGotraState = {
+  commonGotra: PujaGotraOption | "";
+  commonGotraOther: string;
+  participants: PujaGotraEditorParticipant[];
+};
 
 export type PujaDeliveryAddress = {
   recipientName: string;
@@ -21,7 +57,10 @@ export type PujaDraftData = {
   category: "Regular" | "Special";
   packageId: "single" | "two-persons" | "family" | "large-family";
   pujaDate: string;
-  participants: { name: string; relationship: string; gotra: string }[];
+  /** Optional only for drafts saved before common-gotra selection was introduced. */
+  commonGotra?: PujaGotraOption | null;
+  commonGotraOther?: string;
+  participants: PujaDraftParticipant[];
   sankalp: string;
   fulfilment: "delivered" | "temple" | "distressed";
   /** Optional for compatibility with older drafts; required by validation when fulfilment is delivered. */
@@ -92,6 +131,94 @@ export function validatePujaDeliveryAddress(address: PujaDeliveryAddress) {
   if (!address.state.trim()) errors.state = "Enter a state.";
   if (!/^\d{6}$/.test(address.pinCode.trim())) errors.pinCode = "Enter a valid 6-digit PIN code.";
   return errors;
+}
+
+function isPujaGotraOption(value: string | null | undefined): value is PujaGotraOption {
+  return PUJA_GOTRA_OPTIONS.some(option => option === value);
+}
+
+function optionForExistingGotra(value: string): PujaGotraOption {
+  return isPujaGotraOption(value) && value !== "Other" ? value : "Other";
+}
+
+export function resolvePujaGotra(
+  commonGotra: PujaGotraOption | "",
+  commonGotraOther: string,
+  override: PujaGotraOption | "",
+  overrideOther: string,
+) {
+  const selected = override || commonGotra;
+  if (selected === "Other") return (override ? overrideOther : commonGotraOther).trim();
+  return selected;
+}
+
+export function restorePujaGotraState(
+  participants: readonly PujaDraftParticipant[],
+  savedCommonGotra?: PujaGotraOption | null,
+  savedCommonGotraOther = "",
+): RestoredPujaGotraState {
+  if (savedCommonGotra !== undefined) {
+    const commonGotra = isPujaGotraOption(savedCommonGotra) ? savedCommonGotra : "";
+    return {
+      commonGotra,
+      commonGotraOther: savedCommonGotraOther,
+      participants: participants.map(person => {
+        const gotraOverride = person.gotraOverride && isPujaGotraOption(person.gotraOverride)
+          ? person.gotraOverride
+          : "";
+        return {
+          name: person.name,
+          relationship: person.relationship,
+          gotraOverride,
+          gotraOverrideOther: person.gotraOverrideOther ?? "",
+        };
+      }),
+    };
+  }
+
+  // Legacy drafts stored only each participant's effective text. Infer a shared
+  // selection when possible; otherwise use "Don't Know" as a non-guessing
+  // common value and preserve each previously entered value as an override.
+  const oldValues = participants.map(person => person.gotra.trim());
+  const firstValue = oldValues[0] ?? "";
+  const allSameKnown = Boolean(firstValue) && oldValues.every(value => value === firstValue);
+  if (allSameKnown) {
+    const commonGotra = optionForExistingGotra(firstValue);
+    return {
+      commonGotra,
+      commonGotraOther: commonGotra === "Other" ? firstValue : "",
+      participants: participants.map(person => ({
+        name: person.name,
+        relationship: person.relationship,
+        gotraOverride: "",
+        gotraOverrideOther: "",
+      })),
+    };
+  }
+
+  const commonGotra: PujaGotraOption | "" = oldValues.some(Boolean) ? "Don't Know" : "";
+  return {
+    commonGotra,
+    commonGotraOther: "",
+    participants: participants.map((person, index) => {
+      const value = oldValues[index] ?? "";
+      if (!value || value === commonGotra) {
+        return {
+          name: person.name,
+          relationship: person.relationship,
+          gotraOverride: value ? "" : "Other",
+          gotraOverrideOther: "",
+        };
+      }
+      const gotraOverride = optionForExistingGotra(value);
+      return {
+        name: person.name,
+        relationship: person.relationship,
+        gotraOverride,
+        gotraOverrideOther: gotraOverride === "Other" ? person.gotra : "",
+      };
+    }),
+  };
 }
 
 export function isDraftExpiryReminderDue(expiresAt: string, now = Date.now()) {

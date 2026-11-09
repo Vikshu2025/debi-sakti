@@ -32,7 +32,15 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     category: "Special",
     packageId: "single",
     pujaDate: findDate(true),
-    participants: [{ name: "Devotee", relationship: "Self", gotra: "Bharadwaj" }],
+    commonGotra: "Bharadwaja",
+    commonGotraOther: "",
+    participants: [{
+      name: "Devotee",
+      relationship: "Self",
+      gotra: "Bharadwaja",
+      gotraOverride: null,
+      gotraOverrideOther: "",
+    }],
     sankalp: "",
     fulfilment: "temple",
     deliveryAddress: null,
@@ -101,7 +109,9 @@ test("server accepts only the displayed package participant counts and quotes th
   const participantRows = (count: number) => Array.from({ length: count }, (_, index) => ({
     name: `Devotee ${index + 1}`,
     relationship: index === 0 ? "Self" : "Family",
-    gotra: "Bharadwaj",
+    gotra: "Bharadwaja",
+    gotraOverride: null,
+    gotraOverrideOther: "",
   }));
   const acceptedCases = [
     { packageId: "single", count: 1 },
@@ -132,6 +142,45 @@ test("server accepts only the displayed package participant counts and quotes th
     const result = validateBusinessRules(draft({ packageId, participants: participantRows(count) }));
     assert.match(result ?? "", packageId === "family" ? /3 or 4 participants/ : /5 or 6 participants/);
   }
+});
+
+test("server validates the common Gotra, Don't Know, and independent participant overrides", () => {
+  const inherited = draft({
+    commonGotra: "Bharadwaja",
+    commonGotraOther: "",
+    packageId: "family",
+    participants: [
+      { name: "One", relationship: "Self", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+      { name: "Two", relationship: "Spouse", gotra: "Atri", gotraOverride: "Atri", gotraOverrideOther: "" },
+      { name: "Three", relationship: "Child", gotra: "Nandi", gotraOverride: "Other", gotraOverrideOther: "Nandi" },
+    ],
+  });
+  assert.equal(validateBusinessRules(inherited), null);
+  assert.deepEqual(inherited.participants.map(person => person.gotra), ["Bharadwaja", "Atri", "Nandi"]);
+
+  assert.equal(validateBusinessRules(draft({
+    commonGotra: "Don't Know",
+    commonGotraOther: "",
+    participants: [{ name: "Devotee", relationship: "Self", gotra: "Don't Know", gotraOverride: null, gotraOverrideOther: "" }],
+  })), null, "Don't Know is a complete and valid selection");
+
+  assert.equal(validateBusinessRules(draft({
+    commonGotra: "Other",
+    commonGotraOther: "Family lineage",
+    participants: [{ name: "Devotee", relationship: "Self", gotra: "Family lineage", gotraOverride: null, gotraOverrideOther: "" }],
+  })), null);
+
+  assert.match(validateBusinessRules(draft({
+    commonGotra: "Other",
+    commonGotraOther: " ",
+    participants: [{ name: "Devotee", relationship: "Self", gotra: "", gotraOverride: null, gotraOverrideOther: "" }],
+  })) ?? "", /Enter the common Gotra/);
+  assert.match(validateBusinessRules(draft({
+    participants: [{ name: "Devotee", relationship: "Self", gotra: "Bharadwaja", gotraOverride: "Other", gotraOverrideOther: "" }],
+  })) ?? "", /individual override is Other/);
+  assert.match(validateBusinessRules(draft({
+    participants: [{ name: "Devotee", relationship: "Self", gotra: "Bharadwaja", gotraOverride: "Atri", gotraOverrideOther: "" }],
+  })) ?? "", /effective Gotra must match/);
 });
 
 test("server rejects repeated offering IDs and negative or malformed Dan/Viksha", () => {

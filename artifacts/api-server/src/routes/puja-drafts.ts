@@ -31,6 +31,18 @@ const deityNames = {
   bhavatarini: "Maa Bhavatarini",
   "adya-maa": "Maa Adya",
 } as const;
+const gotraOptionSchema = z.enum([
+  "Atri",
+  "Bharadwaja",
+  "Jamadagni (Bhrigu)",
+  "Gautama",
+  "Kashyapa",
+  "Vashistha (Basistha)",
+  "Vishwamitra",
+  "Agastya",
+  "Other",
+  "Don't Know",
+]);
 const deliveryAddressInput = z.object({
   recipientName: z.string().trim().max(120),
   mobile: z.string().trim().max(24),
@@ -53,10 +65,14 @@ const pujaDraftInput = z.object({
   category: z.enum(["Regular", "Special"]),
   packageId: z.enum(["single", "two-persons", "family", "large-family"]),
   pujaDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  commonGotra: gotraOptionSchema.nullable(),
+  commonGotraOther: z.string().max(100),
   participants: z.array(z.object({
     name: z.string().trim().min(1).max(100),
     relationship: z.string().trim().min(1).max(100),
-    gotra: z.string().trim().min(1).max(100),
+    gotra: z.string().trim().max(100),
+    gotraOverride: gotraOptionSchema.nullable(),
+    gotraOverrideOther: z.string().max(100),
   }).strict()).min(1).max(6),
   sankalp: z.string().max(2000),
   fulfilment: z.enum(["delivered", "temple", "distressed"]),
@@ -228,8 +244,28 @@ export function validateBusinessRules(input: DraftInput) {
     const noun = participantRange.maxParticipants === 1 ? "participant" : "participants";
     return `This package requires ${allowed} ${noun}.`;
   }
-  if (input.participants.some(person => !person.name.trim() || !person.relationship.trim() || !person.gotra.trim())) {
-    return "Complete each participant’s name, relationship, and gotra.";
+  if (!input.participants.every(person => person.name.trim() && person.relationship.trim())) {
+    return "Complete each participant’s name and relationship.";
+  }
+  if (!input.commonGotra) return "Choose a Common Gotra, or select Don't Know if it is unknown.";
+  if (input.commonGotra === "Other" && !input.commonGotraOther.trim()) {
+    return "Enter the common Gotra selected as Other.";
+  }
+  const commonGotraValue = input.commonGotra === "Other"
+    ? input.commonGotraOther.trim()
+    : input.commonGotra;
+  for (const person of input.participants) {
+    let effectiveGotra = commonGotraValue;
+    if (person.gotraOverride === "Other") {
+      effectiveGotra = person.gotraOverrideOther.trim();
+      if (!effectiveGotra) return "Enter the Gotra for each participant whose individual override is Other.";
+    } else if (person.gotraOverride) {
+      effectiveGotra = person.gotraOverride;
+    }
+    if (!effectiveGotra) return "Complete the common Gotra or individual Gotra overrides.";
+    if (person.gotra.trim() !== effectiveGotra) {
+      return "Each participant’s effective Gotra must match the Common Gotra or their individual override.";
+    }
   }
   if (input.fulfilment === "delivered") {
     const address = input.deliveryAddress;

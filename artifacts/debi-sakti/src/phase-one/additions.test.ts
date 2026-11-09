@@ -638,7 +638,12 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
    assert.match(component, /!isWithinPujaBookingWindow\(selectedPujaDate, minimumPujaDate, maximumPujaDate\)/);
     assert.match(component, /if \(pujaCategory === 'Special' && specialDateRequired\)/);
    assert.match(component, /getProvisionalSpecialDayPrice\(regularPrice\)/);
-  assert.match(component, /Complete each participant’s name, relationship, and gotra/);
+  assert.match(component, /Complete each participant’s name and relationship/);
+  assert.match(component, /Select a Common Gotra, or choose “Don’t Know” if it is unknown/);
+  assert.match(component, /Used for every participant in the priest’s Sankalp unless an individual override is selected/);
+  assert.match(component, /gotraOverride: person\.gotraOverride \|\| null/);
+  assert.match(component, /gotraOverrideOther: person\.gotraOverrideOther/);
+  assert.match(component, /restorePujaGotraState\([\s\S]*?data\.commonGotra/);
   assert.match(component, /setRequestDeclarationAccepted/);
   assert.doesNotMatch(component, /paymentNoticeVisible|setPaymentNoticeVisible|data-testid=\{\`\$\{prefix\}-pay\`\}/);
   assert.doesNotMatch(component, /11\. Pranami Arpan to Pujariji|additionalPranamiAmount|additional-pranami/);
@@ -671,7 +676,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /setCompletedPujaOptionId\(detailsDialogOptionId\)/);
   assert.match(component, /completedPujaOptionId === selectedPujaOptionId/);
   assert.match(component, /data-testid="regular-puja-participant-summary"/);
-  assert.match(component, /entry\.name\.trim\(\) \|\| '—'[\s\S]*?entry\.relationship\.trim\(\) \|\| '—'[\s\S]*?entry\.gotra\.trim\(\) \|\| '—'/);
+  assert.match(component, /entry\.name\.trim\(\) \|\| '—'[\s\S]*?entry\.relationship\.trim\(\) \|\| '—'[\s\S]*?effectiveGotraFor\(entry\) \|\| '—'/);
   assert.doesNotMatch(component, /The participant group options and prices above are configured\./);
   assert.ok(
     component.indexOf('data-testid="regular-puja-participant-summary"')

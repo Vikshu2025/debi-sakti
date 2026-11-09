@@ -647,7 +647,7 @@ function ClerkSessionCacheInvalidator({ children }: { children: React.ReactNode 
       previousUserId = nextUserId;
     });
   }, [addListener]);
-  return <ClerkUiReadyContext.Provider value>
+  return <ClerkUiReadyContext.Provider value={isLoaded}>
     <ClerkSignedInContext.Provider value={Boolean(isLoaded && isSignedIn)}>
       <ClerkUserIdContext.Provider value={userId ?? null}>
         {children}
