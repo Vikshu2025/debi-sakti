@@ -29,16 +29,6 @@ export const launchMenuItems: LaunchMenuItem[] = [
   { label: 'More', key: 'more', disabled: true },
 ];
 
-/** The six approved devotional shortcuts shown over the welcome artwork. */
-export const welcomeChoices: LaunchMenuLink[] = [
-  { label: 'Deity', href: '/deity-selection', key: 'deity' },
-  { label: 'Temple', href: '/sacred-temples', key: 'temple' },
-  { label: 'Puja/ Arpan', href: '/puja-seva', key: 'puja-kriya' },
-  { label: 'Kriya/ Remedy', href: '/remedy', key: 'arpan-dan' },
-  { label: 'Seva/Dan', href: '/seva-dan', key: 'remedy' },
-  { label: 'Community', href: '/community', key: 'community' },
-];
-
 export const launchSelectionRoutes = ['/deity-selection', '/more'] as const;
 
 /** Navigation references only; these are not duplicated deity records. */

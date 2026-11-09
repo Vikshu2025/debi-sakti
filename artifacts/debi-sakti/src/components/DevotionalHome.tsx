@@ -7,7 +7,6 @@ import { entities } from '../data';
 import { kaliPujaEvent, daysUntilEvent } from '../event-calendar';
 import { PromotionSlot } from './PromotionSlot';
 import { specimenPromotions } from './specimen-promotions';
-import { welcomeChoices } from '../launch-menu';
 import cosmicArtwork from '../../../../attached_assets/0_13177_1793393733930.png';
 import './devotional-home.css';
 
@@ -21,17 +20,11 @@ export default function DevotionalHome({ language, now }: { language: string; no
     : language === 'हिन्दी' ? 'एक शक्ति। अनेक रूप। एक जीवंत जुड़ाव।'
     : 'One Shakti. Many Forms. A Living Connection.';
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const choicesRef = useRef<HTMLElement | null>(null);
-  const introSkippedRef = useRef(false);
   const [questionVisible, setQuestionVisible] = useState(false);
-  const [choicesVisible, setChoicesVisible] = useState(false);
   const [stageOne] = useState(true);
   const basePath = import.meta.env?.BASE_URL ?? '/';
   const audioSrc = `${basePath.endsWith('/') ? basePath : `${basePath}/`}audio/shankh-dhwani.wav`;
-  const revealAll = () => {
-    setQuestionVisible(true);
-    setChoicesVisible(true);
-  };
+  const revealAll = () => setQuestionVisible(true);
   const openPreface = () => navigate('/preface');
   useLayoutEffect(() => {
     if (stageOne) {
@@ -62,15 +55,9 @@ export default function DevotionalHome({ language, now }: { language: string; no
       return;
     }
     const questionTimer = window.setTimeout(() => {
-      if (!introSkippedRef.current) setQuestionVisible(true);
+      setQuestionVisible(true);
     }, 300);
-    const choicesFallback = window.setTimeout(() => {
-      if (!introSkippedRef.current) setChoicesVisible(true);
-    }, 1300);
-    return () => {
-      window.clearTimeout(questionTimer);
-      window.clearTimeout(choicesFallback);
-    };
+    return () => window.clearTimeout(questionTimer);
   }, []);
   return (
     <div className={`dh${stageOne ? ' is-stage-one' : ''}`}>
@@ -79,17 +66,10 @@ export default function DevotionalHome({ language, now }: { language: string; no
           <img className="dh-welcome__artwork" data-testid="img-cosmic-welcome-artwork" src={cosmicArtwork} alt="A many-armed universal Devi presence formed from galaxies, planets and radiant cosmic energy; not a specific deity." loading="eager" decoding="async" fetchPriority="high" />
           <h1 className={`dh-question${questionVisible ? ' is-visible' : ''}`} aria-label="What are you looking for?" aria-live="polite" hidden={!questionVisible}>
             {Array.from('What are you looking for?').map((character, index) => (
-              <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 20}ms` }} onAnimationEnd={index === 24 ? () => setChoicesVisible(true) : undefined}>{character}</span>
+              <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 20}ms` }}>{character}</span>
             ))}
           </h1>
           <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" />
-          <nav ref={choicesRef} className={`dh-paths${stageOne ? '' : ' is-skipped'}`} aria-label="Devotional choices" aria-hidden={!choicesVisible} tabIndex={-1} hidden={!choicesVisible}>
-            {welcomeChoices.map((item) => (
-              <Link className="dh-path" href={item.href} key={item.key} data-testid={`link-home-path-${item.key}`} aria-label={item.label}>
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </nav>
         </div>
         <div className="wrap dh-welcome__details">
           <p className="eyebrow">দেবী শক্তি · देवी शक्ति · THE DIVINE WITHIN</p>

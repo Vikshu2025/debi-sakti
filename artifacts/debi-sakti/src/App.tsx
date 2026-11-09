@@ -128,7 +128,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="header" onKeyDown={e=>{if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuButton.current?.focus();}}}>
       <div className="wrap navrow">
-        <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt={isLandingPage ? 'DEBI SAKTI — The Divine Within' : 'DEBI SAKTI monogram'} /></Link>
+        <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={isLandingPage ? '/brand/debi-sakti-landing-transparent.png' : logo} alt={isLandingPage ? 'DEBI SAKTI — The Divine Within' : 'DEBI SAKTI monogram'} /></Link>
         <div className="nav-rail">
           <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href]) => <Link key={href} href={href} aria-current={currentPath===href?'page':undefined} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[href]||name}</Link>)}</nav>
           <div className="nav-actions">
