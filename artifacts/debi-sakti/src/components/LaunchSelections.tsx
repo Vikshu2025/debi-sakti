@@ -11,6 +11,7 @@ const deityProfileImagePaths: Record<string, string | undefined> = {
   Kali: '/visuals/kali-profile-user.jpg',
   Tara: '/visuals/maa-tara-devotional-user.jpg',
   Bhavatarini: '/visuals/bhavatarini-profile-user.jpg',
+  'Adya Maa': '/visuals/maa-adya-profile-user.jpg',
 };
 
 export function DeitySelectionPage() {

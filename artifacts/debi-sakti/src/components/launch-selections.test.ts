@@ -37,10 +37,14 @@ test('Deity launch selection reuses existing deity tile records and destinations
   assert.ok(html.includes(`<h2>${adya.name}</h2>`));
   assert.ok(html.includes(`href="${adya.information}"`));
   assert.ok(html.includes(`href="${adyaMaaServicePath}"`));
-  assert.match(html, /Image not provided/);
   assert.match(html, /Book Your Service/);
   assert.match(html, /Know Your Deity/);
-  for (const image of ['/visuals/kali-profile-user.jpg', '/visuals/maa-tara-devotional-user.jpg', '/visuals/bhavatarini-profile-user.jpg']) {
+  for (const image of [
+    '/visuals/kali-profile-user.jpg',
+    '/visuals/maa-tara-devotional-user.jpg',
+    '/visuals/bhavatarini-profile-user.jpg',
+    '/visuals/maa-adya-profile-user.jpg',
+  ]) {
     assert.ok(html.includes(`src="${image}"`), `missing existing deity image ${image}`);
   }
   assert.deepEqual(launchSelectionRoutes, ['/deity-selection', '/more']);
@@ -76,7 +80,7 @@ test('each existing deity Page A and Page B links back and forth with the reques
   assert.match(app, /if\(path===adyaMaaServicePath\) return <AdyaMaaServicePage\/>/);
 });
 
-test('the Maa Adya portrait is confined to its existing Page A route', () => {
+test('the Maa Adya portrait appears on both information and booking routes only', () => {
   const adyaPage = render(adyaMaaServicePath, createElement(AdyaMaaServicePage));
   assert.match(adyaPage, /src="\/visuals\/maa-adya-profile-user\.jpg"/);
   assert.match(adyaPage, /width="478" height="877"/);
