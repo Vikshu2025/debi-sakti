@@ -39,32 +39,12 @@ export type PujaDraftRecord = {
 export type PujaDraftListResponse = { drafts: PujaDraftRecord[] };
 export type PujaDraftResponse = { draft: PujaDraftRecord; message?: string };
 
-export const SAVED_PUJA_DRAFT_PRIVACY_NOTICE = `Privacy Notice – Saved Puja Drafts
+export const SAVED_PUJA_DRAFT_PRIVACY_NOTICE = `Your saved puja drafts may contain devotee names, participant relationships, gotras and Sankalp details. This information will be stored securely and used only for managing your puja booking.
 
-When you save a puja draft, DEBI SAKTI will securely store the information you have provided, which may include:
+Your drafts will remain available for 90 days from your last activity. We will send you a reminder 7 days before the scheduled deletion. Drafts not accessed or updated within this period will be automatically deleted.
 
-- Devotee names and participant details
-- Relationships between participants
-- Gotra information
-- Sankalp details
-- Selected puja, participation package, Arpan and Seva preferences
+You may permanently delete an individual draft or all your saved drafts at any time from your account, subject to confirmation.
 
-Purpose and Privacy
+Only you, through your authenticated account, can access and manage your saved drafts. Your personal information will not be used for unrelated marketing purposes or disclosed to unauthorised parties.
 
-Your information will be used only to save, retrieve, manage and process your puja booking request. It will not be used for unrelated marketing purposes or disclosed to unauthorised parties.
-
-Your saved drafts will be accessible only through your authenticated account, subject to appropriate security and access controls.
-
-Draft Retention
-
-Saved drafts will be retained for 90 days from your last activity. You will receive a reminder 7 days before the scheduled expiry. Drafts that remain inactive will be automatically deleted after the retention period.
-
-Your Right to Delete
-
-You may permanently delete an individual saved draft or all your saved drafts at any time through your account. Deletion will require confirmation.
-
-Important Booking Information
-
-Saving a draft does not constitute a confirmed puja booking, guarantee service availability or initiate payment. You must complete the applicable booking and payment procedures separately.
-
-By choosing Save Draft, you acknowledge this privacy notice and consent to the storage and processing of the information described above for the stated purposes.`;
+Saving a draft does not constitute a confirmed puja booking or payment.`;

@@ -171,7 +171,7 @@ function SignedInSavedPujaDraftsPage() {
         </>
       )}
       <p className="saved-drafts__footer-note">
-        Drafts expire automatically after 90 days without editing or resuming. The 7-day expiry reminder appears in this account page when you visit during that period; email or push reminders are not configured. Saving a draft does not confirm service availability, submit a booking, or start payment.
+        Drafts expire automatically after 90 days without editing or resuming. A reminder appears here if you sign in during the final 7 days. Email reminders are deferred until DEBI SAKTI has a permanent domain and verified sender identity. Saving a draft does not confirm service availability, submit a booking, or start payment.
       </p>
     </main>
   );

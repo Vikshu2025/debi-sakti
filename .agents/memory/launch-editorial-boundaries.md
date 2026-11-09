@@ -13,7 +13,7 @@ The owner approved storing participant names, relationships, gotras, Sankalp and
 
 **Why:** The owner explicitly approved these sensitive draft fields, the 90-day retention period, seven-day reminder, deletion rights and the notice wording.
 
-**How to apply:** Keep access account-scoped and deletion confirmation explicit. The current reminder is shown in the account page; do not claim email or push delivery until a delivery channel is implemented and verified.
+**How to apply:** Keep access account-scoped and deletion confirmation explicit. The current reminder is shown in the account page. Defer outbound email until the owner chooses DEBI SAKTI's permanent domain and verifies its sender identity; never use a SayHumba or Vikshu Foundation domain as DEBI SAKTI's sender.
 
 For common Deity Page A, Tuesday and Saturday are the only currently configured Special Day Puja dates. On a marked date, keep Regular Puja selected by default but pause package selection and downstream booking controls until the devotee explicitly selects Special Day Puja or changes to an ordinary date; an ordinary date restores Regular Puja. The active category, not the weekday alone, determines prices used in totals and review. On a marked date with Regular active, participation buttons show clearly labelled provisional Special Day price previews, but Regular rates remain active. Special Day rates provisionally apply the 150% rounded-up rule to the package, fixed-price Arpan and fixed-price Dan/Seva offerings, plus configured contribution minimums; devotee-entered Dan/Viksha amounts stay unchanged. The maximum advance window is three calendar months, with no added minimum lead time.
 
