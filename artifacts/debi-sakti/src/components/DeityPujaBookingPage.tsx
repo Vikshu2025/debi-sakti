@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { PromotionSlot, type Promotion } from './PromotionSlot';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import {
   getMinimumPujaDate,
@@ -24,7 +23,6 @@ type DeityPujaBookingPageProps = {
   deitySlug: string;
   profileImage: ProfileImage;
   informationHref: string;
-  promotions?: readonly Promotion[];
   relatedHref: string;
   relatedLabel: string;
 };
@@ -517,7 +515,6 @@ export function DeityPujaBookingPage({
   deityName,
   deitySlug,
   profileImage,
-  promotions,
 }: DeityPujaBookingPageProps) {
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
@@ -713,8 +710,6 @@ export function DeityPujaBookingPage({
       }}
     >
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
-      <PromotionSlot promotions={promotions} />
-
       {!isReviewStage && (
         <>
       <section className="tara-service-hero" aria-labelledby={`${prefix}-title`}>

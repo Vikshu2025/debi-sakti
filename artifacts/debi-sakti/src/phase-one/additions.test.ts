@@ -181,6 +181,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(bookingComponent, /data-testid="puja-date-compare"[\s\S]*?Compare/);
       assert.match(bookingComponent, /This comparison does not change your date, category, or selections/);
       assert.match(bookingComponent, /Pranami Arpan to Pujariji · minimum/);
+       assert.doesNotMatch(bookingComponent, /PromotionSlot|promotion-strip|promotions\??:/);
+       assert.match(bookingComponent, /className="tara-service-hero__image"/);
       const bookingReviewStyles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
       assert.match(bookingReviewStyles, /\.booking-review__subtotal--segment/);
       assert.match(bookingReviewStyles, /\.booking-review__grand-total\{[^}]*background:#791540/);
@@ -208,14 +210,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.ok(packageBenefitsPosition < devoteeTablePosition && devoteeTablePosition < offeringFooterPosition);
       assert.doesNotMatch(html, /Step 1 · Service selection|Choose a regular puja or service/);
        assert.match(html, /aria-label="Regular Puja participation options"/);
-      assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
-      assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
-      assert.ok(html.includes('href="/promotions/kali-puja-mahalakshmi"'));
-      assert.ok(html.includes('href="/promotions/specimen-two"'));
-      assert.ok(html.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
-      assert.ok(html.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
-      assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
-       assert.equal((html.match(/<img\b/g) ?? []).length, 3);
+       assert.doesNotMatch(html, /class="promotion-strip|promotion-strip__tile|\/promotions\/kali-puja-mahalakshmi|\/promotions\/specimen-two/);
+        assert.equal((html.match(/<img\b/g) ?? []).length, 1);
        assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
        assert.match(html, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
        assert.match(html, /width="1086" height="1448"/);
@@ -268,7 +264,7 @@ test('all ten detail routes keep their appropriate informational structure witho
       const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
       assert.match(bookingCss, /#main-content:has\(\.deity-booking-page\).*overflow-y:auto/);
       assert.match(bookingCss, /margin-bottom:calc\(var\(--bottom-nav-total\) \+ 24px\)/);
-      assert.ok(html.indexOf('class="promotion-strip"') < html.indexOf('class="tara-service-hero"'));
+       assert.doesNotMatch(html, /class="promotion-strip"/);
       assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {
       assert.match(html, /data-testid="maa-tara-service-page"/);

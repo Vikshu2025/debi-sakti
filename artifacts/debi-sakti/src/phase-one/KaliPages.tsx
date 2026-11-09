@@ -1,7 +1,6 @@
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { DeityPujaBookingPage } from '../components/DeityPujaBookingPage';
-import { specimenPromotions } from '../components/specimen-promotions';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { kaliKnowYourDeityPath } from './mahavidya-content';
 import { assetManifest } from '../asset-provenance';
@@ -56,7 +55,6 @@ export function KaliServicePage() {
         height: kaliProfileImageInfo.pixels.height,
       }}
       informationHref={kaliKnowYourDeityPath}
-      promotions={specimenPromotions}
       relatedHref="/dash-mahavidya"
       relatedLabel="All Dash Mahavidya"
     />
