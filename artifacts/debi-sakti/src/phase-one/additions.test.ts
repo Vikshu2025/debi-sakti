@@ -719,3 +719,27 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.puja-arpan-page__total--seva \.puja-arpan-page__total-amount/);
   assert.match(styles, /\.regular-puja-option__people-count/);
 });
+
+test('saved puja draft actions use the booking editor route and preserve the draft id', () => {
+  const savedDraftsPage = readFileSync('artifacts/debi-sakti/src/components/SavedPujaDraftsPage.tsx', 'utf8');
+  const bookingPage = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+  assert.match(savedDraftsPage, /const KALI_BOOKING_ROUTE = ["']\/dash-mahavidya\/kali["']/);
+  assert.match(savedDraftsPage, /href=\{`\$\{KALI_BOOKING_ROUTE\}\?draftId=\$\{encodeURIComponent\(draft\.id\)\}`\}/);
+  assert.match(savedDraftsPage, /href=\{KALI_BOOKING_ROUTE\}/);
+  assert.match(bookingPage, /new URLSearchParams\(window\.location\.search\)\.get\('draftId'\)/);
+  assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
+  assert.match(bookingPage, /participants: participantSummaryRows\.map/);
+});
+
+test('participant-count selector preserves actual Family and Big Family counts', () => {
+  const bookingPage = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+  const accountApi = readFileSync('artifacts/api-server/src/routes/puja-drafts.ts', 'utf8');
+  assert.match(bookingPage, /family: 3,/);
+  assert.match(bookingPage, /'large-family': 5,/);
+  assert.match(bookingPage, /data-testid=\{`\$\{prefix\}-participant-count`\}/);
+  assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
+  assert.match(bookingPage, /devoteeDetails\.slice\(0, selectedParticipantCount\)/);
+  assert.match(accountApi, /family: \{ label: "Family", peopleCount: "3–4 Persons", minParticipants: 3, maxParticipants: 4/);
+  assert.match(accountApi, /"large-family": \{ label: "Big Family", peopleCount: "5–6 Persons", minParticipants: 5, maxParticipants: 6/);
+  assert.match(accountApi, /input\.participants\.length < participantRange\.minParticipants \|\| input\.participants\.length > participantRange\.maxParticipants/);
+});

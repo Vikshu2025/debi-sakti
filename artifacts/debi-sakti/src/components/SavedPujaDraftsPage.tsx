@@ -9,6 +9,8 @@ import {
 import { ClerkUiReadyContext } from "./clerk-ui-context";
 import "./saved-puja-drafts.css";
 
+const KALI_BOOKING_ROUTE = "/dash-mahavidya/kali";
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(value));
 }
@@ -149,14 +151,14 @@ function SignedInSavedPujaDraftsPage() {
                   <strong className="saved-drafts__total">Rs. {formatMoney(draft.quote.grandTotal)}/-</strong>
                 </div>
                 <dl className="saved-drafts__details">
-                  <div><dt>Participation</dt><dd>{draft.quote.package.name} · {draft.quote.package.peopleCount}</dd></div>
+                  <div><dt>Participation</dt><dd>{draft.quote.package.name} · {draft.data.participants.length} {draft.data.participants.length === 1 ? "Person" : "Persons"}</dd></div>
                   <div><dt>Puja date</dt><dd>{draft.data.pujaDate}</dd></div>
                   <div><dt>Last saved</dt><dd>{formatDate(draft.lastActivityAt)}</dd></div>
                   <div><dt>Scheduled expiry</dt><dd>{formatDate(draft.expiresAt)}</dd></div>
                 </dl>
                 <Reminder draft={draft} />
                 <div className="saved-drafts__actions">
-                  <Link className="btn" href={`/devis/kali?draftId=${encodeURIComponent(draft.id)}`}>Resume draft</Link>
+                  <Link className="btn" href={`${KALI_BOOKING_ROUTE}?draftId=${encodeURIComponent(draft.id)}`}>Resume draft</Link>
                   <button type="button" className="btn btn-outline" disabled={busyId !== ""} onClick={() => void deleteDraft(draft)}>
                     {busyId === draft.id ? "Deleting…" : "Delete draft"}
                   </button>
@@ -166,7 +168,7 @@ function SignedInSavedPujaDraftsPage() {
           </div> : !loading && <section className="saved-drafts__empty">
             <h2>No saved puja drafts</h2>
             <p>When you save a draft from the booking review, it will appear here.</p>
-            <Link className="btn btn-outline" href="/devis/kali">Open Book Your Puja</Link>
+            <Link className="btn btn-outline" href={KALI_BOOKING_ROUTE}>Open Book Your Puja</Link>
           </section>}
         </>
       )}

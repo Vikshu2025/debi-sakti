@@ -72,8 +72,45 @@ test("server rejects Regular category on marked Special Day dates", () => {
 test("server rejects invalid Special Day date, out-of-window date, incomplete participants, and low Pranami", () => {
   assert.match(validateBusinessRules(draft({ pujaDate: findDate(false) })) ?? "", /only on a marked Tuesday or Saturday/);
   assert.match(validateBusinessRules(draft({ pujaDate: "2099-01-01" })) ?? "", /three calendar months/);
-  assert.match(validateBusinessRules(draft({ packageId: "family" })) ?? "", /exactly 4 participant entries/);
+  assert.match(validateBusinessRules(draft({ packageId: "family" })) ?? "", /3 or 4 participants/);
   assert.match(validateBusinessRules(draft({ pranamiAmount: "751" })) ?? "", /at least Rs.752/);
+});
+
+test("server accepts only the displayed package participant counts and quotes the selected count", () => {
+  const participantRows = (count: number) => Array.from({ length: count }, (_, index) => ({
+    name: `Devotee ${index + 1}`,
+    relationship: index === 0 ? "Self" : "Family",
+    gotra: "Bharadwaj",
+  }));
+  const acceptedCases = [
+    { packageId: "single", count: 1 },
+    { packageId: "two-persons", count: 2 },
+    { packageId: "family", count: 3 },
+    { packageId: "family", count: 4 },
+    { packageId: "large-family", count: 5 },
+    { packageId: "large-family", count: 6 },
+  ] as const;
+
+  for (const { packageId, count } of acceptedCases) {
+    const input = draft({ packageId, participants: participantRows(count) });
+    assert.equal(validateBusinessRules(input), null, `${packageId} should accept ${count} participants`);
+    assert.equal(
+      calculateQuote(input).package.peopleCount,
+      `${count} ${count === 1 ? "Person" : "Persons"}`,
+      "the saved quote should keep the actual participant count",
+    );
+  }
+
+  const rejectedCases = [
+    { packageId: "family", count: 2 },
+    { packageId: "family", count: 5 },
+    { packageId: "large-family", count: 4 },
+    { packageId: "large-family", count: 7 },
+  ] as const;
+  for (const { packageId, count } of rejectedCases) {
+    const result = validateBusinessRules(draft({ packageId, participants: participantRows(count) }));
+    assert.match(result ?? "", packageId === "family" ? /3 or 4 participants/ : /5 or 6 participants/);
+  }
 });
 
 test("server rejects repeated offering IDs and negative or malformed Dan/Viksha", () => {

@@ -6,10 +6,10 @@ import { db, pujaBookingDrafts } from "@workspace/db";
 import { z } from "zod";
 
 const packageCatalog = {
-  single: { label: "Single", peopleCount: "1 Person", capacity: 1, price: 999 },
-  "two-persons": { label: "Couple", peopleCount: "2 Persons", capacity: 2, price: 1499 },
-  family: { label: "Family", peopleCount: "3–4 Persons", capacity: 4, price: 1899 },
-  "large-family": { label: "Big Family", peopleCount: "5–6 Persons", capacity: 6, price: 2399 },
+  single: { label: "Single", peopleCount: "1 Person", minParticipants: 1, maxParticipants: 1, price: 999 },
+  "two-persons": { label: "Couple", peopleCount: "2 Persons", minParticipants: 2, maxParticipants: 2, price: 1499 },
+  family: { label: "Family", peopleCount: "3–4 Persons", minParticipants: 3, maxParticipants: 4, price: 1899 },
+  "large-family": { label: "Big Family", peopleCount: "5–6 Persons", minParticipants: 5, maxParticipants: 6, price: 2399 },
 } as const;
 const arpanCatalog = [
   { id: "red-garland", name: "Red Garland", price: 147 },
@@ -138,6 +138,7 @@ function specialPrice(amount: number, category: DraftInput["category"]) {
 
 export function calculateQuote(input: DraftInput): Quote {
   const pkg = packageCatalog[input.packageId];
+  const participantCountLabel = `${input.participants.length} ${input.participants.length === 1 ? "Person" : "Persons"}`;
   const arpanItems: OfferingLine[] = [];
   if (input.basicArpanSelected) arpanItems.push({ id: "basic-arpan", name: "Debi Sakti Basic Arpan Basket", amount: specialPrice(369, input.category) });
   const pranami = amountValue(input.pranamiAmount, { minimum: specialPrice(501, input.category), maxDecimals: 0 });
@@ -155,7 +156,7 @@ export function calculateQuote(input: DraftInput): Quote {
   const arpanSubtotal = arpanItems.reduce((sum, item) => sum + item.amount, 0);
   const sevaSubtotal = sevaItems.reduce((sum, item) => sum + item.amount, 0);
   return {
-    package: { id: input.packageId, name: pkg.label, peopleCount: pkg.peopleCount, amount: specialPrice(pkg.price, input.category) },
+    package: { id: input.packageId, name: pkg.label, peopleCount: participantCountLabel, amount: specialPrice(pkg.price, input.category) },
     arpanItems,
     arpanSubtotal,
     sevaItems,
@@ -177,8 +178,14 @@ export function validateBusinessRules(input: DraftInput) {
   const marked = isMarkedSpecialDate(input.pujaDate);
   if (marked && input.category !== "Special") return "A marked Tuesday or Saturday requires explicitly selecting Special Day Puja.";
   if (input.category === "Special" && !marked) return "Special Day Puja is available only on a marked Tuesday or Saturday.";
-  const capacity = packageCatalog[input.packageId].capacity;
-  if (input.participants.length !== capacity) return `This package requires exactly ${capacity} participant entries.`;
+  const participantRange = packageCatalog[input.packageId];
+  if (input.participants.length < participantRange.minParticipants || input.participants.length > participantRange.maxParticipants) {
+    const allowed = participantRange.minParticipants === participantRange.maxParticipants
+      ? `${participantRange.minParticipants}`
+      : `${participantRange.minParticipants} or ${participantRange.maxParticipants}`;
+    const noun = participantRange.maxParticipants === 1 ? "participant" : "participants";
+    return `This package requires ${allowed} ${noun}.`;
+  }
   if (input.participants.some(person => !person.name.trim() || !person.relationship.trim() || !person.gotra.trim())) {
     return "Complete each participant’s name, relationship, and gotra.";
   }

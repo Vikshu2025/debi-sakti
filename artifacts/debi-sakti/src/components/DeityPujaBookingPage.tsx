@@ -192,11 +192,22 @@ const devoteeCapacityByOption: Record<PujaDetailsOptionId, number> = {
   'large-family': 6,
 };
 
+const devoteeMinimumByOption: Record<PujaDetailsOptionId, number> = {
+  single: 1,
+  'two-persons': 2,
+  family: 3,
+  'large-family': 5,
+};
+
 const emptyDevoteeDetails = (): DevoteeDetails => ({
   name: '',
   relationship: '',
   gotra: '',
 });
+
+function formatParticipantCount(count: number) {
+  return `${count} ${count === 1 ? 'Person' : 'Persons'}`;
+}
 
 function formatCalendarDate(value: string) {
   const date = parseCalendarDate(value);
@@ -557,6 +568,8 @@ export function DeityPujaBookingPage({
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
   const [devoteeDetails, setDevoteeDetails] = useState<DevoteeDetails[]>([]);
+  const [selectedParticipantCount, setSelectedParticipantCount] = useState(0);
+  const [participantCountsByOption, setParticipantCountsByOption] = useState<Partial<Record<PujaDetailsOptionId, number>>>({});
   const [sankalpText, setSankalpText] = useState('');
   const [completedPujaOptionId, setCompletedPujaOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
@@ -588,6 +601,8 @@ export function DeityPujaBookingPage({
       setSelectedPujaOptionId(null);
       setSelectedPujaDate('');
       setDevoteeDetails([]);
+      setSelectedParticipantCount(0);
+      setParticipantCountsByOption({});
       setSankalpText('');
       setBasicArpanSelected(false);
       setPranamiAmount('');
@@ -620,12 +635,18 @@ export function DeityPujaBookingPage({
     }).then(draft => {
       if (cancelled) return;
       const data = draft.data;
+      const participantCapacity = devoteeCapacityByOption[data.packageId];
       draftOwnerUserId.current = currentUserId;
       setSavedDraftId(draft.id);
       setPujaCategory(data.category);
       setSelectedPujaOptionId(data.packageId);
       setSelectedPujaDate(data.pujaDate);
-      setDevoteeDetails(data.participants.map(person => ({ ...person })));
+      setDevoteeDetails(Array.from(
+        { length: participantCapacity },
+        (_, index) => data.participants[index] ? { ...data.participants[index] } : emptyDevoteeDetails(),
+      ));
+      setSelectedParticipantCount(data.participants.length);
+      setParticipantCountsByOption({ [data.packageId]: data.participants.length });
       setSankalpText(data.sankalp);
       setArpanFulfilment(data.fulfilment);
       setBasicArpanSelected(data.basicArpanSelected);
@@ -758,7 +779,13 @@ export function DeityPujaBookingPage({
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
-  const participantSummaryRows = devoteeDetails.slice(0, selectedPujaCapacity);
+  const selectedParticipantMinimum = selectedPujaOption
+    ? devoteeMinimumByOption[selectedPujaOption.id as PujaDetailsOptionId]
+    : 0;
+  const participantSummaryRows = devoteeDetails.slice(0, selectedParticipantCount);
+  const participantCountIsAllowed = Boolean(selectedPujaOption)
+    && selectedParticipantCount >= selectedParticipantMinimum
+    && selectedParticipantCount <= selectedPujaCapacity;
   const reviewValidationIssues: string[] = [];
   if (selectedDateIsSpecial && pujaCategory === 'Regular') {
     reviewValidationIssues.push(
@@ -779,8 +806,12 @@ export function DeityPujaBookingPage({
     reviewValidationIssues.push(`The puja date cannot be more than three calendar months ahead. Choose a date on or before ${formatCalendarDate(maximumPujaDate)}.`);
   }
   if (selectedPujaCapacity > 0) {
-    if (participantSummaryRows.length !== selectedPujaCapacity) {
-      reviewValidationIssues.push(`Enter details for all ${selectedPujaCapacity} participant rows.`);
+    if (!participantCountIsAllowed) {
+      const allowedCounts = selectedParticipantMinimum === selectedPujaCapacity
+        ? `${selectedParticipantMinimum}`
+        : `${selectedParticipantMinimum} or ${selectedPujaCapacity}`;
+      const noun = selectedPujaCapacity === 1 ? 'participant' : 'participants';
+      reviewValidationIssues.push(`Enter details for ${allowedCounts} ${noun}.`);
     } else if (participantSummaryRows.some(entry =>
       !entry.name.trim() || !entry.relationship.trim() || !entry.gotra.trim(),
     )) {
@@ -807,8 +838,7 @@ export function DeityPujaBookingPage({
   );
   const showParticipantSummary = completedPujaOptionId !== null
     && completedPujaOptionId === selectedPujaOptionId
-    && selectedPujaCapacity > 0
-    && participantSummaryRows.length === selectedPujaCapacity
+    && participantCountIsAllowed
     && participantDetailsAvailable;
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
   const handleSaveDraft = async () => {
@@ -1009,8 +1039,21 @@ export function DeityPujaBookingPage({
                 if (specialDateRequired || specialDayGateActive) return;
                 if (selectedPujaOptionId !== option.id) setCompletedPujaOptionId(null);
                 setSelectedPujaOptionId(option.id);
+                const minimumCount = devoteeMinimumByOption[option.id];
+                const maximumCount = devoteeCapacityByOption[option.id];
+                const savedCount = participantCountsByOption[option.id];
+                const nextParticipantCount = savedCount !== undefined
+                  && savedCount >= minimumCount
+                  && savedCount <= maximumCount
+                  ? savedCount
+                  : maximumCount;
+                setSelectedParticipantCount(nextParticipantCount);
+                setParticipantCountsByOption(current => ({
+                  ...current,
+                  [option.id]: nextParticipantCount,
+                }));
                 setDevoteeDetails(existing => Array.from(
-                  { length: devoteeCapacityByOption[option.id] },
+                  { length: maximumCount },
                   (_, index) => existing[index] ?? emptyDevoteeDetails(),
                 ));
                 if (
@@ -1239,7 +1282,7 @@ export function DeityPujaBookingPage({
               <div>
                 <dt>Participation package</dt>
                 <dd>{selectedPujaOption
-                  ? <>{selectedPujaOption.label} · {selectedPujaOption.peopleCount}</>
+                  ? <>{selectedPujaOption.label} · {formatParticipantCount(participantSummaryRows.length)}</>
                   : 'Not selected'}</dd>
               </div>
               <div>
@@ -1302,7 +1345,7 @@ export function DeityPujaBookingPage({
             <h3 id={`${prefix}-review-participation`}>Participation</h3>
             {selectedPujaOption ? (
               <div className="booking-review__subtotal booking-review__subtotal--segment" data-testid={`${prefix}-participation-review`}>
-                <span>{selectedPujaOption.label} · {selectedPujaOption.peopleCount}</span>
+                <span>{selectedPujaOption.label} · {formatParticipantCount(participantSummaryRows.length)}</span>
                 <strong>{displayPriceForOption(selectedPujaOption)}</strong>
               </div>
             ) : (
@@ -1450,11 +1493,41 @@ export function DeityPujaBookingPage({
             <section className="regular-puja-devotees" aria-labelledby={`${prefix}-devotee-details-title`}>
               <h3 id={`${prefix}-devotee-details-title`}>Devotee Details</h3>
               <p className="regular-puja-devotees__instruction">
-                Complete one row for each of the {selectedPujaCapacity} devotee entries allowed by this package.
+                Complete one row for each participant. This package allows {selectedParticipantMinimum === selectedPujaCapacity
+                  ? selectedPujaCapacity
+                  : `${selectedParticipantMinimum}–${selectedPujaCapacity}`} {selectedPujaCapacity === 1 ? 'participant' : 'participants'}.
               </p>
               <p className="regular-puja-devotees__privacy">
                 Details are saved only when you choose Save Draft and accept the saved-draft privacy notice.
               </p>
+              {selectedParticipantMinimum < selectedPujaCapacity && (
+                <label className="regular-puja-devotees__count" htmlFor={`${prefix}-participant-count`}>
+                  Number of participants
+                  <select
+                    id={`${prefix}-participant-count`}
+                    className="select-field"
+                    value={selectedParticipantCount}
+                    onChange={event => {
+                      const count = Number(event.target.value);
+                      setSelectedParticipantCount(count);
+                      if (detailsDialogOptionId) {
+                        setParticipantCountsByOption(current => ({
+                          ...current,
+                          [detailsDialogOptionId]: count,
+                        }));
+                      }
+                    }}
+                    data-testid={`${prefix}-participant-count`}
+                  >
+                    {Array.from(
+                      { length: selectedPujaCapacity - selectedParticipantMinimum + 1 },
+                      (_, index) => selectedParticipantMinimum + index,
+                    ).map(count => (
+                      <option value={count} key={count}>{formatParticipantCount(count)}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div
                 className="regular-puja-devotees__table-scroll"
                 role="region"
@@ -1471,7 +1544,7 @@ export function DeityPujaBookingPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {devoteeDetails.slice(0, selectedPujaCapacity).map((entry, index) => (
+                    {devoteeDetails.slice(0, selectedParticipantCount).map((entry, index) => (
                       <tr key={index}>
                         <th scope="row">{index + 1}</th>
                         {([
