@@ -1,4 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -40,8 +43,16 @@ import { RemedyPage } from './components/RemedyPage';
 import { SevaDanPage } from './components/SevaDanPage';
 import { PujaArpanBanner } from './components/PujaArpanBanner';
 import PanchangPage from './components/PanchangPage';
+import SavedPujaDraftsPage from './components/SavedPujaDraftsPage';
+import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './components/clerk-ui-context';
 
 const queryClient = new QueryClient();
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const logo = '/brand/debi-sakti-approved-master.jpg';
 const eventPath = '/events/debi-sakti-kali-puja-2026';
 const LanguageContext = createContext('English');
@@ -616,11 +627,81 @@ export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,
 
 function Router() {
   const [location] = useLocation();
+  if (location.startsWith('/sign-in')) {
+    return <main className="auth-screen"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></main>;
+  }
+  if (location.startsWith('/sign-up')) {
+    return <main className="auth-screen"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></main>;
+  }
   return <ErrorBoundary resetKey={location}><PageMetadata path={location}/><Shell><Switch>{routes.map(path=><Route key={path} path={path}><RouteView path={path.includes(':slug')?location:path}/></Route>)}<Route component={NotFound}/></Switch></Shell></ErrorBoundary>;
 }
 
+function ClerkSessionCacheInvalidator({ children }: { children: React.ReactNode }) {
+  const { addListener } = useClerk();
+  const { isLoaded, isSignedIn, userId } = useAuth();
+  useEffect(() => {
+    let previousUserId: string | null | undefined;
+    return addListener(({ user }) => {
+      const nextUserId = user?.id ?? null;
+      if (previousUserId !== undefined && previousUserId !== nextUserId) queryClient.clear();
+      previousUserId = nextUserId;
+    });
+  }, [addListener]);
+  return <ClerkUiReadyContext.Provider value>
+    <ClerkSignedInContext.Provider value={Boolean(isLoaded && isSignedIn)}>
+      <ClerkUserIdContext.Provider value={userId ?? null}>
+        {children}
+      </ClerkUserIdContext.Provider>
+    </ClerkSignedInContext.Provider>
+  </ClerkUiReadyContext.Provider>;
+}
+
+function stripBase(path: string) {
+  return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+  if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY for account-backed puja drafts.');
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
+      appearance={{
+        theme: shadcn,
+        cssLayerName: 'clerk',
+        variables: {
+          colorPrimary: '#7d1647',
+          colorForeground: '#392d31',
+          colorMutedForeground: '#74666a',
+          colorDanger: '#a32b36',
+          colorBackground: '#fffaf1',
+          colorInput: '#ffffff',
+          colorInputForeground: '#392d31',
+          colorNeutral: '#392d31',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          borderRadius: '0.75rem',
+        },
+      }}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      routerPush={to => setLocation(stripBase(to))}
+      routerReplace={to => setLocation(stripBase(to), { replace: true })}
+    >
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <ClerkSessionCacheInvalidator>
+            <Router />
+            <Toaster />
+          </ClerkSessionCacheInvalidator>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ClerkProvider>
+  );
+}
+
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
+  return <WouterRouter base={basePath}><ClerkProviderWithRoutes /></WouterRouter>;
 }
 
 export default App;

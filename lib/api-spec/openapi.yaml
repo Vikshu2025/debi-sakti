@@ -109,6 +109,117 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RegistrationMessage"
+  /puja-drafts:
+    get:
+      operationId: listSavedPujaDrafts
+      summary: List the authenticated user's saved puja drafts
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Private account-owned drafts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaDraftList"
+        "401":
+          description: Sign in required
+    post:
+      operationId: savePujaDraft
+      summary: Save or safely retry a private puja draft; does not submit a booking
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaDraftInput"
+      responses:
+        "201":
+          description: Draft persisted with server-calculated quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaDraftResponse"
+        "400":
+          description: Validation failed
+        "401":
+          description: Sign in required
+        "409":
+          description: Idempotency key conflicts with different details
+    delete:
+      operationId: deleteAllSavedPujaDrafts
+      summary: Permanently delete all drafts owned by the authenticated user
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: X-Confirm-Delete
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: ["true"]
+      responses:
+        "200":
+          description: All owned drafts deleted
+        "401":
+          description: Sign in required
+  /puja-drafts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getSavedPujaDraft
+      summary: Retrieve and resume a draft owned by the authenticated user
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Private draft and trusted price quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaDraftResponse"
+        "404":
+          description: Draft not found or expired
+    patch:
+      operationId: updateSavedPujaDraft
+      summary: Update an owned draft and refresh its inactivity expiry
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaDraftInput"
+      responses:
+        "200":
+          description: Updated draft with trusted price quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaDraftResponse"
+        "400":
+          description: Validation failed
+        "404":
+          description: Draft not found or expired
+    delete:
+      operationId: deleteSavedPujaDraft
+      summary: Permanently delete an owned draft after explicit confirmation
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: X-Confirm-Delete
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: ["true"]
+      responses:
+        "200":
+          description: Draft deleted
+        "404":
+          description: Draft not found
   /healthz:
     get:
       operationId: healthCheck
@@ -123,6 +234,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 components:
+  securitySchemes:
+    clerkSession:
+      type: apiKey
+      in: cookie
+      name: __session
   schemas:
     SevakStatus:
       type: object
@@ -237,6 +353,159 @@ components:
       type: object
       required: [message]
       properties:
+        message:
+          type: string
+    PujaDraftInput:
+      type: object
+      additionalProperties: false
+      required: [idempotencyKey, privacyNoticeAccepted, requestDeclarationAccepted, deitySlug, deityName, category, packageId, pujaDate, participants, sankalp, fulfilment, basicArpanSelected, pranamiAmount, additionalArpanIds, jeevaSevaSelected, prasadSevaSelected, danVikshaAmount]
+      properties:
+        idempotencyKey:
+          type: string
+          format: uuid
+        privacyNoticeAccepted:
+          type: boolean
+          enum: [true]
+        requestDeclarationAccepted:
+          type: boolean
+          enum: [true]
+        deitySlug:
+          type: string
+          enum: [kali]
+        deityName:
+          type: string
+          enum: [Kali]
+        category:
+          type: string
+          enum: [Regular, Special]
+        packageId:
+          type: string
+          enum: [single, two-persons, family, large-family]
+        pujaDate:
+          type: string
+          format: date
+        participants:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, relationship, gotra]
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 100
+              relationship:
+                type: string
+                minLength: 1
+                maxLength: 100
+              gotra:
+                type: string
+                minLength: 1
+                maxLength: 100
+        sankalp:
+          type: string
+          maxLength: 2000
+        fulfilment:
+          type: string
+          enum: [delivered, temple, distressed]
+        basicArpanSelected:
+          type: boolean
+        pranamiAmount:
+          type: string
+          maxLength: 16
+        additionalArpanIds:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            enum: [red-garland, mustard-oil, black-sesame-urad-oil, coconut, fruit-basket, sweet-prasad, bhog, bastra-shari]
+        jeevaSevaSelected:
+          type: boolean
+        prasadSevaSelected:
+          type: boolean
+        danVikshaAmount:
+          type: string
+          maxLength: 16
+    PujaDraftQuote:
+      type: object
+      required: [package, arpanItems, arpanSubtotal, sevaItems, sevaSubtotal, grandTotal, currency]
+      properties:
+        package:
+          type: object
+          required: [id, name, peopleCount, amount]
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            peopleCount:
+              type: string
+            amount:
+              type: number
+        arpanItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/PujaDraftLineItem"
+        arpanSubtotal:
+          type: number
+        sevaItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/PujaDraftLineItem"
+        sevaSubtotal:
+          type: number
+        grandTotal:
+          type: number
+        currency:
+          type: string
+          enum: [INR]
+    PujaDraftLineItem:
+      type: object
+      required: [id, name, amount]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        amount:
+          type: number
+    PujaDraft:
+      type: object
+      required: [id, data, quote, createdAt, lastActivityAt, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        data:
+          $ref: "#/components/schemas/PujaDraftInput"
+        quote:
+          $ref: "#/components/schemas/PujaDraftQuote"
+        createdAt:
+          type: string
+          format: date-time
+        lastActivityAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+    PujaDraftList:
+      type: object
+      required: [drafts]
+      properties:
+        drafts:
+          type: array
+          items:
+            $ref: "#/components/schemas/PujaDraft"
+    PujaDraftResponse:
+      type: object
+      required: [draft]
+      properties:
+        draft:
+          $ref: "#/components/schemas/PujaDraft"
         message:
           type: string
     HealthStatus:

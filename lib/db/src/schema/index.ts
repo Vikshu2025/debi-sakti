@@ -18,3 +18,4 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./event-registrations";
+export * from "./puja-booking-drafts";

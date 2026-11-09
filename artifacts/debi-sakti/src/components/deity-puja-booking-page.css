@@ -143,6 +143,15 @@
 .deity-booking-page .tara-service-panel>button:disabled{min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:#791540;color:#fff;opacity:.55;cursor:not-allowed}
 .booking-review__blocker{display:grid;gap:5px;padding:13px 15px;border:1px solid #d9b888;border-radius:10px;background:#fff8e9;color:#553d25;font-size:.9rem;line-height:1.45}
 .booking-review__blocker strong{color:#6f3e1d}
+.booking-review__save-error,.booking-review__save-notice{margin:10px 0;padding:12px 14px;border-radius:10px;line-height:1.45}
+.booking-review__save-error{border:1px solid #d99594;background:#fff0ef;color:#8f1e2d}
+.booking-review__save-notice{border:1px solid #9dbb9f;background:#f0f8f0;color:#275b37}
+.booking-review__privacy-notice{margin:12px 0;padding:12px 14px;border:1px solid #e1d5c5;border-radius:10px;background:#fffaf1;color:#514249}
+.booking-review__privacy-notice summary{color:#6f183e;font-weight:700;cursor:pointer}
+.booking-review__privacy-notice>div{max-height:260px;overflow:auto;margin-top:10px;font-size:.82rem;line-height:1.5}
+.booking-review__privacy-notice p{margin:8px 0}
+.booking-review__privacy-bullet{padding-left:10px}
+.booking-review__privacy-acceptance{margin-top:12px}
 .booking-review__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .booking-review__card{min-width:0;padding:14px;border:1px solid #ead4de;border-radius:11px;background:#fffaf7;color:#421a2e}
 .booking-review__card h3,.booking-review__readiness h3{margin:0 0 10px;color:#791540;font:700 1rem/1.3 var(--app-font-serif)}

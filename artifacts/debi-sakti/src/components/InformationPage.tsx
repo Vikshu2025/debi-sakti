@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { UserRound, FolderHeart } from 'lucide-react';
 import PersonalPage from './PersonalPage';
+import SavedPujaDraftsPage from './SavedPujaDraftsPage';
 import CommunityHub from './community-hub/CommunityHub';
 import './profile-information.css';
 
@@ -21,7 +22,8 @@ export function AccountControl({ active, onNavigate }: { active: boolean; onNavi
 }
 
 export default function InformationPage({ path }: { path: string }) {
-  if (path === '/profile' || path === '/account') return <PersonalPage kind={path === '/profile' ? 'profile' : 'account'}/>;
+  if (path === '/account') return <SavedPujaDraftsPage />;
+  if (path === '/profile') return <PersonalPage kind="profile"/>;
   if (path === '/community') return <CommunityHub />;
   return null;
 }

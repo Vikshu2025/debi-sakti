@@ -202,7 +202,7 @@ test('all ten detail routes keep their appropriate informational structure witho
         'Dan/Viksha',
       ]) assert.ok(bookingComponent.includes(offering), `Rate comparison is missing ${offering}`);
       const selectionStart = bookingComponent.indexOf('id={`${prefix}-selection`}');
-      const selectionEnd = bookingComponent.indexOf('<section className="tara-service-panel" aria-labelledby={`${prefix}-devotee-title`}>');
+      const selectionEnd = bookingComponent.indexOf('id={`${prefix}-devotee-title`}', selectionStart);
       assert.doesNotMatch(bookingComponent.slice(selectionStart, selectionEnd), /regular-puja-devotees/);
       const packageBenefitsPosition = bookingComponent.indexOf('className="puja-option-dialog__benefits"');
       const devoteeTablePosition = bookingComponent.indexOf('className="regular-puja-devotees"');
@@ -215,38 +215,39 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.match(html, /src="\/visuals\/kali-profile-user\.jpg"/);
        assert.match(html, /alt="User-supplied Kali devotional image with an orange head covering, gold crown and ornaments, and red, white, yellow and pink flower garlands\."/);
        assert.match(html, /width="1086" height="1448"/);
-      const bookingSteps = [
-         'regular-puja-options',
-        'Sankalp / purpose',
-        'Review and booking status',
+       const editSteps = [
+          'regular-puja-options',
+         'Sankalp / purpose',
+         'Items Delivery/ Use Details',
+       ];
+       for (const step of editSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
+       for (const reviewStep of [
+         'Review and booking status',
          'Request details',
          'Participant details',
-         'Items Delivery/ Use Details',
          'Itemised total',
          'Booking status',
          'Payment status',
-         'Submit booking request',
-      ];
-      for (const step of bookingSteps) assert.ok(html.includes(step), `Missing common booking step: ${step}`);
+         'Save Draft',
+         'Sign in to save a draft',
+       ]) assert.ok(bookingComponent.includes(reviewStep), `Missing review or saved-draft step: ${reviewStep}`);
+       assert.doesNotMatch(bookingComponent, /Submit booking request/);
       assert.doesNotMatch(html, /Step 4 · Location|Choose location and participation mode|No service-specific location or participation mode has been approved or configured\./);
         assert.doesNotMatch(html, /Date selection is available; service-specific availability and booking are not configured/);
       assert.doesNotMatch(html, /Package not configured|No approved package is available to select|Other service-specific choices, including Bidhi where applicable, are not configured/);
       assert.equal((html.match(/class="tara-service-panel" aria-labelledby="deity-booking-kali-devotee-title"/g) ?? []).length, 1);
       assert.match(html, /<h2 id="deity-booking-kali-devotee-title">Sankalp \/ purpose<\/h2>[\s\S]*<label class="tara-service-fields__wide"><span class="sr-only">Sankalp or wish<\/span><textarea rows="4" placeholder="Write your Sankalp or wish here…"/);
-      assert.match(html, /<textarea rows="4" placeholder="Write your Sankalp or wish here…" aria-describedby="deity-booking-kali-sankalp-note" data-testid="deity-booking-kali-sankalp"><\/textarea><span id="deity-booking-kali-sankalp-note" class="tara-service-field-note">Your Sankalp remains in this page’s browser state only; it is not submitted or saved to a secure booking service\.<\/span>/);
+       assert.match(html, /<textarea rows="4" placeholder="Write your Sankalp or wish here…" aria-describedby="deity-booking-kali-sankalp-note" data-testid="deity-booking-kali-sankalp"><\/textarea><span id="deity-booking-kali-sankalp-note" class="tara-service-field-note">Not saved unless you choose Save Draft\. Saved Sankalp stays with your account draft under the privacy notice\.<\/span>/);
       assert.doesNotMatch(html, /<p id="deity-booking-kali-sankalp-note"/);
       assert.equal((html.match(/data-testid="deity-booking-kali-sankalp"/g) ?? []).length, 1);
-       assert.match(html, /data-testid="deity-booking-kali-sankalp-review">No Sankalp entered<\/p>/);
+        assert.match(bookingComponent, /sankalpText\.trim\(\) \|\| 'No Sankalp entered'/);
       assert.doesNotMatch(html, /Selected option price|The displayed price is for the selected participant option only/);
-       assert.match(html, /data-testid="deity-booking-kali-request-declaration"/);
-       assert.match(html, /data-testid="deity-booking-kali-submission-prerequisite"/);
-       const submitButtonIndex = html.indexOf('data-testid="deity-booking-kali-submit-request"');
-       assert.ok(submitButtonIndex >= 0, 'Request submission control is present');
-       const submitButtonStart = html.lastIndexOf('<button', submitButtonIndex);
-       const submitButtonEnd = html.indexOf('>', submitButtonIndex) + 1;
-       assert.match(html.slice(submitButtonStart, submitButtonEnd), /\sdisabled(?:="")?/);
-       assert.match(html, /Not submitted · no booking record or reference exists/);
-       assert.match(html, /Not Paid · Payment Not Started/);
+        assert.match(bookingComponent, /data-testid=\{`\$\{prefix\}-request-declaration`\}/);
+        assert.match(bookingComponent, /data-testid=\{`\$\{prefix\}-draft-status`\}/);
+        assert.match(bookingComponent, /data-testid="puja-save-draft"/);
+        assert.match(bookingComponent, /Draft only · not submitted or confirmed/);
+        assert.match(bookingComponent, /Not Paid · Payment Not Started/);
+        assert.doesNotMatch(bookingComponent, /data-testid=\{\`\$\{prefix\}-submit-request\`\}/);
        assert.doesNotMatch(html, /data-testid="deity-booking-kali-pay"|>Pay<\/button>/);
        assert.doesNotMatch(html, /Approved service-specific terms are not configured/);
        assert.doesNotMatch(html, /A Living Kali Puja Experience from Kalighat|The Hindu Mission, 32B Harish Chatterjee Street|Virtual participation worldwide|Participant countries|Post-event archive|Sponsorship|Voluntary Contribution/);
@@ -256,6 +257,7 @@ test('all ten detail routes keep their appropriate informational structure witho
          if (control.includes('data-puja-category')) continue;
          if (control.includes('data-testid="regular-puja-option-')) continue;
           if (control.includes('data-testid="puja-date-trigger"')) continue;
+          if (control.includes('data-testid="deity-booking-kali-open-review"')) continue;
          if (control.includes('data-testid="deity-booking-kali-sankalp"')) continue;
           if (control.includes('name="deity-booking-kali-arpan-destination"')) continue;
           if (control.includes('data-testid="deity-booking-kali-request-declaration"')) continue;
@@ -609,25 +611,27 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'cataloguePriceFor(fixedDanSevaOfferings[0].price)',
     'cataloguePriceFor(fixedDanSevaOfferings[1].price)',
     'Enter contribution amount',
-    'Booking-request submission is not available yet.',
-    'Submit booking request',
-    'This app does not currently have secure devotee accounts',
+    'Save a draft to your account.',
+    'Save Draft',
+    'no payment or booking confirmation',
     'I confirm these details are correct.',
-    'This declaration does not accept or imply any such terms.',
+    'I have read and consent to the Saved Puja Drafts Privacy Notice above.',
     'Arpan subtotal',
     'Seva subtotal',
     'No Arpan selected',
     'No Seva selected',
     'Continue opens the Dan/Seva selection step only; no booking or payment is submitted.',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
+  assert.doesNotMatch(component, /Submit booking request/);
 
   assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>\(\{\}\)/);
   assert.match(component, /additionalFixedArpanOfferings[\s\S]*\.filter\(offering => additionalArpanSelections\[offering\.id\]\)/);
-  assert.match(component, /basicArpanSelected[\s\S]*name: 'Debi Sakti Basic Arpan Basket', amount: 369/);
+  assert.match(component, /basicArpanSelected[\s\S]{0,220}name: 'Debi Sakti Basic Arpan Basket', amount: cataloguePriceFor\(369\)/);
   assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid[\s\S]*name: 'Pranami Arpan to Pujariji'/);
   assert.match(component, /const arpanSubtotal = selectedArpanItems\.reduce/);
   assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);
-  assert.match(component, /const requestSubmissionAvailable = false/);
+  assert.match(component, /const handleSaveDraft = async \(\) => \{/);
+  assert.match(component, /fetch\(savedDraftId[\s\S]*method: savedDraftId \? 'PATCH' : 'POST'/);
    assert.match(component, /if \(!parseCalendarDate\(selectedPujaDate\)\)/);
    assert.match(component, /!isWithinPujaBookingWindow\(selectedPujaDate, minimumPujaDate, maximumPujaDate\)/);
     assert.match(component, /if \(pujaCategory === 'Special' && specialDateRequired\)/);
@@ -644,7 +648,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /src="\/visuals\/jeeva-seva-user\.jpg"[\s\S]*?alt="User-supplied Jeeva Seva artwork with embedded title"[\s\S]*?data-testid="puja-seva-jeeva-image"/);
   assert.doesNotMatch(component, /<h2 id="puja-seva-jeeva-title">1\. Jeeva Seva<\/h2>/);
   assert.match(component, /aria-label="Select Jeeva Seva"[\s\S]*?data-testid="puja-seva-jeeva-toggle"/);
-  assert.match(component, /aria-label="Prasad Seva offering"[\s\S]*?src="\/visuals\/prasad-seva-user\.jpg"[\s\S]*?alt="User-supplied Anna Seva artwork with embedded title, shown in the Prasad Seva slot"[\s\S]*?data-testid="puja-seva-prasad-image"[\s\S]*?Rs\.963\/-[\s\S]*?aria-label="Select Prasad Seva"/);
+   assert.match(component, /aria-label="Prasad Seva offering"[\s\S]*?src="\/visuals\/prasad-seva-user\.jpg"[\s\S]*?alt="User-supplied Anna Seva artwork with embedded title, shown in the Prasad Seva slot"[\s\S]*?data-testid="puja-seva-prasad-image"[\s\S]*?formatRupees\(cataloguePriceFor\(fixedDanSevaOfferings\[1\]\.price\)\)[\s\S]*?aria-label="Select Prasad Seva"/);
   assert.doesNotMatch(component, /<h2 id="puja-seva-prasad-title">2\. Prasad Seva<\/h2>/);
   assert.match(component, /src="\/visuals\/dan-viksha-user\.jpg"[\s\S]*?alt="User-supplied Dan\/Viksha artwork with embedded title"[\s\S]*?data-testid="puja-seva-dan-image"[\s\S]*?<h2 id="puja-seva-dan-title">3\. Dan\/ Viksha<\/h2>[\s\S]*?data-testid="puja-seva-dan-amount"/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
@@ -695,7 +699,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /const \[prasadSevaSelected, setPrasadSevaSelected\] = useState\(false\)/);
   assert.match(component, /type="number"[\s\S]*min="0"[\s\S]*step="0\.01"[\s\S]*setDanVikshaAmount/);
   assert.match(component, /const finalTotal = arpanTotal \+ danSevaSubtotal/);
-  assert.match(component, /disabled=\{!danVikshaAmountValid\}[\s\S]*setDetailsDialogOptionId\(null\)/);
+   assert.match(component, /disabled=\{specialDayGateActive \|\| !danVikshaAmountValid\}[\s\S]*setDetailsDialogOptionId\(null\)/);
   assert.doesNotMatch(component, /setPaymentNoticeVisible|Payment is not configured/);
   assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
    assert.match(component, /type="number"[\s\S]*min=\{pranamiMinimum\}[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);

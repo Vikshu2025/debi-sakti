@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { SignInButton, useAuth } from '@clerk/react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
+import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './clerk-ui-context';
+import { PujaDraftData, PujaDraftResponse, SAVED_PUJA_DRAFT_PRIVACY_NOTICE } from './puja-draft-types';
 import {
   getMinimumPujaDate,
   getMaximumPujaDate,
@@ -28,14 +31,14 @@ type DeityPujaBookingPageProps = {
 };
 
 const journeySteps = [
-  ['Choose Puja / service', 'No approved deity-specific service is available to select.'],
-  ['Service options', 'Relevant service options are not configured.'],
-  ['Devotee details', 'Secure registration is unavailable; no personal details are collected.'],
-  ['Sankalp / purpose', 'Secure handling for devotional details is not configured.'],
-  ['Location / participation', 'Approved locations and participation modes are not configured.'],
-  ['Review request', 'A review summary cannot be prepared until service details are approved.'],
-  ['Booking and payment', 'Unavailable; no request or payment will be submitted.'],
-  ['Confirmation / updates', 'Confirmation and update services are not configured.'],
+  ['Choose Puja / service', 'Choose a participation package and date.'],
+  ['Service options', 'Review the selected Arpan and Dan/Seva offerings.'],
+  ['Devotee details', 'Details are saved only when you explicitly choose Save Draft.'],
+  ['Sankalp / purpose', 'Sankalp is saved with a draft only after you accept its privacy notice.'],
+  ['Location / participation', 'Review your chosen delivery or use preference.'],
+  ['Review request', 'Review the details and server-calculated total before saving.'],
+  ['Booking and payment', 'Saving a draft does not submit a booking or start payment.'],
+  ['Confirmation / updates', 'A saved draft is not a confirmed booking and has no booking reference.'],
 ] as const;
 
 type PujaIllustrationType = 'single' | 'couple' | 'family' | 'large-family';
@@ -118,6 +121,35 @@ type SummaryOffering = {
   artworkSrc?: string;
   artworkAlt?: string;
 };
+
+function PujaDraftSaveAction({
+  disabled,
+  saving,
+  hasSavedDraft,
+  onSave,
+}: {
+  disabled: boolean;
+  saving: boolean;
+  hasSavedDraft: boolean;
+  onSave: () => void;
+}) {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <button type="button" className="btn" disabled>Checking account…</button>;
+  if (!isSignedIn) {
+    return (
+      <SignInButton mode="modal">
+        <button type="button" className="btn btn-outline">
+          Sign in to save a draft
+        </button>
+      </SignInButton>
+    );
+  }
+  return (
+    <button type="button" className="btn" disabled={disabled || saving} onClick={onSave} data-testid="puja-save-draft">
+      {saving ? 'Saving…' : hasSavedDraft ? 'Update Saved Draft' : 'Save Draft'}
+    </button>
+  );
+}
 
 function SummaryOfferingList({
   items,
@@ -518,6 +550,9 @@ export function DeityPujaBookingPage({
 }: DeityPujaBookingPageProps) {
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
+  const clerkUiReady = useContext(ClerkUiReadyContext);
+  const isSignedIn = useContext(ClerkSignedInContext);
+  const currentUserId = useContext(ClerkUserIdContext);
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
@@ -534,8 +569,81 @@ export function DeityPujaBookingPage({
   const [prasadSevaSelected, setPrasadSevaSelected] = useState(false);
   const [danVikshaAmount, setDanVikshaAmount] = useState('');
   const [requestDeclarationAccepted, setRequestDeclarationAccepted] = useState(false);
+  const [privacyNoticeAccepted, setPrivacyNoticeAccepted] = useState(false);
+  const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
+  const [draftIdempotency, setDraftIdempotency] = useState<{ signature: string; key: string } | null>(null);
+  const [draftSaving, setDraftSaving] = useState(false);
+  const [draftSaveError, setDraftSaveError] = useState('');
+  const [draftSaveNotice, setDraftSaveNotice] = useState('');
+  const [draftLoadError, setDraftLoadError] = useState('');
+  const draftOwnerUserId = useRef<string | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const [reviewStage, setReviewStage] = useState(false);
+  useEffect(() => {
+    if (!clerkUiReady || typeof window === 'undefined') return;
+    if (draftOwnerUserId.current && draftOwnerUserId.current !== currentUserId) {
+      draftOwnerUserId.current = null;
+      setPujaCategory('Regular');
+      setSavedDraftId(null);
+      setSelectedPujaOptionId(null);
+      setSelectedPujaDate('');
+      setDevoteeDetails([]);
+      setSankalpText('');
+      setBasicArpanSelected(false);
+      setPranamiAmount('');
+      setAdditionalArpanSelections({});
+      setArpanFulfilment(null);
+      setJeevaSevaSelected(false);
+      setPrasadSevaSelected(false);
+      setDanVikshaAmount('');
+      setPrivacyNoticeAccepted(false);
+      setRequestDeclarationAccepted(false);
+      setCompletedPujaOptionId(null);
+      setReviewStage(false);
+      setDetailsDialogOptionId(null);
+      setDialogStep('details');
+      setDraftSaveError('');
+      setDraftSaveNotice('');
+      setDraftLoadError('');
+    }
+    if (!isSignedIn || !currentUserId) return;
+    const draftId = new URLSearchParams(window.location.search).get('draftId');
+    if (!draftId || draftOwnerUserId.current === currentUserId) return;
+    let cancelled = false;
+    void fetch(`/api/puja-drafts/${encodeURIComponent(draftId)}`, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }).then(async response => {
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.message || 'Saved draft could not be loaded.');
+      return (body as PujaDraftResponse).draft;
+    }).then(draft => {
+      if (cancelled) return;
+      const data = draft.data;
+      draftOwnerUserId.current = currentUserId;
+      setSavedDraftId(draft.id);
+      setPujaCategory(data.category);
+      setSelectedPujaOptionId(data.packageId);
+      setSelectedPujaDate(data.pujaDate);
+      setDevoteeDetails(data.participants.map(person => ({ ...person })));
+      setSankalpText(data.sankalp);
+      setArpanFulfilment(data.fulfilment);
+      setBasicArpanSelected(data.basicArpanSelected);
+      setPranamiAmount(data.pranamiAmount);
+      setAdditionalArpanSelections(Object.fromEntries(data.additionalArpanIds.map(id => [id, true])));
+      setJeevaSevaSelected(data.jeevaSevaSelected);
+      setPrasadSevaSelected(data.prasadSevaSelected);
+      setDanVikshaAmount(data.danVikshaAmount);
+      setPrivacyNoticeAccepted(true);
+      setRequestDeclarationAccepted(true);
+      setCompletedPujaOptionId(data.packageId);
+      setReviewStage(true);
+      setDraftSaveNotice(`Draft loaded. Its saved total was Rs. ${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(draft.quote.grandTotal)}/-.`);
+    }).catch(error => {
+      if (!cancelled) setDraftLoadError(error instanceof Error ? error.message : 'Saved draft could not be loaded.');
+    });
+    return () => { cancelled = true; };
+  }, [clerkUiReady, isSignedIn, currentUserId]);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
@@ -588,7 +696,11 @@ export function DeityPujaBookingPage({
   const pranamiMinimum = specialPricingActive ? getProvisionalSpecialDayPrice(501) : 501;
   const enteredPranamiAmount = pranamiAmount.trim() === '' ? null : Number(pranamiAmount);
   const pranamiAmountValid = enteredPranamiAmount === null
-    || (Number.isFinite(enteredPranamiAmount) && enteredPranamiAmount >= pranamiMinimum);
+    || (
+      Number.isFinite(enteredPranamiAmount)
+      && Number.isInteger(enteredPranamiAmount)
+      && enteredPranamiAmount >= pranamiMinimum
+    );
   const enteredDanVikshaAmount = danVikshaAmount.trim() === '' ? null : Number(danVikshaAmount);
   const danVikshaAmountValid = enteredDanVikshaAmount === null
     || (
@@ -679,15 +791,17 @@ export function DeityPujaBookingPage({
     reviewValidationIssues.push('Choose one Items Delivery/ Use Details option.');
   }
   if (!pranamiAmountValid) {
-    reviewValidationIssues.push(`Enter at least Rs.${formatRupees(pranamiMinimum)}/- for Pranami Arpan or leave that field blank.`);
+    reviewValidationIssues.push(`Enter at least Rs.${formatRupees(pranamiMinimum)}/- in whole rupees for Pranami Arpan, or leave that field blank.`);
   }
   if (!danVikshaAmountValid) {
     reviewValidationIssues.push('Enter a valid zero or positive Dan/ Viksha amount.');
   }
   if (!requestDeclarationAccepted) {
-    reviewValidationIssues.push('Confirm the booking-request declaration.');
+    reviewValidationIssues.push('Confirm that you are saving a draft only, not submitting a booking.');
   }
-  const requestSubmissionAvailable = false;
+  if (!privacyNoticeAccepted) {
+    reviewValidationIssues.push('Read and accept the saved-draft privacy notice.');
+  }
   const participantDetailsAvailable = participantSummaryRows.some(entry =>
     [entry.name, entry.relationship, entry.gotra].some(value => value.trim() !== ''),
   );
@@ -697,6 +811,67 @@ export function DeityPujaBookingPage({
     && participantSummaryRows.length === selectedPujaCapacity
     && participantDetailsAvailable;
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
+  const handleSaveDraft = async () => {
+    if (!selectedPujaOption || !selectedPujaDate || reviewValidationIssues.length > 0 || !isSignedIn) return;
+    setDraftSaving(true);
+    setDraftSaveError('');
+    setDraftSaveNotice('');
+    const draftData: PujaDraftData = {
+      deitySlug: 'kali',
+      deityName: 'Kali',
+      category: pujaCategory,
+      packageId: selectedPujaOption.id,
+      pujaDate: selectedPujaDate,
+      participants: participantSummaryRows.map(person => ({
+        name: person.name.trim(),
+        relationship: person.relationship.trim(),
+        gotra: person.gotra.trim(),
+      })),
+      sankalp: sankalpText,
+      fulfilment: arpanFulfilment!,
+      basicArpanSelected,
+      pranamiAmount: pranamiAmount.trim(),
+      additionalArpanIds: additionalFixedArpanOfferings
+        .filter(offering => additionalArpanSelections[offering.id])
+        .map(offering => offering.id),
+      jeevaSevaSelected,
+      prasadSevaSelected,
+      danVikshaAmount: danVikshaAmount.trim(),
+      privacyNoticeAccepted: true,
+      requestDeclarationAccepted: true,
+    };
+    const signature = JSON.stringify(draftData);
+    const idempotencyKey = draftIdempotency?.signature === signature
+      ? draftIdempotency.key
+      : globalThis.crypto.randomUUID();
+    if (!draftIdempotency || draftIdempotency.signature !== signature) {
+      setDraftIdempotency({ signature, key: idempotencyKey });
+    }
+    const payload = { ...draftData, idempotencyKey };
+    try {
+      const response = await fetch(savedDraftId
+        ? `/api/puja-drafts/${encodeURIComponent(savedDraftId)}`
+        : '/api/puja-drafts', {
+        method: savedDraftId ? 'PATCH' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.message || 'Draft could not be saved. Your entered details remain on this page.');
+      const saved = (body as PujaDraftResponse).draft;
+      setSavedDraftId(saved.id);
+      draftOwnerUserId.current = currentUserId;
+      setDraftSaveNotice(
+        `${body.message || 'Draft saved to your account.'} Server-calculated total: Rs. ${formatRupees(saved.quote.grandTotal)}/-. Scheduled expiry: ${formatCalendarDate(saved.expiresAt.slice(0, 10))}.`,
+      );
+      setDraftIdempotency(null);
+    } catch (error) {
+      setDraftSaveError(error instanceof Error ? error.message : 'Draft could not be saved. Your entered details remain on this page.');
+    } finally {
+      setDraftSaving(false);
+    }
+  };
 
   return (
     <Dialog
@@ -1001,7 +1176,7 @@ export function DeityPujaBookingPage({
               data-testid={`${prefix}-sankalp`}
             />
             <span id={`${prefix}-sankalp-note`} className="tara-service-field-note">
-              Your Sankalp remains in this page’s browser state only; it is not submitted or saved to a secure booking service.
+              Not saved unless you choose Save Draft. Saved Sankalp stays with your account draft under the privacy notice.
             </span>
           </label>
         </div>
@@ -1043,14 +1218,16 @@ export function DeityPujaBookingPage({
             </div>
           </aside>
         )}
-        <div className="booking-review__blocker" role="status" data-testid={`${prefix}-submission-prerequisite`}>
-          <strong>Booking-request submission is not available yet.</strong>
+        <div className="booking-review__blocker" role="status" data-testid={`${prefix}-draft-status`}>
+          <strong>Save a draft to your account.</strong>
           <span>
-            This app does not currently have secure devotee accounts, authorised staff access, or an approved
-            service catalogue for this request. Your selections remain in this page’s browser state only.
-            Nothing will be submitted or stored, no reference will be issued, and no payment will be taken.
+            Saving stores these details in your signed-in account for later editing. It does not submit a booking request,
+            confirm puja or date availability, issue a booking reference, or take payment.
           </span>
         </div>
+        {draftLoadError && <p className="booking-review__save-error" role="alert">{draftLoadError}</p>}
+        {draftSaveError && <p className="booking-review__save-error" role="alert">{draftSaveError}</p>}
+        {draftSaveNotice && <p className="booking-review__save-notice" role="status">{draftSaveNotice}</p>}
 
         <div className="booking-review__grid">
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-request`}>
@@ -1180,7 +1357,7 @@ export function DeityPujaBookingPage({
               {reviewValidationIssues.map(issue => <li key={issue}>{issue}</li>)}
             </ul>
           ) : (
-            <p>Required review fields are complete in this browser. The request still cannot be submitted until secure account/staff access and approved service data are configured.</p>
+            <p>Required fields are complete for saving a draft. A draft is not a submitted booking, and no availability or payment is confirmed.</p>
           )}
         </section>
 
@@ -1193,29 +1370,48 @@ export function DeityPujaBookingPage({
             data-testid={`${prefix}-request-declaration`}
           />
           <span>
-            I confirm these details are correct. I understand that this action submits a booking request for
-            verification only; it is not a confirmed booking, and no payment will be taken.
+            I confirm these details are correct. Saving stores a draft in my account only; it does not submit a
+            booking request or confirm service/date availability.
           </span>
         </label>
-        <p className="booking-review__terms-note">
-          No approved service-specific terms are configured. This declaration does not accept or imply any such terms.
-        </p>
+        <details className="booking-review__privacy-notice">
+          <summary>Privacy Notice – Saved Puja Drafts</summary>
+          <div>
+            {SAVED_PUJA_DRAFT_PRIVACY_NOTICE.split('\n').map((line, index) =>
+              line.startsWith('- ')
+                ? <p className="booking-review__privacy-bullet" key={index}>{line}</p>
+                : line
+                  ? <p key={index}>{line}</p>
+                  : <br key={index} />,
+            )}
+          </div>
+        </details>
+        <label className="booking-review__declaration booking-review__privacy-acceptance">
+          <input
+            type="checkbox"
+            checked={privacyNoticeAccepted}
+            disabled={specialDayGateActive}
+            onChange={event => setPrivacyNoticeAccepted(event.target.checked)}
+            data-testid={`${prefix}-privacy-notice-consent`}
+          />
+          <span>I have read and consent to the Saved Puja Drafts Privacy Notice above.</span>
+        </label>
         <div className="booking-review__statuses" aria-label="Booking and payment status">
-          <div><strong>Booking status</strong><span>Not submitted · no booking record or reference exists</span></div>
+          <div><strong>Booking status</strong><span>Draft only · not submitted or confirmed</span></div>
           <div><strong>Payment status</strong><span>Not Paid · Payment Not Started</span></div>
         </div>
-        <button
-          type="button"
-          className="btn"
-          disabled={specialDayGateActive || !requestSubmissionAvailable || reviewValidationIssues.length > 0}
-          aria-describedby={`${prefix}-submit-status`}
-          data-testid={`${prefix}-submit-request`}
-        >
-          Submit booking request
-        </button>
-        <p id={`${prefix}-submit-status`} className="booking-review__submit-status booking-review__muted">
-          Submission stays disabled until secure user identity, authorised staff review, approved service data,
-          and server-side validation and persistence are available. No payment is connected.
+        {clerkUiReady ? (
+          <PujaDraftSaveAction
+            disabled={specialDayGateActive || reviewValidationIssues.length > 0}
+            saving={draftSaving}
+            hasSavedDraft={savedDraftId !== null}
+            onSave={() => void handleSaveDraft()}
+          />
+        ) : (
+          <button type="button" className="btn" disabled>Account sign-in is required to save this draft.</button>
+        )}
+        <p className="booking-review__submit-status booking-review__muted">
+          Save Draft stores your information in your account only. There is no payment or booking confirmation.
         </p>
       </section>
       ) : (
@@ -1257,7 +1453,7 @@ export function DeityPujaBookingPage({
                 Complete one row for each of the {selectedPujaCapacity} devotee entries allowed by this package.
               </p>
               <p className="regular-puja-devotees__privacy">
-                These details stay on this page only; they are not submitted or saved.
+                Details are saved only when you choose Save Draft and accept the saved-draft privacy notice.
               </p>
               <div
                 className="regular-puja-devotees__table-scroll"
@@ -1422,7 +1618,7 @@ export function DeityPujaBookingPage({
                       aria-label="Pranami amount in rupees"
                       aria-describedby="puja-arpan-pranami-help"
                       aria-invalid={!pranamiAmountValid}
-                      onInvalid={event => event.currentTarget.setCustomValidity(`Enter at least Rs.${formatRupees(pranamiMinimum)}/- or leave this field blank.`)}
+                       onInvalid={event => event.currentTarget.setCustomValidity(`Enter at least Rs.${formatRupees(pranamiMinimum)}/- in whole rupees or leave this field blank.`)}
                       onInput={event => event.currentTarget.setCustomValidity('')}
                       data-testid="puja-arpan-pranami-amount"
                     />
@@ -1436,7 +1632,7 @@ export function DeityPujaBookingPage({
                   className={pranamiAmountValid ? 'puja-arpan-offering__help' : 'puja-arpan-offering__help is-invalid'}
                   role={pranamiAmountValid ? undefined : 'alert'}
                 >
-                  {!pranamiAmountValid && `Enter at least Rs.${formatRupees(pranamiMinimum)}/- or leave this field blank.`}
+                  {!pranamiAmountValid && `Enter at least Rs.${formatRupees(pranamiMinimum)}/- in whole rupees or leave this field blank.`}
                 </p>
               </section>
 

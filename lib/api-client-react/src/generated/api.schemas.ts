@@ -124,6 +124,155 @@ export interface RegistrationMessage {
   message: string;
 }
 
+export type PujaDraftInputDeitySlug = typeof PujaDraftInputDeitySlug[keyof typeof PujaDraftInputDeitySlug];
+
+
+export const PujaDraftInputDeitySlug = {
+  kali: 'kali',
+} as const;
+
+export type PujaDraftInputDeityName = typeof PujaDraftInputDeityName[keyof typeof PujaDraftInputDeityName];
+
+
+export const PujaDraftInputDeityName = {
+  Kali: 'Kali',
+} as const;
+
+export type PujaDraftInputCategory = typeof PujaDraftInputCategory[keyof typeof PujaDraftInputCategory];
+
+
+export const PujaDraftInputCategory = {
+  Regular: 'Regular',
+  Special: 'Special',
+} as const;
+
+export type PujaDraftInputPackageId = typeof PujaDraftInputPackageId[keyof typeof PujaDraftInputPackageId];
+
+
+export const PujaDraftInputPackageId = {
+  single: 'single',
+  'two-persons': 'two-persons',
+  family: 'family',
+  'large-family': 'large-family',
+} as const;
+
+export type PujaDraftInputParticipantsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  relationship: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  gotra: string;
+};
+
+export type PujaDraftInputFulfilment = typeof PujaDraftInputFulfilment[keyof typeof PujaDraftInputFulfilment];
+
+
+export const PujaDraftInputFulfilment = {
+  delivered: 'delivered',
+  temple: 'temple',
+  distressed: 'distressed',
+} as const;
+
+export type PujaDraftInputAdditionalArpanIdsItem = typeof PujaDraftInputAdditionalArpanIdsItem[keyof typeof PujaDraftInputAdditionalArpanIdsItem];
+
+
+export const PujaDraftInputAdditionalArpanIdsItem = {
+  'red-garland': 'red-garland',
+  'mustard-oil': 'mustard-oil',
+  'black-sesame-urad-oil': 'black-sesame-urad-oil',
+  coconut: 'coconut',
+  'fruit-basket': 'fruit-basket',
+  'sweet-prasad': 'sweet-prasad',
+  bhog: 'bhog',
+  'bastra-shari': 'bastra-shari',
+} as const;
+
+export interface PujaDraftInput {
+  idempotencyKey: string;
+  privacyNoticeAccepted: true;
+  requestDeclarationAccepted: true;
+  deitySlug: PujaDraftInputDeitySlug;
+  deityName: PujaDraftInputDeityName;
+  category: PujaDraftInputCategory;
+  packageId: PujaDraftInputPackageId;
+  pujaDate: string;
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  participants: PujaDraftInputParticipantsItem[];
+  /** @maxLength 2000 */
+  sankalp: string;
+  fulfilment: PujaDraftInputFulfilment;
+  basicArpanSelected: boolean;
+  /** @maxLength 16 */
+  pranamiAmount: string;
+  /** @maxItems 8 */
+  additionalArpanIds: PujaDraftInputAdditionalArpanIdsItem[];
+  jeevaSevaSelected: boolean;
+  prasadSevaSelected: boolean;
+  /** @maxLength 16 */
+  danVikshaAmount: string;
+}
+
+export type PujaDraftQuotePackage = {
+  id: string;
+  name: string;
+  peopleCount: string;
+  amount: number;
+};
+
+export type PujaDraftQuoteCurrency = typeof PujaDraftQuoteCurrency[keyof typeof PujaDraftQuoteCurrency];
+
+
+export const PujaDraftQuoteCurrency = {
+  INR: 'INR',
+} as const;
+
+export interface PujaDraftLineItem {
+  id: string;
+  name: string;
+  amount: number;
+}
+
+export interface PujaDraftQuote {
+  package: PujaDraftQuotePackage;
+  arpanItems: PujaDraftLineItem[];
+  arpanSubtotal: number;
+  sevaItems: PujaDraftLineItem[];
+  sevaSubtotal: number;
+  grandTotal: number;
+  currency: PujaDraftQuoteCurrency;
+}
+
+export interface PujaDraft {
+  id: string;
+  data: PujaDraftInput;
+  quote: PujaDraftQuote;
+  createdAt: string;
+  lastActivityAt: string;
+  expiresAt: string;
+}
+
+export interface PujaDraftList {
+  drafts: PujaDraft[];
+}
+
+export interface PujaDraftResponse {
+  draft: PujaDraft;
+  message?: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

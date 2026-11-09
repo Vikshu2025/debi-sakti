@@ -88,6 +88,429 @@ export const SubmitEventRegistrationResponse = zod.object({
 
 
 /**
+ * @summary List the authenticated user's saved puja drafts
+ */
+export const listSavedPujaDraftsResponseDraftsItemDataParticipantsItemNameMax = 100;
+
+export const listSavedPujaDraftsResponseDraftsItemDataParticipantsItemRelationshipMax = 100;
+
+export const listSavedPujaDraftsResponseDraftsItemDataParticipantsItemGotraMax = 100;
+
+export const listSavedPujaDraftsResponseDraftsItemDataParticipantsMax = 6;
+
+export const listSavedPujaDraftsResponseDraftsItemDataSankalpMax = 2000;
+
+export const listSavedPujaDraftsResponseDraftsItemDataPranamiAmountMax = 16;
+
+export const listSavedPujaDraftsResponseDraftsItemDataAdditionalArpanIdsMax = 8;
+
+export const listSavedPujaDraftsResponseDraftsItemDataDanVikshaAmountMax = 16;
+
+
+
+export const ListSavedPujaDraftsResponse = zod.object({
+  "drafts": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "data": zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "privacyNoticeAccepted": zod.literal(true),
+  "requestDeclarationAccepted": zod.literal(true),
+  "deitySlug": zod.enum(['kali']),
+  "deityName": zod.enum(['Kali']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "participants": zod.array(zod.object({
+  "name": zod.string().min(1).max(listSavedPujaDraftsResponseDraftsItemDataParticipantsItemNameMax),
+  "relationship": zod.string().min(1).max(listSavedPujaDraftsResponseDraftsItemDataParticipantsItemRelationshipMax),
+  "gotra": zod.string().min(1).max(listSavedPujaDraftsResponseDraftsItemDataParticipantsItemGotraMax)
+})).min(1).max(listSavedPujaDraftsResponseDraftsItemDataParticipantsMax),
+  "sankalp": zod.string().max(listSavedPujaDraftsResponseDraftsItemDataSankalpMax),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "basicArpanSelected": zod.boolean(),
+  "pranamiAmount": zod.string().max(listSavedPujaDraftsResponseDraftsItemDataPranamiAmountMax),
+  "additionalArpanIds": zod.array(zod.enum(['red-garland', 'mustard-oil', 'black-sesame-urad-oil', 'coconut', 'fruit-basket', 'sweet-prasad', 'bhog', 'bastra-shari'])).max(listSavedPujaDraftsResponseDraftsItemDataAdditionalArpanIdsMax),
+  "jeevaSevaSelected": zod.boolean(),
+  "prasadSevaSelected": zod.boolean(),
+  "danVikshaAmount": zod.string().max(listSavedPujaDraftsResponseDraftsItemDataDanVikshaAmountMax)
+}),
+  "quote": zod.object({
+  "package": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "peopleCount": zod.string(),
+  "amount": zod.number()
+}),
+  "arpanItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "arpanSubtotal": zod.number(),
+  "sevaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "sevaSubtotal": zod.number(),
+  "grandTotal": zod.number(),
+  "currency": zod.enum(['INR'])
+}),
+  "createdAt": zod.coerce.date(),
+  "lastActivityAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Save or safely retry a private puja draft; does not submit a booking
+ */
+export const savePujaDraftBodyParticipantsItemNameMax = 100;
+
+export const savePujaDraftBodyParticipantsItemRelationshipMax = 100;
+
+export const savePujaDraftBodyParticipantsItemGotraMax = 100;
+
+export const savePujaDraftBodyParticipantsMax = 6;
+
+export const savePujaDraftBodySankalpMax = 2000;
+
+export const savePujaDraftBodyPranamiAmountMax = 16;
+
+export const savePujaDraftBodyAdditionalArpanIdsMax = 8;
+
+export const savePujaDraftBodyDanVikshaAmountMax = 16;
+
+
+
+export const SavePujaDraftBody = zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "privacyNoticeAccepted": zod.literal(true),
+  "requestDeclarationAccepted": zod.literal(true),
+  "deitySlug": zod.enum(['kali']),
+  "deityName": zod.enum(['Kali']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "participants": zod.array(zod.object({
+  "name": zod.string().min(1).max(savePujaDraftBodyParticipantsItemNameMax),
+  "relationship": zod.string().min(1).max(savePujaDraftBodyParticipantsItemRelationshipMax),
+  "gotra": zod.string().min(1).max(savePujaDraftBodyParticipantsItemGotraMax)
+})).min(1).max(savePujaDraftBodyParticipantsMax),
+  "sankalp": zod.string().max(savePujaDraftBodySankalpMax),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "basicArpanSelected": zod.boolean(),
+  "pranamiAmount": zod.string().max(savePujaDraftBodyPranamiAmountMax),
+  "additionalArpanIds": zod.array(zod.enum(['red-garland', 'mustard-oil', 'black-sesame-urad-oil', 'coconut', 'fruit-basket', 'sweet-prasad', 'bhog', 'bastra-shari'])).max(savePujaDraftBodyAdditionalArpanIdsMax),
+  "jeevaSevaSelected": zod.boolean(),
+  "prasadSevaSelected": zod.boolean(),
+  "danVikshaAmount": zod.string().max(savePujaDraftBodyDanVikshaAmountMax)
+})
+
+export const savePujaDraftResponseDraftDataParticipantsItemNameMax = 100;
+
+export const savePujaDraftResponseDraftDataParticipantsItemRelationshipMax = 100;
+
+export const savePujaDraftResponseDraftDataParticipantsItemGotraMax = 100;
+
+export const savePujaDraftResponseDraftDataParticipantsMax = 6;
+
+export const savePujaDraftResponseDraftDataSankalpMax = 2000;
+
+export const savePujaDraftResponseDraftDataPranamiAmountMax = 16;
+
+export const savePujaDraftResponseDraftDataAdditionalArpanIdsMax = 8;
+
+export const savePujaDraftResponseDraftDataDanVikshaAmountMax = 16;
+
+
+
+export const SavePujaDraftResponse = zod.object({
+  "draft": zod.object({
+  "id": zod.string().uuid(),
+  "data": zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "privacyNoticeAccepted": zod.literal(true),
+  "requestDeclarationAccepted": zod.literal(true),
+  "deitySlug": zod.enum(['kali']),
+  "deityName": zod.enum(['Kali']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "participants": zod.array(zod.object({
+  "name": zod.string().min(1).max(savePujaDraftResponseDraftDataParticipantsItemNameMax),
+  "relationship": zod.string().min(1).max(savePujaDraftResponseDraftDataParticipantsItemRelationshipMax),
+  "gotra": zod.string().min(1).max(savePujaDraftResponseDraftDataParticipantsItemGotraMax)
+})).min(1).max(savePujaDraftResponseDraftDataParticipantsMax),
+  "sankalp": zod.string().max(savePujaDraftResponseDraftDataSankalpMax),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "basicArpanSelected": zod.boolean(),
+  "pranamiAmount": zod.string().max(savePujaDraftResponseDraftDataPranamiAmountMax),
+  "additionalArpanIds": zod.array(zod.enum(['red-garland', 'mustard-oil', 'black-sesame-urad-oil', 'coconut', 'fruit-basket', 'sweet-prasad', 'bhog', 'bastra-shari'])).max(savePujaDraftResponseDraftDataAdditionalArpanIdsMax),
+  "jeevaSevaSelected": zod.boolean(),
+  "prasadSevaSelected": zod.boolean(),
+  "danVikshaAmount": zod.string().max(savePujaDraftResponseDraftDataDanVikshaAmountMax)
+}),
+  "quote": zod.object({
+  "package": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "peopleCount": zod.string(),
+  "amount": zod.number()
+}),
+  "arpanItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "arpanSubtotal": zod.number(),
+  "sevaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "sevaSubtotal": zod.number(),
+  "grandTotal": zod.number(),
+  "currency": zod.enum(['INR'])
+}),
+  "createdAt": zod.coerce.date(),
+  "lastActivityAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date()
+}),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Permanently delete all drafts owned by the authenticated user
+ */
+export const DeleteAllSavedPujaDraftsHeader = zod.object({
+  "X-Confirm-Delete": zod.enum(['true'])
+})
+
+export const DeleteAllSavedPujaDraftsResponse = zod.unknown()
+
+
+/**
+ * @summary Retrieve and resume a draft owned by the authenticated user
+ */
+export const GetSavedPujaDraftParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const getSavedPujaDraftResponseDraftDataParticipantsItemNameMax = 100;
+
+export const getSavedPujaDraftResponseDraftDataParticipantsItemRelationshipMax = 100;
+
+export const getSavedPujaDraftResponseDraftDataParticipantsItemGotraMax = 100;
+
+export const getSavedPujaDraftResponseDraftDataParticipantsMax = 6;
+
+export const getSavedPujaDraftResponseDraftDataSankalpMax = 2000;
+
+export const getSavedPujaDraftResponseDraftDataPranamiAmountMax = 16;
+
+export const getSavedPujaDraftResponseDraftDataAdditionalArpanIdsMax = 8;
+
+export const getSavedPujaDraftResponseDraftDataDanVikshaAmountMax = 16;
+
+
+
+export const GetSavedPujaDraftResponse = zod.object({
+  "draft": zod.object({
+  "id": zod.string().uuid(),
+  "data": zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "privacyNoticeAccepted": zod.literal(true),
+  "requestDeclarationAccepted": zod.literal(true),
+  "deitySlug": zod.enum(['kali']),
+  "deityName": zod.enum(['Kali']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "participants": zod.array(zod.object({
+  "name": zod.string().min(1).max(getSavedPujaDraftResponseDraftDataParticipantsItemNameMax),
+  "relationship": zod.string().min(1).max(getSavedPujaDraftResponseDraftDataParticipantsItemRelationshipMax),
+  "gotra": zod.string().min(1).max(getSavedPujaDraftResponseDraftDataParticipantsItemGotraMax)
+})).min(1).max(getSavedPujaDraftResponseDraftDataParticipantsMax),
+  "sankalp": zod.string().max(getSavedPujaDraftResponseDraftDataSankalpMax),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "basicArpanSelected": zod.boolean(),
+  "pranamiAmount": zod.string().max(getSavedPujaDraftResponseDraftDataPranamiAmountMax),
+  "additionalArpanIds": zod.array(zod.enum(['red-garland', 'mustard-oil', 'black-sesame-urad-oil', 'coconut', 'fruit-basket', 'sweet-prasad', 'bhog', 'bastra-shari'])).max(getSavedPujaDraftResponseDraftDataAdditionalArpanIdsMax),
+  "jeevaSevaSelected": zod.boolean(),
+  "prasadSevaSelected": zod.boolean(),
+  "danVikshaAmount": zod.string().max(getSavedPujaDraftResponseDraftDataDanVikshaAmountMax)
+}),
+  "quote": zod.object({
+  "package": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "peopleCount": zod.string(),
+  "amount": zod.number()
+}),
+  "arpanItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "arpanSubtotal": zod.number(),
+  "sevaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "sevaSubtotal": zod.number(),
+  "grandTotal": zod.number(),
+  "currency": zod.enum(['INR'])
+}),
+  "createdAt": zod.coerce.date(),
+  "lastActivityAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date()
+}),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Update an owned draft and refresh its inactivity expiry
+ */
+export const UpdateSavedPujaDraftParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const updateSavedPujaDraftBodyParticipantsItemNameMax = 100;
+
+export const updateSavedPujaDraftBodyParticipantsItemRelationshipMax = 100;
+
+export const updateSavedPujaDraftBodyParticipantsItemGotraMax = 100;
+
+export const updateSavedPujaDraftBodyParticipantsMax = 6;
+
+export const updateSavedPujaDraftBodySankalpMax = 2000;
+
+export const updateSavedPujaDraftBodyPranamiAmountMax = 16;
+
+export const updateSavedPujaDraftBodyAdditionalArpanIdsMax = 8;
+
+export const updateSavedPujaDraftBodyDanVikshaAmountMax = 16;
+
+
+
+export const UpdateSavedPujaDraftBody = zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "privacyNoticeAccepted": zod.literal(true),
+  "requestDeclarationAccepted": zod.literal(true),
+  "deitySlug": zod.enum(['kali']),
+  "deityName": zod.enum(['Kali']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "participants": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateSavedPujaDraftBodyParticipantsItemNameMax),
+  "relationship": zod.string().min(1).max(updateSavedPujaDraftBodyParticipantsItemRelationshipMax),
+  "gotra": zod.string().min(1).max(updateSavedPujaDraftBodyParticipantsItemGotraMax)
+})).min(1).max(updateSavedPujaDraftBodyParticipantsMax),
+  "sankalp": zod.string().max(updateSavedPujaDraftBodySankalpMax),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "basicArpanSelected": zod.boolean(),
+  "pranamiAmount": zod.string().max(updateSavedPujaDraftBodyPranamiAmountMax),
+  "additionalArpanIds": zod.array(zod.enum(['red-garland', 'mustard-oil', 'black-sesame-urad-oil', 'coconut', 'fruit-basket', 'sweet-prasad', 'bhog', 'bastra-shari'])).max(updateSavedPujaDraftBodyAdditionalArpanIdsMax),
+  "jeevaSevaSelected": zod.boolean(),
+  "prasadSevaSelected": zod.boolean(),
+  "danVikshaAmount": zod.string().max(updateSavedPujaDraftBodyDanVikshaAmountMax)
+})
+
+export const updateSavedPujaDraftResponseDraftDataParticipantsItemNameMax = 100;
+
+export const updateSavedPujaDraftResponseDraftDataParticipantsItemRelationshipMax = 100;
+
+export const updateSavedPujaDraftResponseDraftDataParticipantsItemGotraMax = 100;
+
+export const updateSavedPujaDraftResponseDraftDataParticipantsMax = 6;
+
+export const updateSavedPujaDraftResponseDraftDataSankalpMax = 2000;
+
+export const updateSavedPujaDraftResponseDraftDataPranamiAmountMax = 16;
+
+export const updateSavedPujaDraftResponseDraftDataAdditionalArpanIdsMax = 8;
+
+export const updateSavedPujaDraftResponseDraftDataDanVikshaAmountMax = 16;
+
+
+
+export const UpdateSavedPujaDraftResponse = zod.object({
+  "draft": zod.object({
+  "id": zod.string().uuid(),
+  "data": zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "privacyNoticeAccepted": zod.literal(true),
+  "requestDeclarationAccepted": zod.literal(true),
+  "deitySlug": zod.enum(['kali']),
+  "deityName": zod.enum(['Kali']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "participants": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateSavedPujaDraftResponseDraftDataParticipantsItemNameMax),
+  "relationship": zod.string().min(1).max(updateSavedPujaDraftResponseDraftDataParticipantsItemRelationshipMax),
+  "gotra": zod.string().min(1).max(updateSavedPujaDraftResponseDraftDataParticipantsItemGotraMax)
+})).min(1).max(updateSavedPujaDraftResponseDraftDataParticipantsMax),
+  "sankalp": zod.string().max(updateSavedPujaDraftResponseDraftDataSankalpMax),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "basicArpanSelected": zod.boolean(),
+  "pranamiAmount": zod.string().max(updateSavedPujaDraftResponseDraftDataPranamiAmountMax),
+  "additionalArpanIds": zod.array(zod.enum(['red-garland', 'mustard-oil', 'black-sesame-urad-oil', 'coconut', 'fruit-basket', 'sweet-prasad', 'bhog', 'bastra-shari'])).max(updateSavedPujaDraftResponseDraftDataAdditionalArpanIdsMax),
+  "jeevaSevaSelected": zod.boolean(),
+  "prasadSevaSelected": zod.boolean(),
+  "danVikshaAmount": zod.string().max(updateSavedPujaDraftResponseDraftDataDanVikshaAmountMax)
+}),
+  "quote": zod.object({
+  "package": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "peopleCount": zod.string(),
+  "amount": zod.number()
+}),
+  "arpanItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "arpanSubtotal": zod.number(),
+  "sevaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "sevaSubtotal": zod.number(),
+  "grandTotal": zod.number(),
+  "currency": zod.enum(['INR'])
+}),
+  "createdAt": zod.coerce.date(),
+  "lastActivityAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date()
+}),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Permanently delete an owned draft after explicit confirmation
+ */
+export const DeleteSavedPujaDraftParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DeleteSavedPujaDraftHeader = zod.object({
+  "X-Confirm-Delete": zod.enum(['true'])
+})
+
+export const DeleteSavedPujaDraftResponse = zod.unknown()
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

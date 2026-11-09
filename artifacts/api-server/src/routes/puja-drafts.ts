@@ -1,0 +1,389 @@
+import { createHash } from "node:crypto";
+import { Router, type ErrorRequestHandler, type RequestHandler } from "express";
+import { getAuth } from "@clerk/express";
+import { and, desc, eq, gt, lte } from "drizzle-orm";
+import { db, pujaBookingDrafts } from "@workspace/db";
+import { z } from "zod";
+
+const packageCatalog = {
+  single: { label: "Single", peopleCount: "1 Person", capacity: 1, price: 999 },
+  "two-persons": { label: "Couple", peopleCount: "2 Persons", capacity: 2, price: 1499 },
+  family: { label: "Family", peopleCount: "3–4 Persons", capacity: 4, price: 1899 },
+  "large-family": { label: "Big Family", peopleCount: "5–6 Persons", capacity: 6, price: 2399 },
+} as const;
+const arpanCatalog = [
+  { id: "red-garland", name: "Red Garland", price: 147 },
+  { id: "mustard-oil", name: "Mustard Oil", price: 147 },
+  { id: "black-sesame-urad-oil", name: "Black Sesame Seeds, Black Urad & Mustard Oil", price: 147 },
+  { id: "coconut", name: "Coconut", price: 147 },
+  { id: "fruit-basket", name: "Fruit Basket", price: 258 },
+  { id: "sweet-prasad", name: "Sweet Prasad", price: 258 },
+  { id: "bhog", name: "Bhog", price: 369 },
+  { id: "bastra-shari", name: "Bastra (Shari)", price: 963 },
+] as const;
+const sevaCatalog = [
+  { id: "jeeva-seva", name: "Jeeva Seva", price: 258 },
+  { id: "prasad-seva", name: "Prasad Seva", price: 963 },
+] as const;
+const pujaDraftInput = z.object({
+  idempotencyKey: z.string().uuid(),
+  privacyNoticeAccepted: z.literal(true),
+  requestDeclarationAccepted: z.literal(true),
+  deitySlug: z.literal("kali"),
+  deityName: z.literal("Kali"),
+  category: z.enum(["Regular", "Special"]),
+  packageId: z.enum(["single", "two-persons", "family", "large-family"]),
+  pujaDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  participants: z.array(z.object({
+    name: z.string().trim().min(1).max(100),
+    relationship: z.string().trim().min(1).max(100),
+    gotra: z.string().trim().min(1).max(100),
+  }).strict()).min(1).max(6),
+  sankalp: z.string().max(2000),
+  fulfilment: z.enum(["delivered", "temple", "distressed"]),
+  basicArpanSelected: z.boolean(),
+  pranamiAmount: z.string().max(16),
+  additionalArpanIds: z.array(z.enum(arpanCatalog.map(item => item.id) as [string, ...string[]])).max(8),
+  jeevaSevaSelected: z.boolean(),
+  prasadSevaSelected: z.boolean(),
+  danVikshaAmount: z.string().max(16),
+}).strict();
+
+export type DraftInput = z.infer<typeof pujaDraftInput>;
+type OfferingLine = { id: string; name: string; amount: number };
+type Quote = {
+  package: { id: string; name: string; peopleCount: string; amount: number };
+  arpanItems: OfferingLine[];
+  arpanSubtotal: number;
+  sevaItems: OfferingLine[];
+  sevaSubtotal: number;
+  grandTotal: number;
+  currency: "INR";
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RETENTION_DAYS = 90;
+const limiter = new Map<string, { count: number; expiresAt: number }>();
+
+function rateLimit(key: string, limit: number) {
+  const now = Date.now();
+  const current = limiter.get(key);
+  if (!current || current.expiresAt <= now) {
+    limiter.set(key, { count: 1, expiresAt: now + 60_000 });
+    return true;
+  }
+  if (current.count >= limit) return false;
+  current.count += 1;
+  return true;
+}
+
+const requireUser: RequestHandler = (req, res, next) => {
+  const userId = getAuth(req).userId;
+  if (!userId) {
+    res.status(401).json({ message: "Sign in to access your saved puja drafts." });
+    return;
+  }
+  res.locals.userId = userId;
+  next();
+};
+
+function hash(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right));
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${stableJson(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function indiaDateKey(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find(value => value.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function addMonthsClamped(dateKey: string, months: number) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const first = new Date(Date.UTC(year, month - 1 + months, 1, 12));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0, 12)).getUTCDate();
+  return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+}
+
+function isMarkedSpecialDate(dateKey: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  return date.toISOString().slice(0, 10) === dateKey && [2, 6].includes(date.getUTCDay());
+}
+
+function amountValue(input: string, { minimum = 0, allowBlank = true, maxDecimals = 2 } = {}) {
+  const value = input.trim();
+  if (!value) return allowBlank ? 0 : null;
+  const pattern = maxDecimals === 0 ? /^\d+$/ : /^\d+(?:\.\d{1,2})?$/;
+  if (!pattern.test(value)) return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= minimum ? amount : null;
+}
+
+function specialPrice(amount: number, category: DraftInput["category"]) {
+  return category === "Special" ? Math.ceil(amount * 1.5) : amount;
+}
+
+export function calculateQuote(input: DraftInput): Quote {
+  const pkg = packageCatalog[input.packageId];
+  const arpanItems: OfferingLine[] = [];
+  if (input.basicArpanSelected) arpanItems.push({ id: "basic-arpan", name: "Debi Sakti Basic Arpan Basket", amount: specialPrice(369, input.category) });
+  const pranami = amountValue(input.pranamiAmount, { minimum: specialPrice(501, input.category), maxDecimals: 0 });
+  if (input.pranamiAmount.trim()) arpanItems.push({ id: "first-pranami", name: "Pranami Arpan to Pujariji", amount: pranami! });
+  for (const item of arpanCatalog) {
+    if (input.additionalArpanIds.includes(item.id)) {
+      arpanItems.push({ id: item.id, name: item.name, amount: specialPrice(item.price, input.category) });
+    }
+  }
+  const sevaItems: OfferingLine[] = [];
+  if (input.jeevaSevaSelected) sevaItems.push({ ...sevaCatalog[0], amount: specialPrice(sevaCatalog[0].price, input.category) });
+  if (input.prasadSevaSelected) sevaItems.push({ ...sevaCatalog[1], amount: specialPrice(sevaCatalog[1].price, input.category) });
+  const dan = amountValue(input.danVikshaAmount);
+  if (input.danVikshaAmount.trim() && dan! > 0) sevaItems.push({ id: "dan-viksha", name: "Dan/ Viksha", amount: dan! });
+  const arpanSubtotal = arpanItems.reduce((sum, item) => sum + item.amount, 0);
+  const sevaSubtotal = sevaItems.reduce((sum, item) => sum + item.amount, 0);
+  return {
+    package: { id: input.packageId, name: pkg.label, peopleCount: pkg.peopleCount, amount: specialPrice(pkg.price, input.category) },
+    arpanItems,
+    arpanSubtotal,
+    sevaItems,
+    sevaSubtotal,
+    grandTotal: specialPrice(pkg.price, input.category) + arpanSubtotal + sevaSubtotal,
+    currency: "INR",
+  };
+}
+
+export function validateBusinessRules(input: DraftInput) {
+  const today = indiaDateKey();
+  const maximum = addMonthsClamped(today, 3);
+  if (input.pujaDate < today) return "Past dates are not accepted; choose today or a future date.";
+  if (input.pujaDate > maximum) return `The puja date cannot be more than three calendar months ahead. Choose a date on or before ${maximum}.`;
+  const [year, month, day] = input.pujaDate.split("-").map(Number);
+  if (new Date(Date.UTC(year, month - 1, day, 12)).toISOString().slice(0, 10) !== input.pujaDate) {
+    return "Choose a valid calendar date.";
+  }
+  const marked = isMarkedSpecialDate(input.pujaDate);
+  if (marked && input.category !== "Special") return "A marked Tuesday or Saturday requires explicitly selecting Special Day Puja.";
+  if (input.category === "Special" && !marked) return "Special Day Puja is available only on a marked Tuesday or Saturday.";
+  const capacity = packageCatalog[input.packageId].capacity;
+  if (input.participants.length !== capacity) return `This package requires exactly ${capacity} participant entries.`;
+  if (input.participants.some(person => !person.name.trim() || !person.relationship.trim() || !person.gotra.trim())) {
+    return "Complete each participant’s name, relationship, and gotra.";
+  }
+  if (new Set(input.additionalArpanIds).size !== input.additionalArpanIds.length) {
+    return "Each Arpan offering can be selected only once.";
+  }
+  if (input.pranamiAmount.trim() && amountValue(input.pranamiAmount, { minimum: specialPrice(501, input.category), maxDecimals: 0 }) === null) {
+    return `Pranami must be at least Rs.${specialPrice(501, input.category)}/- using whole rupees, or left blank.`;
+  }
+  if (input.danVikshaAmount.trim() && amountValue(input.danVikshaAmount) === null) {
+    return "Dan/Viksha must be a non-negative amount with up to two decimal places.";
+  }
+  return null;
+}
+
+function serializeDraft(row: typeof pujaBookingDrafts.$inferSelect) {
+  return {
+    id: row.id,
+    data: row.draftData,
+    quote: row.quote,
+    createdAt: row.createdAt.toISOString(),
+    lastActivityAt: row.lastActivityAt.toISOString(),
+    expiresAt: row.expiresAt.toISOString(),
+  };
+}
+
+async function deleteExpiredDrafts() {
+  await db.delete(pujaBookingDrafts).where(lte(pujaBookingDrafts.expiresAt, new Date()));
+}
+
+const expiryTimer = setInterval(() => {
+  void deleteExpiredDrafts().catch(() => undefined);
+}, 60 * 60 * 1000);
+expiryTimer.unref();
+
+export function createPujaDraftRouter() {
+  const router = Router();
+  router.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    res.set("X-Content-Type-Options", "nosniff");
+    next();
+  });
+  router.use(requireUser, (req, res, next) => {
+    const peer = req.socket.remoteAddress ?? "unknown";
+    const userId = String(res.locals.userId);
+    if (!rateLimit(`peer:${peer}`, 60) || !rateLimit(`user:${userId}`, 30)) {
+      res.set("Retry-After", "60").status(429).json({ message: "Too many draft requests. Please wait and try again." });
+      return;
+    }
+    if (["POST", "PATCH", "DELETE"].includes(req.method)
+      && (req.get("sec-fetch-site") === "cross-site"
+        || (["POST", "PATCH"].includes(req.method) && !req.is("application/json")))) {
+      res.status(400).json({ message: "Please use the signed-in account page to change saved drafts." });
+      return;
+    }
+    next();
+  });
+  router.get("/", async (_req, res) => {
+    try {
+      await deleteExpiredDrafts();
+      const rows = await db.select().from(pujaBookingDrafts)
+        .where(and(eq(pujaBookingDrafts.userId, String(res.locals.userId)), gt(pujaBookingDrafts.expiresAt, new Date())))
+        .orderBy(desc(pujaBookingDrafts.lastActivityAt));
+      res.json({ drafts: rows.map(serializeDraft) });
+    } catch {
+      res.status(503).json({ message: "Saved drafts are temporarily unavailable." });
+    }
+  });
+  router.post("/", async (req, res) => {
+    const parsed = pujaDraftInput.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ message: "Check the required draft fields and privacy consent before saving." });
+      return;
+    }
+    const input = parsed.data;
+    const businessError = validateBusinessRules(input);
+    if (businessError) {
+      res.status(400).json({ message: businessError });
+      return;
+    }
+    const userId = String(res.locals.userId);
+    const idempotencyKeyHash = hash(input.idempotencyKey);
+    const data = input;
+    const quote = calculateQuote(input);
+    try {
+      await deleteExpiredDrafts();
+      const existing = await db.select().from(pujaBookingDrafts).where(and(
+        eq(pujaBookingDrafts.userId, userId),
+        eq(pujaBookingDrafts.idempotencyKeyHash, idempotencyKeyHash),
+      )).limit(1);
+      if (existing[0]) {
+        if (stableJson(existing[0].draftData) !== stableJson(data)) {
+          res.status(409).json({ message: "This retry token is already linked to different draft details. Save again to begin a new draft." });
+          return;
+        }
+        res.status(200).json({ draft: serializeDraft(existing[0]), message: "Draft already saved; retry was safely recognized." });
+        return;
+      }
+      const now = new Date();
+      const [row] = await db.insert(pujaBookingDrafts).values({
+        userId,
+        idempotencyKeyHash,
+        draftData: data,
+        quote,
+        createdAt: now,
+        lastActivityAt: now,
+        expiresAt: new Date(now.getTime() + RETENTION_DAYS * DAY_MS),
+      }).returning();
+      res.status(201).json({ draft: serializeDraft(row), message: "Draft saved to your account. No booking was submitted and no payment was taken." });
+    } catch {
+      res.status(503).json({ message: "Draft could not be saved right now. Your entered details are still on this page; retry when service returns." });
+    }
+  });
+  router.get("/:id", async (req, res) => {
+    try {
+      await deleteExpiredDrafts();
+      const [row] = await db.select().from(pujaBookingDrafts).where(and(
+        eq(pujaBookingDrafts.id, req.params.id),
+        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        gt(pujaBookingDrafts.expiresAt, new Date()),
+      )).limit(1);
+      if (!row) {
+        res.status(404).json({ message: "Saved draft not found or expired." });
+        return;
+      }
+      const now = new Date();
+      const [active] = await db.update(pujaBookingDrafts).set({
+        lastActivityAt: now,
+        expiresAt: new Date(now.getTime() + RETENTION_DAYS * DAY_MS),
+      }).where(and(eq(pujaBookingDrafts.id, row.id), eq(pujaBookingDrafts.userId, String(res.locals.userId)))).returning();
+      res.json({ draft: serializeDraft(active) });
+    } catch {
+      res.status(503).json({ message: "Saved draft is temporarily unavailable." });
+    }
+  });
+  router.patch("/:id", async (req, res) => {
+    const parsed = pujaDraftInput.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ message: "Check the required draft fields and privacy consent before saving." });
+      return;
+    }
+    const input = parsed.data;
+    const businessError = validateBusinessRules(input);
+    if (businessError) {
+      res.status(400).json({ message: businessError });
+      return;
+    }
+    try {
+      const now = new Date();
+      const [row] = await db.update(pujaBookingDrafts).set({
+        draftData: input,
+        quote: calculateQuote(input),
+        lastActivityAt: now,
+        expiresAt: new Date(now.getTime() + RETENTION_DAYS * DAY_MS),
+      }).where(and(
+        eq(pujaBookingDrafts.id, req.params.id),
+        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        gt(pujaBookingDrafts.expiresAt, now),
+      )).returning();
+      if (!row) {
+        res.status(404).json({ message: "Saved draft not found or expired." });
+        return;
+      }
+      res.json({ draft: serializeDraft(row), message: "Draft updated. No booking was submitted and no payment was taken." });
+    } catch {
+      res.status(503).json({ message: "Draft could not be updated. Your entered details are still on this page; retry when service returns." });
+    }
+  });
+  router.delete("/:id", async (req, res) => {
+    if (req.get("X-Confirm-Delete") !== "true") {
+      res.status(400).json({ message: "Confirm permanent deletion before continuing." });
+      return;
+    }
+    try {
+      const removed = await db.delete(pujaBookingDrafts).where(and(
+        eq(pujaBookingDrafts.id, req.params.id),
+        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+      )).returning({ id: pujaBookingDrafts.id });
+      if (!removed.length) {
+        res.status(404).json({ message: "Saved draft not found." });
+        return;
+      }
+      res.json({ message: "Saved draft permanently deleted." });
+    } catch {
+      res.status(503).json({ message: "Draft could not be deleted right now." });
+    }
+  });
+  router.delete("/", async (req, res) => {
+    if (req.get("X-Confirm-Delete") !== "true") {
+      res.status(400).json({ message: "Confirm permanent deletion of all saved drafts before continuing." });
+      return;
+    }
+    try {
+      await db.delete(pujaBookingDrafts).where(eq(pujaBookingDrafts.userId, String(res.locals.userId)));
+      res.json({ message: "All saved puja drafts were permanently deleted." });
+    } catch {
+      res.status(503).json({ message: "Saved drafts could not be deleted right now." });
+    }
+  });
+  const parseError: ErrorRequestHandler = (error, _req, res, _next) => {
+    res.status(error?.type === "entity.too.large" ? 413 : 400).json({
+      message: error?.type === "entity.too.large" ? "Draft request is too large." : "Draft request could not be read.",
+    });
+  };
+  router.use(parseError);
+  router.all("/", (_req, res) => res.set("Allow", "GET, POST, DELETE").status(405).json({ message: "Method not available." }));
+  return router;
+}

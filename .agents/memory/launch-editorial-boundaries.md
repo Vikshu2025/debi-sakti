@@ -3,11 +3,17 @@ name: Launch and editorial boundaries
 description: Informational-first rollout, approved event facts versus unverified claims, and safety prerequisites.
 ---
 
-The user has authorized a real, database-backed booking-request and status workflow for the common Deity Page A, while keeping payment disabled and separate. Do not enable submission, private retrieval or staff status changes until secure devotee identity, staff authorization, approved service data, server-side validation and privacy/retention controls are in place. Browser-only simulations are not substitutes.
+The user authorized a database-backed booking-request/status workflow for the common Deity Page A, with payment separate and disabled. The current implemented capability is private account-backed saved drafts only; saving a draft is not a submitted/confirmed booking and creates no booking reference. Do not add request submission or staff status changes without the required approved service terms, staff authorization and complete server-side workflow.
 
-**Why:** The user explicitly changed the scope to permit verified booking requests, but required secure identity and admin authorization and explicitly excluded payment processing. The app currently has neither identity nor operational staff authorization.
+**Why:** The user approved secure saved drafts and separately authorized a future booking/status workflow, while prohibiting any implication of confirmation or payment before those workflows exist.
 
-**How to apply:** Build the review and validation experience without storing private data when these prerequisites are absent. Never generate a demo booking reference or confirmation. Keep payment separate, and keep the Kali Puja event-registration flow untouched.
+**How to apply:** Keep draft retrieval restricted to the authenticated owner, calculate catalogue prices on the server, and preserve the draft-only consent boundary. Never generate a booking reference or confirmation for a draft. Keep payment disabled and the Kali Puja event-registration flow untouched.
+
+The owner approved storing participant names, relationships, gotras, Sankalp and puja selections in authenticated saved drafts under the approved “Privacy Notice – Saved Puja Drafts.” Retain drafts for 90 days of inactivity, provide a reminder 7 days before expiry, and allow confirmed individual or bulk deletion.
+
+**Why:** The owner explicitly approved these sensitive draft fields, the 90-day retention period, seven-day reminder, deletion rights and the notice wording.
+
+**How to apply:** Keep access account-scoped and deletion confirmation explicit. The current reminder is shown in the account page; do not claim email or push delivery until a delivery channel is implemented and verified.
 
 For common Deity Page A, Tuesday and Saturday are the only currently configured Special Day Puja dates. On a marked date, keep Regular Puja selected by default but pause package selection and downstream booking controls until the devotee explicitly selects Special Day Puja or changes to an ordinary date; an ordinary date restores Regular Puja. The active category, not the weekday alone, determines prices used in totals and review. On a marked date with Regular active, participation buttons show clearly labelled provisional Special Day price previews, but Regular rates remain active. Special Day rates provisionally apply the 150% rounded-up rule to the package, fixed-price Arpan and fixed-price Dan/Seva offerings, plus configured contribution minimums; devotee-entered Dan/Viksha amounts stay unchanged. The maximum advance window is three calendar months, with no added minimum lead time.
 

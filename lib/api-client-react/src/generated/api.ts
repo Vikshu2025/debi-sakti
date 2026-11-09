@@ -22,6 +22,9 @@ import type {
 import type {
   EventRegistrationInput,
   HealthStatus,
+  PujaDraftInput,
+  PujaDraftList,
+  PujaDraftResponse,
   RegistrationAvailability,
   RegistrationConfirmation,
   RegistrationMessage,
@@ -385,6 +388,485 @@ export const useSubmitEventRegistration = <TError = ErrorType<RegistrationMessag
         TContext
       > => {
       return useMutation(getSubmitEventRegistrationMutationOptions(options));
+    }
+
+export const getListSavedPujaDraftsUrl = () => {
+
+
+
+
+  return `/api/puja-drafts`
+}
+
+/**
+ * @summary List the authenticated user's saved puja drafts
+ */
+export const listSavedPujaDrafts = async ( options?: Parameters<typeof customFetch>[1]): Promise<PujaDraftList> => {
+
+  return customFetch<PujaDraftList>(getListSavedPujaDraftsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSavedPujaDraftsQueryKey = () => {
+    return [
+    `/api/puja-drafts`
+    ] as const;
+    }
+
+
+export const getListSavedPujaDraftsQueryOptions = <TData = Awaited<ReturnType<typeof listSavedPujaDrafts>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSavedPujaDrafts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSavedPujaDraftsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSavedPujaDrafts>>> = ({ signal }) => listSavedPujaDrafts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSavedPujaDrafts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSavedPujaDraftsQueryResult = NonNullable<Awaited<ReturnType<typeof listSavedPujaDrafts>>>
+export type ListSavedPujaDraftsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the authenticated user's saved puja drafts
+ */
+
+export function useListSavedPujaDrafts<TData = Awaited<ReturnType<typeof listSavedPujaDrafts>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSavedPujaDrafts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSavedPujaDraftsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePujaDraftUrl = () => {
+
+
+
+
+  return `/api/puja-drafts`
+}
+
+/**
+ * @summary Save or safely retry a private puja draft; does not submit a booking
+ */
+export const savePujaDraft = async (pujaDraftInput: PujaDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaDraftResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaDraftResponse>(getSavePujaDraftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaDraftInput)
+  }
+);}
+
+
+
+
+
+export const getSavePujaDraftMutationKey = () => ['savePujaDraft'] as const;
+
+export const getSavePujaDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePujaDraft>>, TError,SavePujaDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePujaDraft>>, TError,SavePujaDraftMutationVariables, TContext> => {
+
+const mutationKey = getSavePujaDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePujaDraft>>, SavePujaDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  savePujaDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePujaDraftMutationResult = NonNullable<Awaited<ReturnType<typeof savePujaDraft>>>
+    export type SavePujaDraftMutationBody = BodyType<PujaDraftInput>
+    export type SavePujaDraftMutationError = ErrorType<void>
+    export type SavePujaDraftMutationVariables = {data: BodyType<PujaDraftInput>}
+
+    /**
+ * @summary Save or safely retry a private puja draft; does not submit a booking
+ */
+export const useSavePujaDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePujaDraft>>, TError,SavePujaDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof savePujaDraft>>,
+        TError,
+        SavePujaDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSavePujaDraftMutationOptions(options));
+    }
+
+export const getDeleteAllSavedPujaDraftsUrl = () => {
+
+
+
+
+  return `/api/puja-drafts`
+}
+
+/**
+ * @summary Permanently delete all drafts owned by the authenticated user
+ */
+export const deleteAllSavedPujaDrafts = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteAllSavedPujaDraftsUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAllSavedPujaDraftsMutationKey = () => ['deleteAllSavedPujaDrafts'] as const;
+
+export const getDeleteAllSavedPujaDraftsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllSavedPujaDrafts>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAllSavedPujaDrafts>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteAllSavedPujaDraftsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAllSavedPujaDrafts>>, void> = () => {
+
+
+          return  deleteAllSavedPujaDrafts(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAllSavedPujaDraftsMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAllSavedPujaDrafts>>>
+
+    export type DeleteAllSavedPujaDraftsMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Permanently delete all drafts owned by the authenticated user
+ */
+export const useDeleteAllSavedPujaDrafts = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllSavedPujaDrafts>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAllSavedPujaDrafts>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteAllSavedPujaDraftsMutationOptions(options));
+    }
+
+export const getGetSavedPujaDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/puja-drafts/${id}`
+}
+
+/**
+ * @summary Retrieve and resume a draft owned by the authenticated user
+ */
+export const getSavedPujaDraft = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaDraftResponse> => {
+
+  return customFetch<PujaDraftResponse>(getGetSavedPujaDraftUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSavedPujaDraftQueryKey = (id: string,) => {
+    return [
+    `/api/puja-drafts/${id}`
+    ] as const;
+    }
+
+
+export const getGetSavedPujaDraftQueryOptions = <TData = Awaited<ReturnType<typeof getSavedPujaDraft>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSavedPujaDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSavedPujaDraftQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSavedPujaDraft>>> = ({ signal }) => getSavedPujaDraft(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSavedPujaDraft>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSavedPujaDraftQueryResult = NonNullable<Awaited<ReturnType<typeof getSavedPujaDraft>>>
+export type GetSavedPujaDraftQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve and resume a draft owned by the authenticated user
+ */
+
+export function useGetSavedPujaDraft<TData = Awaited<ReturnType<typeof getSavedPujaDraft>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSavedPujaDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSavedPujaDraftQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateSavedPujaDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/puja-drafts/${id}`
+}
+
+/**
+ * @summary Update an owned draft and refresh its inactivity expiry
+ */
+export const updateSavedPujaDraft = async (id: string,
+    pujaDraftInput: PujaDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaDraftResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaDraftResponse>(getUpdateSavedPujaDraftUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaDraftInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateSavedPujaDraftMutationKey = () => ['updateSavedPujaDraft'] as const;
+
+export const getUpdateSavedPujaDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSavedPujaDraft>>, TError,UpdateSavedPujaDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSavedPujaDraft>>, TError,UpdateSavedPujaDraftMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSavedPujaDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSavedPujaDraft>>, UpdateSavedPujaDraftMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateSavedPujaDraft(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSavedPujaDraftMutationResult = NonNullable<Awaited<ReturnType<typeof updateSavedPujaDraft>>>
+    export type UpdateSavedPujaDraftMutationBody = BodyType<PujaDraftInput>
+    export type UpdateSavedPujaDraftMutationError = ErrorType<void>
+    export type UpdateSavedPujaDraftMutationVariables = {id: string;data: BodyType<PujaDraftInput>}
+
+    /**
+ * @summary Update an owned draft and refresh its inactivity expiry
+ */
+export const useUpdateSavedPujaDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSavedPujaDraft>>, TError,UpdateSavedPujaDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateSavedPujaDraft>>,
+        TError,
+        UpdateSavedPujaDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSavedPujaDraftMutationOptions(options));
+    }
+
+export const getDeleteSavedPujaDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/puja-drafts/${id}`
+}
+
+/**
+ * @summary Permanently delete an owned draft after explicit confirmation
+ */
+export const deleteSavedPujaDraft = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteSavedPujaDraftUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteSavedPujaDraftMutationKey = () => ['deleteSavedPujaDraft'] as const;
+
+export const getDeleteSavedPujaDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSavedPujaDraft>>, TError,DeleteSavedPujaDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteSavedPujaDraft>>, TError,DeleteSavedPujaDraftMutationVariables, TContext> => {
+
+const mutationKey = getDeleteSavedPujaDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteSavedPujaDraft>>, DeleteSavedPujaDraftMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteSavedPujaDraft(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteSavedPujaDraftMutationResult = NonNullable<Awaited<ReturnType<typeof deleteSavedPujaDraft>>>
+
+    export type DeleteSavedPujaDraftMutationError = ErrorType<void>
+    export type DeleteSavedPujaDraftMutationVariables = {id: string}
+
+    /**
+ * @summary Permanently delete an owned draft after explicit confirmation
+ */
+export const useDeleteSavedPujaDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSavedPujaDraft>>, TError,DeleteSavedPujaDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteSavedPujaDraft>>,
+        TError,
+        DeleteSavedPujaDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteSavedPujaDraftMutationOptions(options));
     }
 
 export const getHealthCheckUrl = () => {
