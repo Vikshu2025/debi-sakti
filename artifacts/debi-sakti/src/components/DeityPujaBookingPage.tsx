@@ -216,6 +216,18 @@ function formatCalendarDate(value: string) {
     : 'Choose a date';
 }
 
+function formatExpiryDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? 'the scheduled date'
+    : new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Asia/Kolkata',
+    }).format(date);
+}
+
 function PujaRateComparison({ onBack }: { onBack: () => void }) {
   const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
   const sections = [
@@ -893,7 +905,7 @@ export function DeityPujaBookingPage({
       setSavedDraftId(saved.id);
       draftOwnerUserId.current = currentUserId;
       setDraftSaveNotice(
-        `${body.message || 'Draft saved to your account.'} Server-calculated total: Rs. ${formatRupees(saved.quote.grandTotal)}/-. Scheduled expiry: ${formatCalendarDate(saved.expiresAt.slice(0, 10))}.`,
+        `${body.message || 'Draft saved to your account.'} Server-calculated total: Rs. ${formatRupees(saved.quote.grandTotal)}/-. Scheduled expiry: ${formatExpiryDate(saved.expiresAt)}.`,
       );
       setDraftIdempotency(null);
     } catch (error) {

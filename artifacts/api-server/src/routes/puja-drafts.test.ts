@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculateQuote, validateBusinessRules, type DraftInput } from "./puja-drafts";
+import { calculateEffectiveDraftExpiry, calculateQuote, validateBusinessRules, type DraftInput } from "./puja-drafts";
 
 function localDateKey(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -74,6 +74,25 @@ test("server rejects invalid Special Day date, out-of-window date, incomplete pa
   assert.match(validateBusinessRules(draft({ pujaDate: "2099-01-01" })) ?? "", /three calendar months/);
   assert.match(validateBusinessRules(draft({ packageId: "family" })) ?? "", /3 or 4 participants/);
   assert.match(validateBusinessRules(draft({ pranamiAmount: "751" })) ?? "", /at least Rs.752/);
+});
+
+test("effective draft expiry is the earlier of 90 days idle and the end of the selected puja date", () => {
+  const activity = new Date("2026-01-01T12:00:00.000Z");
+  assert.equal(
+    calculateEffectiveDraftExpiry(activity, "2026-02-15").toISOString(),
+    "2026-02-15T18:30:00.000Z",
+    "a 15 February puja expires at midnight IST at the start of 16 February",
+  );
+  assert.equal(
+    calculateEffectiveDraftExpiry(activity, "2026-08-01").toISOString(),
+    "2026-04-01T12:00:00.000Z",
+    "the 90-day inactivity limit wins when the puja date is later",
+  );
+  assert.equal(
+    calculateEffectiveDraftExpiry(activity, "2026-08-01", new Date("2026-03-01T00:00:00.000Z")).toISOString(),
+    "2026-03-01T00:00:00.000Z",
+    "serialization never extends an already earlier stored expiry",
+  );
 });
 
 test("server accepts only the displayed package participant counts and quotes the selected count", () => {

@@ -39,9 +39,16 @@ export type PujaDraftRecord = {
 export type PujaDraftListResponse = { drafts: PujaDraftRecord[] };
 export type PujaDraftResponse = { draft: PujaDraftRecord; message?: string };
 
+export const DRAFT_EXPIRY_REMINDER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isDraftExpiryReminderDue(expiresAt: string, now = Date.now()) {
+  const expiryTime = Date.parse(expiresAt);
+  return Number.isFinite(expiryTime) && now >= expiryTime - DRAFT_EXPIRY_REMINDER_WINDOW_MS;
+}
+
 export const SAVED_PUJA_DRAFT_PRIVACY_NOTICE = `Your saved puja drafts may contain devotee names, participant relationships, gotras and Sankalp details. This information will be stored securely and used only for managing your puja booking.
 
-Your drafts will remain available for 90 days from your last activity. We will send you a reminder 7 days before the scheduled deletion. Drafts not accessed or updated within this period will be automatically deleted.
+Your drafts will remain available until the earlier of 90 days from your last activity or the end of your selected puja date. An in-account reminder will appear 7 days before scheduled expiry, or promptly if fewer than 7 days remain. Drafts that reach their expiry will be automatically deleted.
 
 You may permanently delete an individual draft or all your saved drafts at any time from your account, subject to confirmation.
 

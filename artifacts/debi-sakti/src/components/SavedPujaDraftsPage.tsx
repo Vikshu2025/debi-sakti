@@ -5,6 +5,7 @@ import {
   PujaDraftListResponse,
   PujaDraftRecord,
   SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
+  isDraftExpiryReminderDue,
 } from "./puja-draft-types";
 import { ClerkUiReadyContext } from "./clerk-ui-context";
 import "./saved-puja-drafts.css";
@@ -12,22 +13,21 @@ import "./saved-puja-drafts.css";
 const KALI_BOOKING_ROUTE = "/dash-mahavidya/kali";
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(value));
 }
 
 function formatMoney(value: number) {
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(value);
 }
 
-function Reminder({ draft }: { draft: PujaDraftRecord }) {
+function Reminder({ draft, now }: { draft: PujaDraftRecord; now: number }) {
   const expiresAt = new Date(draft.expiresAt).getTime();
-  const reminderAt = expiresAt - 7 * 24 * 60 * 60 * 1000;
-  if (Date.now() < reminderAt) return null;
-  const days = Math.max(0, Math.ceil((expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+  if (!isDraftExpiryReminderDue(draft.expiresAt, now)) return null;
+  const days = Math.max(0, Math.ceil((expiresAt - now) / (24 * 60 * 60 * 1000)));
   return (
     <p className="saved-drafts__expiry-reminder" role="status">
       This draft is scheduled to expire in {days} {days === 1 ? "day" : "days"} on {formatDate(draft.expiresAt)}.
-      Resume or update it to restart the 90-day inactivity period.
+      Resume or update it to restart the 90-day inactivity period; expiry cannot extend beyond the selected puja date.
     </p>
   );
 }
@@ -40,6 +40,7 @@ function SignedInSavedPujaDraftsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [reminderNow, setReminderNow] = useState(() => Date.now());
 
   const loadDrafts = useCallback(async () => {
     setLoading(true);
@@ -60,6 +61,11 @@ function SignedInSavedPujaDraftsPage() {
     setDrafts([]);
     if (isLoaded && isSignedIn && userId) void loadDrafts();
   }, [isLoaded, isSignedIn, userId, loadDrafts]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setReminderNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const deleteDraft = async (draft: PujaDraftRecord) => {
     if (!window.confirm("Permanently delete this saved puja draft? This cannot be undone.")) return;
@@ -156,7 +162,7 @@ function SignedInSavedPujaDraftsPage() {
                   <div><dt>Last saved</dt><dd>{formatDate(draft.lastActivityAt)}</dd></div>
                   <div><dt>Scheduled expiry</dt><dd>{formatDate(draft.expiresAt)}</dd></div>
                 </dl>
-                <Reminder draft={draft} />
+                 <Reminder draft={draft} now={reminderNow} />
                 <div className="saved-drafts__actions">
                   <Link className="btn" href={`${KALI_BOOKING_ROUTE}?draftId=${encodeURIComponent(draft.id)}`}>Resume draft</Link>
                   <button type="button" className="btn btn-outline" disabled={busyId !== ""} onClick={() => void deleteDraft(draft)}>
@@ -173,7 +179,7 @@ function SignedInSavedPujaDraftsPage() {
         </>
       )}
       <p className="saved-drafts__footer-note">
-        Drafts expire automatically after 90 days without editing or resuming. A reminder appears here if you sign in during the final 7 days. Email reminders are deferred until DEBI SAKTI has a permanent domain and verified sender identity. Saving a draft does not confirm service availability, submit a booking, or start payment.
+        Drafts expire automatically at the earlier of the end of the selected puja date or 90 days without editing or resuming. An in-account reminder appears during the final 7 days, or promptly if fewer than 7 days remain. Email reminders are deferred until DEBI SAKTI has a permanent domain and verified sender identity. Saving a draft does not confirm service availability, submit a booking, or start payment.
       </p>
     </main>
   );

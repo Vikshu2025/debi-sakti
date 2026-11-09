@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Router, type ErrorRequestHandler, type RequestHandler } from "express";
 import { getAuth } from "@clerk/express";
-import { and, desc, eq, gt, lte } from "drizzle-orm";
+import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
 import { db, pujaBookingDrafts } from "@workspace/db";
 import { z } from "zod";
 
@@ -63,7 +63,10 @@ type Quote = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETENTION_DAYS = 90;
+const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const limiter = new Map<string, { count: number; expiresAt: number }>();
+const pujaDateExpiryExpression = sql`(((${pujaBookingDrafts.draftData}->>'pujaDate')::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata')`;
+const effectiveDraftExpiryExpression = sql`LEAST(${pujaBookingDrafts.expiresAt}, ${pujaDateExpiryExpression})`;
 
 function rateLimit(key: string, limit: number) {
   const now = Date.now();
@@ -115,6 +118,24 @@ function addMonthsClamped(dateKey: string, months: number) {
   const first = new Date(Date.UTC(year, month - 1 + months, 1, 12));
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0, 12)).getUTCDate();
   return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+}
+
+function pujaDateExpiryAt(pujaDate: string) {
+  const [year, month, day] = pujaDate.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pujaDate) || date.toISOString().slice(0, 10) !== pujaDate) return null;
+  // Expiry is exclusive: the draft remains available through the selected
+  // puja date and expires at 00:00 Asia/Kolkata on the following date.
+  return new Date(Date.UTC(year, month - 1, day + 1) - INDIA_OFFSET_MS);
+}
+
+export function calculateEffectiveDraftExpiry(lastActivityAt: Date, pujaDate: string, storedExpiryAt?: Date) {
+  const expiryCandidates = [
+    lastActivityAt.getTime() + RETENTION_DAYS * DAY_MS,
+    pujaDateExpiryAt(pujaDate)?.getTime() ?? Number.POSITIVE_INFINITY,
+    storedExpiryAt?.getTime() ?? Number.POSITIVE_INFINITY,
+  ];
+  return new Date(Math.min(...expiryCandidates));
 }
 
 function isMarkedSpecialDate(dateKey: string) {
@@ -202,18 +223,19 @@ export function validateBusinessRules(input: DraftInput) {
 }
 
 function serializeDraft(row: typeof pujaBookingDrafts.$inferSelect) {
+  const pujaDate = typeof row.draftData.pujaDate === "string" ? row.draftData.pujaDate : "";
   return {
     id: row.id,
     data: row.draftData,
     quote: row.quote,
     createdAt: row.createdAt.toISOString(),
     lastActivityAt: row.lastActivityAt.toISOString(),
-    expiresAt: row.expiresAt.toISOString(),
+    expiresAt: calculateEffectiveDraftExpiry(row.lastActivityAt, pujaDate, row.expiresAt).toISOString(),
   };
 }
 
 async function deleteExpiredDrafts() {
-  await db.delete(pujaBookingDrafts).where(lte(pujaBookingDrafts.expiresAt, new Date()));
+  await db.delete(pujaBookingDrafts).where(lte(effectiveDraftExpiryExpression, new Date()));
 }
 
 const expiryTimer = setInterval(() => {
@@ -247,7 +269,7 @@ export function createPujaDraftRouter() {
     try {
       await deleteExpiredDrafts();
       const rows = await db.select().from(pujaBookingDrafts)
-        .where(and(eq(pujaBookingDrafts.userId, String(res.locals.userId)), gt(pujaBookingDrafts.expiresAt, new Date())))
+        .where(and(eq(pujaBookingDrafts.userId, String(res.locals.userId)), gt(effectiveDraftExpiryExpression, new Date())))
         .orderBy(desc(pujaBookingDrafts.lastActivityAt));
       res.json({ drafts: rows.map(serializeDraft) });
     } catch {
@@ -292,7 +314,7 @@ export function createPujaDraftRouter() {
         quote,
         createdAt: now,
         lastActivityAt: now,
-        expiresAt: new Date(now.getTime() + RETENTION_DAYS * DAY_MS),
+        expiresAt: calculateEffectiveDraftExpiry(now, input.pujaDate),
       }).returning();
       res.status(201).json({ draft: serializeDraft(row), message: "Draft saved to your account. No booking was submitted and no payment was taken." });
     } catch {
@@ -305,7 +327,7 @@ export function createPujaDraftRouter() {
       const [row] = await db.select().from(pujaBookingDrafts).where(and(
         eq(pujaBookingDrafts.id, req.params.id),
         eq(pujaBookingDrafts.userId, String(res.locals.userId)),
-        gt(pujaBookingDrafts.expiresAt, new Date()),
+        gt(effectiveDraftExpiryExpression, new Date()),
       )).limit(1);
       if (!row) {
         res.status(404).json({ message: "Saved draft not found or expired." });
@@ -314,8 +336,16 @@ export function createPujaDraftRouter() {
       const now = new Date();
       const [active] = await db.update(pujaBookingDrafts).set({
         lastActivityAt: now,
-        expiresAt: new Date(now.getTime() + RETENTION_DAYS * DAY_MS),
-      }).where(and(eq(pujaBookingDrafts.id, row.id), eq(pujaBookingDrafts.userId, String(res.locals.userId)))).returning();
+        expiresAt: calculateEffectiveDraftExpiry(now, String(row.draftData.pujaDate ?? "")),
+      }).where(and(
+        eq(pujaBookingDrafts.id, row.id),
+        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        gt(effectiveDraftExpiryExpression, now),
+      )).returning();
+      if (!active) {
+        res.status(404).json({ message: "Saved draft not found or expired." });
+        return;
+      }
       res.json({ draft: serializeDraft(active) });
     } catch {
       res.status(503).json({ message: "Saved draft is temporarily unavailable." });
@@ -339,11 +369,11 @@ export function createPujaDraftRouter() {
         draftData: input,
         quote: calculateQuote(input),
         lastActivityAt: now,
-        expiresAt: new Date(now.getTime() + RETENTION_DAYS * DAY_MS),
+        expiresAt: calculateEffectiveDraftExpiry(now, input.pujaDate),
       }).where(and(
         eq(pujaBookingDrafts.id, req.params.id),
         eq(pujaBookingDrafts.userId, String(res.locals.userId)),
-        gt(pujaBookingDrafts.expiresAt, now),
+        gt(effectiveDraftExpiryExpression, now),
       )).returning();
       if (!row) {
         res.status(404).json({ message: "Saved draft not found or expired." });

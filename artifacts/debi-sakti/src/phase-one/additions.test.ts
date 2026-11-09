@@ -13,6 +13,7 @@ import {
   isWithinPujaBookingWindow,
   specialPujaCalendarConfig,
 } from '../components/puja-date-rules';
+import { isDraftExpiryReminderDue } from '../components/puja-draft-types';
 import { assetManifest } from '../asset-provenance';
 import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraKnowYourDeityPath } from './mahavidya-content';
@@ -742,4 +743,17 @@ test('participant-count selector preserves actual Family and Big Family counts',
   assert.match(accountApi, /family: \{ label: "Family", peopleCount: "3–4 Persons", minParticipants: 3, maxParticipants: 4/);
   assert.match(accountApi, /"large-family": \{ label: "Big Family", peopleCount: "5–6 Persons", minParticipants: 5, maxParticipants: 6/);
   assert.match(accountApi, /input\.participants\.length < participantRange\.minParticipants \|\| input\.participants\.length > participantRange\.maxParticipants/);
+});
+
+test('saved-draft reminder uses the effective server expiry and appears immediately inside seven days', () => {
+  const now = Date.parse('2026-01-01T12:00:00.000Z');
+  assert.equal(isDraftExpiryReminderDue(new Date(now + 5 * 24 * 60 * 60 * 1000).toISOString(), now), true);
+  assert.equal(isDraftExpiryReminderDue(new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString(), now), true);
+  assert.equal(isDraftExpiryReminderDue(new Date(now + 8 * 24 * 60 * 60 * 1000).toISOString(), now), false);
+
+  const server = readFileSync('artifacts/api-server/src/routes/puja-drafts.ts', 'utf8');
+  assert.match(server, /LEAST\(\$\{pujaBookingDrafts\.expiresAt\}, \$\{pujaDateExpiryExpression\}\)/);
+  assert.match(server, /where\(lte\(effectiveDraftExpiryExpression, new Date\(\)\)\)/);
+  assert.equal((server.match(/gt\(effectiveDraftExpiryExpression,/g) ?? []).length, 4);
+  assert.match(server, /expiresAt: calculateEffectiveDraftExpiry\(now, input\.pujaDate\)/);
 });
