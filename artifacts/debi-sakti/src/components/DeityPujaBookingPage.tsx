@@ -1,8 +1,19 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { SignInButton, useAuth } from '@clerk/react';
+import { Link } from 'wouter';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './clerk-ui-context';
-import { PujaDraftData, PujaDraftResponse, SAVED_PUJA_DRAFT_PRIVACY_NOTICE } from './puja-draft-types';
+import {
+  createEmptyPujaDeliveryAddress,
+  PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  PujaDeityName,
+  PujaDeitySlug,
+  PujaDeliveryAddress,
+  PujaDraftData,
+  PujaDraftResponse,
+  SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
+  validatePujaDeliveryAddress,
+} from './puja-draft-types';
 import {
   getMinimumPujaDate,
   getMaximumPujaDate,
@@ -22,8 +33,8 @@ type ProfileImage = {
 };
 
 type DeityPujaBookingPageProps = {
-  deityName: string;
-  deitySlug: string;
+  deityName: PujaDeityName;
+  deitySlug: PujaDeitySlug;
   profileImage: ProfileImage;
   informationHref: string;
   relatedHref: string;
@@ -107,6 +118,28 @@ type DevoteeDetails = {
   relationship: string;
   gotra: string;
 };
+
+const deliveryAddressFields: {
+  key: keyof PujaDeliveryAddress;
+  label: string;
+  autoComplete?: string;
+  inputType?: 'text' | 'tel';
+  inputMode?: 'numeric' | 'tel';
+  maxLength: number;
+  optional?: boolean;
+  multiline?: boolean;
+}[] = [
+  { key: 'recipientName', label: 'Recipient name', autoComplete: 'name', maxLength: 120 },
+  { key: 'mobile', label: 'Contact mobile number', autoComplete: 'tel', inputType: 'tel', inputMode: 'tel', maxLength: 24 },
+  { key: 'houseNumber', label: 'Flat/house number', autoComplete: 'address-line1', maxLength: 100 },
+  { key: 'streetAddress', label: 'Street address', autoComplete: 'address-line2', maxLength: 160 },
+  { key: 'locality', label: 'Locality/area', autoComplete: 'address-level3', maxLength: 120 },
+  { key: 'landmark', label: 'Landmark (optional)', autoComplete: 'off', maxLength: 120, optional: true },
+  { key: 'city', label: 'City', autoComplete: 'address-level2', maxLength: 100 },
+  { key: 'state', label: 'State', autoComplete: 'address-level1', maxLength: 100 },
+  { key: 'pinCode', label: 'PIN code', autoComplete: 'postal-code', inputMode: 'numeric', maxLength: 6 },
+  { key: 'instructions', label: 'Additional delivery instructions (optional)', maxLength: 500, optional: true, multiline: true },
+];
 
 type DialogBounds = {
   width: number;
@@ -570,6 +603,9 @@ export function DeityPujaBookingPage({
   deityName,
   deitySlug,
   profileImage,
+  informationHref,
+  relatedHref,
+  relatedLabel,
 }: DeityPujaBookingPageProps) {
   const pageTestId = `deity-booking-page-${deitySlug}`;
   const prefix = `deity-booking-${deitySlug}`;
@@ -590,6 +626,13 @@ export function DeityPujaBookingPage({
   const [pranamiAmount, setPranamiAmount] = useState('');
   const [additionalArpanSelections, setAdditionalArpanSelections] = useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>({});
   const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | 'distressed' | null>(null);
+  const [deliveryAddress, setDeliveryAddress] = useState<PujaDeliveryAddress>(() => createEmptyPujaDeliveryAddress());
+  const [deliveryAddressDialogOpen, setDeliveryAddressDialogOpen] = useState(false);
+  const [deliveryAddressValidationAttempted, setDeliveryAddressValidationAttempted] = useState(false);
+  const deliveryAddressDialogPrevious = useRef<{
+    fulfilment: typeof arpanFulfilment;
+    address: PujaDeliveryAddress;
+  } | null>(null);
   const [jeevaSevaSelected, setJeevaSevaSelected] = useState(false);
   const [prasadSevaSelected, setPrasadSevaSelected] = useState(false);
   const [danVikshaAmount, setDanVikshaAmount] = useState('');
@@ -620,6 +663,10 @@ export function DeityPujaBookingPage({
       setPranamiAmount('');
       setAdditionalArpanSelections({});
       setArpanFulfilment(null);
+      setDeliveryAddress(createEmptyPujaDeliveryAddress());
+      setDeliveryAddressDialogOpen(false);
+      setDeliveryAddressValidationAttempted(false);
+      deliveryAddressDialogPrevious.current = null;
       setJeevaSevaSelected(false);
       setPrasadSevaSelected(false);
       setDanVikshaAmount('');
@@ -647,6 +694,9 @@ export function DeityPujaBookingPage({
     }).then(draft => {
       if (cancelled) return;
       const data = draft.data;
+      if (data.deitySlug !== deitySlug) {
+        throw new Error('This saved draft belongs to a different deity. Open it from its matching Account entry.');
+      }
       const participantCapacity = devoteeCapacityByOption[data.packageId];
       draftOwnerUserId.current = currentUserId;
       setSavedDraftId(draft.id);
@@ -661,13 +711,19 @@ export function DeityPujaBookingPage({
       setParticipantCountsByOption({ [data.packageId]: data.participants.length });
       setSankalpText(data.sankalp);
       setArpanFulfilment(data.fulfilment);
+      setDeliveryAddress(data.deliveryAddress
+        ? { ...createEmptyPujaDeliveryAddress(), ...data.deliveryAddress }
+        : createEmptyPujaDeliveryAddress());
       setBasicArpanSelected(data.basicArpanSelected);
       setPranamiAmount(data.pranamiAmount);
       setAdditionalArpanSelections(Object.fromEntries(data.additionalArpanIds.map(id => [id, true])));
       setJeevaSevaSelected(data.jeevaSevaSelected);
       setPrasadSevaSelected(data.prasadSevaSelected);
       setDanVikshaAmount(data.danVikshaAmount);
-      setPrivacyNoticeAccepted(true);
+      setPrivacyNoticeAccepted(
+        data.privacyNoticeAccepted === true
+        && data.privacyNoticeVersion === PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+      );
       setRequestDeclarationAccepted(true);
       setCompletedPujaOptionId(data.packageId);
       setReviewStage(true);
@@ -676,7 +732,7 @@ export function DeityPujaBookingPage({
       if (!cancelled) setDraftLoadError(error instanceof Error ? error.message : 'Saved draft could not be loaded.');
     });
     return () => { cancelled = true; };
-  }, [clerkUiReady, isSignedIn, currentUserId]);
+  }, [clerkUiReady, isSignedIn, currentUserId, deitySlug]);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
@@ -798,6 +854,8 @@ export function DeityPujaBookingPage({
   const participantCountIsAllowed = Boolean(selectedPujaOption)
     && selectedParticipantCount >= selectedParticipantMinimum
     && selectedParticipantCount <= selectedPujaCapacity;
+  const deliveryAddressErrors = validatePujaDeliveryAddress(deliveryAddress);
+  const deliveryAddressIsValid = Object.keys(deliveryAddressErrors).length === 0;
   const reviewValidationIssues: string[] = [];
   if (selectedDateIsSpecial && pujaCategory === 'Regular') {
     reviewValidationIssues.push(
@@ -833,6 +891,9 @@ export function DeityPujaBookingPage({
   if (!arpanFulfilment) {
     reviewValidationIssues.push('Choose one Items Delivery/ Use Details option.');
   }
+  if (arpanFulfilment === 'delivered' && !deliveryAddressIsValid) {
+    reviewValidationIssues.push('Complete the required delivery destination details.');
+  }
   if (!pranamiAmountValid) {
     reviewValidationIssues.push(`Enter at least Rs.${formatRupees(pranamiMinimum)}/- in whole rupees for Pranami Arpan, or leave that field blank.`);
   }
@@ -845,6 +906,48 @@ export function DeityPujaBookingPage({
   if (!privacyNoticeAccepted) {
     reviewValidationIssues.push('Read and accept the saved-draft privacy notice.');
   }
+  const openDeliveryAddressDialog = () => {
+    deliveryAddressDialogPrevious.current = {
+      fulfilment: arpanFulfilment,
+      address: { ...deliveryAddress },
+    };
+    setArpanFulfilment('delivered');
+    setDeliveryAddressValidationAttempted(false);
+    setDeliveryAddressDialogOpen(true);
+  };
+  const cancelDeliveryAddressDialog = () => {
+    const previous = deliveryAddressDialogPrevious.current;
+    if (previous) {
+      setArpanFulfilment(previous.fulfilment);
+      setDeliveryAddress(previous.address);
+    }
+    deliveryAddressDialogPrevious.current = null;
+    setDeliveryAddressValidationAttempted(false);
+    setDeliveryAddressDialogOpen(false);
+  };
+  const continueFromDeliveryAddressDialog = () => {
+    setDeliveryAddressValidationAttempted(true);
+    const errors = validatePujaDeliveryAddress(deliveryAddress);
+    if (Object.keys(errors).length > 0) {
+      const firstInvalidField = Object.keys(errors)[0] as keyof PujaDeliveryAddress;
+      document.getElementById(`${prefix}-delivery-${firstInvalidField}`)?.focus();
+      return;
+    }
+    deliveryAddressDialogPrevious.current = null;
+    setDeliveryAddressValidationAttempted(false);
+    setDeliveryAddressDialogOpen(false);
+  };
+  const selectArpanFulfilment = (value: 'delivered' | 'temple' | 'distressed') => {
+    if (value === 'delivered') {
+      openDeliveryAddressDialog();
+      return;
+    }
+    deliveryAddressDialogPrevious.current = null;
+    setDeliveryAddressValidationAttempted(false);
+    setArpanFulfilment(value);
+    setDeliveryAddress(createEmptyPujaDeliveryAddress());
+    setDeliveryAddressDialogOpen(false);
+  };
   const participantDetailsAvailable = participantSummaryRows.some(entry =>
     [entry.name, entry.relationship, entry.gotra].some(value => value.trim() !== ''),
   );
@@ -859,8 +962,8 @@ export function DeityPujaBookingPage({
     setDraftSaveError('');
     setDraftSaveNotice('');
     const draftData: PujaDraftData = {
-      deitySlug: 'kali',
-      deityName: 'Kali',
+      deitySlug,
+      deityName,
       category: pujaCategory,
       packageId: selectedPujaOption.id,
       pujaDate: selectedPujaDate,
@@ -871,6 +974,9 @@ export function DeityPujaBookingPage({
       })),
       sankalp: sankalpText,
       fulfilment: arpanFulfilment!,
+      deliveryAddress: arpanFulfilment === 'delivered'
+        ? { ...deliveryAddress, recipientName: deliveryAddress.recipientName.trim(), mobile: deliveryAddress.mobile.trim() }
+        : null,
       basicArpanSelected,
       pranamiAmount: pranamiAmount.trim(),
       additionalArpanIds: additionalFixedArpanOfferings
@@ -880,6 +986,7 @@ export function DeityPujaBookingPage({
       prasadSevaSelected,
       danVikshaAmount: danVikshaAmount.trim(),
       privacyNoticeAccepted: true,
+      privacyNoticeVersion: PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
       requestDeclarationAccepted: true,
     };
     const signature = JSON.stringify(draftData);
@@ -916,6 +1023,7 @@ export function DeityPujaBookingPage({
   };
 
   return (
+    <>
     <Dialog
       open={detailsDialogOptionId !== null}
       onOpenChange={open => {
@@ -1200,7 +1308,13 @@ export function DeityPujaBookingPage({
                 name={`${prefix}-arpan-destination`}
                 value={value}
                 checked={arpanFulfilment === value}
-                onChange={() => setArpanFulfilment(value)}
+                onChange={() => selectArpanFulfilment(value)}
+                data-testid={`${prefix}-destination-${value}`}
+                onClick={() => {
+                  if (value === 'delivered' && arpanFulfilment === 'delivered') {
+                    openDeliveryAddressDialog();
+                  }
+                }}
               />
               <span>{label}</span>
             </label>
@@ -1324,6 +1438,29 @@ export function DeityPujaBookingPage({
                       ? 'Distressed People'
                       : 'Not selected'}</dd>
               </div>
+              {arpanFulfilment === 'delivered' && (
+                <>
+                  <div><dt>Delivery recipient</dt><dd>{deliveryAddress.recipientName.trim() || 'Not entered'}</dd></div>
+                  <div><dt>Contact mobile</dt><dd>{deliveryAddress.mobile.trim() || 'Not entered'}</dd></div>
+                  <div>
+                    <dt>Delivery address</dt>
+                    <dd>
+                      {[
+                        deliveryAddress.houseNumber,
+                        deliveryAddress.streetAddress,
+                        deliveryAddress.locality,
+                        deliveryAddress.landmark,
+                        deliveryAddress.city,
+                        deliveryAddress.state,
+                        deliveryAddress.pinCode,
+                      ].map(value => value.trim()).filter(Boolean).join(', ') || 'Not entered'}
+                    </dd>
+                  </div>
+                  {deliveryAddress.instructions.trim() && (
+                    <div><dt>Delivery instructions</dt><dd>{deliveryAddress.instructions.trim()}</dd></div>
+                  )}
+                </>
+              )}
             </dl>
           </section>
 
@@ -1474,7 +1611,7 @@ export function DeityPujaBookingPage({
           <button
             type="button"
             className="btn"
-            disabled={specialDateRequired || specialDayGateActive}
+              disabled={specialDateRequired || specialDayGateActive || (arpanFulfilment === 'delivered' && !deliveryAddressIsValid)}
             onClick={() => setReviewStage(true)}
             data-testid={`${prefix}-open-review`}
           >
@@ -1484,6 +1621,12 @@ export function DeityPujaBookingPage({
         </div>
       )}
 
+      {deitySlug !== 'kali' && (
+        <nav className="tara-service-related" aria-label={`Related ${deityName} pages`}>
+          <Link href={informationHref}>Know Your Deity: {deityName}</Link>
+          <Link href={relatedHref}>{relatedLabel}</Link>
+        </nav>
+      )}
     </main>
     {detailsDialog && detailsDialogOptionId && (
       <DialogContent
@@ -2044,5 +2187,102 @@ export function DeityPujaBookingPage({
       </DialogContent>
     )}
     </Dialog>
+    <Dialog
+      open={deliveryAddressDialogOpen}
+      onOpenChange={open => {
+        if (open) setDeliveryAddressDialogOpen(true);
+        else cancelDeliveryAddressDialog();
+      }}
+    >
+      <DialogContent
+        className="delivery-address-dialog"
+        aria-describedby={`${prefix}-delivery-description`}
+        data-testid={`${prefix}-delivery-address-dialog`}
+      >
+        <DialogTitle className="delivery-address-dialog__title">Delivery Destination Details</DialogTitle>
+        <DialogDescription id={`${prefix}-delivery-description`} className="delivery-address-dialog__description">
+          Enter the destination for this delivery. No delivery fee is included in the current total.
+        </DialogDescription>
+        <form
+          className="delivery-address-form"
+            data-testid={`${prefix}-delivery-address-form`}
+          noValidate
+          onSubmit={event => {
+            event.preventDefault();
+            continueFromDeliveryAddressDialog();
+          }}
+        >
+          <p className="delivery-address-form__required-note">Fields marked * are required.</p>
+          {deliveryAddressValidationAttempted && !deliveryAddressIsValid && (
+            <p className="delivery-address-form__error" role="alert">
+              Complete the required address fields and correct the highlighted entries before continuing.
+            </p>
+          )}
+          <div className="delivery-address-form__fields">
+            {deliveryAddressFields.map(field => {
+              const fieldId = `${prefix}-delivery-${field.key}`;
+              const fieldError = deliveryAddressValidationAttempted ? deliveryAddressErrors[field.key] : undefined;
+              const errorId = `${fieldId}-error`;
+              return (
+                <label
+                  className={`delivery-address-form__field${field.multiline ? ' delivery-address-form__field--wide' : ''}`}
+                  key={field.key}
+                  htmlFor={fieldId}
+                >
+                  <span>
+                    {field.label}
+                    {!field.optional && <strong aria-hidden="true"> *</strong>}
+                  </span>
+                  {field.multiline ? (
+                    <textarea
+                      id={fieldId}
+                      value={deliveryAddress[field.key]}
+                      maxLength={field.maxLength}
+                      autoComplete={field.autoComplete}
+                      required={!field.optional}
+                      aria-required={!field.optional}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={fieldError ? errorId : undefined}
+                      onChange={event => setDeliveryAddress(current => ({
+                        ...current,
+                        [field.key]: event.currentTarget.value,
+                      }))}
+                      rows={3}
+                    />
+                  ) : (
+                    <input
+                      id={fieldId}
+                      type={field.inputType ?? 'text'}
+                      inputMode={field.inputMode}
+                      value={deliveryAddress[field.key]}
+                      maxLength={field.maxLength}
+                      autoComplete={field.autoComplete}
+                      required={!field.optional}
+                      aria-required={!field.optional}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={fieldError ? errorId : undefined}
+                      onChange={event => setDeliveryAddress(current => ({
+                        ...current,
+                        [field.key]: event.currentTarget.value,
+                      }))}
+                    />
+                  )}
+                  {fieldError && <small id={errorId} className="delivery-address-form__field-error">{fieldError}</small>}
+                </label>
+              );
+            })}
+          </div>
+          <div className="delivery-address-form__actions">
+            <button type="button" className="btn btn-outline" onClick={cancelDeliveryAddressDialog} data-testid={`${prefix}-delivery-address-cancel`}>
+              Cancel
+            </button>
+            <button type="submit" className="btn" data-testid={`${prefix}-delivery-address-continue`}>
+              Continue
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }

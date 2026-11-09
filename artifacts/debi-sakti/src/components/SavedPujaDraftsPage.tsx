@@ -4,13 +4,20 @@ import { SignInButton, useAuth, useClerk } from "@clerk/react";
 import {
   PujaDraftListResponse,
   PujaDraftRecord,
+  PujaDeitySlug,
   SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
   isDraftExpiryReminderDue,
 } from "./puja-draft-types";
 import { ClerkUiReadyContext } from "./clerk-ui-context";
 import "./saved-puja-drafts.css";
 
-const KALI_BOOKING_ROUTE = "/dash-mahavidya/kali";
+const BOOKING_ROUTE_BY_DEITY: Record<PujaDeitySlug, string> = {
+  kali: "/dash-mahavidya/kali",
+  tara: "/dash-mahavidya/tara",
+  bhavatarini: "/devis/bhavatarini",
+  "adya-maa": "/devis/adya-maa/service",
+};
+const KALI_BOOKING_ROUTE = BOOKING_ROUTE_BY_DEITY.kali;
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(value));
@@ -164,7 +171,12 @@ function SignedInSavedPujaDraftsPage() {
                 </dl>
                  <Reminder draft={draft} now={reminderNow} />
                 <div className="saved-drafts__actions">
-                  <Link className="btn" href={`${KALI_BOOKING_ROUTE}?draftId=${encodeURIComponent(draft.id)}`}>Resume draft</Link>
+                  <Link
+                    className="btn"
+                    href={`${BOOKING_ROUTE_BY_DEITY[draft.data.deitySlug]}?draftId=${encodeURIComponent(draft.id)}`}
+                  >
+                    Resume draft
+                  </Link>
                   <button type="button" className="btn btn-outline" disabled={busyId !== ""} onClick={() => void deleteDraft(draft)}>
                     {busyId === draft.id ? "Deleting…" : "Delete draft"}
                   </button>

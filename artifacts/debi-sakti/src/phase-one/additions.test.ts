@@ -270,7 +270,7 @@ test('all ten detail routes keep their appropriate informational structure witho
        assert.doesNotMatch(html, /class="promotion-strip"/);
       assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {
-      assert.match(html, /data-testid="maa-tara-service-page"/);
+      assert.match(html, /data-testid="deity-booking-page-tara"/);
       assert.match(html, /Know Your Deity/);
       assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
       assert.doesNotMatch(html, /data-tara-section="identity"/);
@@ -654,7 +654,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.doesNotMatch(component, /<h2 id="puja-seva-prasad-title">2\. Prasad Seva<\/h2>/);
   assert.match(component, /src="\/visuals\/dan-viksha-user\.jpg"[\s\S]*?alt="User-supplied Dan\/Viksha artwork with embedded title"[\s\S]*?data-testid="puja-seva-dan-image"[\s\S]*?<h2 id="puja-seva-dan-title">3\. Dan\/ Viksha<\/h2>[\s\S]*?data-testid="puja-seva-dan-amount"/);
   assert.match(component, /isSelected \? ' is-selected' : ''/);
-  assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-destination\`\}[\s\S]*setArpanFulfilment/);
+  assert.match(component, /type="radio"[\s\S]*name=\{\`\$\{prefix\}-arpan-destination\`\}[\s\S]*selectArpanFulfilment/);
   assert.doesNotMatch(component, /Selected option price|The displayed price is for the selected participant option only/);
   assert.doesNotMatch(component, /regular-puja-checkout|pay-unavailable|booking-unavailable/);
   assert.match(component, /label: 'Couple', peopleCount: '2 Persons'/);
@@ -722,15 +722,20 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.regular-puja-option__people-count/);
 });
 
-test('saved puja draft actions use the booking editor route and preserve the draft id', () => {
+test('saved puja draft actions resume the correct deity booking editor and preserve the draft id', () => {
   const savedDraftsPage = readFileSync('artifacts/debi-sakti/src/components/SavedPujaDraftsPage.tsx', 'utf8');
   const bookingPage = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
-  assert.match(savedDraftsPage, /const KALI_BOOKING_ROUTE = ["']\/dash-mahavidya\/kali["']/);
-  assert.match(savedDraftsPage, /href=\{`\$\{KALI_BOOKING_ROUTE\}\?draftId=\$\{encodeURIComponent\(draft\.id\)\}`\}/);
+  assert.match(savedDraftsPage, /const BOOKING_ROUTE_BY_DEITY: Record<PujaDeitySlug, string>/);
+  assert.match(savedDraftsPage, /kali: ["']\/dash-mahavidya\/kali["']/);
+  assert.match(savedDraftsPage, /tara: ["']\/dash-mahavidya\/tara["']/);
+  assert.match(savedDraftsPage, /bhavatarini: ["']\/devis\/bhavatarini["']/);
+  assert.match(savedDraftsPage, /"adya-maa": ["']\/devis\/adya-maa\/service["']/);
+  assert.match(savedDraftsPage, /href=\{`\$\{BOOKING_ROUTE_BY_DEITY\[draft\.data\.deitySlug\]\}\?draftId=\$\{encodeURIComponent\(draft\.id\)\}`\}/);
   assert.match(savedDraftsPage, /href=\{KALI_BOOKING_ROUTE\}/);
   assert.match(bookingPage, /new URLSearchParams\(window\.location\.search\)\.get\('draftId'\)/);
   assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
   assert.match(bookingPage, /participants: participantSummaryRows\.map/);
+  assert.match(bookingPage, /setDeliveryAddress\(data\.deliveryAddress/);
 });
 
 test('participant-count selector preserves actual Family and Big Family counts', () => {

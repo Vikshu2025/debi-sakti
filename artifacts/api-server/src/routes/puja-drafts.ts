@@ -25,12 +25,31 @@ const sevaCatalog = [
   { id: "jeeva-seva", name: "Jeeva Seva", price: 258 },
   { id: "prasad-seva", name: "Prasad Seva", price: 963 },
 ] as const;
+const deityNames = {
+  kali: "Kali",
+  tara: "Maa Tara",
+  bhavatarini: "Maa Bhavatarini",
+  "adya-maa": "Maa Adya",
+} as const;
+const deliveryAddressInput = z.object({
+  recipientName: z.string().trim().max(120),
+  mobile: z.string().trim().max(24),
+  houseNumber: z.string().trim().max(100),
+  streetAddress: z.string().trim().max(160),
+  locality: z.string().trim().max(120),
+  landmark: z.string().trim().max(120),
+  city: z.string().trim().max(100),
+  state: z.string().trim().max(100),
+  pinCode: z.string().trim().max(6),
+  instructions: z.string().trim().max(500),
+}).strict();
 const pujaDraftInput = z.object({
   idempotencyKey: z.string().uuid(),
   privacyNoticeAccepted: z.literal(true),
+  privacyNoticeVersion: z.literal("saved-puja-drafts-2026-11-delivery-v1"),
   requestDeclarationAccepted: z.literal(true),
-  deitySlug: z.literal("kali"),
-  deityName: z.literal("Kali"),
+  deitySlug: z.enum(["kali", "tara", "bhavatarini", "adya-maa"]),
+  deityName: z.enum(["Kali", "Maa Tara", "Maa Bhavatarini", "Maa Adya"]),
   category: z.enum(["Regular", "Special"]),
   packageId: z.enum(["single", "two-persons", "family", "large-family"]),
   pujaDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -41,6 +60,7 @@ const pujaDraftInput = z.object({
   }).strict()).min(1).max(6),
   sankalp: z.string().max(2000),
   fulfilment: z.enum(["delivered", "temple", "distressed"]),
+  deliveryAddress: deliveryAddressInput.nullable().optional(),
   basicArpanSelected: z.boolean(),
   pranamiAmount: z.string().max(16),
   additionalArpanIds: z.array(z.enum(arpanCatalog.map(item => item.id) as [string, ...string[]])).max(8),
@@ -188,6 +208,7 @@ export function calculateQuote(input: DraftInput): Quote {
 }
 
 export function validateBusinessRules(input: DraftInput) {
+  if (input.deityName !== deityNames[input.deitySlug]) return "The selected deity is invalid.";
   const today = indiaDateKey();
   const maximum = addMonthsClamped(today, 3);
   if (input.pujaDate < today) return "Past dates are not accepted; choose today or a future date.";
@@ -209,6 +230,27 @@ export function validateBusinessRules(input: DraftInput) {
   }
   if (input.participants.some(person => !person.name.trim() || !person.relationship.trim() || !person.gotra.trim())) {
     return "Complete each participant’s name, relationship, and gotra.";
+  }
+  if (input.fulfilment === "delivered") {
+    const address = input.deliveryAddress;
+    if (!address) return "Complete the required delivery destination details.";
+    if (
+      !address.recipientName.trim()
+      || !address.houseNumber.trim()
+      || !address.streetAddress.trim()
+      || !address.locality.trim()
+      || !address.city.trim()
+      || !address.state.trim()
+    ) {
+      return "Complete the required delivery destination details.";
+    }
+    const mobileDigits = address.mobile.replace(/\D/g, "");
+    if (!/^\+?[0-9][0-9\s().-]{6,19}$/.test(address.mobile.trim()) || mobileDigits.length < 8 || mobileDigits.length > 15) {
+      return "Enter a valid delivery contact mobile number.";
+    }
+    if (!/^\d{6}$/.test(address.pinCode.trim())) return "Enter a valid 6-digit delivery PIN code.";
+  } else if (input.deliveryAddress && Object.values(input.deliveryAddress).some(value => value.trim())) {
+    return "Delivery address details must be cleared when another destination is selected.";
   }
   if (new Set(input.additionalArpanIds).size !== input.additionalArpanIds.length) {
     return "Each Arpan offering can be selected only once.";

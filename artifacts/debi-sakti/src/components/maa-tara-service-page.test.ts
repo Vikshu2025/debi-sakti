@@ -16,59 +16,43 @@ const render = () => renderToStaticMarkup(
   createElement(Router, { ssrPath: maaTaraServicePath }, createElement(MaaTaraServicePage)),
 );
 
-test('Maa Tara Page A is separate from Page B and uses the approved image with existing caveats', () => {
+test('Maa Tara booking page uses the shared four-deity booking flow and its approved profile image', () => {
   const html = render();
   const image = assetManifest.find(asset => asset.filename === '/visuals/maa-tara-devotional-user.jpg');
   assert.ok(image);
-  assert.match(html, /<h1 id="tara-service-title">Maa Tara<\/h1>/);
-  assert.match(html, /Know Your Deity/);
+  assert.match(html, /data-testid="deity-booking-page-tara"/);
+  assert.match(html, /<h1 id="deity-booking-tara-title">Book Your Puja<\/h1>/);
   assert.ok(html.includes(`href="${taraKnowYourDeityPath}"`));
-  assert.match(html, /class="tara-service-hero__image tara-profile-image"/);
+  assert.match(html, /class="tara-service-hero__image"/);
   assert.ok(html.includes(`src="${image.filename}"`));
   assert.ok(html.includes(`alt="${image.alt}"`));
   assert.match(html, /<figcaption>Maa Tara<\/figcaption>/);
   assert.ok(html.includes(`width="${image.pixels.width}" height="${image.pixels.height}"`));
-  assert.doesNotMatch(html, /User-supplied devotional photograph identified as Maa Tara; not verified as Tarapith/);
-  assert.doesNotMatch(html, /Photographer and broader publication rights remain unknown\/pending; the original upload is preserved unchanged/);
-  assert.doesNotMatch(html, /Puja &amp; Seva · service page/);
   assert.match(image.permittedPages.join(' '), /\/puja-seva\/tara/);
-  assert.ok(html.indexOf('promotion-strip') < html.indexOf('tara-service-hero'));
-  assert.ok(html.includes(`href="${kaliPujaPromotionPath}"`));
-  assert.ok(html.includes('src="/visuals/debi-sakti-kali-puja-mahalakshmi-promo-user.jpg"'));
-  assert.ok(html.includes(`href="${secondPromotionPath}"`));
-  assert.ok(html.includes('src="/visuals/debi-sakti-promo-specimen-2-user.jpg"'));
-  assert.match(html, /View details for the user-supplied Maa Bagalamukhi promotion/);
-  assert.equal((html.match(/class="promotion-strip__tile promotion-strip__tile--image"/g) ?? []).length, 2);
-  const appRoutes = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
-  assert.match(appRoutes, new RegExp(`kaliPujaPromotionPath,secondPromotionPath`));
-  assert.match(html, /Bengali wording about Kali Puja and Mahalakshmi/);
+  assert.match(html, /Select Puja Date/);
+  assert.match(html, /Single/);
+  assert.match(html, /Delivery to You|Delivered to you/);
+  assert.doesNotMatch(html, /class="promotion-strip"/);
   assert.doesNotMatch(html, />Advertisement<\/span>|>Sponsored<\/span>/);
   const pageStyles = readFileSync('artifacts/debi-sakti/src/components/maa-tara-service-page.css', 'utf8');
   assert.match(pageStyles, /\.tara-service-hero__image\.tara-profile-image img,\.tara-service-hero__image\.bhavatarini-service-profile-image img\{width:auto;height:auto;max-width:min\(100%,300px\);max-height:min\(440px,52vh\);object-fit:contain\}/);
   assert.match(pageStyles, /@media\(max-width:700px\)\{\.tara-service-hero__image\.tara-profile-image img\{max-height:min\(340px,48vh\)\}\.tara-service-hero__image\.bhavatarini-service-profile-image img\{max-height:min\(440px,52vh\)\}\}/);
 });
 
-test('unconfigured Maa Tara journey is visibly unavailable and cannot submit a transaction', () => {
+test('Maa Tara uses the same selectable packages and server-backed draft flow', () => {
   const html = render();
-  assert.match(html, /Maa Tara packages are not yet configured/);
-  assert.match(html, /Availability not configured/);
-  assert.match(html, /Participant limits not configured/);
-  assert.match(html, /No approved Maa Tara package is available to select/);
-  assert.match(html, /Arpan/);
-  assert.match(html, /Seva/);
-  assert.match(html, /Bill \/ total/);
-  assert.match(html, /Catalogue prices are illustrative\/demo only/);
-  assert.match(html, /Secure account flow not configured/);
-  assert.match(html, /Terms acceptance/);
-  assert.match(html, /Terms acceptance is unavailable until approved service terms are configured/);
-  assert.match(html, /Booking &amp; payment · unavailable/);
-  assert.match(html, /disabled=""/);
-  assert.doesNotMatch(html, /<form|CONFIRM DEMO|DSK-\d|₹/i);
+  assert.match(html, /Couple/);
+  assert.match(html, /Family/);
+  assert.match(html, /Big Family/);
+  assert.match(html, /Sankalp \/ purpose/);
+  assert.match(html, /Items Delivery\/ Use Details/);
+  assert.doesNotMatch(html, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
 });
 
-test('Maa Tara service page does not misrepresent generic catalogue records as Tara packages', () => {
+test('Maa Tara booking page uses the shared journey without a top advertisement strip', () => {
   assert.ok(serviceCatalog.every(item => !('deity' in item && item.deity === 'Maa Tara')));
-  assert.match(render(), /Existing catalogue entries are illustrative and are not identified as Maa Tara services/);
+  assert.match(render(), /data-testid="deity-booking-page-tara"/);
+  assert.doesNotMatch(render(), /class="promotion-strip"/);
 });
 
 test('empty promotion slot is neutral, and never presented as an advertisement or service choice', () => {
@@ -87,8 +71,9 @@ test('primary Dash Mahavidya Tara entry opens Page A; Page B is secondary and un
     { ssrPath: '/dash-mahavidya/tara' },
     createElement(MahavidyaPage, { path: '/dash-mahavidya/tara' }),
   ));
-  assert.match(primary, /data-testid="maa-tara-service-page"/);
-  assert.match(primary, /Booking &amp; payment · unavailable/);
+  assert.match(primary, /data-testid="deity-booking-page-tara"/);
+  assert.match(primary, /Book Your Puja/);
+  assert.match(primary, /data-testid="deity-booking-page-tara"/);
   assert.doesNotMatch(primary, /data-tara-section="identity"/);
   assert.doesNotMatch(primary, /class="promotion-strip"/);
   assert.match(primary, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);

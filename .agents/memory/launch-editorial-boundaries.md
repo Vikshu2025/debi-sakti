@@ -104,3 +104,9 @@ Treat the IMD/PAC Rashtriya Panchang as an authoritative reference, not automati
 **Why:** Public availability does not itself grant permission to automate or republish the data, and the page's central-station/four-metro coverage does not satisfy arbitrary city-specific readings.
 
 **How to apply:** Keep affected readings and observance dates unavailable until an approved API, licensed data supply, or validated calculation provider is connected. Do not present demo dates as live; preserve the official IMD link as a reference.
+
+When saved drafts begin storing a new sensitive information category, version the privacy notice and require renewed affirmative consent before older drafts can be saved again; prior consent does not automatically cover newly collected data.
+
+**Why:** Consent to store devotional and participant details does not automatically extend to newly collected recipient contact and delivery-address data.
+
+**How to apply:** Keep the notice version in the draft payload, compare it when resuming older drafts, and request consent again before the next save. Preserve the draft data while consent is pending.

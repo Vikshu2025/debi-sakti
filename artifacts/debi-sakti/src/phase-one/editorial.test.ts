@@ -120,7 +120,7 @@ test('source links and every internal detail link have existing destinations; na
   assert.equal(navItems[sacred + 1][1], '/significant-temples');
 });
 
-test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Page B content', () => {
+test('Maa Bhavatarini service route uses the shared booking page and keeps its information page separate', () => {
   const dashIndex = devis.indexOf('Dash Mahavidya');
   assert.equal(devis[dashIndex + 1], 'Maa Bhavatarini');
   assert.equal(deviTiles[dashIndex + 1].href, bhavatariniServicePath);
@@ -130,15 +130,12 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   assert.ok(searchIndex.some(item => item.name === 'Maa Bhavatarini' && item.href === bhavatariniServicePath));
 
   const pageA = render(bhavatariniServicePath);
-  assert.match(pageA, /data-testid="bhavatarini-service-page"/);
-  assert.match(pageA, /<h1 id="bhavatarini-service-title">Maa Bhavatarini<\/h1>/);
-  assert.match(pageA, /class="tara-service-hero__image bhavatarini-service-profile-image"/);
+  assert.match(pageA, /data-testid="deity-booking-page-bhavatarini"/);
+  assert.match(pageA, /<h1 id="deity-booking-bhavatarini-title">Book Your Puja<\/h1>/);
+  assert.match(pageA, /class="tara-service-hero__image"/);
   assert.doesNotMatch(pageA, /class="promotion-strip"/);
-  assert.match(pageA, /Know Your Deity/);
+  assert.match(pageA, /Select Puja Date/);
   assert.ok(pageA.includes(`href="${bhavatariniKnowYourDeityPath}"`));
-  assert.match(pageA, /No approved Maa Bhavatarini service, package, price or availability is configured/);
-  assert.match(pageA, /Booking &amp; payment · unavailable/);
-  assert.equal((pageA.match(/<button[^>]*disabled=""/g) ?? []).length, 3);
   assert.equal((pageA.match(/<img\b/g) ?? []).length, 1);
   assert.match(pageA, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
   assert.match(pageA, /alt="User-supplied Maa Bhavatarini image showing a four-armed black-faced goddess/);
@@ -206,7 +203,7 @@ test('Maa Bhavatarini is a separate Devis tile with Page A first and neutral Pag
   assert.match(serviceStyles, /@media\(max-width:700px\)\{\.tara-service-hero__image\.tara-profile-image img\{max-height:min\(340px,48vh\)\}\.tara-service-hero__image\.bhavatarini-service-profile-image img\{max-height:min\(440px,52vh\)\}\}/);
   assert.equal((pageB.match(/<img\b/g) ?? []).length, 1);
   assert.match(pageB, /src="\/visuals\/bhavatarini-profile-user\.jpg"/);
-  assert.match(pageB, /href="\/devis\/bhavatarini">Maa Bhavatarini · Page A/);
+  assert.match(pageB, /href="\/devis\/bhavatarini"[^>]*>Book Your Service/);
   assert.doesNotMatch(pageB, /Maa Tara|Tarapith|Kali|Dash Mahavidya|Sati|mantra/);
 });
 

@@ -25,6 +25,7 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
   return {
     idempotencyKey: "e60b02fb-7d5c-4e81-a753-c93b1848e69a",
     privacyNoticeAccepted: true,
+    privacyNoticeVersion: "saved-puja-drafts-2026-11-delivery-v1",
     requestDeclarationAccepted: true,
     deitySlug: "kali",
     deityName: "Kali",
@@ -34,6 +35,7 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     participants: [{ name: "Devotee", relationship: "Self", gotra: "Bharadwaj" }],
     sankalp: "",
     fulfilment: "temple",
+    deliveryAddress: null,
     basicArpanSelected: true,
     pranamiAmount: "752",
     additionalArpanIds: ["red-garland"],
@@ -136,4 +138,52 @@ test("server rejects repeated offering IDs and negative or malformed Dan/Viksha"
   assert.match(validateBusinessRules(draft({ additionalArpanIds: ["red-garland", "red-garland"] })) ?? "", /only once/);
   assert.match(validateBusinessRules(draft({ danVikshaAmount: "-1" })) ?? "", /non-negative/);
   assert.match(validateBusinessRules(draft({ danVikshaAmount: "1.234" })) ?? "", /non-negative/);
+});
+
+test("delivery address is required and validated only for the Delivered to you destination", () => {
+  const completeAddress = {
+    recipientName: "Test Recipient",
+    mobile: "+91 98765 43210",
+    houseNumber: "12B",
+    streetAddress: "Example Street",
+    locality: "Example Area",
+    landmark: "",
+    city: "Kolkata",
+    state: "West Bengal",
+    pinCode: "700001",
+    instructions: "",
+  };
+  assert.equal(validateBusinessRules(draft({
+    fulfilment: "delivered",
+    deliveryAddress: completeAddress,
+  })), null);
+  assert.match(validateBusinessRules(draft({
+    fulfilment: "delivered",
+    deliveryAddress: null,
+  })) ?? "", /required delivery destination details/);
+  assert.match(validateBusinessRules(draft({
+    fulfilment: "delivered",
+    deliveryAddress: { ...completeAddress, mobile: "abc" },
+  })) ?? "", /valid delivery contact mobile/);
+  assert.match(validateBusinessRules(draft({
+    fulfilment: "delivered",
+    deliveryAddress: { ...completeAddress, pinCode: "12A" },
+  })) ?? "", /valid 6-digit delivery PIN/);
+  assert.match(validateBusinessRules(draft({
+    fulfilment: "temple",
+    deliveryAddress: completeAddress,
+  })) ?? "", /cleared when another destination/);
+});
+
+test("shared draft validation accepts each launch deity with its matching display name", () => {
+  const cases = [
+    ["kali", "Kali"],
+    ["tara", "Maa Tara"],
+    ["bhavatarini", "Maa Bhavatarini"],
+    ["adya-maa", "Maa Adya"],
+  ] as const;
+  for (const [deitySlug, deityName] of cases) {
+    assert.equal(validateBusinessRules(draft({ deitySlug, deityName })), null);
+  }
+  assert.match(validateBusinessRules(draft({ deitySlug: "tara", deityName: "Kali" })) ?? "", /selected deity is invalid/);
 });

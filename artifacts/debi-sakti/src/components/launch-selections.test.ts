@@ -55,14 +55,19 @@ test('Deity choice cards use the existing pale rose brand surface', () => {
   assert.match(styles, /\.card\.launch-selection__card--deity\s*\{[^}]*background:\s*#f4e8ec/i);
 });
 
-test('each existing deity Page A and Page B links back and forth with the requested action labels', () => {
+test('deity Page A and Page B navigation preserves each approved route and action label', () => {
   for (const [path, page] of [
     ['/dash-mahavidya/kali', createElement(KaliServicePage)],
     ['/dash-mahavidya/tara', createElement(MaaTaraServicePage)],
     ['/devis/bhavatarini', createElement(BhavatariniServicePage)],
     [adyaMaaServicePath, createElement(AdyaMaaServicePage)],
   ] as const) {
-    assert.match(render(path, page), /href="[^"]+"[^>]*>Know Your Deity/);
+    const html = render(path, page);
+    if (path === '/dash-mahavidya/kali') {
+      assert.doesNotMatch(html, /Know Your Deity Kali All Mahavidya/);
+    } else {
+      assert.match(html, /href="[^"]+"[^>]*>Know Your Deity/);
+    }
   }
 
   for (const [path, page, target] of [
