@@ -162,8 +162,10 @@
 .booking-review__items li span{min-width:0;overflow-wrap:anywhere}
 .booking-review__items li strong,.booking-review__subtotal strong{flex:none;color:#791540;white-space:nowrap}
 .booking-review__subtotal{font-size:.82rem;color:#5e5055}
-.booking-review__grand-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px;padding-top:10px;border-top:1px solid #dec6d1;color:#791540;font-weight:750}
-.booking-review__grand-total strong{font-size:1.15rem;white-space:nowrap}
+.booking-review__subtotal--segment{margin-top:8px;padding:10px 12px;border:1px solid #e5c9d5;border-left:4px solid #a85476;border-radius:9px;background:#fff4f7;color:#5e3446;font-size:.9rem;font-weight:700}
+.booking-review__subtotal--segment strong{color:#791540;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums}
+.booking-review__grand-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px;padding:12px 14px;border:1px solid #791540;border-radius:10px;background:#791540;color:#fff;font-weight:800}
+.booking-review__grand-total strong{color:#fff;font-size:1.3rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .booking-review__empty,.booking-review__muted{margin:0;color:#6c5c62;font-size:.8rem;line-height:1.45}
 .booking-review__sankalp{margin:0;color:#3f3036;font-size:.9rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .booking-review__readiness{margin:14px 0;padding:13px 15px;border:1px solid #eadfd4;border-radius:10px;background:#fffdf9;color:#514249}

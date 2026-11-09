@@ -147,15 +147,23 @@ test('all ten detail routes keep their appropriate informational structure witho
       const requestReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-request`}');
       const participantReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-participation`}');
       const arpanReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-arpan`}');
+      const sevaReviewStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-seva`}');
       const itemisedTotalStart = bookingComponent.indexOf('aria-labelledby={`${prefix}-review-total`}');
       assert.ok(requestReviewStart >= 0 && participantReviewStart > requestReviewStart);
       assert.ok(arpanReviewStart > participantReviewStart, 'Participation review should appear immediately before Arpan');
+      assert.ok(sevaReviewStart > arpanReviewStart && itemisedTotalStart > sevaReviewStart);
       const requestReview = bookingComponent.slice(requestReviewStart, participantReviewStart);
       const participationReview = bookingComponent.slice(participantReviewStart, arpanReviewStart);
+      const arpanReview = bookingComponent.slice(arpanReviewStart, sevaReviewStart);
+      const sevaReview = bookingComponent.slice(sevaReviewStart, itemisedTotalStart);
       const itemisedTotal = bookingComponent.slice(itemisedTotalStart, bookingComponent.indexOf('</section>', itemisedTotalStart));
       assert.doesNotMatch(requestReview, /displayPriceForOption\(selectedPujaOption\)/);
       assert.match(participationReview, /displayPriceForOption\(selectedPujaOption\)/);
+      assert.match(participationReview, /booking-review__subtotal--segment/);
+      assert.match(arpanReview, /booking-review__subtotal--segment/);
+      assert.match(sevaReview, /booking-review__subtotal--segment/);
       assert.doesNotMatch(itemisedTotal, /selectedPujaPrice/);
+      assert.doesNotMatch(itemisedTotal, /arpanSubtotal|danSevaSubtotal/);
       assert.match(bookingComponent, /disabled=\{specialDayGateActive && category === 'Regular'\}/);
       assert.match(bookingComponent, /disabled=\{specialDateRequired \|\| specialDayGateActive\}/);
       assert.match(bookingComponent, /Booking controls are paused\. Change to an ordinary date, or press Special Day Puja to continue\./);
@@ -173,6 +181,10 @@ test('all ten detail routes keep their appropriate informational structure witho
       assert.match(bookingComponent, /data-testid="puja-date-compare"[\s\S]*?Compare/);
       assert.match(bookingComponent, /This comparison does not change your date, category, or selections/);
       assert.match(bookingComponent, /Pranami Arpan to Pujariji · minimum/);
+      const bookingReviewStyles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
+      assert.match(bookingReviewStyles, /\.booking-review__subtotal--segment/);
+      assert.match(bookingReviewStyles, /\.booking-review__grand-total\{[^}]*background:#791540/);
+      assert.match(bookingReviewStyles, /\.booking-review__grand-total strong\{[^}]*font-size:1\.3rem/);
       for (const offering of [
         'Debi Sakti Basic Arpan Basket',
         'Red Garland',

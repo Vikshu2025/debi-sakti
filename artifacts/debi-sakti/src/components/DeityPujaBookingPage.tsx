@@ -1129,7 +1129,7 @@ export function DeityPujaBookingPage({
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-participation`}>
             <h3 id={`${prefix}-review-participation`}>Participation</h3>
             {selectedPujaOption ? (
-              <div className="booking-review__subtotal" data-testid={`${prefix}-participation-review`}>
+              <div className="booking-review__subtotal booking-review__subtotal--segment" data-testid={`${prefix}-participation-review`}>
                 <span>{selectedPujaOption.label} · {selectedPujaOption.peopleCount}</span>
                 <strong>{displayPriceForOption(selectedPujaOption)}</strong>
               </div>
@@ -1150,7 +1150,7 @@ export function DeityPujaBookingPage({
                 ))}
               </ul>
             ) : <p className="booking-review__empty">No Arpan selected</p>}
-            <div className="booking-review__subtotal"><span>Arpan subtotal</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
+            <div className="booking-review__subtotal booking-review__subtotal--segment"><span>Arpan subtotal</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-seva`}>
@@ -1165,13 +1165,11 @@ export function DeityPujaBookingPage({
                 ))}
               </ul>
             ) : <p className="booking-review__empty">No Seva selected</p>}
-            <div className="booking-review__subtotal"><span>Seva / Dan subtotal</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
+            <div className="booking-review__subtotal booking-review__subtotal--segment"><span>Seva / Dan subtotal</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
           </section>
 
           <section className="booking-review__card booking-review__card--total" aria-labelledby={`${prefix}-review-total`}>
             <h3 id={`${prefix}-review-total`}>Itemised total</h3>
-            <div className="booking-review__subtotal"><span>Arpan</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
-            <div className="booking-review__subtotal"><span>Seva / Dan</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
             <div className="booking-review__grand-total">
               <span>Grand Total</span>
               <strong>{specialDateRequired ? 'Choose a marked date' : `Rs. ${formattedFinalTotal}/-`}</strong>
