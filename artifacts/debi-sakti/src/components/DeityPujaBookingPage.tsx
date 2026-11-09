@@ -629,6 +629,7 @@ export function DeityPujaBookingPage({
   const [deliveryAddress, setDeliveryAddress] = useState<PujaDeliveryAddress>(() => createEmptyPujaDeliveryAddress());
   const [deliveryAddressDialogOpen, setDeliveryAddressDialogOpen] = useState(false);
   const [deliveryAddressValidationAttempted, setDeliveryAddressValidationAttempted] = useState(false);
+  const [deliveryDialogViewport, setDeliveryDialogViewport] = useState<{ top: number; height: number } | null>(null);
   const deliveryAddressDialogPrevious = useRef<{
     fulfilment: typeof arpanFulfilment;
     address: PujaDeliveryAddress;
@@ -647,6 +648,39 @@ export function DeityPujaBookingPage({
   const draftOwnerUserId = useRef<string | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const [reviewStage, setReviewStage] = useState(false);
+  useEffect(() => {
+    if (!deliveryAddressDialogOpen || typeof window === 'undefined') {
+      setDeliveryDialogViewport(null);
+      return;
+    }
+
+    const visualViewport = window.visualViewport;
+    const updateViewport = () => {
+      const nextViewport = {
+        top: visualViewport?.offsetTop ?? 0,
+        height: visualViewport?.height ?? window.innerHeight,
+      };
+      setDeliveryDialogViewport(current => (
+        current
+        && Math.abs(current.top - nextViewport.top) < 1
+        && Math.abs(current.height - nextViewport.height) < 1
+          ? current
+          : nextViewport
+      ));
+    };
+
+    updateViewport();
+    visualViewport?.addEventListener('resize', updateViewport);
+    visualViewport?.addEventListener('scroll', updateViewport);
+    window.addEventListener('resize', updateViewport);
+
+    return () => {
+      visualViewport?.removeEventListener('resize', updateViewport);
+      visualViewport?.removeEventListener('scroll', updateViewport);
+      window.removeEventListener('resize', updateViewport);
+    };
+  }, [deliveryAddressDialogOpen]);
+
   useEffect(() => {
     if (!clerkUiReady || typeof window === 'undefined') return;
     if (draftOwnerUserId.current && draftOwnerUserId.current !== currentUserId) {
@@ -2198,6 +2232,11 @@ export function DeityPujaBookingPage({
         className="delivery-address-dialog"
         aria-describedby={`${prefix}-delivery-description`}
         data-testid={`${prefix}-delivery-address-dialog`}
+        style={deliveryDialogViewport ? {
+          top: deliveryDialogViewport.top + deliveryDialogViewport.height / 2,
+          height: Math.max(0, Math.min(760, deliveryDialogViewport.height - 16)),
+          maxHeight: Math.max(0, deliveryDialogViewport.height - 16),
+        } : undefined}
       >
         <DialogTitle className="delivery-address-dialog__title">Delivery Destination Details</DialogTitle>
         <DialogDescription id={`${prefix}-delivery-description`} className="delivery-address-dialog__description">
@@ -2212,12 +2251,14 @@ export function DeityPujaBookingPage({
             continueFromDeliveryAddressDialog();
           }}
         >
-          <p className="delivery-address-form__required-note">Fields marked * are required.</p>
-          {deliveryAddressValidationAttempted && !deliveryAddressIsValid && (
-            <p className="delivery-address-form__error" role="alert">
-              Complete the required address fields and correct the highlighted entries before continuing.
-            </p>
-          )}
+          <div className="delivery-address-form__meta">
+            <p className="delivery-address-form__required-note">Fields marked * are required.</p>
+            {deliveryAddressValidationAttempted && !deliveryAddressIsValid && (
+              <p className="delivery-address-form__error" role="alert">
+                Complete the required address fields and correct the highlighted entries before continuing.
+              </p>
+            )}
+          </div>
           <div className="delivery-address-form__fields">
             {deliveryAddressFields.map(field => {
               const fieldId = `${prefix}-delivery-${field.key}`;
