@@ -172,18 +172,12 @@ function PujaDraftSaveAction({
   if (!isSignedIn) {
     return (
       <div className="puja-draft-save-auth">
-        <p>
-          An account is required to save this draft. Your selections and entered details remain in this preview while
-          you sign in or create an account.
-        </p>
-        <div className="puja-draft-save-auth__actions">
-          <SignUpButton mode="modal">
-            <button type="button" className="btn">Create account to save</button>
-          </SignUpButton>
-          <SignInButton mode="modal">
-            <button type="button" className="btn btn-outline">Sign in to save</button>
-          </SignInButton>
-        </div>
+        <SignInButton mode="modal">
+          <button type="button" className="btn btn-outline">
+            Sign in to save a draft
+          </button>
+        </SignInButton>
+        <p>Your current selections stay on this page while you sign in.</p>
       </div>
     );
   }
@@ -191,6 +185,40 @@ function PujaDraftSaveAction({
     <button type="button" className="btn" disabled={disabled || saving} onClick={onSave} data-testid="puja-save-draft">
       {saving ? 'Saving…' : hasSavedDraft ? 'Update Saved Draft' : 'Save Draft'}
     </button>
+  );
+}
+
+function ServiceAccountGate({
+  deityName,
+  informationHref,
+  redirectAfterAuth,
+}: {
+  deityName: string;
+  informationHref: string;
+  redirectAfterAuth?: string;
+}) {
+  return (
+    <main className="service-access-gate wrap" data-testid="service-account-gate">
+      <section className="service-access-gate__card" aria-labelledby="service-access-gate-title">
+        <span className="eyebrow">Welcome to DEBI SAKTI services</span>
+        <h1 id="service-access-gate-title">Sign in or create an account to continue</h1>
+        <p>
+          You can browse public knowledge and deity information without an account. To begin the {deityName} puja
+          service, please register or sign in. Your service and deity selection will be kept when you continue.
+        </p>
+        <div className="service-access-gate__actions">
+          <SignUpButton mode="modal" forceRedirectUrl={redirectAfterAuth}>
+            <button type="button" className="btn">Create account</button>
+          </SignUpButton>
+          <SignInButton mode="modal" forceRedirectUrl={redirectAfterAuth}>
+            <button type="button" className="btn btn-outline">Sign in</button>
+          </SignInButton>
+        </div>
+        <Link className="service-access-gate__browse" href={informationHref}>
+          Continue browsing {deityName} information
+        </Link>
+      </section>
+    </main>
   );
 }
 
@@ -1097,6 +1125,53 @@ export function DeityPujaBookingPage({
       setDraftSaving(false);
     }
   };
+
+  const hasInProgressServiceState = Boolean(
+    selectedPujaOptionId
+    || selectedPujaDate
+    || savedDraftId
+    || reviewStage
+    || commonGotra
+    || commonGotraOther
+    || sankalpText
+    || devoteeDetails.some(person =>
+      person.name
+      || person.relationship
+      || person.gotraOverride
+      || person.gotraOverrideOther,
+    )
+    || basicArpanSelected
+    || pranamiAmount
+    || Object.values(additionalArpanSelections).some(Boolean)
+    || arpanFulfilment
+    || Object.values(deliveryAddress).some(Boolean)
+    || jeevaSevaSelected
+    || prasadSevaSelected
+    || danVikshaAmount,
+  );
+  const redirectAfterAuth = !hasInProgressServiceState && typeof window !== 'undefined'
+    ? `${window.location.origin}${window.location.pathname}${window.location.search}`
+    : undefined;
+
+  if (clerkUiReady === false) {
+    return (
+      <main className="service-access-gate wrap" aria-busy="true" data-testid="service-account-loading">
+        <section className="service-access-gate__card">
+          <p role="status">Checking your DEBI SAKTI account…</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (clerkUiReady === true && !isSignedIn) {
+    return (
+      <ServiceAccountGate
+        deityName={deityName}
+        informationHref={informationHref}
+        redirectAfterAuth={redirectAfterAuth}
+      />
+    );
+  }
 
   return (
     <>

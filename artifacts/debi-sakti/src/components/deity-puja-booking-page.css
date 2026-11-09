@@ -199,10 +199,18 @@
 .booking-review__submit-status{margin:8px 0 0;color:#6c5c62;font-size:.78rem;line-height:1.4}
 .booking-review__statuses+[data-testid$="-submit-request"]{min-height:44px}
 .booking-review__statuses~button:disabled{opacity:.55;cursor:not-allowed}
+.service-access-gate{box-sizing:border-box;display:grid;min-height:min(72vh,760px);place-items:center;padding:28px 16px 40px}
+.service-access-gate__card{box-sizing:border-box;display:grid;width:min(100%,640px);gap:16px;padding:clamp(22px,5vw,36px);border:1px solid #e6d5c7;border-radius:18px;background:#fffaf5;color:#421a2e;box-shadow:0 16px 42px rgba(54,24,38,.1)}
+.service-access-gate__card h1{margin:0;color:#421a2e;font:600 clamp(1.6rem,4.5vw,2.25rem)/1.2 var(--app-font-serif)}
+.service-access-gate__card p{margin:0;color:#66575c;font-size:1rem;line-height:1.65}
+.service-access-gate__card .eyebrow{color:#8b1748;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.service-access-gate__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.service-access-gate__actions>*{display:flex;min-width:0}
+.service-access-gate__actions .btn{box-sizing:border-box;width:100%;min-height:48px;justify-content:center;text-align:center}
+.service-access-gate__browse{width:fit-content;min-height:44px;align-content:center;color:#791540;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.service-access-gate__browse:focus-visible{outline:3px solid rgba(139,23,72,.25);outline-offset:3px;border-radius:4px}
 .puja-draft-save-auth{display:grid;justify-items:start;gap:6px}
 .puja-draft-save-auth p{margin:0;color:#6c5c62;font-size:.8rem;line-height:1.4}
-.puja-draft-save-auth__actions{display:flex;flex-wrap:wrap;gap:10px}
-.puja-draft-save-auth__actions .btn{min-height:44px}
 .delivery-address-dialog{box-sizing:border-box;display:grid;width:min(calc(100vw - 24px),560px);max-width:560px;height:min(760px,calc(100dvh - 16px));max-height:min(760px,calc(100dvh - 16px));min-height:0;grid-template-rows:auto auto minmax(0,1fr);gap:8px;overflow:hidden;padding:54px 18px max(12px,env(safe-area-inset-bottom));border:1px solid #e5d4c4;border-radius:16px;background:#fffaf5;color:#421a2e;box-shadow:0 24px 70px rgba(41,14,29,.3)}
 .delivery-address-dialog__title{padding:0 32px 0 2px;color:#791540;font:700 clamp(1.14rem,4.8vw,1.42rem)/1.25 var(--app-font-serif)}
 .delivery-address-dialog__description{margin:0;color:#5e5055;font-size:.84rem;line-height:1.4}
@@ -230,6 +238,7 @@
 @media(max-width:480px){.deity-booking-page .tara-service-optional-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.booking-review__grid{grid-template-columns:minmax(0,1fr)}.booking-review__statuses{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.delivery-address-dialog{padding:52px 14px max(12px,env(safe-area-inset-bottom))}.delivery-address-form__fields{grid-template-columns:minmax(0,1fr)}.delivery-address-form__field--wide{grid-column:auto}.delivery-address-form__actions .btn{flex:1;min-width:0}}
+@media(max-width:520px){.service-access-gate{min-height:60vh;padding-inline:12px}.service-access-gate__card{gap:14px;padding:22px 18px}.service-access-gate__actions{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){.booking-review__details>div{grid-template-columns:1fr;gap:2px}.booking-review__participants li>span{grid-template-columns:88px minmax(0,1fr)}}
 @media(max-width:380px){.puja-arpan-page__total--seva{padding-inline:12px}.puja-seva-page__continue{min-width:86px;padding-inline:10px}}
 @media(max-width:380px){.puja-option-dialog{padding:28px 17px 16px}.puja-option-dialog__benefits{font-size:.9rem}.puja-option-dialog__continue{min-width:98px;padding-inline:14px}}
