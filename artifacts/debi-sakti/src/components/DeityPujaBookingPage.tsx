@@ -4,6 +4,7 @@ import { Link } from 'wouter';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './clerk-ui-context';
 import {
+  capturePujaDeliveryAddressFieldChange,
   createEmptyPujaDeliveryAddress,
   PUJA_GOTRA_OPTIONS,
   PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
@@ -2494,10 +2495,10 @@ export function DeityPujaBookingPage({
                       aria-required={!field.optional}
                       aria-invalid={Boolean(fieldError)}
                       aria-describedby={fieldError ? errorId : undefined}
-                      onChange={event => setDeliveryAddress(current => ({
-                        ...current,
-                        [field.key]: event.currentTarget.value,
-                      }))}
+                      onChange={event => {
+                        const update = capturePujaDeliveryAddressFieldChange(event, field.key);
+                        if (update) setDeliveryAddress(update);
+                      }}
                       rows={3}
                     />
                   ) : (
@@ -2512,10 +2513,10 @@ export function DeityPujaBookingPage({
                       aria-required={!field.optional}
                       aria-invalid={Boolean(fieldError)}
                       aria-describedby={fieldError ? errorId : undefined}
-                      onChange={event => setDeliveryAddress(current => ({
-                        ...current,
-                        [field.key]: event.currentTarget.value,
-                      }))}
+                      onChange={event => {
+                        const update = capturePujaDeliveryAddressFieldChange(event, field.key);
+                        if (update) setDeliveryAddress(update);
+                      }}
                     />
                   )}
                   {fieldError && <small id={errorId} className="delivery-address-form__field-error">{fieldError}</small>}

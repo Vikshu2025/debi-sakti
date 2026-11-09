@@ -1,9 +1,36 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  capturePujaDeliveryAddressFieldChange,
   createEmptyPujaDeliveryAddress,
   validatePujaDeliveryAddress,
 } from "./puja-draft-types";
+
+test("delivery field changes capture currentTarget before a deferred state updater runs", () => {
+  for (const [field, value] of [
+    ["streetAddress", "Example Street"],
+    ["instructions", "Leave at reception"],
+  ] as const) {
+    const event: { currentTarget: { value: string } | null } = {
+      currentTarget: { value },
+    };
+    const update = capturePujaDeliveryAddressFieldChange(event, field);
+
+    // React clears SyntheticEvent.currentTarget after dispatch. The state updater
+    // may run later, so it must use the synchronously captured string.
+    event.currentTarget = null;
+    assert.ok(update);
+    const next = update(createEmptyPujaDeliveryAddress());
+    assert.equal(next[field], value);
+  }
+});
+
+test("a missing delivery input target does not produce a deferred updater", () => {
+  assert.equal(
+    capturePujaDeliveryAddressFieldChange({ currentTarget: null }, "streetAddress"),
+    null,
+  );
+});
 
 test("a complete delivery address passes client validation", () => {
   const address = {
