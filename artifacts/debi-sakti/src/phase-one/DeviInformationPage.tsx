@@ -3,9 +3,14 @@ import { EditorialFields } from './EditorialFields';
 import { editorialRecords } from './editorial';
 import { SavedPlace } from './SavedPlace';
 import { ShareAndDevotion } from './ShareAndDevotion';
+import { assetManifest } from '../asset-provenance';
 import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
 import { adyaMaaServicePath } from '../launch-menu';
 import { BhavatariniContent, BhavatariniServicePage } from './BhavatariniPages';
+
+const adyaProfileImagePath = '/visuals/maa-adya-profile-user.jpg';
+const adyaProfileImage = assetManifest.find(asset => asset.filename === adyaProfileImagePath)!;
+if (!adyaProfileImage) throw new Error('Maa Adya profile image provenance is missing.');
 
 export function DeviInformationPage({ path }: { path: string }) {
   if (path === bhavatariniServicePath) return <BhavatariniServicePage />;
@@ -16,7 +21,21 @@ export function DeviInformationPage({ path }: { path: string }) {
   const parentLabel = sacredSite ? 'Sacred sites' : 'Devis';
   if (!record) return <section className="section"><div className="wrap"><h1>Devi entry not available</h1><p>Content/source verification pending.</p><Link href="/devis">Browse Devi traditions</Link></div></section>;
   return <>
-    <div className="page-hero"><div className="wrap"><div className="eyebrow">DEBI SAKTI · {sacredSite ? 'Sacred sites' : 'Devi traditions'}</div><h1>{record.title}</h1><p>Explore this named tradition with field-specific source status. No universal interpretation or temple association is assumed.</p></div></div>
+    <div className="page-hero"><div className="wrap">
+      {path === '/devis/adya-maa' && (
+        <figure className="tara-service-hero__image tara-profile-image">
+          <img
+            src={adyaProfileImagePath}
+            alt={adyaProfileImage.alt}
+            width={adyaProfileImage.pixels.width}
+            height={adyaProfileImage.pixels.height}
+            decoding="async"
+          />
+          <figcaption>Maa Adya</figcaption>
+        </figure>
+      )}
+      <div className="eyebrow">DEBI SAKTI · {sacredSite ? 'Sacred sites' : 'Devi traditions'}</div><h1>{record.title}</h1><p>Explore this named tradition with field-specific source status. No universal interpretation or temple association is assumed.</p>
+    </div></div>
     <section className="section"><div className="wrap">
       <nav aria-label="Breadcrumb"><Link href={parentHref}>{parentLabel}</Link> / <span aria-current="page">{record.title}</span></nav>
       <div className="p1-two" style={{marginTop:24}}><EditorialFields record={record}/>

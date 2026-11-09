@@ -83,7 +83,8 @@ test('the Maa Adya portrait is confined to its existing Page A route', () => {
   assert.match(adyaPage, /<figcaption>Maa Adya<\/figcaption>/);
 
   const adyaInformation = render('/devis/adya-maa', createElement(DeviInformationPage, { path: '/devis/adya-maa' }));
-  assert.doesNotMatch(adyaInformation, /maa-adya-profile-user\.jpg/);
+  assert.match(adyaInformation, /src="\/visuals\/maa-adya-profile-user\.jpg"/);
+  assert.match(adyaInformation, /<figcaption>Maa Adya<\/figcaption>/);
   assert.match(adyaInformation, /Book Your Service/);
 
   const otherPageImages = [
