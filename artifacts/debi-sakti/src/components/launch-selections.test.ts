@@ -12,6 +12,7 @@ import { TaraContent } from '../phase-one/TaraContent';
 import { MaaTaraServicePage } from './MaaTaraServicePage';
 import { BhavatariniContent, BhavatariniServicePage } from '../phase-one/BhavatariniPages';
 import { AdyaMaaServicePage } from '../phase-one/AdyaMaaServicePage';
+import { DeviInformationPage } from '../phase-one/DeviInformationPage';
 
 const render = (path: string, page: React.ReactNode) =>
   renderToStaticMarkup(createElement(Router, { ssrPath: path }, page));
@@ -73,6 +74,28 @@ test('each existing deity Page A and Page B links back and forth with the reques
   assert.match(adyaInformationSource, /href=\{adyaMaaServicePath\}>Book Your Service/);
   const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
   assert.match(app, /if\(path===adyaMaaServicePath\) return <AdyaMaaServicePage\/>/);
+});
+
+test('the Maa Adya portrait is confined to its existing Page A route', () => {
+  const adyaPage = render(adyaMaaServicePath, createElement(AdyaMaaServicePage));
+  assert.match(adyaPage, /src="\/visuals\/maa-adya-profile-user\.jpg"/);
+  assert.match(adyaPage, /width="478" height="877"/);
+  assert.match(adyaPage, /<figcaption>Maa Adya<\/figcaption>/);
+
+  const adyaInformation = render('/devis/adya-maa', createElement(DeviInformationPage, { path: '/devis/adya-maa' }));
+  assert.doesNotMatch(adyaInformation, /maa-adya-profile-user\.jpg/);
+  assert.match(adyaInformation, /Book Your Service/);
+
+  const otherPageImages = [
+    [createElement(KaliServicePage), '/visuals/kali-profile-user.jpg'],
+    [createElement(MaaTaraServicePage), '/visuals/maa-tara-devotional-user.jpg'],
+    [createElement(BhavatariniServicePage), '/visuals/bhavatarini-profile-user.jpg'],
+  ] as const;
+  for (const [page, expectedImage] of otherPageImages) {
+    const html = render('/other-deity-page', page);
+    assert.ok(html.includes(`src="${expectedImage}"`), `expected existing image ${expectedImage}`);
+    assert.doesNotMatch(html, /maa-adya-profile-user\.jpg/);
+  }
 });
 
 test('Deity banner uses the unchanged uploaded image and its original dimensions', () => {

@@ -381,6 +381,22 @@ test('Maa Bhavatarini profile photo is the unchanged upload and is limited to it
   ]);
   assert.deepEqual(photo.pixels, { width: 1086, height: 1448 });
 });
+test('Maa Adya Page A uses the exact supplied image only in its existing service route', () => {
+  const image = assetManifest.find(asset => asset.filename === '/visuals/maa-adya-profile-user.jpg')!;
+  assert.ok(image);
+  assert.equal(image.assetType, 'illustration');
+  assert.equal(image.usage, 'illustrative');
+  assert.equal(image.verification, 'pending');
+  assert.equal(image.creator, null);
+  assert.equal(image.location, null);
+  assert.match(image.permission, /explicitly requested this image for Maa Adya Page A only/);
+  assert.deepEqual(
+    readFileSync(`${root}/public${image.filename}`),
+    readFileSync('attached_assets/IMG-20261031-WA0001_1794230080577.jpg'),
+  );
+  assert.deepEqual(image.permittedPages, ['/devis/adya-maa/service: Page A deity image only']);
+  assert.deepEqual(image.pixels, { width: 478, height: 877 });
+});
 test('temporary Tara gallery artwork is clearly generated concept art rather than Tarapith documentation', () => {
   const galleryAssets = assetManifest.filter(asset =>
     asset.permittedPages.includes('/dash-mahavidya/tara/know-your-deity: temporary gallery placeholder only'),
