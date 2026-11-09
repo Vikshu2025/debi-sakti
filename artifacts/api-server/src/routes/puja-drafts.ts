@@ -55,7 +55,7 @@ const deliveryAddressInput = z.object({
   pinCode: z.string().trim().max(6),
   instructions: z.string().trim().max(500),
 }).strict();
-const pujaDraftInput = z.object({
+export const pujaDraftInputSchema = z.object({
   idempotencyKey: z.string().uuid(),
   privacyNoticeAccepted: z.literal(true),
   privacyNoticeVersion: z.literal("saved-puja-drafts-2026-11-delivery-v1"),
@@ -85,7 +85,7 @@ const pujaDraftInput = z.object({
   danVikshaAmount: z.string().max(16),
 }).strict();
 
-export type DraftInput = z.infer<typeof pujaDraftInput>;
+export type DraftInput = z.infer<typeof pujaDraftInputSchema>;
 type OfferingLine = { id: string; name: string; amount: number };
 type Quote = {
   package: { id: string; name: string; peopleCount: string; amount: number };
@@ -355,7 +355,7 @@ export function createPujaDraftRouter() {
     }
   });
   router.post("/", async (req, res) => {
-    const parsed = pujaDraftInput.safeParse(req.body);
+    const parsed = pujaDraftInputSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ message: "Check the required draft fields and privacy consent before saving." });
       return;
@@ -430,7 +430,7 @@ export function createPujaDraftRouter() {
     }
   });
   router.patch("/:id", async (req, res) => {
-    const parsed = pujaDraftInput.safeParse(req.body);
+    const parsed = pujaDraftInputSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ message: "Check the required draft fields and privacy consent before saving." });
       return;

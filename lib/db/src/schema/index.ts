@@ -19,3 +19,4 @@
 
 export * from "./event-registrations";
 export * from "./puja-booking-drafts";
+export * from "./puja-bookings";

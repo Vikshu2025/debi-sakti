@@ -69,6 +69,12 @@ The owner identifies the supplied pandal-exterior and idol-group photographs as 
 
 **How to apply:** Retain user-supplied attribution and rights-review limits. Keep originals intact, remove embedded metadata from public display derivatives, and do not reuse the Kali Puja promotion window as a Durga Puja observance period.
 
+Submitted puja requests are immutable, owner-scoped snapshots created from a saved draft after fresh server validation and quote calculation. Their initial booking status is Pending Verification and payment status is Not Started; submission does not verify availability, confirm a booking, or take payment. The source draft remains separate and is not changed by submission.
+
+**Why:** The owner authorized the request-submission API as a separate milestone step and explicitly prohibited treating unverified availability or payment as completed.
+
+**How to apply:** Keep booking and payment states independent, return a reference only after the database transaction commits, replay same-key retries atomically, and do not connect puja submissions to the Kali Puja event-registration data or endpoint. Keep the user-facing submit flow and admin status workflow separate until their own authorized implementation steps.
+
 A source check can establish that an institution reports a belief; it cannot prove the supernatural event or turn a tradition into universally verified history. Keep those two meanings visibly separate.
 
 **Why:** The user requires claim-level source attribution and a clear distinction between institutional accounts, traditional beliefs and unsupported copy.

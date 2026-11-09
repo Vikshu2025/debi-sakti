@@ -9,6 +9,7 @@ import { createRegistrationRouter } from "./routes/event-registration";
 import { registrationStore } from "./lib/registration-store";
 import { createSevakRouter } from "./routes/ai-sevak";
 import { createPujaDraftRouter } from "./routes/puja-drafts";
+import { createPujaBookingRouter } from "./routes/puja-bookings";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -55,6 +56,16 @@ app.use(
     ),
   })),
   createPujaDraftRouter(),
+);
+app.use(
+  "/api/puja-bookings",
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+  createPujaBookingRouter(),
 );
 app.use("/api", router);
 
