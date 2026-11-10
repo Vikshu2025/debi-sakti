@@ -275,6 +275,62 @@ paths:
           description: Draft deleted
         "404":
           description: Draft not found
+  /puja-bookings/{bookingId}/delivery-address:
+    parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPujaBookingDeliveryAddress
+      summary: Retrieve a delivery address for its authenticated booking owner
+      description: Checkout-only endpoint. Available only for an eligible confirmed booking and only when address storage is enabled.
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Decrypted address returned only to its booking owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaBookingDeliveryAddressResponse"
+        "401":
+          description: Sign in required
+        "404":
+          description: Booking or address not found for this owner
+        "409":
+          description: Booking is not eligible for delivery checkout
+        "503":
+          description: Delivery address storage is disabled or unavailable
+    put:
+      operationId: savePujaBookingDeliveryAddress
+      summary: Save or update an address for an eligible confirmed booking
+      description: Address is stored separately from drafts and only for Delivered to you. This does not initiate payment or fulfilment.
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaBookingDeliveryAddressInput"
+      responses:
+        "200":
+          description: Encrypted address stored and returned to its owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaBookingDeliveryAddressResponse"
+        "400":
+          description: Address validation failed
+        "401":
+          description: Sign in required
+        "404":
+          description: Booking not found for this owner
+        "409":
+          description: Booking is not eligible for delivery checkout
+        "503":
+          description: Delivery address storage is disabled or unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -576,6 +632,68 @@ components:
           $ref: "#/components/schemas/PujaDraft"
         message:
           type: string
+    PujaDeliveryAddress:
+      type: object
+      additionalProperties: false
+      required: [recipientName, mobile, houseNumber, streetAddress, locality, city, state, pinCode]
+      properties:
+        recipientName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        mobile:
+          type: string
+          maxLength: 24
+          pattern: '^\+?[0-9][0-9\s().-]{6,19}$'
+        houseNumber:
+          type: string
+          minLength: 1
+          maxLength: 100
+        streetAddress:
+          type: string
+          minLength: 1
+          maxLength: 160
+        locality:
+          type: string
+          minLength: 1
+          maxLength: 120
+        landmark:
+          type: string
+          maxLength: 120
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        state:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pinCode:
+          type: string
+          pattern: '^[0-9]{6}$'
+        instructions:
+          type: string
+          maxLength: 500
+    PujaBookingDeliveryAddressInput:
+      type: object
+      additionalProperties: false
+      required: [deliveryAddress]
+      properties:
+        deliveryAddress:
+          $ref: "#/components/schemas/PujaDeliveryAddress"
+    PujaBookingDeliveryAddressResponse:
+      type: object
+      additionalProperties: false
+      required: [bookingId, deliveryAddress, updatedAt]
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        deliveryAddress:
+          $ref: "#/components/schemas/PujaDeliveryAddress"
+        updatedAt:
+          type: string
+          format: date-time
     HealthStatus:
       type: object
       properties:

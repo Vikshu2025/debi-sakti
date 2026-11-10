@@ -20,3 +20,4 @@
 export * from "./event-registrations";
 export * from "./puja-booking-drafts";
 export * from "./puja-bookings";
+export * from "./puja-booking-delivery-addresses";

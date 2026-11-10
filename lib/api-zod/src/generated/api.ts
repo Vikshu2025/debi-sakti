@@ -538,6 +538,142 @@ export const DeleteSavedPujaDraftResponse = zod.unknown()
 
 
 /**
+ * Checkout-only endpoint. Available only for an eligible confirmed booking and only when address storage is enabled.
+ * @summary Retrieve a delivery address for its authenticated booking owner
+ */
+export const GetPujaBookingDeliveryAddressParams = zod.object({
+  "bookingId": zod.coerce.string().uuid()
+})
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressRecipientNameMax = 120;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressMobileMax = 24;
+
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressHouseNumberMax = 100;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressStreetAddressMax = 160;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressLocalityMax = 120;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressLandmarkMax = 120;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressCityMax = 100;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressStateMax = 100;
+
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const getPujaBookingDeliveryAddressResponseDeliveryAddressInstructionsMax = 500;
+
+
+
+export const GetPujaBookingDeliveryAddressResponse = zod.object({
+  "bookingId": zod.string().uuid(),
+  "deliveryAddress": zod.object({
+  "recipientName": zod.string().min(1).max(getPujaBookingDeliveryAddressResponseDeliveryAddressRecipientNameMax),
+  "mobile": zod.string().max(getPujaBookingDeliveryAddressResponseDeliveryAddressMobileMax).regex(getPujaBookingDeliveryAddressResponseDeliveryAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(getPujaBookingDeliveryAddressResponseDeliveryAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(getPujaBookingDeliveryAddressResponseDeliveryAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(getPujaBookingDeliveryAddressResponseDeliveryAddressLocalityMax),
+  "landmark": zod.string().max(getPujaBookingDeliveryAddressResponseDeliveryAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(getPujaBookingDeliveryAddressResponseDeliveryAddressCityMax),
+  "state": zod.string().min(1).max(getPujaBookingDeliveryAddressResponseDeliveryAddressStateMax),
+  "pinCode": zod.string().regex(getPujaBookingDeliveryAddressResponseDeliveryAddressPinCodeRegExp),
+  "instructions": zod.string().max(getPujaBookingDeliveryAddressResponseDeliveryAddressInstructionsMax).optional()
+}),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * Address is stored separately from drafts and only for Delivered to you. This does not initiate payment or fulfilment.
+ * @summary Save or update an address for an eligible confirmed booking
+ */
+export const SavePujaBookingDeliveryAddressParams = zod.object({
+  "bookingId": zod.coerce.string().uuid()
+})
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressRecipientNameMax = 120;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressMobileMax = 24;
+
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressHouseNumberMax = 100;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressStreetAddressMax = 160;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressLocalityMax = 120;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressLandmarkMax = 120;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressCityMax = 100;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressStateMax = 100;
+
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const savePujaBookingDeliveryAddressBodyDeliveryAddressInstructionsMax = 500;
+
+
+
+export const SavePujaBookingDeliveryAddressBody = zod.object({
+  "deliveryAddress": zod.object({
+  "recipientName": zod.string().min(1).max(savePujaBookingDeliveryAddressBodyDeliveryAddressRecipientNameMax),
+  "mobile": zod.string().max(savePujaBookingDeliveryAddressBodyDeliveryAddressMobileMax).regex(savePujaBookingDeliveryAddressBodyDeliveryAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(savePujaBookingDeliveryAddressBodyDeliveryAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(savePujaBookingDeliveryAddressBodyDeliveryAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(savePujaBookingDeliveryAddressBodyDeliveryAddressLocalityMax),
+  "landmark": zod.string().max(savePujaBookingDeliveryAddressBodyDeliveryAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(savePujaBookingDeliveryAddressBodyDeliveryAddressCityMax),
+  "state": zod.string().min(1).max(savePujaBookingDeliveryAddressBodyDeliveryAddressStateMax),
+  "pinCode": zod.string().regex(savePujaBookingDeliveryAddressBodyDeliveryAddressPinCodeRegExp),
+  "instructions": zod.string().max(savePujaBookingDeliveryAddressBodyDeliveryAddressInstructionsMax).optional()
+})
+})
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressRecipientNameMax = 120;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressMobileMax = 24;
+
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressHouseNumberMax = 100;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressStreetAddressMax = 160;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressLocalityMax = 120;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressLandmarkMax = 120;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressCityMax = 100;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressStateMax = 100;
+
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const savePujaBookingDeliveryAddressResponseDeliveryAddressInstructionsMax = 500;
+
+
+
+export const SavePujaBookingDeliveryAddressResponse = zod.object({
+  "bookingId": zod.string().uuid(),
+  "deliveryAddress": zod.object({
+  "recipientName": zod.string().min(1).max(savePujaBookingDeliveryAddressResponseDeliveryAddressRecipientNameMax),
+  "mobile": zod.string().max(savePujaBookingDeliveryAddressResponseDeliveryAddressMobileMax).regex(savePujaBookingDeliveryAddressResponseDeliveryAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(savePujaBookingDeliveryAddressResponseDeliveryAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(savePujaBookingDeliveryAddressResponseDeliveryAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(savePujaBookingDeliveryAddressResponseDeliveryAddressLocalityMax),
+  "landmark": zod.string().max(savePujaBookingDeliveryAddressResponseDeliveryAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(savePujaBookingDeliveryAddressResponseDeliveryAddressCityMax),
+  "state": zod.string().min(1).max(savePujaBookingDeliveryAddressResponseDeliveryAddressStateMax),
+  "pinCode": zod.string().regex(savePujaBookingDeliveryAddressResponseDeliveryAddressPinCodeRegExp),
+  "instructions": zod.string().max(savePujaBookingDeliveryAddressResponseDeliveryAddressInstructionsMax).optional()
+}),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

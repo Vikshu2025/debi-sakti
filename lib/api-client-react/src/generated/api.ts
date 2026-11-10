@@ -24,6 +24,8 @@ import type {
   HealthStatus,
   PujaAuthHandoffRestoreInput,
   PujaAuthHandoffSealInput,
+  PujaBookingDeliveryAddressInput,
+  PujaBookingDeliveryAddressResponse,
   PujaDraftInput,
   PujaDraftList,
   PujaDraftResponse,
@@ -1047,6 +1049,174 @@ export const useDeleteSavedPujaDraft = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteSavedPujaDraftMutationOptions(options));
+    }
+
+export const getGetPujaBookingDeliveryAddressUrl = (bookingId: string,) => {
+
+
+
+
+  return `/api/puja-bookings/${bookingId}/delivery-address`
+}
+
+/**
+ * Checkout-only endpoint. Available only for an eligible confirmed booking and only when address storage is enabled.
+ * @summary Retrieve a delivery address for its authenticated booking owner
+ */
+export const getPujaBookingDeliveryAddress = async (bookingId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaBookingDeliveryAddressResponse> => {
+
+  return customFetch<PujaBookingDeliveryAddressResponse>(getGetPujaBookingDeliveryAddressUrl(bookingId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPujaBookingDeliveryAddressQueryKey = (bookingId: string,) => {
+    return [
+    `/api/puja-bookings/${bookingId}/delivery-address`
+    ] as const;
+    }
+
+
+export const getGetPujaBookingDeliveryAddressQueryOptions = <TData = Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>, TError = ErrorType<void>>(bookingId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPujaBookingDeliveryAddressQueryKey(bookingId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>> = ({ signal }) => getPujaBookingDeliveryAddress(bookingId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: bookingId !== null && bookingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPujaBookingDeliveryAddressQueryResult = NonNullable<Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>>
+export type GetPujaBookingDeliveryAddressQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve a delivery address for its authenticated booking owner
+ */
+
+export function useGetPujaBookingDeliveryAddress<TData = Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>, TError = ErrorType<void>>(
+ bookingId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaBookingDeliveryAddress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPujaBookingDeliveryAddressQueryOptions(bookingId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePujaBookingDeliveryAddressUrl = (bookingId: string,) => {
+
+
+
+
+  return `/api/puja-bookings/${bookingId}/delivery-address`
+}
+
+/**
+ * Address is stored separately from drafts and only for Delivered to you. This does not initiate payment or fulfilment.
+ * @summary Save or update an address for an eligible confirmed booking
+ */
+export const savePujaBookingDeliveryAddress = async (bookingId: string,
+    pujaBookingDeliveryAddressInput: PujaBookingDeliveryAddressInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaBookingDeliveryAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaBookingDeliveryAddressResponse>(getSavePujaBookingDeliveryAddressUrl(bookingId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaBookingDeliveryAddressInput)
+  }
+);}
+
+
+
+
+
+export const getSavePujaBookingDeliveryAddressMutationKey = () => ['savePujaBookingDeliveryAddress'] as const;
+
+export const getSavePujaBookingDeliveryAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>, TError,SavePujaBookingDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>, TError,SavePujaBookingDeliveryAddressMutationVariables, TContext> => {
+
+const mutationKey = getSavePujaBookingDeliveryAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>, SavePujaBookingDeliveryAddressMutationVariables> = (props) => {
+          const {bookingId,data} = props ?? {};
+
+          return  savePujaBookingDeliveryAddress(bookingId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePujaBookingDeliveryAddressMutationResult = NonNullable<Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>>
+    export type SavePujaBookingDeliveryAddressMutationBody = BodyType<PujaBookingDeliveryAddressInput>
+    export type SavePujaBookingDeliveryAddressMutationError = ErrorType<void>
+    export type SavePujaBookingDeliveryAddressMutationVariables = {bookingId: string;data: BodyType<PujaBookingDeliveryAddressInput>}
+
+    /**
+ * @summary Save or update an address for an eligible confirmed booking
+ */
+export const useSavePujaBookingDeliveryAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>, TError,SavePujaBookingDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>,
+        TError,
+        SavePujaBookingDeliveryAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSavePujaBookingDeliveryAddressMutationOptions(options));
     }
 
 export const getHealthCheckUrl = () => {

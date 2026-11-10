@@ -1,0 +1,199 @@
+.puja-delivery-address-preview {
+  box-sizing: border-box;
+  width: min(100%, 860px);
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 36px) 16px 40px;
+  color: #421a2e;
+}
+
+.puja-delivery-address-preview__intro {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.puja-delivery-address-preview__intro h1 {
+  margin: 0;
+  color: #421a2e;
+  font: 700 clamp(1.65rem, 5vw, 2.45rem)/1.2 var(--app-font-serif);
+}
+
+.puja-delivery-address-preview__intro p {
+  max-width: 680px;
+  margin: 0;
+  color: #66575c;
+  line-height: 1.6;
+}
+
+.puja-delivery-address-preview__notice {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #c9b16e;
+  border-radius: 10px;
+  background: #fff8df;
+  color: #513f12;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.puja-checkout-address {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  height: min(680px, max(160px, calc(100dvh - var(--bottom-nav-total, 6.125rem) - 350px)));
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid #e5d4c4;
+  border-radius: 14px;
+  background: #fffaf5;
+  box-shadow: 0 10px 28px rgba(54, 24, 38, .08);
+}
+
+.puja-checkout-address__required-note,
+.puja-checkout-address__alert {
+  flex: none;
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+.puja-checkout-address__required-note {
+  color: #6c5c62;
+}
+
+.puja-checkout-address__alert {
+  padding: 9px 11px;
+  border: 1px solid #d99594;
+  border-radius: 8px;
+  background: #fff0ef;
+  color: #8f1e2d;
+  font-weight: 700;
+}
+
+.puja-checkout-address__fields {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  min-height: 0;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 2px 4px 10px 0;
+}
+
+.puja-checkout-address__field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 5px;
+  color: #514249;
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.puja-checkout-address__field--wide {
+  grid-column: 1 / -1;
+}
+
+.puja-checkout-address__field strong {
+  color: #9b3151;
+}
+
+.puja-checkout-address__field input,
+.puja-checkout-address__field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid #cdb9b5;
+  border-radius: 8px;
+  background: #fff;
+  color: #421a2e;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 400;
+}
+
+.puja-checkout-address__field textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.puja-checkout-address__field input:focus-visible,
+.puja-checkout-address__field textarea:focus-visible {
+  outline: 3px solid rgba(139, 23, 72, .2);
+  border-color: #8b1748;
+}
+
+.puja-checkout-address__field [aria-invalid="true"] {
+  border-color: #a52c45;
+}
+
+.puja-checkout-address__field-error {
+  color: #a52c45;
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.puja-checkout-address__actions {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 -2px -2px;
+  padding: 10px 2px max(4px, env(safe-area-inset-bottom));
+  border-top: 1px solid #eaded3;
+  background: rgba(255, 250, 245, .97);
+}
+
+.puja-checkout-address__actions .btn {
+  min-width: 120px;
+  min-height: 46px;
+  justify-content: center;
+}
+
+.puja-checkout-address__feedback {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #8cae91;
+  border-radius: 9px;
+  background: #f2faf1;
+  color: #315638;
+  line-height: 1.5;
+}
+
+.puja-delivery-address-preview__back {
+  display: inline-block;
+  margin-top: 18px;
+  color: #791540;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .puja-checkout-address__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .puja-checkout-address__field--wide {
+    grid-column: auto;
+  }
+
+  .puja-checkout-address__actions {
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+
+  .puja-checkout-address__actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+}

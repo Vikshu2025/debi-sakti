@@ -283,6 +283,60 @@ export interface PujaDraftResponse {
   message?: string;
 }
 
+export interface PujaDeliveryAddress {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  recipientName: string;
+  /**
+     * @maxLength 24
+     * @pattern ^\+?[0-9][0-9\s().-]{6,19}$
+     */
+  mobile: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  houseNumber: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  streetAddress: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  locality: string;
+  /** @maxLength 120 */
+  landmark?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  state: string;
+  /** @pattern ^[0-9]{6}$ */
+  pinCode: string;
+  /** @maxLength 500 */
+  instructions?: string;
+}
+
+export interface PujaBookingDeliveryAddressInput {
+  deliveryAddress: PujaDeliveryAddress;
+}
+
+export interface PujaBookingDeliveryAddressResponse {
+  bookingId: string;
+  deliveryAddress: PujaDeliveryAddress;
+  updatedAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

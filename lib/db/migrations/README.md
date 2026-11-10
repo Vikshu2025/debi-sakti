@@ -1,5 +1,20 @@
 # Registration migration review
 
+## Puja checkout address storage
+
+`0002_puja_booking_delivery_addresses.sql` is additive and creates only the
+separate encrypted checkout-address table and its indexes. It does not read,
+update, delete, or migrate existing drafts or booking data. The development
+table was created without inserting any address or booking rows. Do not apply
+this file to production manually; production schema changes remain subject to
+the Publish review and separate owner approval.
+
+The API remains fail-closed until a development-only enable flag and a dedicated
+32-byte Base64 `PUJA_DELIVERY_ADDRESS_ENCRYPTION_KEY` are configured. Neither
+is configured by this Stage 1 work. Do not add address retention or staff-access
+behavior until the privacy period, support contact, and staff authorization
+policy are approved.
+
 `0001_event_registrations.sql` creates one new table and three unique indexes in
 one transaction. It never drops, replaces, updates or deletes existing data.
 It intentionally fails if the table exists; do not rerun blindly or substitute
