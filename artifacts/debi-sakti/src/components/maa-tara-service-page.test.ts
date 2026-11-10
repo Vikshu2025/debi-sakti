@@ -76,29 +76,32 @@ test('empty promotion slot is neutral, and never presented as an advertisement o
   assert.doesNotMatch(html, /href=|service option|<button/);
 });
 
-test('primary Dash Mahavidya Tara entry opens Page A; Page B is secondary and unchanged at its new route', () => {
-  const primary = renderToStaticMarkup(createElement(
+test('Tara Know Your Deity links to its existing shared Book Your Puja route', () => {
+  const bookingPage = renderToStaticMarkup(createElement(
     Router,
     { ssrPath: '/dash-mahavidya/tara' },
     createElement(MahavidyaPage, { path: '/dash-mahavidya/tara' }),
   ));
-  assert.match(primary, /data-testid="deity-booking-page-tara"/);
-  assert.match(primary, /Book Your Puja/);
-  assert.match(primary, /data-testid="deity-booking-page-tara"/);
-  assert.doesNotMatch(primary, /data-tara-section="identity"/);
-  assert.doesNotMatch(primary, /class="promotion-strip"/);
-  assert.match(primary, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
+  assert.match(bookingPage, /data-testid="deity-booking-page-tara"/);
+  assert.match(bookingPage, /Book Your Puja/);
+  assert.doesNotMatch(bookingPage, /data-tara-section="identity"/);
+  assert.doesNotMatch(bookingPage, /class="promotion-strip"/);
+  assert.match(bookingPage, /src="\/visuals\/maa-tara-devotional-user\.jpg"/);
 
-  const pageB = renderToStaticMarkup(createElement(
+  const knowYourDeityPage = renderToStaticMarkup(createElement(
     Router,
     { ssrPath: taraKnowYourDeityPath },
     createElement(MahavidyaPage, { path: taraKnowYourDeityPath }),
   ));
-  assert.match(pageB, /data-tara-section="identity"/);
-  assert.match(pageB, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
-  assert.match(pageB, /Other Relevant Information/);
-  assert.match(pageB, /href="\/puja-seva"/);
-  assert.doesNotMatch(pageB, /tara-service-page/);
+  assert.match(knowYourDeityPage, /data-tara-section="identity"/);
+  assert.match(knowYourDeityPage, /<h1 id="tara-opening-title">Maa Tara<\/h1>/);
+  assert.match(knowYourDeityPage, /Other Relevant Information/);
+  assert.match(
+    knowYourDeityPage,
+    /href="\/dash-mahavidya\/tara"[^>]*>Book Your Service<\/a>/,
+  );
+  assert.doesNotMatch(knowYourDeityPage, /href="\/puja-seva">Book Your Service/);
+  assert.doesNotMatch(knowYourDeityPage, /tara-service-page/);
 });
 
 test('promotion strip supports multiple horizontally arranged, correctly labelled tiles', () => {

@@ -33,6 +33,52 @@ export type PujaEditorSnapshot = {
 
 const STORAGE_KEY = "debi-puja-auth-handoff-v1";
 type Envelope = { token: string; expiresAt: number; path: string };
+type EnvelopeReadResult = { envelope: Envelope | null; error: string | null };
+
+const handoffRecoveryMessage =
+  "Your in-progress booking could not be recovered. It was not saved as an account draft. Re-enter the details, or open Account to resume a previously saved draft.";
+
+export function parsePujaAuthHandoffEnvelope(
+  raw: string | null,
+  now = Date.now(),
+): EnvelopeReadResult {
+  if (raw === null) return { envelope: null, error: null };
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return { envelope: null, error: handoffRecoveryMessage };
+  }
+  if (!value || typeof value !== "object") {
+    return { envelope: null, error: handoffRecoveryMessage };
+  }
+  const candidate = value as Record<string, unknown>;
+  if (
+    typeof candidate.token !== "string"
+    || !/^[A-Za-z0-9_-]{32,48000}$/.test(candidate.token)
+    || typeof candidate.expiresAt !== "number"
+    || !Number.isFinite(candidate.expiresAt)
+    || typeof candidate.path !== "string"
+    || !candidate.path.startsWith("/")
+    || candidate.path.startsWith("//")
+  ) {
+    return { envelope: null, error: handoffRecoveryMessage };
+  }
+  if (candidate.expiresAt <= now) {
+    return {
+      envelope: null,
+      error: "Your secure sign-in handoff expired. The in-progress booking was not saved as an account draft. Re-enter the details, or open Account to resume a previously saved draft.",
+    };
+  }
+  return {
+    envelope: {
+      token: candidate.token,
+      expiresAt: candidate.expiresAt,
+      path: candidate.path,
+    },
+    error: null,
+  };
+}
 
 export function shouldLoadOwnedPujaDraft(
   ownerId: string | null, draftId: string | null, loadedKey: string | null,
@@ -40,19 +86,46 @@ export function shouldLoadOwnedPujaDraft(
   return Boolean(ownerId && draftId && loadedKey !== `${ownerId}:${draftId}`);
 }
 
-function readEnvelope(): Envelope | null {
-  const raw = sessionStorage.getItem(STORAGE_KEY);
-  if (!raw) return null;
+export type PujaDraftLoadState =
+  | "not-requested"
+  | "sign-in-required"
+  | "checking-owner"
+  | "loading"
+  | "failed"
+  | "loaded";
+
+export function getPujaDraftLoadState(
+  ownerId: string | null,
+  isSignedIn: boolean,
+  draftId: string | null,
+  loadedKey: string | null,
+  error: string,
+): PujaDraftLoadState {
+  if (!draftId) return "not-requested";
+  if (!isSignedIn) return "sign-in-required";
+  if (error) return "failed";
+  if (!ownerId) return "checking-owner";
+  return loadedKey === `${ownerId}:${draftId}` ? "loaded" : "loading";
+}
+
+function readEnvelope(): EnvelopeReadResult {
   try {
-    const value = JSON.parse(raw);
-    if (typeof value.token !== "string" || value.expiresAt <= Date.now()) {
-      sessionStorage.removeItem(STORAGE_KEY);
-      return null;
-    }
-    return value;
+    const result = parsePujaAuthHandoffEnvelope(sessionStorage.getItem(STORAGE_KEY));
+    if (result.error) sessionStorage.removeItem(STORAGE_KEY);
+    return result;
   } catch {
+    return {
+      envelope: null,
+      error: "Your browser could not restore the secure sign-in handoff. The in-progress booking was not saved as an account draft. Re-enter the details, or open Account to resume a previously saved draft.",
+    };
+  }
+}
+
+function removeEnvelope() {
+  try {
     sessionStorage.removeItem(STORAGE_KEY);
-    return null;
+  } catch {
+    // A browser that blocks storage must not prevent the user from continuing.
   }
 }
 
@@ -88,7 +161,7 @@ export function usePujaAuthHandoff(
 
   const clear = () => {
     generation.current++;
-    sessionStorage.removeItem(STORAGE_KEY);
+    removeEnvelope();
     setActive(false);
   };
   const checkpoint = async () => {
@@ -111,16 +184,23 @@ export function usePujaAuthHandoff(
       return;
     }
     identity.current = ownerId;
-    let envelope: Envelope | null;
-    try { envelope = readEnvelope(); } catch {
-      setError("Your browser cannot retain the secure sign-in handoff. Keep this page open.");
+    // An explicit owned-draft URL is authoritative, not an older guest checkpoint.
+    if (hasRequestedDraft) {
+      clear();
+      hydrated.current = true;
+      setError("");
       setRestoring(false);
       return;
     }
-    // An explicit owned-draft URL is authoritative, not an older guest checkpoint.
+    const { envelope, error: envelopeError } = readEnvelope();
+    if (envelopeError) {
+      hydrated.current = true;
+      setError(envelopeError);
+      setRestoring(false);
+      return;
+    }
     if (!envelope || envelope.path !== path || hasRequestedDraft) {
       hydrated.current = true;
-      if (hasRequestedDraft && envelope?.path === path) clear();
       setRestoring(false);
       return;
     }
@@ -134,10 +214,16 @@ export function usePujaAuthHandoff(
       if (initial) restoreRef.current(value.snapshot);
       hydrated.current = true;
       setActive(true);
+      setError("");
     }).catch(cause => {
       if (!cancelled) {
         clear();
-        setError(cause instanceof Error ? cause.message : "Your sign-in handoff could not be restored.");
+        const message = cause instanceof Error && cause.message !== "Failed to fetch"
+          ? cause.message
+          : handoffRecoveryMessage;
+        setError(/not saved as an account draft/i.test(message)
+          ? message
+          : `${message} ${handoffRecoveryMessage}`);
       }
     }).finally(() => { if (!cancelled) setRestoring(false); });
     return () => { cancelled = true; };

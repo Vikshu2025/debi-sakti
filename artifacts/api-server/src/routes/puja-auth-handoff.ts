@@ -141,7 +141,9 @@ export function createPujaAuthHandoffRouter(
         expiresAt: claimed.expiresAt,
       });
     } catch {
-      res.status(410).json({ message: "The temporary sign-in handoff expired or belongs to another session. It was not saved as a draft." });
+      res.status(410).json({
+        message: "Your in-progress booking could not be recovered because the secure sign-in handoff expired or is invalid. It was not saved as an account draft. Re-enter the details, or open Account to resume a previously saved draft.",
+      });
     }
   });
   router.use(((error, _req, res, _next) => {

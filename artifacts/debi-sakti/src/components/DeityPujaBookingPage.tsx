@@ -1,7 +1,12 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
 import { Link, useSearch } from 'wouter';
-import { shouldLoadOwnedPujaDraft, usePujaAuthHandoff, type PujaEditorSnapshot } from './puja-auth-handoff';
+import {
+  getPujaDraftLoadState,
+  shouldLoadOwnedPujaDraft,
+  usePujaAuthHandoff,
+  type PujaEditorSnapshot,
+} from './puja-auth-handoff';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './clerk-ui-context';
 import {
@@ -680,8 +685,18 @@ export function DeityPujaBookingPage({
   const [draftSaveError, setDraftSaveError] = useState('');
   const [draftSaveNotice, setDraftSaveNotice] = useState('');
   const [draftLoadError, setDraftLoadError] = useState('');
+  const [draftLoadAttempt, setDraftLoadAttempt] = useState(0);
+  const [loadedDraftIdentity, setLoadedDraftIdentity] = useState<string | null>(null);
   const draftOwnerUserId = useRef<string | null>(null);
   const loadedDraftKey = useRef<string | null>(null);
+  const draftLoadState = getPujaDraftLoadState(
+    currentUserId,
+    isSignedIn,
+    requestedDraftId,
+    loadedDraftIdentity,
+    draftLoadError,
+  );
+  const requestedDraftIsLoaded = draftLoadState === 'loaded' || draftLoadState === 'not-requested';
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const [reviewStage, setReviewStage] = useState(false);
   const restoreEditorSnapshot = (value: PujaEditorSnapshot) => {
@@ -768,6 +783,7 @@ export function DeityPujaBookingPage({
     if (draftOwnerUserId.current && draftOwnerUserId.current !== currentUserId) {
       draftOwnerUserId.current = null;
       loadedDraftKey.current = null;
+      setLoadedDraftIdentity(null);
       setPujaCategory('Regular');
       setSavedDraftId(null);
       setSelectedPujaOptionId(null);
@@ -803,6 +819,7 @@ export function DeityPujaBookingPage({
     if (!draftOwnerUserId.current) draftOwnerUserId.current = currentUserId;
     const draftId = requestedDraftId;
     if (!shouldLoadOwnedPujaDraft(currentUserId, draftId, loadedDraftKey.current)) return;
+    setDraftLoadError('');
     let cancelled = false;
     void fetch(`/api/puja-drafts/${encodeURIComponent(draftId!)}`, {
       credentials: 'same-origin',
@@ -820,6 +837,7 @@ export function DeityPujaBookingPage({
       const participantCapacity = devoteeCapacityByOption[data.packageId];
       draftOwnerUserId.current = currentUserId;
       loadedDraftKey.current = `${currentUserId}:${draftId}`;
+      setLoadedDraftIdentity(`${currentUserId}:${draftId}`);
       setSavedDraftId(draft.id);
       setPujaCategory(data.category);
       setSelectedPujaOptionId(data.packageId);
@@ -866,7 +884,7 @@ export function DeityPujaBookingPage({
       if (!cancelled) setDraftLoadError(error instanceof Error ? error.message : 'Saved draft could not be loaded.');
     });
     return () => { cancelled = true; };
-  }, [clerkUiReady, isSignedIn, currentUserId, deitySlug, requestedDraftId]);
+  }, [clerkUiReady, isSignedIn, currentUserId, deitySlug, requestedDraftId, draftLoadAttempt]);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
@@ -1161,6 +1179,7 @@ export function DeityPujaBookingPage({
       setSavedDraftId(saved.id);
       draftOwnerUserId.current = currentUserId;
       loadedDraftKey.current = `${currentUserId}:${saved.id}`;
+      setLoadedDraftIdentity(`${currentUserId}:${saved.id}`);
       authHandoff.clear();
       const savedUrl = new URL(window.location.href);
       savedUrl.searchParams.set('draftId', saved.id);
@@ -1186,6 +1205,52 @@ export function DeityPujaBookingPage({
     );
   }
 
+  if (!requestedDraftIsLoaded) {
+    const signedOut = draftLoadState === 'sign-in-required';
+    const failed = draftLoadState === 'failed';
+    const loading = draftLoadState === 'loading' || draftLoadState === 'checking-owner';
+    return (
+      <main
+        className="service-access-gate wrap"
+        aria-busy={loading}
+        data-testid={`${prefix}-draft-load-gate`}
+      >
+        <section className="service-access-gate__card">
+          <span className="eyebrow">Saved Puja Draft</span>
+          <h1>{failed ? 'We couldn’t load this draft' : signedOut ? 'Sign in to open this draft' : loading ? 'Loading your saved draft…' : 'Checking your account…'}</h1>
+          <p
+            role={failed ? 'alert' : 'status'}
+            data-testid={`${prefix}-draft-load-status`}
+          >
+            {failed
+              ? `${draftLoadError} The booking editor is locked until the saved draft loads.`
+              : signedOut
+                ? 'Sign in through Account to access your saved drafts. A draft link alone does not grant access to its contents.'
+                : 'We’re checking your account and securely retrieving this draft. The booking editor will open after it loads successfully.'}
+          </p>
+          <div className="service-access-gate__actions">
+            {failed && isSignedIn && (
+              <button
+                type="button"
+                className="btn"
+                data-testid={`${prefix}-draft-load-retry`}
+                onClick={() => {
+                  setDraftLoadError('');
+                  setDraftLoadAttempt(attempt => attempt + 1);
+                }}
+              >
+                Retry loading
+              </button>
+            )}
+            <Link className="btn btn-outline" href="/account" data-testid={`${prefix}-draft-load-account`}>
+              Return to Account
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <>
     <Dialog
@@ -1199,7 +1264,12 @@ export function DeityPujaBookingPage({
       }}
     >
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
-      {authHandoff.error && <p className="booking-review__save-error" role="alert">{authHandoff.error}</p>}
+      {authHandoff.error && (
+        <div className="booking-review__save-error" role="alert" data-testid={`${prefix}-handoff-recovery`}>
+          <p>{authHandoff.error}</p>
+          <Link href="/account" data-testid={`${prefix}-handoff-account`}>Open Account to resume a saved draft</Link>
+        </div>
+      )}
       {!isReviewStage && (
         <>
       <section className="tara-service-hero" aria-labelledby={`${prefix}-title`}>
