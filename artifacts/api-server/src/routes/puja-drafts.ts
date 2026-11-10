@@ -53,19 +53,7 @@ const gotraOptionSchema = z.enum([
   "Other",
   "Don't Know",
 ]);
-const deliveryAddressInput = z.object({
-  recipientName: z.string().trim().max(120),
-  mobile: z.string().trim().max(24),
-  houseNumber: z.string().trim().max(100),
-  streetAddress: z.string().trim().max(160),
-  locality: z.string().trim().max(120),
-  landmark: z.string().trim().max(120),
-  city: z.string().trim().max(100),
-  state: z.string().trim().max(100),
-  pinCode: z.string().trim().max(6),
-  instructions: z.string().trim().max(500),
-}).strict();
-export const pujaDraftInputSchema = z.object({
+const pujaDraftFieldsSchema = z.object({
   idempotencyKey: z.string().uuid(),
   privacyNoticeAccepted: z.literal(true),
   privacyNoticeVersion: z.literal("saved-puja-drafts-2026-11-delivery-v1"),
@@ -86,22 +74,38 @@ export const pujaDraftInputSchema = z.object({
   }).strict()).min(1).max(6),
   sankalp: z.string().max(2000),
   fulfilment: z.enum(["delivered", "temple", "distressed"]),
-  deliveryAddress: deliveryAddressInput.nullable().optional(),
   basicArpanSelected: z.boolean(),
   pranamiAmount: z.string().max(16),
   additionalArpanIds: z.array(z.enum(arpanCatalog.map(item => item.id) as [string, ...string[]])).max(8),
   jeevaSevaSelected: z.boolean(),
   prasadSevaSelected: z.boolean(),
   danVikshaAmount: z.string().max(16),
-}).strict().transform(input => input.packageId === "single"
-  ? {
-    ...input,
-    participants: input.participants.map(person => ({
-      ...person,
-      relationship: "Not Applicable",
-    })),
-  }
-  : input);
+}).strict();
+
+function normalizeSingleParticipantRelationship(input: z.infer<typeof pujaDraftFieldsSchema>) {
+  return input.packageId === "single"
+    ? {
+      ...input,
+      participants: input.participants.map(person => ({
+        ...person,
+        relationship: "Not Applicable",
+      })),
+    }
+    : input;
+}
+
+/** New draft requests intentionally contain no recipient/address fields. */
+export const pujaDraftInputSchema = pujaDraftFieldsSchema.transform(normalizeSingleParticipantRelationship);
+
+/**
+ * Existing JSONB drafts may still contain a legacy deliveryAddress. Accept it
+ * only when parsing stored data, then omit it from all public/booking payloads.
+ */
+export const pujaStoredDraftSchema = pujaDraftFieldsSchema.extend({
+  deliveryAddress: z.unknown().optional(),
+}).strict().transform(({ deliveryAddress: _legacyAddress, ...input }) => (
+  normalizeSingleParticipantRelationship(input)
+));
 
 export type DraftInput = z.infer<typeof pujaDraftInputSchema>;
 type OfferingLine = { id: string; name: string; amount: number };
@@ -288,27 +292,6 @@ export function validateBusinessRules(input: DraftInput) {
       return "Each participant’s effective Gotra must match the Common Gotra or their individual override.";
     }
   }
-  if (input.fulfilment === "delivered") {
-    const address = input.deliveryAddress;
-    if (!address) return "Complete the required delivery destination details.";
-    if (
-      !address.recipientName.trim()
-      || !address.houseNumber.trim()
-      || !address.streetAddress.trim()
-      || !address.locality.trim()
-      || !address.city.trim()
-      || !address.state.trim()
-    ) {
-      return "Complete the required delivery destination details.";
-    }
-    const mobileDigits = address.mobile.replace(/\D/g, "");
-    if (!/^\+?[0-9][0-9\s().-]{6,19}$/.test(address.mobile.trim()) || mobileDigits.length < 8 || mobileDigits.length > 15) {
-      return "Enter a valid delivery contact mobile number.";
-    }
-    if (!/^\d{6}$/.test(address.pinCode.trim())) return "Enter a valid 6-digit delivery PIN code.";
-  } else if (input.deliveryAddress && Object.values(input.deliveryAddress).some(value => value.trim())) {
-    return "Delivery address details must be cleared when another destination is selected.";
-  }
   if (new Set(input.additionalArpanIds).size !== input.additionalArpanIds.length) {
     return "Each Arpan offering can be selected only once.";
   }
@@ -321,12 +304,25 @@ export function validateBusinessRules(input: DraftInput) {
   return null;
 }
 
+export function omitLegacyDeliveryAddress(data: Record<string, unknown>) {
+  const { deliveryAddress: _legacyAddress, ...safeData } = data;
+  return safeData;
+}
+
+export function preserveLegacyDeliveryAddress(
+  nextData: DraftInput,
+  existingData: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!Object.prototype.hasOwnProperty.call(existingData, "deliveryAddress")) return nextData;
+  return { ...nextData, deliveryAddress: existingData.deliveryAddress };
+}
+
 function serializeDraft(row: typeof pujaBookingDrafts.$inferSelect) {
   const pujaDate = typeof row.draftData.pujaDate === "string" ? row.draftData.pujaDate : "";
   return {
     id: row.id,
     data: {
-      ...row.draftData,
+      ...omitLegacyDeliveryAddress(row.draftData),
       deitySlug: normalizePujaDeitySlug(String(row.draftData.deitySlug)),
     },
     quote: row.quote,
@@ -382,6 +378,12 @@ export function createPujaDraftRouter(
     }
   });
   router.post("/", async (req, res) => {
+    if (req.body && typeof req.body === "object" && "deliveryAddress" in req.body) {
+      res.status(400).json({
+        message: "Delivery contact and address details are not collected or saved with puja drafts.",
+      });
+      return;
+    }
     const parsed = pujaDraftInputSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ message: "Check the required draft fields and privacy consent before saving." });
@@ -457,6 +459,12 @@ export function createPujaDraftRouter(
     }
   });
   router.patch("/:id", async (req, res) => {
+    if (req.body && typeof req.body === "object" && "deliveryAddress" in req.body) {
+      res.status(400).json({
+        message: "Delivery contact and address details are not collected or saved with puja drafts.",
+      });
+      return;
+    }
     const parsed = pujaDraftInputSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ message: "Check the required draft fields and privacy consent before saving." });
@@ -470,16 +478,27 @@ export function createPujaDraftRouter(
     }
     try {
       const now = new Date();
-      const [row] = await db.update(pujaBookingDrafts).set({
-        draftData: input,
-        quote: calculateQuote(input),
-        lastActivityAt: now,
-        expiresAt: calculateEffectiveDraftExpiry(now, input.pujaDate),
-      }).where(and(
-        eq(pujaBookingDrafts.id, req.params.id),
-        eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
-        gt(effectiveDraftExpiryExpression, now),
-      )).returning();
+      const row = await db.transaction(async tx => {
+        const [existing] = await tx.select().from(pujaBookingDrafts).where(and(
+          eq(pujaBookingDrafts.id, req.params.id),
+          eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
+          gt(effectiveDraftExpiryExpression, now),
+        )).for("update").limit(1);
+        if (!existing) return null;
+
+        const draftData = preserveLegacyDeliveryAddress(input, existing.draftData);
+        const [updated] = await tx.update(pujaBookingDrafts).set({
+          draftData,
+          quote: calculateQuote(input),
+          lastActivityAt: now,
+          expiresAt: calculateEffectiveDraftExpiry(now, input.pujaDate),
+        }).where(and(
+          eq(pujaBookingDrafts.id, existing.id),
+          eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
+          gt(effectiveDraftExpiryExpression, now),
+        )).returning();
+        return updated ?? null;
+      });
       if (!row) {
         res.status(404).json({ message: "Saved draft not found or expired." });
         return;

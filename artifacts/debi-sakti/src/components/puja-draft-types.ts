@@ -55,42 +55,6 @@ export type RestoredPujaGotraState = {
   participants: PujaGotraEditorParticipant[];
 };
 
-export type PujaDeliveryAddress = {
-  recipientName: string;
-  mobile: string;
-  houseNumber: string;
-  streetAddress: string;
-  locality: string;
-  landmark: string;
-  city: string;
-  state: string;
-  pinCode: string;
-  instructions: string;
-};
-
-export type PujaDeliveryAddressChangeEvent = {
-  currentTarget: { value: string } | null;
-};
-
-export type PujaDeliveryAddressUpdater = (
-  current: PujaDeliveryAddress,
-) => PujaDeliveryAddress;
-
-/**
- * Capture the field value synchronously while React's event currentTarget is
- * still available. The returned state updater can safely run after dispatch.
- */
-export function capturePujaDeliveryAddressFieldChange(
-  event: PujaDeliveryAddressChangeEvent,
-  field: keyof PujaDeliveryAddress,
-): PujaDeliveryAddressUpdater | null {
-  const target = event.currentTarget;
-  if (target === null) return null;
-
-  const value = target.value;
-  return current => ({ ...current, [field]: value });
-}
-
 export type PujaDraftData = {
   deitySlug: PujaDeitySlug;
   deityName: PujaDeityName;
@@ -103,8 +67,6 @@ export type PujaDraftData = {
   participants: PujaDraftParticipant[];
   sankalp: string;
   fulfilment: "delivered" | "temple" | "distressed";
-  /** Optional for compatibility with older drafts; required by validation when fulfilment is delivered. */
-  deliveryAddress?: PujaDeliveryAddress | null;
   basicArpanSelected: boolean;
   pranamiAmount: string;
   additionalArpanIds: string[];
@@ -140,38 +102,6 @@ export type PujaDraftListResponse = { drafts: PujaDraftRecord[] };
 export type PujaDraftResponse = { draft: PujaDraftRecord; message?: string };
 
 export const DRAFT_EXPIRY_REMINDER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-
-export function createEmptyPujaDeliveryAddress(): PujaDeliveryAddress {
-  return {
-    recipientName: "",
-    mobile: "",
-    houseNumber: "",
-    streetAddress: "",
-    locality: "",
-    landmark: "",
-    city: "",
-    state: "",
-    pinCode: "",
-    instructions: "",
-  };
-}
-
-export function validatePujaDeliveryAddress(address: PujaDeliveryAddress) {
-  const errors: Partial<Record<keyof PujaDeliveryAddress, string>> = {};
-  if (!address.recipientName.trim()) errors.recipientName = "Enter the recipient name.";
-
-  const mobileDigits = address.mobile.replace(/\D/g, "");
-  if (!/^\+?[0-9][0-9\s().-]{6,19}$/.test(address.mobile.trim()) || mobileDigits.length < 8 || mobileDigits.length > 15) {
-    errors.mobile = "Enter a valid mobile number with 8 to 15 digits.";
-  }
-  if (!address.houseNumber.trim()) errors.houseNumber = "Enter a flat or house number.";
-  if (!address.streetAddress.trim()) errors.streetAddress = "Enter a street address.";
-  if (!address.locality.trim()) errors.locality = "Enter a locality or area.";
-  if (!address.city.trim()) errors.city = "Enter a city.";
-  if (!address.state.trim()) errors.state = "Enter a state.";
-  if (!/^\d{6}$/.test(address.pinCode.trim())) errors.pinCode = "Enter a valid 6-digit PIN code.";
-  return errors;
-}
 
 function isPujaGotraOption(value: string | null | undefined): value is PujaGotraOption {
   return PUJA_GOTRA_OPTIONS.some(option => option === value);

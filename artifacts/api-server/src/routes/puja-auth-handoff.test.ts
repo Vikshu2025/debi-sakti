@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import express from "express";
-import { createPujaAuthHandoffRouter, openHandoff } from "./puja-auth-handoff";
+import { createPujaAuthHandoffRouter, openHandoff, sealHandoff } from "./puja-auth-handoff";
 
 const secret = "unit-test-only-secret-not-a-real-credential-123456";
 function snapshot(deitySlug = "kali") {
@@ -19,11 +19,6 @@ function snapshot(deitySlug = "kali") {
     completedPujaOptionId: "family", detailsDialogOptionId: null, dialogStep: "seva",
     basicArpanSelected: true, pranamiAmount: "501", additionalArpanSelections: { coconut: true },
     arpanFulfilment: "delivered",
-    deliveryAddress: {
-      recipientName: "Test Recipient", mobile: "9000000000", houseNumber: "Test 1", streetAddress: "Test Street",
-      locality: "Test Area", landmark: "Test Landmark", city: "Test City", state: "Test State",
-      pinCode: "700001", instructions: "Synthetic delivery instructions",
-    },
     jeevaSevaSelected: true, prasadSevaSelected: true, danVikshaAmount: "100",
     requestDeclarationAccepted: true, privacyNoticeAccepted: true, reviewStage: true, savedDraftId: null,
   };
@@ -51,6 +46,7 @@ test("secure guest auth handoff preserves exact state and is browser/owner bound
   for (const deity of ["kali", "tara", "bhavatarini", "adya"]) {
     await t.test(`${deity}: guest → reload → verified-account return preserves every field`, async () => {
       const state = snapshot(deity);
+      assert.equal("deliveryAddress" in state, false);
       const sealed = await post("", { snapshot: state });
       assert.equal(sealed.status, 200);
       const cookieHeader = sealed.headers.get("set-cookie")!;
@@ -84,7 +80,60 @@ test("secure guest auth handoff preserves exact state and is browser/owner bound
     assert.equal((await post("", { snapshot: snapshot() }, "", "", "https://unrelated.example")).status, 403);
     assert.equal((await post("", { snapshot: { deitySlug: "kali" } })).status, 400);
     assert.equal((await post("", { snapshot: { ...snapshot(), deitySlug: "invalid" } })).status, 400);
+    assert.equal((await post("", {
+      snapshot: {
+        ...snapshot(),
+        deliveryAddress: { recipientName: "Synthetic Recipient" },
+      },
+    })).status, 400);
   });
+});
+
+test("legacy handoff restore redacts historical address and reseals an address-free snapshot", async t => {
+  let clock = Date.now();
+  const app = express();
+  app.use("/api/puja-auth-handoff", createPujaAuthHandoffRouter(
+    req => req.get("x-test-owner") ?? null, () => secret, () => clock,
+  ));
+  const server = app.listen(0);
+  await new Promise<void>(resolve => server.once("listening", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const origin = `http://127.0.0.1:${address.port}`;
+  t.after(() => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+
+  const post = (path: string, body: unknown, cookie = "") => fetch(`${origin}/api/puja-auth-handoff${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", origin, cookie },
+    body: JSON.stringify(body),
+  });
+  const initial = await post("", { snapshot: snapshot() });
+  assert.equal(initial.status, 200);
+  const cookie = initial.headers.get("set-cookie")!.split(";")[0];
+  const binding = cookie.slice("puja_auth_handoff=".length);
+  const originalSnapshot = snapshot();
+  const legacySnapshot = {
+    ...originalSnapshot,
+    deliveryAddress: {
+      recipientName: "Synthetic Recipient",
+      streetAddress: "Synthetic Historical Address",
+    },
+  };
+  const legacyToken = sealHandoff({
+    snapshot: legacySnapshot,
+    ownerId: null,
+    expiresAt: clock + 60 * 60 * 1000,
+  }, secret, binding);
+
+  const restored = await post("/restore", { token: legacyToken }, cookie);
+  assert.equal(restored.status, 200);
+  const body = await restored.json() as { snapshot: unknown; token: string };
+  assert.deepEqual(body.snapshot, originalSnapshot);
+  assert.doesNotMatch(JSON.stringify(body), /Synthetic Recipient|Synthetic Historical Address/);
+  const resealed = openHandoff(body.token, secret, binding) as { snapshot: unknown };
+  assert.deepEqual(resealed.snapshot, originalSnapshot);
+  assert.equal("deliveryAddress" in (resealed.snapshot as Record<string, unknown>), false);
+  clock += 1;
 });
 
 test("handoff fails closed if the server secret is unavailable", async () => {

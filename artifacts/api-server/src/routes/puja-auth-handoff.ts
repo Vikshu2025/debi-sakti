@@ -34,14 +34,14 @@ const snapshotSchema = z.object({
   basicArpanSelected: z.boolean(), pranamiAmount: text,
   additionalArpanSelections: z.record(z.string().max(100), z.boolean()),
   arpanFulfilment: z.enum(["delivered", "temple", "distressed"]).nullable(),
-  deliveryAddress: z.object({
-    recipientName: text, mobile: text, houseNumber: text, streetAddress: text,
-    locality: text, landmark: text, city: text, state: text, pinCode: text, instructions: text,
-  }).strict(),
   jeevaSevaSelected: z.boolean(), prasadSevaSelected: z.boolean(), danVikshaAmount: text,
   requestDeclarationAccepted: z.boolean(), privacyNoticeAccepted: z.boolean(),
   reviewStage: z.boolean(), savedDraftId: z.string().uuid().nullable(),
 }).strict();
+const legacyRestoreSnapshotSchema = snapshotSchema.extend({
+  // Old sealed handoffs can contain an address; accept it only to redact it.
+  deliveryAddress: z.unknown().optional(),
+}).strict().transform(({ deliveryAddress: _legacyAddress, ...snapshot }) => snapshot);
 
 function bindingFrom(req: Request) {
   return req.get("cookie")?.split(";").map(part => part.trim())
@@ -129,12 +129,19 @@ export function createPujaAuthHandoffRouter(
       if (!binding || !/^[a-f0-9]{64}$/.test(binding)
         || typeof req.body?.token !== "string" || req.body.token.length > 48_000) throw new Error();
       const value = openHandoff(req.body.token, res.locals.handoffSecret, binding);
+      const parsedSnapshot = legacyRestoreSnapshotSchema.safeParse(value.snapshot);
       const ownerId = identity(req) || null;
       if (!Number.isFinite(value.expiresAt) || value.expiresAt <= now()
-        || !deities.has(value.snapshot?.deitySlug)
+        || !parsedSnapshot.success
+        || !deities.has(parsedSnapshot.data.deitySlug)
         || (value.ownerId && value.ownerId !== ownerId)) throw new Error();
-      // Bind a guest handoff to the authenticated Clerk subject on return.
-      const claimed = { ...value, ownerId: value.ownerId ?? ownerId };
+      // Bind the handoff to the authenticated Clerk subject and ensure older
+      // sealed snapshots never return their historical address to the browser.
+      const claimed = {
+        ...value,
+        snapshot: parsedSnapshot.data,
+        ownerId: value.ownerId ?? ownerId,
+      };
       res.json({
         snapshot: claimed.snapshot,
         token: sealHandoff(claimed, res.locals.handoffSecret, binding),

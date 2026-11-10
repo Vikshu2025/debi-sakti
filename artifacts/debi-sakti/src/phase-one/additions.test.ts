@@ -230,7 +230,7 @@ test('all ten detail routes keep their appropriate informational structure witho
          'Booking status',
          'Payment status',
          'Save Draft',
-         'Sign in to save a draft',
+         'Sign in to save',
        ]) assert.ok(bookingComponent.includes(reviewStep), `Missing review or saved-draft step: ${reviewStep}`);
        assert.doesNotMatch(bookingComponent, /Submit booking request/);
       assert.doesNotMatch(html, /Step 4 · Location|Choose location and participation mode|No service-specific location or participation mode has been approved or configured\./);
@@ -605,7 +605,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'price: 963',
     'Items Delivery/ Use Details',
     'Grand Total',
-    'Summary only · no booking or payment has been submitted.',
+    'Preference only. No recipient details or delivery fee are collected in this draft.',
     'Choose Your Dan/Seva',
     'Jeeva Seva',
     'Prasad Seva',
@@ -615,7 +615,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'Enter contribution amount',
     'Save a draft to your account.',
     'Save Draft',
-    'no payment or booking confirmation',
+    'confirm puja or date availability, issue a booking reference, or take payment.',
     'I confirm these details are correct.',
     'I have read and consent to the Saved Puja Drafts Privacy Notice above.',
     'Arpan subtotal',
@@ -676,7 +676,7 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /setCompletedPujaOptionId\(detailsDialogOptionId\)/);
   assert.match(component, /completedPujaOptionId === selectedPujaOptionId/);
   assert.match(component, /data-testid="regular-puja-participant-summary"/);
-  assert.match(component, /entry\.name\.trim\(\) \|\| '—'[\s\S]*?entry\.relationship\.trim\(\) \|\| '—'[\s\S]*?effectiveGotraFor\(entry\) \|\| '—'/);
+  assert.match(component, /entry\.name\.trim\(\) \|\| '—'[\s\S]*?relationshipFor\(entry\)\.trim\(\) \|\| '—'[\s\S]*?effectiveGotraFor\(entry\) \|\| '—'/);
   assert.doesNotMatch(component, /The participant group options and prices above are configured\./);
   assert.ok(
     component.indexOf('data-testid="regular-puja-participant-summary"')
@@ -742,7 +742,7 @@ test('saved puja draft actions resume the correct deity booking editor and prese
   assert.doesNotMatch(bookingPage, /if \(!draftId \|\| draftOwnerUserId\.current === currentUserId\) return/);
   assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
   assert.match(bookingPage, /participants: participantSummaryRows\.map/);
-  assert.match(bookingPage, /setDeliveryAddress\(data\.deliveryAddress/);
+  assert.doesNotMatch(bookingPage, /deliveryAddress|Delivery Destination Details/);
 });
 
 test('participant-count selector preserves actual Family and Big Family counts', () => {
@@ -767,6 +767,6 @@ test('saved-draft reminder uses the effective server expiry and appears immediat
   const server = readFileSync('artifacts/api-server/src/routes/puja-drafts.ts', 'utf8');
   assert.match(server, /LEAST\(\$\{pujaBookingDrafts\.expiresAt\}, \$\{pujaDateExpiryExpression\}\)/);
   assert.match(server, /where\(lte\(effectiveDraftExpiryExpression, new Date\(\)\)\)/);
-  assert.equal((server.match(/gt\(effectiveDraftExpiryExpression,/g) ?? []).length, 4);
+  assert.equal((server.match(/gt\(effectiveDraftExpiryExpression,/g) ?? []).length, 5);
   assert.match(server, /expiresAt: calculateEffectiveDraftExpiry\(now, input\.pujaDate\)/);
 });

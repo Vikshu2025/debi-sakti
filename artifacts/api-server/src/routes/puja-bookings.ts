@@ -12,7 +12,7 @@ import {
   calculateEffectiveDraftExpiry,
   calculateQuote,
   normalizePujaDeitySlug,
-  pujaDraftInputSchema,
+  pujaStoredDraftSchema,
   validateBusinessRules,
 } from "./puja-drafts";
 
@@ -133,7 +133,7 @@ async function persistBookingRequest(userId: string, input: SubmissionInput) {
     )).for("update").limit(1);
     if (!draft) throw failure(404, "Saved draft not found or expired.");
 
-    const parsedDraft = pujaDraftInputSchema.safeParse(draft.draftData);
+    const parsedDraft = pujaStoredDraftSchema.safeParse(draft.draftData);
     if (!parsedDraft.success) {
       throw failure(409, "This saved draft needs to be reviewed and saved again before submission.");
     }

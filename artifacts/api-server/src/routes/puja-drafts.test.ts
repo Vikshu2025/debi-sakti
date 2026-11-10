@@ -3,7 +3,10 @@ import { test } from "node:test";
 import {
   calculateEffectiveDraftExpiry,
   calculateQuote,
+  omitLegacyDeliveryAddress,
+  preserveLegacyDeliveryAddress,
   pujaDraftInputSchema,
+  pujaStoredDraftSchema,
   validateBusinessRules,
   type DraftInput,
 } from "./puja-drafts";
@@ -49,7 +52,6 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     }],
     sankalp: "",
     fulfilment: "temple",
-    deliveryAddress: null,
     basicArpanSelected: true,
     pranamiAmount: "752",
     additionalArpanIds: ["red-garland"],
@@ -238,39 +240,63 @@ test("server rejects repeated offering IDs and negative or malformed Dan/Viksha"
   assert.match(validateBusinessRules(draft({ danVikshaAmount: "1.234" })) ?? "", /non-negative/);
 });
 
-test("delivery address is required and validated only for the Delivered to you destination", () => {
-  const completeAddress = {
-    recipientName: "Test Recipient",
-    mobile: "+91 98765 43210",
-    houseNumber: "12B",
-    streetAddress: "Example Street",
-    locality: "Example Area",
-    landmark: "",
-    city: "Kolkata",
-    state: "West Bengal",
-    pinCode: "700001",
-    instructions: "",
+test("Delivered to you drafts validate without collecting an address", () => {
+  const deliveredDraft = draft({ fulfilment: "delivered" });
+  assert.equal(validateBusinessRules(deliveredDraft), null);
+  assert.equal(pujaDraftInputSchema.safeParse(deliveredDraft).success, true);
+});
+
+test("new draft input rejects delivery address fields", () => {
+  const parsed = pujaDraftInputSchema.safeParse({
+    ...draft({ fulfilment: "delivered" }),
+    deliveryAddress: {
+      recipientName: "Synthetic Recipient",
+      mobile: "9000000000",
+      houseNumber: "Test 1",
+      streetAddress: "Test Street",
+      locality: "Test Area",
+      landmark: "",
+      city: "Test City",
+      state: "Test State",
+      pinCode: "700001",
+      instructions: "",
+    },
+  });
+  assert.equal(parsed.success, false);
+});
+
+test("legacy saved draft parsing omits address while preserving other fields", () => {
+  const legacyAddress = {
+    recipientName: "Synthetic Recipient",
+    mobile: "9000000000",
+    houseNumber: "Test 1",
   };
-  assert.equal(validateBusinessRules(draft({
-    fulfilment: "delivered",
-    deliveryAddress: completeAddress,
-  })), null);
-  assert.match(validateBusinessRules(draft({
-    fulfilment: "delivered",
-    deliveryAddress: null,
-  })) ?? "", /required delivery destination details/);
-  assert.match(validateBusinessRules(draft({
-    fulfilment: "delivered",
-    deliveryAddress: { ...completeAddress, mobile: "abc" },
-  })) ?? "", /valid delivery contact mobile/);
-  assert.match(validateBusinessRules(draft({
-    fulfilment: "delivered",
-    deliveryAddress: { ...completeAddress, pinCode: "12A" },
-  })) ?? "", /valid 6-digit delivery PIN/);
-  assert.match(validateBusinessRules(draft({
-    fulfilment: "temple",
-    deliveryAddress: completeAddress,
-  })) ?? "", /cleared when another destination/);
+  const parsed = pujaStoredDraftSchema.safeParse({
+    ...draft({ fulfilment: "delivered" }),
+    deliveryAddress: legacyAddress,
+  });
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal("deliveryAddress" in parsed.data, false);
+    assert.equal(parsed.data.fulfilment, "delivered");
+    assert.equal(parsed.data.pujaDate, draft({ fulfilment: "delivered" }).pujaDate);
+  }
+});
+
+test("legacy addresses are redacted from responses and preserved during draft updates", () => {
+  const existingData = {
+    ...draft({ fulfilment: "delivered" }),
+    deliveryAddress: { recipientName: "Synthetic Recipient", streetAddress: "Legacy Test Street" },
+  };
+  const safeResponse = omitLegacyDeliveryAddress(existingData);
+  assert.equal("deliveryAddress" in safeResponse, false);
+  assert.equal("deliveryAddress" in existingData, true);
+
+  const nextData = draft({ fulfilment: "delivered", sankalp: "Updated synthetic intention" });
+  const updatedStoredData = preserveLegacyDeliveryAddress(nextData, existingData);
+  assert.deepEqual(updatedStoredData.deliveryAddress, existingData.deliveryAddress);
+  assert.equal(updatedStoredData.sankalp, "Updated synthetic intention");
+  assert.equal("deliveryAddress" in preserveLegacyDeliveryAddress(nextData, nextData), false);
 });
 
 test("shared draft validation accepts each launch deity with its matching display name", () => {

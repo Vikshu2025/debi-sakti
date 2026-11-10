@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type {
-  PujaDeitySlug, PujaDeliveryAddress, PujaGotraEditorParticipant, PujaGotraOption,
+  PujaDeitySlug, PujaGotraEditorParticipant, PujaGotraOption,
 } from "./puja-draft-types";
 
 export type PujaEditorSnapshot = {
@@ -21,7 +21,6 @@ export type PujaEditorSnapshot = {
   pranamiAmount: string;
   additionalArpanSelections: Partial<Record<string, boolean>>;
   arpanFulfilment: "delivered" | "temple" | "distressed" | null;
-  deliveryAddress: PujaDeliveryAddress;
   jeevaSevaSelected: boolean;
   prasadSevaSelected: boolean;
   danVikshaAmount: string;

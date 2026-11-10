@@ -63,7 +63,6 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     }],
     sankalp: "Synthetic test intention",
     fulfilment: "temple",
-    deliveryAddress: null,
     basicArpanSelected: false,
     pranamiAmount: "",
     additionalArpanIds: [],
@@ -332,7 +331,6 @@ test("authenticated puja booking submission, ownership, validation, and idempote
         },
         { data: draft({ danVikshaAmount: "-1" }), message: /non-negative amount/i },
         { data: draft({ danVikshaAmount: "10000000000" }), message: /supported booking amount limit/i },
-        { data: draft({ fulfilment: "delivered", deliveryAddress: null }), message: /delivery destination details/i },
       ];
       for (const { data, message } of invalidCases) {
         const owner = addOwner();
