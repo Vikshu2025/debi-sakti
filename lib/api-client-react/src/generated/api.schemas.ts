@@ -5,6 +5,16 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type PujaAuthHandoffSealInputSnapshot = { [key: string]: unknown };
+
+export interface PujaAuthHandoffSealInput {
+  snapshot: PujaAuthHandoffSealInputSnapshot;
+}
+
+export interface PujaAuthHandoffRestoreInput {
+  token: string;
+}
+
 export interface SevakStatus {
   enabled: boolean;
   researchEnabled: boolean;
@@ -276,4 +286,17 @@ export interface PujaDraftResponse {
 export interface HealthStatus {
   status: string;
 }
+
+export type SealPujaAuthHandoff200 = {
+  token: string;
+  expiresAt: number;
+};
+
+export type RestorePujaAuthHandoff200Snapshot = { [key: string]: unknown };
+
+export type RestorePujaAuthHandoff200 = {
+  snapshot: RestorePujaAuthHandoff200Snapshot;
+  token: string;
+  expiresAt: number;
+};
 

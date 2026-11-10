@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { SignInButton, SignUpButton, useAuth } from '@clerk/react';
-import { Link } from 'wouter';
+import { useAuth, useClerk } from '@clerk/react';
+import { Link, useSearch } from 'wouter';
+import { shouldLoadOwnedPujaDraft, usePujaAuthHandoff, type PujaEditorSnapshot } from './puja-auth-handoff';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './clerk-ui-context';
 import {
@@ -164,26 +165,45 @@ function PujaDraftSaveAction({
   saving,
   hasSavedDraft,
   onSave,
+  onPrepareAuth,
 }: {
   disabled: boolean;
   saving: boolean;
   hasSavedDraft: boolean;
   onSave: () => void;
+  onPrepareAuth: () => Promise<void>;
 }) {
   const { isLoaded, isSignedIn } = useAuth();
+  const { openSignIn, openSignUp } = useClerk();
+  const [preparing, setPreparing] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const startAuthentication = async (kind: 'sign-in' | 'sign-up') => {
+    setPreparing(true);
+    setAuthError('');
+    try {
+      await onPrepareAuth();
+      const returnUrl = window.location.pathname + window.location.search;
+      if (kind === 'sign-in') {
+        openSignIn({ forceRedirectUrl: returnUrl, signUpForceRedirectUrl: returnUrl });
+      } else {
+        openSignUp({ forceRedirectUrl: returnUrl, signInForceRedirectUrl: returnUrl });
+      }
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Could not prepare secure sign-in. Your details remain on this page.');
+    } finally {
+      setPreparing(false);
+    }
+  };
   if (!isLoaded) return <button type="button" className="btn" disabled>Checking account…</button>;
   if (!isSignedIn) {
     return (
       <div className="puja-draft-save-auth">
         <div className="puja-draft-save-auth__actions">
-          <SignInButton mode="modal">
-            <button type="button" className="btn btn-outline">Sign in to save</button>
-          </SignInButton>
-          <SignUpButton mode="modal">
-            <button type="button" className="btn">Create account</button>
-          </SignUpButton>
+          <button type="button" className="btn btn-outline" disabled={preparing} onClick={() => void startAuthentication('sign-in')}>Sign in to save</button>
+          <button type="button" className="btn" disabled={preparing} onClick={() => void startAuthentication('sign-up')}>Create account</button>
         </div>
-        <p>Your selections stay on this page while you sign in. A verified email is required; phone-only activation is not supported in this initial phase.</p>
+        <p>Your selections stay on this page while you sign in. A temporary encrypted copy protects them through sign-in redirects or reloads for up to one hour and is removed after saving. A verified email is required; phone-only activation is not supported in this initial phase.</p>
+        {authError && <p role="alert">{authError}</p>}
       </div>
     );
   }
@@ -623,6 +643,8 @@ export function DeityPujaBookingPage({
   const clerkUiReady = useContext(ClerkUiReadyContext);
   const isSignedIn = useContext(ClerkSignedInContext);
   const currentUserId = useContext(PlatformUserIdContext);
+  const search = useSearch();
+  const requestedDraftId = new URLSearchParams(search).get('draftId');
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
@@ -659,8 +681,43 @@ export function DeityPujaBookingPage({
   const [draftSaveNotice, setDraftSaveNotice] = useState('');
   const [draftLoadError, setDraftLoadError] = useState('');
   const draftOwnerUserId = useRef<string | null>(null);
+  const loadedDraftKey = useRef<string | null>(null);
   const [arpanDialogBounds, setArpanDialogBounds] = useState<DialogBounds | null>(null);
   const [reviewStage, setReviewStage] = useState(false);
+  const restoreEditorSnapshot = (value: PujaEditorSnapshot) => {
+    setPujaCategory(value.pujaCategory);
+    setSelectedPujaOptionId(value.selectedPujaOptionId);
+    setSelectedPujaDate(value.selectedPujaDate);
+    setDevoteeDetails(value.devoteeDetails);
+    setSelectedParticipantCount(value.selectedParticipantCount);
+    setParticipantCountsByOption(value.participantCountsByOption);
+    setCommonGotra(value.commonGotra);
+    setCommonGotraOther(value.commonGotraOther);
+    setSankalpText(value.sankalpText);
+    setCompletedPujaOptionId(value.completedPujaOptionId);
+    setDetailsDialogOptionId(value.detailsDialogOptionId);
+    setDialogStep(value.dialogStep);
+    setBasicArpanSelected(value.basicArpanSelected);
+    setPranamiAmount(value.pranamiAmount);
+    setAdditionalArpanSelections(value.additionalArpanSelections);
+    setArpanFulfilment(value.arpanFulfilment);
+    setDeliveryAddress(value.deliveryAddress);
+    setJeevaSevaSelected(value.jeevaSevaSelected);
+    setPrasadSevaSelected(value.prasadSevaSelected);
+    setDanVikshaAmount(value.danVikshaAmount);
+    setRequestDeclarationAccepted(value.requestDeclarationAccepted);
+    setPrivacyNoticeAccepted(value.privacyNoticeAccepted);
+    setReviewStage(value.reviewStage);
+    setSavedDraftId(value.savedDraftId);
+  };
+  const authHandoff = usePujaAuthHandoff({
+    deitySlug, pujaCategory, selectedPujaOptionId, selectedPujaDate, devoteeDetails,
+    selectedParticipantCount, participantCountsByOption, commonGotra, commonGotraOther,
+    sankalpText, completedPujaOptionId, detailsDialogOptionId, dialogStep,
+    basicArpanSelected, pranamiAmount, additionalArpanSelections, arpanFulfilment,
+    deliveryAddress, jeevaSevaSelected, prasadSevaSelected, danVikshaAmount,
+    requestDeclarationAccepted, privacyNoticeAccepted, reviewStage, savedDraftId,
+  }, restoreEditorSnapshot, currentUserId, clerkUiReady, Boolean(requestedDraftId));
   const effectiveGotraFor = (participant: DevoteeDetails) => resolvePujaGotra(
     commonGotra,
     commonGotraOther,
@@ -710,6 +767,7 @@ export function DeityPujaBookingPage({
     if (!clerkUiReady || typeof window === 'undefined') return;
     if (draftOwnerUserId.current && draftOwnerUserId.current !== currentUserId) {
       draftOwnerUserId.current = null;
+      loadedDraftKey.current = null;
       setPujaCategory('Regular');
       setSavedDraftId(null);
       setSelectedPujaOptionId(null);
@@ -743,10 +801,10 @@ export function DeityPujaBookingPage({
     }
     if (!isSignedIn || !currentUserId) return;
     if (!draftOwnerUserId.current) draftOwnerUserId.current = currentUserId;
-    const draftId = new URLSearchParams(window.location.search).get('draftId');
-    if (!draftId || draftOwnerUserId.current === currentUserId) return;
+    const draftId = requestedDraftId;
+    if (!shouldLoadOwnedPujaDraft(currentUserId, draftId, loadedDraftKey.current)) return;
     let cancelled = false;
-    void fetch(`/api/puja-drafts/${encodeURIComponent(draftId)}`, {
+    void fetch(`/api/puja-drafts/${encodeURIComponent(draftId!)}`, {
       credentials: 'same-origin',
       cache: 'no-store',
     }).then(async response => {
@@ -761,6 +819,7 @@ export function DeityPujaBookingPage({
       }
       const participantCapacity = devoteeCapacityByOption[data.packageId];
       draftOwnerUserId.current = currentUserId;
+      loadedDraftKey.current = `${currentUserId}:${draftId}`;
       setSavedDraftId(draft.id);
       setPujaCategory(data.category);
       setSelectedPujaOptionId(data.packageId);
@@ -807,7 +866,7 @@ export function DeityPujaBookingPage({
       if (!cancelled) setDraftLoadError(error instanceof Error ? error.message : 'Saved draft could not be loaded.');
     });
     return () => { cancelled = true; };
-  }, [clerkUiReady, isSignedIn, currentUserId, deitySlug]);
+  }, [clerkUiReady, isSignedIn, currentUserId, deitySlug, requestedDraftId]);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
@@ -1101,6 +1160,11 @@ export function DeityPujaBookingPage({
       const saved = (body as PujaDraftResponse).draft;
       setSavedDraftId(saved.id);
       draftOwnerUserId.current = currentUserId;
+      loadedDraftKey.current = `${currentUserId}:${saved.id}`;
+      authHandoff.clear();
+      const savedUrl = new URL(window.location.href);
+      savedUrl.searchParams.set('draftId', saved.id);
+      window.history.replaceState(window.history.state, '', savedUrl.pathname + savedUrl.search);
       setDraftSaveNotice(
         `${body.message || 'Draft saved to your account.'} Server-calculated total: Rs. ${formatRupees(saved.quote.grandTotal)}/-. Scheduled expiry: ${formatExpiryDate(saved.expiresAt)}.`,
       );
@@ -1112,7 +1176,7 @@ export function DeityPujaBookingPage({
     }
   };
 
-  if (clerkUiReady === false) {
+  if (clerkUiReady === false || authHandoff.restoring) {
     return (
       <main className="service-access-gate wrap" aria-busy="true" data-testid="service-account-loading">
         <section className="service-access-gate__card">
@@ -1135,6 +1199,7 @@ export function DeityPujaBookingPage({
       }}
     >
     <main className="tara-service-page deity-booking-page" data-testid={pageTestId}>
+      {authHandoff.error && <p className="booking-review__save-error" role="alert">{authHandoff.error}</p>}
       {!isReviewStage && (
         <>
       <section className="tara-service-hero" aria-labelledby={`${prefix}-title`}>
@@ -1699,6 +1764,7 @@ export function DeityPujaBookingPage({
         </div>
         {clerkUiReady ? (
           <PujaDraftSaveAction
+            onPrepareAuth={authHandoff.prepare}
             disabled={specialDayGateActive || reviewValidationIssues.length > 0}
             saving={draftSaving}
             hasSavedDraft={savedDraftId !== null}

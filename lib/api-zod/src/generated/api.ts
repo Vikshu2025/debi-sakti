@@ -9,6 +9,33 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Encrypt temporary browser-bound booking editor state before authentication
+ */
+export const SealPujaAuthHandoffBody = zod.object({
+  "snapshot": zod.record(zod.string(), zod.unknown())
+})
+
+export const SealPujaAuthHandoffResponse = zod.object({
+  "token": zod.string(),
+  "expiresAt": zod.number()
+})
+
+
+/**
+ * @summary Restore short-lived state with its HttpOnly browser binding and matching owner
+ */
+export const RestorePujaAuthHandoffBody = zod.object({
+  "token": zod.string()
+})
+
+export const RestorePujaAuthHandoffResponse = zod.object({
+  "snapshot": zod.record(zod.string(), zod.unknown()),
+  "token": zod.string(),
+  "expiresAt": zod.number()
+})
+
+
+/**
  * @summary Informational AI availability; no private data
  */
 export const GetAiSevakStatusResponse = zod.object({

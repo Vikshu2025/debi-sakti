@@ -22,12 +22,16 @@ import type {
 import type {
   EventRegistrationInput,
   HealthStatus,
+  PujaAuthHandoffRestoreInput,
+  PujaAuthHandoffSealInput,
   PujaDraftInput,
   PujaDraftList,
   PujaDraftResponse,
   RegistrationAvailability,
   RegistrationConfirmation,
   RegistrationMessage,
+  RestorePujaAuthHandoff200,
+  SealPujaAuthHandoff200,
   SevakAnswer,
   SevakInput,
   SevakStatus
@@ -59,6 +63,182 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSealPujaAuthHandoffUrl = () => {
+
+
+
+
+  return `/api/puja-auth-handoff`
+}
+
+/**
+ * @summary Encrypt temporary browser-bound booking editor state before authentication
+ */
+export const sealPujaAuthHandoff = async (pujaAuthHandoffSealInput: PujaAuthHandoffSealInput, options?: Parameters<typeof customFetch>[1]): Promise<SealPujaAuthHandoff200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SealPujaAuthHandoff200>(getSealPujaAuthHandoffUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaAuthHandoffSealInput)
+  }
+);}
+
+
+
+
+
+export const getSealPujaAuthHandoffMutationKey = () => ['sealPujaAuthHandoff'] as const;
+
+export const getSealPujaAuthHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sealPujaAuthHandoff>>, TError,SealPujaAuthHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sealPujaAuthHandoff>>, TError,SealPujaAuthHandoffMutationVariables, TContext> => {
+
+const mutationKey = getSealPujaAuthHandoffMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sealPujaAuthHandoff>>, SealPujaAuthHandoffMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  sealPujaAuthHandoff(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SealPujaAuthHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof sealPujaAuthHandoff>>>
+    export type SealPujaAuthHandoffMutationBody = BodyType<PujaAuthHandoffSealInput>
+    export type SealPujaAuthHandoffMutationError = ErrorType<void>
+    export type SealPujaAuthHandoffMutationVariables = {data: BodyType<PujaAuthHandoffSealInput>}
+
+    /**
+ * @summary Encrypt temporary browser-bound booking editor state before authentication
+ */
+export const useSealPujaAuthHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sealPujaAuthHandoff>>, TError,SealPujaAuthHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sealPujaAuthHandoff>>,
+        TError,
+        SealPujaAuthHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSealPujaAuthHandoffMutationOptions(options));
+    }
+
+export const getRestorePujaAuthHandoffUrl = () => {
+
+
+
+
+  return `/api/puja-auth-handoff/restore`
+}
+
+/**
+ * @summary Restore short-lived state with its HttpOnly browser binding and matching owner
+ */
+export const restorePujaAuthHandoff = async (pujaAuthHandoffRestoreInput: PujaAuthHandoffRestoreInput, options?: Parameters<typeof customFetch>[1]): Promise<RestorePujaAuthHandoff200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RestorePujaAuthHandoff200>(getRestorePujaAuthHandoffUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaAuthHandoffRestoreInput)
+  }
+);}
+
+
+
+
+
+export const getRestorePujaAuthHandoffMutationKey = () => ['restorePujaAuthHandoff'] as const;
+
+export const getRestorePujaAuthHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restorePujaAuthHandoff>>, TError,RestorePujaAuthHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restorePujaAuthHandoff>>, TError,RestorePujaAuthHandoffMutationVariables, TContext> => {
+
+const mutationKey = getRestorePujaAuthHandoffMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restorePujaAuthHandoff>>, RestorePujaAuthHandoffMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  restorePujaAuthHandoff(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestorePujaAuthHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof restorePujaAuthHandoff>>>
+    export type RestorePujaAuthHandoffMutationBody = BodyType<PujaAuthHandoffRestoreInput>
+    export type RestorePujaAuthHandoffMutationError = ErrorType<void>
+    export type RestorePujaAuthHandoffMutationVariables = {data: BodyType<PujaAuthHandoffRestoreInput>}
+
+    /**
+ * @summary Restore short-lived state with its HttpOnly browser binding and matching owner
+ */
+export const useRestorePujaAuthHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restorePujaAuthHandoff>>, TError,RestorePujaAuthHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof restorePujaAuthHandoff>>,
+        TError,
+        RestorePujaAuthHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestorePujaAuthHandoffMutationOptions(options));
+    }
 
 export const getGetAiSevakStatusUrl = () => {
 

@@ -737,7 +737,9 @@ test('saved puja draft actions resume the correct deity booking editor and prese
   assert.match(savedDraftsPage, /adya: ["']\/devis\/adya\/service["']/);
   assert.match(savedDraftsPage, /href=\{`\$\{BOOKING_ROUTE_BY_DEITY\[draft\.data\.deitySlug\]\}\?draftId=\$\{encodeURIComponent\(draft\.id\)\}`\}/);
   assert.match(savedDraftsPage, /href=\{KALI_BOOKING_ROUTE\}/);
-  assert.match(bookingPage, /new URLSearchParams\(window\.location\.search\)\.get\('draftId'\)/);
+  assert.match(bookingPage, /new URLSearchParams\(search\)\.get\('draftId'\)/);
+  assert.match(bookingPage, /shouldLoadOwnedPujaDraft\(currentUserId, draftId, loadedDraftKey\.current\)/);
+  assert.doesNotMatch(bookingPage, /if \(!draftId \|\| draftOwnerUserId\.current === currentUserId\) return/);
   assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
   assert.match(bookingPage, /participants: participantSummaryRows\.map/);
   assert.match(bookingPage, /setDeliveryAddress\(data\.deliveryAddress/);

@@ -10,6 +10,7 @@ import { registrationStore } from "./lib/registration-store";
 import { createSevakRouter } from "./routes/ai-sevak";
 import { createPujaDraftRouter } from "./routes/puja-drafts";
 import { createPujaBookingRouter } from "./routes/puja-bookings";
+import { createPujaAuthHandoffRouter } from "./routes/puja-auth-handoff";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -41,6 +42,12 @@ app.use(
 app.use("/api/ai-sevak", createSevakRouter());
 app.use("/api/event-registration", createRegistrationRouter(registrationStore, process.env.NODE_ENV === "development"));
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+// Same-origin only; must precede broad legacy CORS and JSON parsing.
+app.use("/api/puja-auth-handoff", clerkMiddleware((req) => ({
+  publishableKey: publishableKeyFromHost(
+    getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY,
+  ),
+})), createPujaAuthHandoffRouter());
 app.use(cors());
 app.use(express.json({ limit: "32kb" }));
 app.use(express.urlencoded({ extended: true }));

@@ -11,6 +11,61 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /puja-auth-handoff:
+    post:
+      operationId: sealPujaAuthHandoff
+      summary: Encrypt temporary browser-bound booking editor state before authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaAuthHandoffSealInput"
+      responses:
+        "200":
+          description: Opaque encrypted token and expiry only; not a saved draft
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expiresAt]
+                properties:
+                  token:
+                    type: string
+                  expiresAt:
+                    type: number
+        "403":
+          description: Cross-origin request rejected
+        "503":
+          description: Secure handoff unavailable
+  /puja-auth-handoff/restore:
+    post:
+      operationId: restorePujaAuthHandoff
+      summary: Restore short-lived state with its HttpOnly browser binding and matching owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaAuthHandoffRestoreInput"
+      responses:
+        "200":
+          description: Exact editor state and refreshed owner-bound encrypted token
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [snapshot, token, expiresAt]
+                properties:
+                  snapshot:
+                    type: object
+                    additionalProperties: true
+                  token:
+                    type: string
+                  expiresAt:
+                    type: number
+        "410":
+          description: Expired, invalid, wrong browser or wrong account handoff
   /ai-sevak:
     get:
       operationId: getAiSevakStatus
@@ -240,6 +295,19 @@ components:
       in: cookie
       name: __session
   schemas:
+    PujaAuthHandoffSealInput:
+      type: object
+      required: [snapshot]
+      properties:
+        snapshot:
+          type: object
+          additionalProperties: true
+    PujaAuthHandoffRestoreInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
     SevakStatus:
       type: object
       required: [enabled, researchEnabled, message]
