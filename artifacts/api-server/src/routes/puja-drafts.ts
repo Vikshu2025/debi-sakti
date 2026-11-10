@@ -75,7 +75,7 @@ export const pujaDraftInputSchema = z.object({
   commonGotraOther: z.string().max(100),
   participants: z.array(z.object({
     name: z.string().trim().min(1).max(100),
-    relationship: z.string().trim().min(1).max(100),
+    relationship: z.string().trim().max(100),
     gotra: z.string().trim().max(100),
     gotraOverride: gotraOptionSchema.nullable(),
     gotraOverrideOther: z.string().max(100),
@@ -89,7 +89,15 @@ export const pujaDraftInputSchema = z.object({
   jeevaSevaSelected: z.boolean(),
   prasadSevaSelected: z.boolean(),
   danVikshaAmount: z.string().max(16),
-}).strict();
+}).strict().transform(input => input.packageId === "single"
+  ? {
+    ...input,
+    participants: input.participants.map(person => ({
+      ...person,
+      relationship: "Not Applicable",
+    })),
+  }
+  : input);
 
 export type DraftInput = z.infer<typeof pujaDraftInputSchema>;
 type OfferingLine = { id: string; name: string; amount: number };
@@ -250,7 +258,10 @@ export function validateBusinessRules(input: DraftInput) {
     const noun = participantRange.maxParticipants === 1 ? "participant" : "participants";
     return `This package requires ${allowed} ${noun}.`;
   }
-  if (!input.participants.every(person => person.name.trim() && person.relationship.trim())) {
+  if (!input.participants.every(person => person.name.trim())
+    || (input.packageId !== "single" && !input.participants.every(person =>
+      person.relationship.trim() && person.relationship !== "Not Applicable",
+    ))) {
     return "Complete each participant’s name and relationship.";
   }
   if (!input.commonGotra) return "Choose a Common Gotra, or select Don't Know if it is unknown.";

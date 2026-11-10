@@ -1,10 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  isPujaRelationshipValid,
   PUJA_GOTRA_OPTIONS,
+  relationshipForPujaPackage,
   resolvePujaGotra,
   restorePujaGotraState,
 } from './puja-draft-types';
+
+test('Single participant relationship is always visibly Not Applicable while other packages retain editable values', () => {
+  const packageIds = ['single', 'two-persons', 'family', 'large-family'] as const;
+  assert.equal(relationshipForPujaPackage(packageIds[0], ''), 'Not Applicable');
+  assert.equal(relationshipForPujaPackage(packageIds[1], ''), '');
+  assert.equal(relationshipForPujaPackage(packageIds[2], 'Child'), 'Child');
+  assert.equal(relationshipForPujaPackage(packageIds[3], 'Grandparent'), 'Grandparent');
+  assert.equal(isPujaRelationshipValid('single', ''), true);
+  assert.equal(isPujaRelationshipValid('two-persons', ''), false);
+  assert.equal(isPujaRelationshipValid('family', 'Not Applicable'), false);
+  assert.equal(isPujaRelationshipValid('large-family', 'Parent'), true);
+});
 
 test('Gotra choices are in the approved order and include a non-guessing option', () => {
   assert.deepEqual(PUJA_GOTRA_OPTIONS, [

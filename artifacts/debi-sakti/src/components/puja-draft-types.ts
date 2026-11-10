@@ -25,6 +25,23 @@ export type PujaDraftParticipant = {
   gotraOverrideOther?: string;
 };
 
+export const NOT_APPLICABLE_RELATIONSHIP = "Not Applicable";
+
+export function relationshipForPujaPackage(
+  packageId: PujaDraftData["packageId"],
+  relationship: string,
+) {
+  return packageId === "single" ? NOT_APPLICABLE_RELATIONSHIP : relationship;
+}
+
+export function isPujaRelationshipValid(
+  packageId: PujaDraftData["packageId"],
+  relationship: string,
+) {
+  return packageId === "single"
+    || (Boolean(relationship.trim()) && relationship !== NOT_APPLICABLE_RELATIONSHIP);
+}
+
 export type PujaGotraEditorParticipant = {
   name: string;
   relationship: string;

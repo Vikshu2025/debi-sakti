@@ -15,6 +15,8 @@ import {
   PujaDeliveryAddress,
   PujaDraftData,
   PujaDraftResponse,
+  isPujaRelationshipValid,
+  relationshipForPujaPackage,
   resolvePujaGotra,
   restorePujaGotraState,
   SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
@@ -696,6 +698,12 @@ export function DeityPujaBookingPage({
     participant.gotraOverride,
     participant.gotraOverrideOther,
   );
+  const relationshipFor = (participant: DevoteeDetails) => selectedPujaOptionId
+    ? relationshipForPujaPackage(
+      selectedPujaOptionId as PujaDraftData['packageId'],
+      participant.relationship,
+    )
+    : participant.relationship;
   useEffect(() => {
     if (!deliveryAddressDialogOpen || typeof window === 'undefined') {
       setDeliveryDialogViewport(null);
@@ -796,7 +804,13 @@ export function DeityPujaBookingPage({
        setCommonGotraOther(restoredGotraState.commonGotraOther);
       setDevoteeDetails(Array.from(
         { length: participantCapacity },
-         (_, index) => restoredGotraState.participants[index] ?? emptyDevoteeDetails(),
+          (_, index) => {
+            const participant = restoredGotraState.participants[index] ?? emptyDevoteeDetails();
+            return {
+              ...participant,
+              relationship: relationshipForPujaPackage(data.packageId, participant.relationship),
+            };
+          },
       ));
       setSelectedParticipantCount(data.participants.length);
       setParticipantCountsByOption({ [data.packageId]: data.participants.length });
@@ -973,9 +987,10 @@ export function DeityPujaBookingPage({
         : `${selectedParticipantMinimum} or ${selectedPujaCapacity}`;
       const noun = selectedPujaCapacity === 1 ? 'participant' : 'participants';
       reviewValidationIssues.push(`Enter details for ${allowedCounts} ${noun}.`);
-    } else if (participantSummaryRows.some(entry =>
-       !entry.name.trim() || !entry.relationship.trim(),
-    )) {
+     } else if (participantSummaryRows.some(entry =>
+       !entry.name.trim()
+       || !isPujaRelationshipValid(selectedPujaOption!.id, relationshipFor(entry)),
+     )) {
        reviewValidationIssues.push('Complete each participant’s name and relationship.');
      } else if (!commonGotra) {
        reviewValidationIssues.push('Select a Common Gotra, or choose “Don’t Know” if it is unknown.');
@@ -1050,7 +1065,7 @@ export function DeityPujaBookingPage({
     setDeliveryAddressDialogOpen(false);
   };
   const participantDetailsAvailable = participantSummaryRows.some(entry =>
-     [entry.name, entry.relationship, effectiveGotraFor(entry)].some(value => value.trim() !== ''),
+     [entry.name, relationshipFor(entry), effectiveGotraFor(entry)].some(value => value.trim() !== ''),
   );
   const showParticipantSummary = completedPujaOptionId !== null
     && completedPujaOptionId === selectedPujaOptionId
@@ -1072,7 +1087,7 @@ export function DeityPujaBookingPage({
        commonGotraOther,
       participants: participantSummaryRows.map(person => ({
         name: person.name.trim(),
-        relationship: person.relationship.trim(),
+        relationship: relationshipFor(person).trim(),
          gotra: effectiveGotraFor(person),
          gotraOverride: person.gotraOverride || null,
          gotraOverrideOther: person.gotraOverrideOther,
@@ -1326,7 +1341,12 @@ export function DeityPujaBookingPage({
                 }));
                 setDevoteeDetails(existing => Array.from(
                   { length: maximumCount },
-                  (_, index) => existing[index] ?? emptyDevoteeDetails(),
+                  (_, index) => {
+                    const participant = existing[index] ?? emptyDevoteeDetails();
+                    return option.id !== 'single' && participant.relationship === 'Not Applicable'
+                      ? { ...participant, relationship: '' }
+                      : participant;
+                  },
                 ));
                 if (
                   option.id === 'single' ||
@@ -1369,7 +1389,7 @@ export function DeityPujaBookingPage({
                     </div>
                     <div>
                       <dt>Relationship</dt>
-                      <dd>{entry.relationship.trim() || '—'}</dd>
+                      <dd>{relationshipFor(entry).trim() || '—'}</dd>
                     </div>
                     <div>
                       <dt>Gotra for priest Sankalp</dt>
@@ -1624,7 +1644,7 @@ export function DeityPujaBookingPage({
                   <li key={index}>
                     <strong>Participant {index + 1}</strong>
                     <span><b>Name</b>{entry.name.trim() || 'Not entered'}</span>
-                    <span><b>Relationship</b>{entry.relationship.trim() || 'Not entered'}</span>
+                    <span><b>Relationship</b>{relationshipFor(entry).trim() || 'Not entered'}</span>
                     <span><b>Gotra for priest Sankalp</b>{effectiveGotraFor(entry) || 'Not entered'}</span>
                   </li>
                 ))}
@@ -1904,11 +1924,13 @@ export function DeityPujaBookingPage({
                             <input
                               type="text"
                               autoComplete="off"
-                              value={entry[field]}
+                              value={field === 'relationship' ? relationshipFor(entry) : entry.name}
+                              readOnly={field === 'relationship' && selectedPujaOptionId === 'single'}
                               disabled={specialDayGateActive}
                               aria-label={`Devotee ${index + 1} ${label}`}
                               data-testid={`${prefix}-devotee-${index + 1}-${field}`}
                               onChange={event => {
+                                if (field === 'relationship' && selectedPujaOptionId === 'single') return;
                                 const value = event.target.value;
                                 setDevoteeDetails(current => current.map((currentEntry, currentIndex) =>
                                   currentIndex === index

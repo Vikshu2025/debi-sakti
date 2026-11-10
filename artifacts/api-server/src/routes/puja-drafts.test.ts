@@ -150,6 +150,49 @@ test("server accepts only the displayed package participant counts and quotes th
   }
 });
 
+test("Single relationship normalizes to Not Applicable; other packages still require relationships", () => {
+  const singleWithoutRelationship = draft({
+    participants: [{
+      name: "Devotee",
+      relationship: "",
+      gotra: "Bharadwaja",
+      gotraOverride: null,
+      gotraOverrideOther: "",
+    }],
+  });
+  const singleParsed = pujaDraftInputSchema.safeParse(singleWithoutRelationship);
+  assert.equal(singleParsed.success, true);
+  if (!singleParsed.success) return;
+  assert.equal(singleParsed.data.participants[0].relationship, "Not Applicable");
+  assert.equal(validateBusinessRules(singleParsed.data), null);
+
+  for (const packageId of ["two-persons", "family", "large-family"] as const) {
+    const participantCount = packageId === "two-persons" ? 2 : packageId === "family" ? 3 : 5;
+    const participants = Array.from({ length: participantCount }, (_, index) => ({
+      name: `Devotee ${index + 1}`,
+      relationship: index === 0 ? "" : "Family",
+      gotra: "Bharadwaja",
+      gotraOverride: null,
+      gotraOverrideOther: "",
+    }));
+    const parsed = pujaDraftInputSchema.safeParse(draft({ packageId, participants }));
+    assert.equal(parsed.success, true);
+    if (parsed.success) {
+      assert.equal(parsed.data.participants[0].relationship, "");
+      assert.match(validateBusinessRules(parsed.data) ?? "", /Complete each participant’s name and relationship/);
+    }
+  }
+  const familyWithNotApplicable = draft({
+    packageId: "family",
+    participants: [
+      { name: "One", relationship: "Not Applicable", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+      { name: "Two", relationship: "Spouse", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+      { name: "Three", relationship: "Child", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+    ],
+  });
+  assert.match(validateBusinessRules(familyWithNotApplicable) ?? "", /Complete each participant’s name and relationship/);
+});
+
 test("server validates the common Gotra, Don't Know, and independent participant overrides", () => {
   const inherited = draft({
     commonGotra: "Bharadwaja",
