@@ -269,8 +269,8 @@ export const assetManifest: AssetProvenance[] = [
     attribution: 'User-supplied Maa Adya devotional image; creator and broader publication rights unknown/pending.',
     verification: 'pending',
     permittedPages: [
-      '/devis/adya-maa: Page A Know Your Deity profile image only',
-      '/devis/adya-maa/service: Page B Book Your Puja profile image only',
+      '/devis/adya: Page A Know Your Deity profile image only',
+      '/devis/adya/service: Page B Book Your Puja profile image only',
     ],
     alt: 'User-supplied devotional image identified by the owner as Maa Adya.',
     pixels: { width: 478, height: 877 },

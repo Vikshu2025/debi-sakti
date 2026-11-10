@@ -70,7 +70,7 @@ test('source copy preserves existing internal deity navigation without promoting
   for(const [slug,href] of [
     ['tarakeswar','/pancha-debta/shiva'],
     ['puri-jagannath','/pancha-debta/vishnu'],
-    ['adyapeath','/devis/adya-maa'],
+    ['adyapeath','/devis/adya'],
   ]){
     assert.equal(editorialRecords[`/temples/${slug}`].fields.association.href,href);
     const path=`/temples/${slug}`;
@@ -87,7 +87,7 @@ test('no source status leaks into other pages, owner selections or image verific
     assert.equal(record.fields.gallery.state,'unavailable',path);
   }
   for(const slug of ['ganesha','surya']) assert.equal(debtas.find(debta=>debta.slug===slug)?.href,'');
-  assert.equal(editorialRecords['/devis/adya-maa'].fields.location.state,'user-supplied');
+  assert.equal(editorialRecords['/devis/adya'].fields.location.state,'user-supplied');
   assert.equal(editorialRecords['/pancha-debta/vishnu'].fields.association.state,'user-supplied');
 });
 

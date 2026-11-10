@@ -11,6 +11,7 @@ import {
   pujaBookings,
 } from "@workspace/db";
 import { calculateQuote, type DraftInput } from "./puja-drafts";
+import { createPujaDraftRouter } from "./puja-drafts";
 import { createPujaBookingRouter } from "./puja-bookings";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -107,11 +108,13 @@ test("authenticated puja booking submission, ownership, validation, and idempote
   const app = express();
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/puja-bookings", createPujaBookingRouter(testAuthentication, () => true));
+  app.use("/api/puja-drafts", createPujaDraftRouter(testAuthentication));
   const server = app.listen(0);
   await once(server, "listening");
   const address = server.address();
   assert.ok(address && typeof address !== "string");
   const endpoint = `http://127.0.0.1:${address.port}/api/puja-bookings`;
+  const draftsEndpoint = `http://127.0.0.1:${address.port}/api/puja-drafts`;
   const owners = new Set<string>();
   const draftIds = new Set<string>();
   const testEventEmail = `booking-isolation-${randomUUID()}@example.invalid`;
@@ -184,7 +187,7 @@ test("authenticated puja booking submission, ownership, validation, and idempote
         ["kali", "Kali"],
         ["tara", "Maa Tara"],
         ["bhavatarini", "Maa Bhavatarini"],
-        ["adya-maa", "Maa Adya"],
+        ["adya", "Maa Adya"],
       ] as const;
       const references = new Set<string>();
       for (const [deitySlug, deityName] of supported) {
@@ -208,6 +211,59 @@ test("authenticated puja booking submission, ownership, validation, and idempote
           .where(eq(pujaBookingDrafts.id, sourceDraftId)).limit(1);
         assert.deepEqual(unchangedDraft.draftData, data, "submission must not mutate the source draft");
       }
+    });
+
+    await t.test("legacy Adya drafts remain retrievable and submissions normalize to canonical adya", async () => {
+      const owner = addOwner();
+      const canonicalData = draft({ deitySlug: "adya", deityName: "Maa Adya" });
+      const legacyData = { ...canonicalData, deitySlug: "adya-maa" };
+      const sourceDraftId = await insertDraft(owner, legacyData, calculateQuote(canonicalData));
+      const listResponse = await fetch(draftsEndpoint, {
+        headers: { "x-test-user": owner },
+      });
+      assert.equal(listResponse.status, 200);
+      const listBody = await listResponse.json() as {
+        drafts?: Array<{ id: string; data?: Record<string, unknown> }>;
+      };
+      const listedLegacyDraft = listBody.drafts?.find(item => item.id === sourceDraftId);
+      assert.equal(listedLegacyDraft?.data?.deitySlug, "adya");
+
+      const savedDraftResponse = await fetch(`${draftsEndpoint}/${sourceDraftId}`, {
+        headers: { "x-test-user": owner },
+      });
+      assert.equal(savedDraftResponse.status, 200);
+      const savedDraftBody = await savedDraftResponse.json() as {
+        draft?: { data?: Record<string, unknown> };
+      };
+      assert.equal(savedDraftBody.draft?.data?.deitySlug, "adya");
+      assert.equal(savedDraftBody.draft?.data?.deityName, "Maa Adya");
+      assert.equal(savedDraftBody.draft?.data?.sankalp, canonicalData.sankalp);
+      assert.deepEqual(savedDraftBody.draft?.data?.participants, canonicalData.participants);
+
+      const result = await submit(owner, sourceDraftId);
+      assert.equal(result.status, 201);
+      assert.equal(result.body.booking?.deitySlug, "adya");
+      assert.equal(result.body.booking?.deityName, "Maa Adya");
+      assert.equal(result.body.booking?.details.deitySlug, "adya");
+    });
+
+    await t.test("new Adya drafts are stored with the canonical slug", async () => {
+      const owner = addOwner();
+      const data = draft({ deitySlug: "adya", deityName: "Maa Adya" });
+      const response = await fetch(draftsEndpoint, {
+        method: "POST",
+        headers: { "x-test-user": owner, "content-type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      assert.equal(response.status, 201);
+      const body = await response.json() as {
+        draft?: { id: string; data?: Record<string, unknown> };
+      };
+      assert.equal(body.draft?.data?.deitySlug, "adya");
+      draftIds.add(body.draft!.id);
+      const [stored] = await db.select({ draftData: pujaBookingDrafts.draftData })
+        .from(pujaBookingDrafts).where(eq(pujaBookingDrafts.id, body.draft!.id)).limit(1);
+      assert.equal(stored.draftData.deitySlug, "adya");
     });
 
     await t.test("recalculates the snapshot from draft details, not a stale draft quote or client quote", async () => {

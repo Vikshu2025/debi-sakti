@@ -10,7 +10,7 @@ export function AdyaMaaServicePage() {
   return (
     <DeityPujaBookingPage
       deityName="Maa Adya"
-      deitySlug="adya-maa"
+      deitySlug="adya"
       profileImage={{
         src: adyaProfileImage,
         alt: adyaProfileImageInfo.alt,

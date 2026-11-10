@@ -15,7 +15,7 @@ const BOOKING_ROUTE_BY_DEITY: Record<PujaDeitySlug, string> = {
   kali: "/dash-mahavidya/kali",
   tara: "/dash-mahavidya/tara",
   bhavatarini: "/devis/bhavatarini",
-  "adya-maa": "/devis/adya-maa/service",
+  adya: "/devis/adya/service",
 };
 const KALI_BOOKING_ROUTE = BOOKING_ROUTE_BY_DEITY.kali;
 

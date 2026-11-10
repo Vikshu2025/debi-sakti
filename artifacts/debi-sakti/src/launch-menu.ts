@@ -12,8 +12,10 @@ export type LaunchMenuItem = LaunchMenuLink | {
   href?: never;
 };
 
-export const adyaMaaServicePath = '/devis/adya-maa/service';
-export const adyaMaaInformationPath = '/devis/adya-maa';
+export const adyaMaaServicePath = '/devis/adya/service';
+export const adyaMaaInformationPath = '/devis/adya';
+export const legacyAdyaMaaServicePath = '/devis/adya-maa/service';
+export const legacyAdyaMaaInformationPath = '/devis/adya-maa';
 
 /** The ordered choices shown inside the existing hamburger menu. */
 export const launchMenuItems: LaunchMenuItem[] = [
@@ -35,21 +37,25 @@ export const launchSelectionRoutes = ['/deity-selection', '/more'] as const;
 export const moreDeityItems = [
   {
     name: 'Kali',
+    slug: 'kali',
     pageA: '/dash-mahavidya/kali',
     pageB: '/dash-mahavidya/kali/know-your-deity',
   },
   {
     name: 'Tara',
+    slug: 'tara',
     pageA: '/dash-mahavidya/tara',
     pageB: '/dash-mahavidya/tara/know-your-deity',
   },
   {
     name: 'Bhavatarini',
+    slug: 'bhavatarini',
     pageA: '/devis/bhavatarini',
     pageB: '/devis/bhavatarini/know-your-deity',
   },
   {
     name: 'Adya Maa',
+    slug: 'adya',
     information: adyaMaaInformationPath,
     servicePage: adyaMaaServicePath,
     unavailableNote: 'A bookable Adya Maa service is not configured.',

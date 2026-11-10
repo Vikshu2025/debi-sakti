@@ -5,7 +5,7 @@ import { SavedPlace } from './SavedPlace';
 import { ShareAndDevotion } from './ShareAndDevotion';
 import { assetManifest } from '../asset-provenance';
 import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
-import { adyaMaaServicePath } from '../launch-menu';
+import { adyaMaaInformationPath, adyaMaaServicePath } from '../launch-menu';
 import { BhavatariniContent, BhavatariniServicePage } from './BhavatariniPages';
 
 const adyaProfileImagePath = '/visuals/maa-adya-profile-user.jpg';
@@ -22,7 +22,7 @@ export function DeviInformationPage({ path }: { path: string }) {
   if (!record) return <section className="section"><div className="wrap"><h1>Devi entry not available</h1><p>Content/source verification pending.</p><Link href="/devis">Browse Devi traditions</Link></div></section>;
   return <>
     <div className="page-hero"><div className="wrap">
-      {path === '/devis/adya-maa' && (
+      {path === adyaMaaInformationPath && (
         <figure className="tara-service-hero__image tara-profile-image">
           <img
             src={adyaProfileImagePath}
@@ -40,7 +40,7 @@ export function DeviInformationPage({ path }: { path: string }) {
       <nav aria-label="Breadcrumb"><Link href={parentHref}>{parentLabel}</Link> / <span aria-current="page">{record.title}</span></nav>
       <div className="p1-two" style={{marginTop:24}}><EditorialFields record={record}/>
          <aside aria-label={`${record.title} page actions`}>
-           {path === '/devis/adya-maa' && <Link className="btn btn-outline" href={adyaMaaServicePath}>Book Your Service</Link>}
+            {path === adyaMaaInformationPath && <Link className="btn btn-outline" href={adyaMaaServicePath}>Book Your Service</Link>}
            <SavedPlace name={record.title} href={path} kind={sacredSite?'Sacred Site':'Devi'}/>
            <ShareAndDevotion title={record.title} attribution="Provided descriptions are labelled per field; independent editorial/source verification is pending."/>
          </aside>

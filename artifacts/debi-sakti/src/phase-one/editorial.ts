@@ -4,6 +4,7 @@ import { bhavatariniKnowYourDeityPath } from './bhavatarini-paths';
 import { deviTiles, directory } from '../data';
 import { selectedTempleSlugs, sourceFieldsForTemple } from './temple-sources';
 import { traditionFields } from './tradition-sources';
+import { adyaMaaInformationPath } from '../launch-menu';
 
 export type SourceState = 'verified' | 'user-supplied' | 'review-needed' | 'unavailable';
 export type Citation = { title: string; url: string; attribution: string; claimId?: string; reviewedAt?: string };
@@ -66,7 +67,7 @@ function placeRecord(place: (typeof temples)[number]): EditorialRecord {
     ? provided(place.location) : review(place.location);
   fields.other = review(place.note);
   if (place.slug === 'adyapeath') {
-    fields.association = provided('Adya Maa — a divine form of Maa Kali.', '/devis/adya-maa');
+    fields.association = provided('Adya Maa — a divine form of Maa Kali.', adyaMaaInformationPath);
     fields.significance = provided('Provided description: a divine form of Maa Kali. This is not an independently verified historical account.');
     fields.other = provided(place.note);
   }

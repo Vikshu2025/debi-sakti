@@ -2,6 +2,7 @@ import { mahavidyas } from './phase-one/mahavidya-content';
 import { acharyaSpecialisations } from './phase-one/content';
 import type { AcharyaSpecialisationName } from './phase-one/content';
 import { bhavatariniServicePath } from './phase-one/bhavatarini-paths';
+import { adyaMaaInformationPath } from './launch-menu';
 import { serviceCatalog, toServiceDirectoryItem } from './service-catalog';
 
 export type DirectoryItem = { name: string; subtitle: string; href: string; type: string; image?: string; tag?: string };
@@ -17,6 +18,8 @@ export const deviHref = (name: string) => name === 'Dash Mahavidya'
   ? '/dash-mahavidya'
   : name === 'Maa Bhavatarini'
     ? bhavatariniServicePath
+    : name === 'Adya Maa'
+      ? adyaMaaInformationPath
     : `/devis/${name.toLowerCase().replaceAll(' ', '-')}`;
 export const deviTiles: DirectoryItem[] = devis.map(name => ({ name, subtitle: name === 'Dash Mahavidya' ? 'Ten forms · user-supplied introductions' : 'Devi tradition · editorial verification pending', href: deviHref(name), type: 'Devi' }));
 export const categories = ['Discover', 'Pancha Debta', 'Dash Mahavidya', 'Debi Peethas', 'Sacred Temples', 'Significant Temples', 'Kriya & Acharya', 'Puja & Kriya', 'Daan / Viksha / Sahayata', 'Devis', 'Sacred Sites', 'Festivals & Events', 'Gallery', 'Shop'];

@@ -29,8 +29,14 @@ const deityNames = {
   kali: "Kali",
   tara: "Maa Tara",
   bhavatarini: "Maa Bhavatarini",
-  "adya-maa": "Maa Adya",
+  adya: "Maa Adya",
 } as const;
+type CanonicalPujaDeitySlug = keyof typeof deityNames;
+export function normalizePujaDeitySlug(slug: string): CanonicalPujaDeitySlug {
+  return (slug === "adya-maa" ? "adya" : slug) as CanonicalPujaDeitySlug;
+}
+const deitySlugInputSchema = z.enum(["kali", "tara", "bhavatarini", "adya", "adya-maa"])
+  .transform(normalizePujaDeitySlug);
 const gotraOptionSchema = z.enum([
   "Atri",
   "Bharadwaja",
@@ -60,7 +66,7 @@ export const pujaDraftInputSchema = z.object({
   privacyNoticeAccepted: z.literal(true),
   privacyNoticeVersion: z.literal("saved-puja-drafts-2026-11-delivery-v1"),
   requestDeclarationAccepted: z.literal(true),
-  deitySlug: z.enum(["kali", "tara", "bhavatarini", "adya-maa"]),
+  deitySlug: deitySlugInputSchema,
   deityName: z.enum(["Kali", "Maa Tara", "Maa Bhavatarini", "Maa Adya"]),
   category: z.enum(["Regular", "Special"]),
   packageId: z.enum(["single", "two-persons", "family", "large-family"]),
@@ -304,7 +310,10 @@ function serializeDraft(row: typeof pujaBookingDrafts.$inferSelect) {
   const pujaDate = typeof row.draftData.pujaDate === "string" ? row.draftData.pujaDate : "";
   return {
     id: row.id,
-    data: row.draftData,
+    data: {
+      ...row.draftData,
+      deitySlug: normalizePujaDeitySlug(String(row.draftData.deitySlug)),
+    },
     quote: row.quote,
     createdAt: row.createdAt.toISOString(),
     lastActivityAt: row.lastActivityAt.toISOString(),
@@ -321,14 +330,14 @@ const expiryTimer = setInterval(() => {
 }, 60 * 60 * 1000);
 expiryTimer.unref();
 
-export function createPujaDraftRouter() {
+export function createPujaDraftRouter(authenticate: RequestHandler = requireUser) {
   const router = Router();
   router.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
     next();
   });
-  router.use(requireUser, (req, res, next) => {
+  router.use(authenticate, (req, res, next) => {
     const peer = req.socket.remoteAddress ?? "unknown";
     const userId = String(res.locals.userId);
     if (!rateLimit(`peer:${peer}`, 60) || !rateLimit(`user:${userId}`, 30)) {

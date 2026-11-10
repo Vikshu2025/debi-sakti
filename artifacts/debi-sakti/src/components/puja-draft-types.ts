@@ -1,4 +1,4 @@
-export type PujaDeitySlug = "kali" | "tara" | "bhavatarini" | "adya-maa";
+export type PujaDeitySlug = "kali" | "tara" | "bhavatarini" | "adya";
 export type PujaDeityName = "Kali" | "Maa Tara" | "Maa Bhavatarini" | "Maa Adya";
 export const PUJA_DRAFT_PRIVACY_NOTICE_VERSION = "saved-puja-drafts-2026-11-delivery-v1";
 export const PUJA_GOTRA_OPTIONS = [

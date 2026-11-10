@@ -17,6 +17,7 @@ import { assetManifest } from '../asset-provenance';
 import { bhavatariniKnowYourDeityPath, bhavatariniServicePath } from './bhavatarini-paths';
 import { selectedTempleSlugs } from './temple-sources';
 import { traditionClaims, traditionContext } from './tradition-sources';
+import { adyaMaaInformationPath, adyaMaaServicePath, legacyAdyaMaaInformationPath } from '../launch-menu';
 const researchedPaths = new Set(selectedTempleSlugs.map(slug => `/temples/${slug}`));
 const expectedCitations = (path: string) =>
   researchedPaths.has(path) ? 4 : traditionClaims.filter(claim => claim.path === path && claim.field !== 'context').length;
@@ -38,6 +39,7 @@ test('every known informational route resolves to its actual renderer with one m
   assert.equal(resolveInformationalRoute('/devis/not-a-devi'), null);
   assert.equal(resolveInformationalRoute('/temples/unknown'), null);
   assert.equal(resolveInformationalRoute('/temples/adyapeath/')?.path, '/temples/adyapeath');
+  assert.equal(resolveInformationalRoute(legacyAdyaMaaInformationPath)?.path, adyaMaaInformationPath);
 });
 
 test('all named detail pages expose six individually labelled source states and attribution', () => {
@@ -87,7 +89,7 @@ test('provided copy stays labelled, only explicitly registered history fields ar
     assert.equal(record.fields.history.state, hasHistory ? 'verified' : 'unavailable', path);
     assert.equal(record.fields.gallery.state, 'unavailable', path);
   }
-  const adya = render('/devis/adya-maa');
+  const adya = render('/devis/adya');
   assert.match(adya, /href="\/temples\/adyapeath"/);
   assert.match(adya, /not independently verified/);
 });
@@ -108,7 +110,7 @@ test('verified status requires attributable safe citations, confined to explicit
 });
 
 test('source links and every internal detail link have existing destinations; navigation order is untouched', () => {
-  const known = new Set(['/', '/devis', '/sacred-sites', '/puja-seva', '/promotions/kali-puja-mahalakshmi', '/promotions/specimen-two', ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
+  const known = new Set(['/', '/devis', '/sacred-sites', '/puja-seva', '/promotions/kali-puja-mahalakshmi', '/promotions/specimen-two', adyaMaaServicePath, ...phaseOnePaths, ...mahavidyaPaths, ...deviDetailPaths]);
   const knownAssets = new Set(assetManifest.map(asset => asset.filename));
   for (const path of Object.keys(editorialRecords)) {
     for (const match of render(path).matchAll(/href="(\/[^"]*)"/g)) {

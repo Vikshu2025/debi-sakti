@@ -1579,7 +1579,7 @@ export const editorialSnapshot = {
     },
     {
       "title": "Adya Maa",
-      "url": "/devis/adya-maa",
+      "url": "/devis/adya",
       "fields": [
         {
           "name": "association",

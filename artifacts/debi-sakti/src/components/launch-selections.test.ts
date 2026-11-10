@@ -4,7 +4,15 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { readFileSync } from 'node:fs';
-import { adyaMaaServicePath, launchMenuItems, launchSelectionRoutes, moreDeityItems } from '../launch-menu';
+import {
+  adyaMaaInformationPath,
+  adyaMaaServicePath,
+  launchMenuItems,
+  launchSelectionRoutes,
+  legacyAdyaMaaInformationPath,
+  legacyAdyaMaaServicePath,
+  moreDeityItems,
+} from '../launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './LaunchSelections';
 import { assetManifest } from '../asset-provenance';
 import { KaliContent, KaliServicePage } from '../phase-one/KaliPages';
@@ -28,6 +36,7 @@ test('Deity launch selection reuses existing deity tile records and destinations
   assert.match(html, /src="\/visuals\/deity-selection-banner-title-panel-theme-overlay\.webp"/);
   assert.doesNotMatch(moreHtml, /deity-selection-banner/);
   assert.deepEqual(moreDeityItems.map(({ name }) => name), ['Kali', 'Tara', 'Bhavatarini', 'Adya Maa']);
+  assert.deepEqual(moreDeityItems.map(({ slug }) => slug), ['kali', 'tara', 'bhavatarini', 'adya']);
   for (const deity of moreDeityItems.slice(0, 3)) {
     assert.ok(html.includes(`href="${deity.pageA}"`), `missing Page A for ${deity.name}`);
     assert.ok(html.includes(`href="${deity.pageB}"`), `missing Page B for ${deity.name}`);
@@ -91,10 +100,24 @@ test('the Maa Adya portrait appears on both information and booking routes only'
   assert.match(adyaPage, /width="478" height="877"/);
   assert.match(adyaPage, /<figcaption>Maa Adya<\/figcaption>/);
 
-  const adyaInformation = render('/devis/adya-maa', createElement(DeviInformationPage, { path: '/devis/adya-maa' }));
+  const adyaInformation = render(adyaMaaInformationPath, createElement(DeviInformationPage, { path: adyaMaaInformationPath }));
   assert.match(adyaInformation, /src="\/visuals\/maa-adya-profile-user\.jpg"/);
   assert.match(adyaInformation, /<figcaption>Maa Adya<\/figcaption>/);
   assert.match(adyaInformation, /Book Your Service/);
+  assert.equal(adyaMaaInformationPath, '/devis/adya');
+  assert.equal(adyaMaaServicePath, '/devis/adya/service');
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.match(app, /if \(path === legacyAdyaMaaServicePath\)/);
+  assert.match(app, /<Redirect to=\{`\$\{adyaMaaServicePath\}\$\{window\.location\.search\}`\} \/>/);
+  assert.match(app, /if \(path === legacyAdyaMaaInformationPath\)/);
+  assert.ok(app.includes('legacyAdyaMaaServicePath'));
+  assert.ok(app.includes('legacyAdyaMaaInformationPath'));
+  assert.equal(legacyAdyaMaaServicePath, '/devis/adya-maa/service');
+  assert.equal(legacyAdyaMaaInformationPath, '/devis/adya-maa');
+  assert.match(
+    readFileSync('artifacts/debi-sakti/src/phase-one/AdyaMaaServicePage.tsx', 'utf8'),
+    /deitySlug="adya"/,
+  );
 
   const otherPageImages = [
     [createElement(KaliServicePage), '/visuals/kali-profile-user.jpg'],

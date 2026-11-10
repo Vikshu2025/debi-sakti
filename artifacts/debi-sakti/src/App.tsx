@@ -7,7 +7,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
+import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ArrowRight, Menu, Search, MapPin, CalendarDays, Play, Heart, ShieldCheck, X, Check, Globe2 } from 'lucide-react';
 import { approvedAcharyaRecords, categories, directory, deviTiles, entities, galleryItems, navItems, searchIndex } from './data';
 import { FestivalCalendar } from './components/FestivalCalendar';
@@ -36,7 +36,14 @@ import PrefaceIntroPage, {
 } from './components/PrefaceIntroPage';
 import InformationPage, { informationPagePaths, ProfileControl, AccountControl } from './components/InformationPage';
 import { kriyaBidhiOptions } from './service-catalog';
-import { adyaMaaServicePath, launchMenuItems, launchSelectionRoutes } from './launch-menu';
+import {
+  adyaMaaInformationPath,
+  adyaMaaServicePath,
+  launchMenuItems,
+  launchSelectionRoutes,
+  legacyAdyaMaaInformationPath,
+  legacyAdyaMaaServicePath,
+} from './launch-menu';
 import { DeitySelectionPage, MoreDeitiesPage } from './components/LaunchSelections';
 import { AdyaMaaServicePage } from './phase-one/AdyaMaaServicePage';
 import { RemedyPage } from './components/RemedyPage';
@@ -299,7 +306,7 @@ function DetailPage({path}:{path:string}) {
   if(practitioner&&profile) return <><PageIntro title={profile.name} intro={profile.specialisation}/><section className="section"><div className="wrap p1-stack"><span className="tag">Registered · approved</span><p>This listing is shown from a provider record marked registered and approved.</p><Link className="btn btn-outline" href="/practice-practitioner">Back to Kriya & Acharya</Link></div></section></>;
   const intro=site?'A sacred site in Kalighat, Kolkata. Traditional accounts and classifications are presented with context.':isTarakeswar?'A sample parent temple record with a historic Kali Temple within its complex.':isKalighatTemple?'A sample temple record within The Hindu Mission premises, distinct from the Kalighat sacred-site record.':practitioner?'A sample practitioner profile. Demo verification does not imply government certification or institutional endorsement.':temple?'A sample temple profile, presented separately from related sacred-site records.':'Explore this tradition through overview, regional practice and related places.';
   return <><PageIntro title={title} intro={intro}/>
-    {path==='/devis/adya-maa'&&<section className="section"><div className="wrap"><h2>Associated temple</h2><p>User-supplied association: Adya Maa — a divine form of Maa Kali. Additional content/source verification pending.</p><Link className="btn btn-outline" href="/temples/adyapeath">Adyapeath · Dakshineswar, Kolkata, West Bengal</Link></div></section>}
+    {path===adyaMaaInformationPath&&<section className="section"><div className="wrap"><h2>Associated temple</h2><p>User-supplied association: Adya Maa — a divine form of Maa Kali. Additional content/source verification pending.</p><Link className="btn btn-outline" href="/temples/adyapeath">Adyapeath · Dakshineswar, Kolkata, West Bengal</Link></div></section>}
     {(site||temple||devi)&&<section className="section"><div className="wrap"><ShareAndDevotion title={title} attribution="Editorial sources and traditional accounts require verification; no universal interpretation is claimed."/></div></section>}
     <section className="section">
       <div className="wrap detail-banner">
@@ -574,6 +581,12 @@ function AdminPage() {
 
 function RouteView({path}:{path:string}) {
   const informational = resolveInformationalRoute(path);
+  if (path === legacyAdyaMaaServicePath) {
+    return <Redirect to={`${adyaMaaServicePath}${window.location.search}`} />;
+  }
+  if (path === legacyAdyaMaaInformationPath) {
+    return <Redirect to={adyaMaaInformationPath} />;
+  }
   if(path==='/'||path==='/home') return <Home/>;
   if(path==='/preface') return <PrefaceIntroPage/>;
   if(path==='/panchang') return <PanchangPage/>;
@@ -623,7 +636,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,...launchSelectionRoutes,adyaMaaServicePath,'/remedy','/seva-dan','/ai-sevak','/','/preface','/panchang','/home','/discover','/devis','/devis/durga',bhavatariniKnowYourDeityPath,'/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja',maaTaraServicePath,'/puja-seva/:slug',kaliPujaPromotionPath,secondPromotionPath,'/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
+export const routes=[...mahavidyaPaths,...phaseOnePaths,...informationPagePaths,...launchSelectionRoutes,adyaMaaServicePath,legacyAdyaMaaServicePath,legacyAdyaMaaInformationPath,'/remedy','/seva-dan','/ai-sevak','/','/preface','/panchang','/home','/discover','/devis','/devis/durga',bhavatariniKnowYourDeityPath,'/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples/:slug','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja',maaTaraServicePath,'/puja-seva/:slug',kaliPujaPromotionPath,secondPromotionPath,'/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/about','/help','/contact','/admin'];
 
 function Router() {
   const [location] = useLocation();

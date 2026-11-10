@@ -7,6 +7,7 @@ import { z } from "zod";
 import {
   calculateEffectiveDraftExpiry,
   calculateQuote,
+  normalizePujaDeitySlug,
   pujaDraftInputSchema,
   validateBusinessRules,
 } from "./puja-drafts";
@@ -68,16 +69,21 @@ const requireUser: RequestHandler = (req, res, next) => {
 };
 
 function serializeBooking(row: StoredBooking) {
+  const details = row.bookingDetails && typeof row.bookingDetails === "object"
+    ? row.bookingDetails as Record<string, unknown>
+    : {};
   return {
     id: row.id,
     reference: row.bookingReference,
     sourceDraftId: row.sourceDraftId,
-    deitySlug: row.deitySlug,
+    deitySlug: normalizePujaDeitySlug(row.deitySlug),
     deityName: row.deityName,
     category: row.category === "Special" ? "Special Day Puja" : "Regular Puja",
     packageId: row.packageId,
     pujaDate: row.pujaDate,
-    details: row.bookingDetails,
+    details: typeof details.deitySlug === "string" && details.deitySlug === "adya-maa"
+      ? { ...details, deitySlug: normalizePujaDeitySlug(details.deitySlug) }
+      : details,
     quote: row.quote,
     grandTotal: row.grandTotal,
     currency: row.currency,

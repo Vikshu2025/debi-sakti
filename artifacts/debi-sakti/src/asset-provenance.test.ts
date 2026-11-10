@@ -395,8 +395,8 @@ test('Maa Adya profile image is registered for Page A and Page B only', () => {
     readFileSync('attached_assets/IMG-20261031-WA0001_1794230080577.jpg'),
   );
   assert.deepEqual(image.permittedPages, [
-    '/devis/adya-maa: Page A Know Your Deity profile image only',
-    '/devis/adya-maa/service: Page B Book Your Puja profile image only',
+    '/devis/adya: Page A Know Your Deity profile image only',
+    '/devis/adya/service: Page B Book Your Puja profile image only',
   ]);
   assert.deepEqual(image.pixels, { width: 478, height: 877 });
 });

@@ -734,7 +734,7 @@ test('saved puja draft actions resume the correct deity booking editor and prese
   assert.match(savedDraftsPage, /kali: ["']\/dash-mahavidya\/kali["']/);
   assert.match(savedDraftsPage, /tara: ["']\/dash-mahavidya\/tara["']/);
   assert.match(savedDraftsPage, /bhavatarini: ["']\/devis\/bhavatarini["']/);
-  assert.match(savedDraftsPage, /"adya-maa": ["']\/devis\/adya-maa\/service["']/);
+  assert.match(savedDraftsPage, /adya: ["']\/devis\/adya\/service["']/);
   assert.match(savedDraftsPage, /href=\{`\$\{BOOKING_ROUTE_BY_DEITY\[draft\.data\.deitySlug\]\}\?draftId=\$\{encodeURIComponent\(draft\.id\)\}`\}/);
   assert.match(savedDraftsPage, /href=\{KALI_BOOKING_ROUTE\}/);
   assert.match(bookingPage, /new URLSearchParams\(window\.location\.search\)\.get\('draftId'\)/);

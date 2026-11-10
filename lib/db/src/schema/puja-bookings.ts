@@ -52,7 +52,7 @@ export const pujaBookings = pgTable("puja_bookings", {
     sql`(${table.deitySlug} = 'kali' AND ${table.deityName} = 'Kali')
       OR (${table.deitySlug} = 'tara' AND ${table.deityName} = 'Maa Tara')
       OR (${table.deitySlug} = 'bhavatarini' AND ${table.deityName} = 'Maa Bhavatarini')
-      OR (${table.deitySlug} = 'adya-maa' AND ${table.deityName} = 'Maa Adya')`,
+      OR (${table.deitySlug} = 'adya' AND ${table.deityName} = 'Maa Adya')`,
   ),
   check("puja_bookings_category_check", sql`${table.category} IN ('Regular', 'Special')`),
   check(

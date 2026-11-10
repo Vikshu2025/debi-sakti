@@ -8,3 +8,4 @@
 - [Launch navigation](launch-navigation.md) — the ten-item list belongs in the hamburger; Deity opens four approved profiles and More is disabled.
 - [Preface topics](preface-topics.md) — retain the owner-specified topic order and empty promotion slots until approved content is supplied.
 - [Community scope](community-scope.md) — Community is a connection hub, not a full social network; social links are plain URLs and private messaging, fundraising and commerce are out of scope.
+- [Drizzle check constraints](drizzle-check-constraints.md) — verify PostgreSQL CHECK expressions directly; Drizzle push may report no changes for expression-only edits.

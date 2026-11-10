@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculateEffectiveDraftExpiry, calculateQuote, validateBusinessRules, type DraftInput } from "./puja-drafts";
+import {
+  calculateEffectiveDraftExpiry,
+  calculateQuote,
+  pujaDraftInputSchema,
+  validateBusinessRules,
+  type DraftInput,
+} from "./puja-drafts";
 
 function localDateKey(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -229,10 +235,20 @@ test("shared draft validation accepts each launch deity with its matching displa
     ["kali", "Kali"],
     ["tara", "Maa Tara"],
     ["bhavatarini", "Maa Bhavatarini"],
-    ["adya-maa", "Maa Adya"],
+    ["adya", "Maa Adya"],
   ] as const;
   for (const [deitySlug, deityName] of cases) {
     assert.equal(validateBusinessRules(draft({ deitySlug, deityName })), null);
   }
   assert.match(validateBusinessRules(draft({ deitySlug: "tara", deityName: "Kali" })) ?? "", /selected deity is invalid/);
+});
+
+test("legacy Adya draft input normalizes to the canonical slug before validation", () => {
+  const canonicalDraft = draft({ deitySlug: "adya", deityName: "Maa Adya" });
+  const parsed = pujaDraftInputSchema.safeParse({ ...canonicalDraft, deitySlug: "adya-maa" });
+  assert.equal(parsed.success, true);
+  if (!parsed.success) return;
+  assert.equal(parsed.data.deitySlug, "adya");
+  assert.equal(parsed.data.deityName, "Maa Adya");
+  assert.equal(validateBusinessRules(parsed.data), null);
 });
