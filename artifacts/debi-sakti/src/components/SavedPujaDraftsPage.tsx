@@ -124,6 +124,11 @@ function SignedInSavedPujaDraftsPage() {
         <p className="eyebrow">Your account</p>
         <h1>Saved Puja Drafts</h1>
         <p>Only drafts in your signed-in account are listed here. They are not submitted bookings; no payment has been taken.</p>
+        {isSignedIn && userId && (
+          <p className="saved-drafts__identity" data-testid="platform-user-id">
+            DEBI SAKTI User ID: <code>{userId}</code>
+          </p>
+        )}
       </header>
       <details className="saved-drafts__privacy">
         <summary>Privacy Notice – Saved Puja Drafts</summary>

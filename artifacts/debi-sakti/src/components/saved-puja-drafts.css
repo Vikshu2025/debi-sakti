@@ -2,6 +2,8 @@
 .saved-drafts__header{margin-bottom:24px}
 .saved-drafts__header h1{margin:6px 0 10px;color:#421a2e;font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.1rem);font-weight:500}
 .saved-drafts__header p:last-child,.saved-drafts__footer-note{color:#6e6063;line-height:1.7}
+.saved-drafts__identity{font-size:.82rem;overflow-wrap:anywhere}
+.saved-drafts__identity code{color:#421a2e;font-size:.78rem}
 .saved-drafts__privacy,.saved-drafts__empty,.saved-drafts__card{border:1px solid #e1d5c5;border-radius:14px;background:#fffaf1;padding:18px}
 .saved-drafts__privacy summary{font-weight:700;color:#421a2e;cursor:pointer}
 .saved-drafts__privacy>div{margin-top:12px;color:#65575b;line-height:1.65}

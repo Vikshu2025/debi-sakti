@@ -51,7 +51,7 @@ import { SevaDanPage } from './components/SevaDanPage';
 import { PujaArpanBanner } from './components/PujaArpanBanner';
 import PanchangPage from './components/PanchangPage';
 import SavedPujaDraftsPage from './components/SavedPujaDraftsPage';
-import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './components/clerk-ui-context';
+import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './components/clerk-ui-context';
 
 const queryClient = new QueryClient();
 const clerkPubKey = publishableKeyFromHost(
@@ -662,9 +662,9 @@ function ClerkSessionCacheInvalidator({ children }: { children: React.ReactNode 
   }, [addListener]);
   return <ClerkUiReadyContext.Provider value={isLoaded}>
     <ClerkSignedInContext.Provider value={Boolean(isLoaded && isSignedIn)}>
-      <ClerkUserIdContext.Provider value={userId ?? null}>
+      <PlatformUserIdContext.Provider value={userId ?? null}>
         {children}
-      </ClerkUserIdContext.Provider>
+      </PlatformUserIdContext.Provider>
     </ClerkSignedInContext.Provider>
   </ClerkUiReadyContext.Provider>;
 }

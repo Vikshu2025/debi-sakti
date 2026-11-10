@@ -1,11 +1,13 @@
 import { Link } from 'wouter';
 import './personal-pages.css';
+import { usePlatformUserId } from './clerk-ui-context';
 import {
   profileSections, accountSections, activityDistinctions,
   personalPreviewNotice, personalReadinessNotice,
 } from '../identity-content';
 
 export default function PersonalPage({ kind }: { kind: 'profile' | 'account' }) {
+  const platformUserId = usePlatformUserId();
   const isProfile = kind === 'profile';
   const sections = isProfile ? profileSections : accountSections;
   const title = isProfile ? 'Profile' : 'Account';
@@ -14,6 +16,11 @@ export default function PersonalPage({ kind }: { kind: 'profile' | 'account' }) 
       <header className="pp-head">
         <p className="event-label">Planned · read-only</p>
         <h1>{title}</h1>
+        {platformUserId && (
+          <p className="pp-note" data-testid="platform-user-id">
+            DEBI SAKTI User ID: <code>{platformUserId}</code>
+          </p>
+        )}
         <p className="pp-notice" role="note">{personalPreviewNotice}</p>
         <nav aria-label={`${title} sections`} className="pp-jump">
           {sections.map((s) => (

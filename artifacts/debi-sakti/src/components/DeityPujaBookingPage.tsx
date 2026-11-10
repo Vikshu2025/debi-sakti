@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, useAuth } from '@clerk/react';
 import { Link } from 'wouter';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
-import { ClerkSignedInContext, ClerkUiReadyContext, ClerkUserIdContext } from './clerk-ui-context';
+import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './clerk-ui-context';
 import {
   capturePujaDeliveryAddressFieldChange,
   createEmptyPujaDeliveryAddress,
@@ -175,12 +175,15 @@ function PujaDraftSaveAction({
   if (!isSignedIn) {
     return (
       <div className="puja-draft-save-auth">
-        <SignInButton mode="modal">
-          <button type="button" className="btn btn-outline">
-            Sign in to save a draft
-          </button>
-        </SignInButton>
-        <p>Your current selections stay on this page while you sign in.</p>
+        <div className="puja-draft-save-auth__actions">
+          <SignInButton mode="modal">
+            <button type="button" className="btn btn-outline">Sign in to save</button>
+          </SignInButton>
+          <SignUpButton mode="modal">
+            <button type="button" className="btn">Create account</button>
+          </SignUpButton>
+        </div>
+        <p>Your selections stay on this page while you sign in. A verified email is required; phone-only activation is not supported in this initial phase.</p>
       </div>
     );
   }
@@ -188,40 +191,6 @@ function PujaDraftSaveAction({
     <button type="button" className="btn" disabled={disabled || saving} onClick={onSave} data-testid="puja-save-draft">
       {saving ? 'Saving…' : hasSavedDraft ? 'Update Saved Draft' : 'Save Draft'}
     </button>
-  );
-}
-
-function ServiceAccountGate({
-  deityName,
-  informationHref,
-  redirectAfterAuth,
-}: {
-  deityName: string;
-  informationHref: string;
-  redirectAfterAuth?: string;
-}) {
-  return (
-    <main className="service-access-gate wrap" data-testid="service-account-gate">
-      <section className="service-access-gate__card" aria-labelledby="service-access-gate-title">
-        <span className="eyebrow">Welcome to DEBI SAKTI services</span>
-        <h1 id="service-access-gate-title">Sign in or create an account to continue</h1>
-        <p>
-          You can browse public knowledge and deity information without an account. To begin the {deityName} puja
-          service, please register or sign in. Your service and deity selection will be kept when you continue.
-        </p>
-        <div className="service-access-gate__actions">
-          <SignUpButton mode="modal" forceRedirectUrl={redirectAfterAuth}>
-            <button type="button" className="btn">Create account</button>
-          </SignUpButton>
-          <SignInButton mode="modal" forceRedirectUrl={redirectAfterAuth}>
-            <button type="button" className="btn btn-outline">Sign in</button>
-          </SignInButton>
-        </div>
-        <Link className="service-access-gate__browse" href={informationHref}>
-          Continue browsing {deityName} information
-        </Link>
-      </section>
-    </main>
   );
 }
 
@@ -653,7 +622,7 @@ export function DeityPujaBookingPage({
   const prefix = `deity-booking-${deitySlug}`;
   const clerkUiReady = useContext(ClerkUiReadyContext);
   const isSignedIn = useContext(ClerkSignedInContext);
-  const currentUserId = useContext(ClerkUserIdContext);
+  const currentUserId = useContext(PlatformUserIdContext);
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
   const [selectedPujaOptionId, setSelectedPujaOptionId] = useState<string | null>(null);
   const [selectedPujaDate, setSelectedPujaDate] = useState('');
@@ -773,6 +742,7 @@ export function DeityPujaBookingPage({
       setDraftLoadError('');
     }
     if (!isSignedIn || !currentUserId) return;
+    if (!draftOwnerUserId.current) draftOwnerUserId.current = currentUserId;
     const draftId = new URLSearchParams(window.location.search).get('draftId');
     if (!draftId || draftOwnerUserId.current === currentUserId) return;
     let cancelled = false;
@@ -1142,33 +1112,6 @@ export function DeityPujaBookingPage({
     }
   };
 
-  const hasInProgressServiceState = Boolean(
-    selectedPujaOptionId
-    || selectedPujaDate
-    || savedDraftId
-    || reviewStage
-    || commonGotra
-    || commonGotraOther
-    || sankalpText
-    || devoteeDetails.some(person =>
-      person.name
-      || person.relationship
-      || person.gotraOverride
-      || person.gotraOverrideOther,
-    )
-    || basicArpanSelected
-    || pranamiAmount
-    || Object.values(additionalArpanSelections).some(Boolean)
-    || arpanFulfilment
-    || Object.values(deliveryAddress).some(Boolean)
-    || jeevaSevaSelected
-    || prasadSevaSelected
-    || danVikshaAmount,
-  );
-  const redirectAfterAuth = !hasInProgressServiceState && typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}${window.location.search}`
-    : undefined;
-
   if (clerkUiReady === false) {
     return (
       <main className="service-access-gate wrap" aria-busy="true" data-testid="service-account-loading">
@@ -1176,16 +1119,6 @@ export function DeityPujaBookingPage({
           <p role="status">Checking your DEBI SAKTI account…</p>
         </section>
       </main>
-    );
-  }
-
-  if (clerkUiReady === true && !isSignedIn) {
-    return (
-      <ServiceAccountGate
-        deityName={deityName}
-        informationHref={informationHref}
-        redirectAfterAuth={redirectAfterAuth}
-      />
     );
   }
 
@@ -1775,7 +1708,8 @@ export function DeityPujaBookingPage({
           <button type="button" className="btn" disabled>Account sign-in is required to save this draft.</button>
         )}
         <p className="booking-review__submit-status booking-review__muted">
-          Save Draft stores your information in your account only. There is no payment or booking confirmation.
+          You may browse and review without an account. Sign in is required only to save this draft or submit a booking.
+          A verified email is required for initial activation. Phone-only activation is not supported in this phase; any mobile number is not treated as verified. Booking submission is not enabled yet.
         </p>
       </section>
       ) : (

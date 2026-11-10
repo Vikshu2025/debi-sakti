@@ -3,6 +3,7 @@ import { UserRound, FolderHeart } from 'lucide-react';
 import PersonalPage from './PersonalPage';
 import SavedPujaDraftsPage from './SavedPujaDraftsPage';
 import CommunityHub from './community-hub/CommunityHub';
+import { usePlatformUserId } from './clerk-ui-context';
 import './profile-information.css';
 
 export const informationPagePaths = ['/profile', '/account', '/community'] as const;
@@ -24,6 +25,11 @@ export function AccountControl({ active, onNavigate }: { active: boolean; onNavi
 export default function InformationPage({ path }: { path: string }) {
   if (path === '/account') return <SavedPujaDraftsPage />;
   if (path === '/profile') return <PersonalPage kind="profile"/>;
-  if (path === '/community') return <CommunityHub />;
+  if (path === '/community') return <CommunityRoute />;
   return null;
+}
+
+function CommunityRoute() {
+  const platformUserId = usePlatformUserId();
+  return <CommunityHub key={platformUserId ?? 'guest-preview'} platformUserId={platformUserId} />;
 }

@@ -80,9 +80,39 @@ const testAuthentication: RequestHandler = (req, res, next) => {
     res.status(401).json({ message: "Sign in to submit a puja booking request." });
     return;
   }
-  res.locals.userId = userId;
+  res.locals.platformUserId = userId;
   next();
 };
+
+test("booking submission is fail-closed until privacy approvals enable it", async () => {
+  const app = express();
+  app.use(express.json());
+  app.use("/api/puja-bookings", createPujaBookingRouter(
+    testAuthentication,
+    () => true,
+    async () => true,
+  ));
+  const server = app.listen(0);
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${address.port}/api/puja-bookings`, {
+      method: "POST",
+      headers: { "x-test-user": "verified-test-user", "content-type": "application/json" },
+      body: JSON.stringify({
+        sourceDraftId: randomUUID(),
+        idempotencyKey: randomUUID(),
+        submissionAcknowledged: true,
+      }),
+    });
+    assert.equal(response.status, 503);
+    assert.match((await response.json() as { message: string }).message, /not enabled yet/);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
 
 type JsonResponse = {
   booking?: {
@@ -103,12 +133,14 @@ type JsonResponse = {
 };
 
 test("authenticated puja booking submission, ownership, validation, and idempotency", {
-  skip: !process.env.DATABASE_URL,
+  // This integration test writes synthetic rows. Require an explicit opt-in so
+  // running the ordinary test suite cannot mutate a configured database.
+  skip: process.env.RUN_PUJA_BOOKING_DB_TESTS !== "1" || !process.env.DATABASE_URL,
 }, async t => {
   const app = express();
   app.use(express.json({ limit: "32kb" }));
-  app.use("/api/puja-bookings", createPujaBookingRouter(testAuthentication, () => true));
-  app.use("/api/puja-drafts", createPujaDraftRouter(testAuthentication));
+  app.use("/api/puja-bookings", createPujaBookingRouter(testAuthentication, () => true, async () => true, true));
+  app.use("/api/puja-drafts", createPujaDraftRouter(testAuthentication, async () => true));
   const server = app.listen(0);
   await once(server, "listening");
   const address = server.address();

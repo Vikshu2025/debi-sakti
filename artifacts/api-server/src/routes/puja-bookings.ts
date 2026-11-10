@@ -1,9 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Router, type ErrorRequestHandler, type RequestHandler } from "express";
-import { getAuth } from "@clerk/express";
 import { and, eq, gt } from "drizzle-orm";
 import { db, pujaBookingDrafts, pujaBookings } from "@workspace/db";
 import { z } from "zod";
+import {
+  getPlatformUserId,
+  requireVerifiedPlatformEmail,
+  type VerifiedEmailLookup,
+} from "../lib/platform-identity";
 import {
   calculateEffectiveDraftExpiry,
   calculateQuote,
@@ -59,12 +63,12 @@ function allowRequest(key: string) {
 }
 
 const requireUser: RequestHandler = (req, res, next) => {
-  const userId = getAuth(req).userId;
+  const userId = getPlatformUserId(req);
   if (!userId) {
     res.status(401).json({ message: "Sign in to submit a puja booking request." });
     return;
   }
-  res.locals.userId = userId;
+  res.locals.platformUserId = userId;
   next();
 };
 
@@ -210,6 +214,8 @@ async function persistBookingRequest(userId: string, input: SubmissionInput) {
 export function createPujaBookingRouter(
   authenticate: RequestHandler = requireUser,
   requestAllowed: (key: string) => boolean = allowRequest,
+  verifiedEmailLookup?: VerifiedEmailLookup,
+  submissionEnabled = false,
 ) {
   const router = Router();
   router.use((_req, res, next) => {
@@ -217,8 +223,8 @@ export function createPujaBookingRouter(
     res.set("X-Content-Type-Options", "nosniff");
     next();
   });
-  router.use(authenticate, (req, res, next) => {
-    const userId = String(res.locals.userId ?? "");
+  router.use(authenticate, requireVerifiedPlatformEmail(verifiedEmailLookup), (req, res, next) => {
+    const userId = String(res.locals.platformUserId ?? "");
     const peer = req.socket.remoteAddress ?? "unknown";
     if (!userId || !requestAllowed(`user:${userId}`) || !requestAllowed(`peer:${peer}`)) {
       res.set("Retry-After", "60").status(429).json({ message: "Too many booking requests. Please wait and try again." });
@@ -233,13 +239,20 @@ export function createPujaBookingRouter(
   });
 
   router.post("/", async (req, res) => {
+    if (!submissionEnabled) {
+      res.status(503).json({
+        code: "BOOKING_SUBMISSION_DISABLED",
+        message: "Booking submission is not enabled yet. Your review and saved draft remain available; no booking was submitted and no payment was taken.",
+      });
+      return;
+    }
     const parsed = submitInputSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ message: "A saved draft, unique retry key, and explicit submission acknowledgment are required." });
       return;
     }
     try {
-      const result = await persistBookingRequest(String(res.locals.userId), parsed.data);
+      const result = await persistBookingRequest(String(res.locals.platformUserId), parsed.data);
       if (result.kind === "conflict") {
         res.status(409).json({ message: result.message });
         return;
@@ -269,7 +282,7 @@ export function createPujaBookingRouter(
     try {
       const [booking] = await db.select().from(pujaBookings).where(and(
         eq(pujaBookings.id, req.params.id),
-        eq(pujaBookings.userId, String(res.locals.userId)),
+        eq(pujaBookings.userId, String(res.locals.platformUserId)),
       )).limit(1);
       if (!booking) {
         res.status(404).json({ message: "Booking request not found." });

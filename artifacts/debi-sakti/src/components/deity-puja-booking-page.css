@@ -211,6 +211,8 @@
 .service-access-gate__browse:focus-visible{outline:3px solid rgba(139,23,72,.25);outline-offset:3px;border-radius:4px}
 .puja-draft-save-auth{display:grid;justify-items:start;gap:6px}
 .puja-draft-save-auth p{margin:0;color:#6c5c62;font-size:.8rem;line-height:1.4}
+.puja-draft-save-auth__actions{display:flex;flex-wrap:wrap;gap:10px}
+.puja-draft-save-auth__actions>*{display:flex}
 .delivery-address-dialog{box-sizing:border-box;display:grid;width:min(calc(100vw - 24px),560px);max-width:560px;height:min(760px,calc(100dvh - 16px));max-height:min(760px,calc(100dvh - 16px));min-height:0;grid-template-rows:auto auto minmax(0,1fr);gap:8px;overflow:hidden;padding:54px 18px max(12px,env(safe-area-inset-bottom));border:1px solid #e5d4c4;border-radius:16px;background:#fffaf5;color:#421a2e;box-shadow:0 24px 70px rgba(41,14,29,.3)}
 .delivery-address-dialog__title{padding:0 32px 0 2px;color:#791540;font:700 clamp(1.14rem,4.8vw,1.42rem)/1.25 var(--app-font-serif)}
 .delivery-address-dialog__description{margin:0;color:#5e5055;font-size:.84rem;line-height:1.4}

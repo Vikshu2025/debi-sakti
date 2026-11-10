@@ -1,9 +1,13 @@
 import { createHash } from "node:crypto";
 import { Router, type ErrorRequestHandler, type RequestHandler } from "express";
-import { getAuth } from "@clerk/express";
 import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
 import { db, pujaBookingDrafts } from "@workspace/db";
 import { z } from "zod";
+import {
+  getPlatformUserId,
+  requireVerifiedPlatformEmail,
+  type VerifiedEmailLookup,
+} from "../lib/platform-identity";
 
 const packageCatalog = {
   single: { label: "Single", peopleCount: "1 Person", minParticipants: 1, maxParticipants: 1, price: 999 },
@@ -131,12 +135,12 @@ function rateLimit(key: string, limit: number) {
 }
 
 const requireUser: RequestHandler = (req, res, next) => {
-  const userId = getAuth(req).userId;
+  const userId = getPlatformUserId(req);
   if (!userId) {
     res.status(401).json({ message: "Sign in to access your saved puja drafts." });
     return;
   }
-  res.locals.userId = userId;
+  res.locals.platformUserId = userId;
   next();
 };
 
@@ -341,16 +345,19 @@ const expiryTimer = setInterval(() => {
 }, 60 * 60 * 1000);
 expiryTimer.unref();
 
-export function createPujaDraftRouter(authenticate: RequestHandler = requireUser) {
+export function createPujaDraftRouter(
+  authenticate: RequestHandler = requireUser,
+  verifiedEmailLookup?: VerifiedEmailLookup,
+) {
   const router = Router();
   router.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
     next();
   });
-  router.use(authenticate, (req, res, next) => {
+  router.use(authenticate, requireVerifiedPlatformEmail(verifiedEmailLookup), (req, res, next) => {
     const peer = req.socket.remoteAddress ?? "unknown";
-    const userId = String(res.locals.userId);
+    const userId = String(res.locals.platformUserId);
     if (!rateLimit(`peer:${peer}`, 60) || !rateLimit(`user:${userId}`, 30)) {
       res.set("Retry-After", "60").status(429).json({ message: "Too many draft requests. Please wait and try again." });
       return;
@@ -367,7 +374,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
     try {
       await deleteExpiredDrafts();
       const rows = await db.select().from(pujaBookingDrafts)
-        .where(and(eq(pujaBookingDrafts.userId, String(res.locals.userId)), gt(effectiveDraftExpiryExpression, new Date())))
+        .where(and(eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)), gt(effectiveDraftExpiryExpression, new Date())))
         .orderBy(desc(pujaBookingDrafts.lastActivityAt));
       res.json({ drafts: rows.map(serializeDraft) });
     } catch {
@@ -386,7 +393,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
       res.status(400).json({ message: businessError });
       return;
     }
-    const userId = String(res.locals.userId);
+    const userId = String(res.locals.platformUserId);
     const idempotencyKeyHash = hash(input.idempotencyKey);
     const data = input;
     const quote = calculateQuote(input);
@@ -424,7 +431,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
       await deleteExpiredDrafts();
       const [row] = await db.select().from(pujaBookingDrafts).where(and(
         eq(pujaBookingDrafts.id, req.params.id),
-        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
         gt(effectiveDraftExpiryExpression, new Date()),
       )).limit(1);
       if (!row) {
@@ -437,7 +444,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
         expiresAt: calculateEffectiveDraftExpiry(now, String(row.draftData.pujaDate ?? "")),
       }).where(and(
         eq(pujaBookingDrafts.id, row.id),
-        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
         gt(effectiveDraftExpiryExpression, now),
       )).returning();
       if (!active) {
@@ -470,7 +477,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
         expiresAt: calculateEffectiveDraftExpiry(now, input.pujaDate),
       }).where(and(
         eq(pujaBookingDrafts.id, req.params.id),
-        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
         gt(effectiveDraftExpiryExpression, now),
       )).returning();
       if (!row) {
@@ -490,7 +497,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
     try {
       const removed = await db.delete(pujaBookingDrafts).where(and(
         eq(pujaBookingDrafts.id, req.params.id),
-        eq(pujaBookingDrafts.userId, String(res.locals.userId)),
+        eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)),
       )).returning({ id: pujaBookingDrafts.id });
       if (!removed.length) {
         res.status(404).json({ message: "Saved draft not found." });
@@ -507,7 +514,7 @@ export function createPujaDraftRouter(authenticate: RequestHandler = requireUser
       return;
     }
     try {
-      await db.delete(pujaBookingDrafts).where(eq(pujaBookingDrafts.userId, String(res.locals.userId)));
+      await db.delete(pujaBookingDrafts).where(eq(pujaBookingDrafts.userId, String(res.locals.platformUserId)));
       res.json({ message: "All saved puja drafts were permanently deleted." });
     } catch {
       res.status(503).json({ message: "Saved drafts could not be deleted right now." });

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
 import InformationPage from '../InformationPage';
+import { PlatformUserIdContext } from '../clerk-ui-context';
 import { checkedExternalUrl, filterCommunityGroups, type CommunityGroup } from './CommunityHub';
 import { assetManifest } from '../../asset-provenance';
 
@@ -31,6 +33,28 @@ test('Community hub opens with the exact supplied banner and prototype notice', 
     readFileSync('artifacts/debi-sakti/public/visuals/community-banner-user.jpg'),
     readFileSync('attached_assets/Meta_AI_884787119_1968868017851896_1565435917281395603_n_20261_1793642806690.jpg'),
   );
+});
+
+test('Community and Profile use the same Clerk subject as the DEBI SAKTI platform ID', () => {
+  const platformUserId = 'user_shared_platform_test';
+  const profile = renderToStaticMarkup(createElement(
+    Router,
+    { ssrPath: '/profile' },
+    createElement(
+      PlatformUserIdContext.Provider,
+      { value: platformUserId },
+      createElement(InformationPage, { path: '/profile' }),
+    ),
+  ));
+
+  assert.match(profile, /DEBI SAKTI User ID: <code>user_shared_platform_test<\/code>/);
+  const routeSource = readFileSync('artifacts/debi-sakti/src/components/InformationPage.tsx', 'utf8');
+  assert.match(routeSource, /<CommunityHub key=\{platformUserId \?\? 'guest-preview'\} platformUserId=\{platformUserId\} \/>/);
+  const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
+  assert.match(source, /ownerId: sessionUserId/);
+  assert.match(source, /userId: sessionUserId/);
+  assert.match(source, /requesterId: sessionUserId/);
+  assert.match(source, /memberIds: Array\.from\(new Set/);
 });
 
 test('community hub visibly marks all seeded content and actions as illustrative/session-only', () => {

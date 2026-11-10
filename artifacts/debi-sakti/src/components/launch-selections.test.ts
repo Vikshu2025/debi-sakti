@@ -56,6 +56,7 @@ test('Deity launch selection reuses existing deity tile records and destinations
   ]) {
     assert.ok(html.includes(`src="${image}"`), `missing existing deity image ${image}`);
   }
+  assert.match(html, /src="\/visuals\/maa-adya-profile-user\.jpg" alt="[^"]*" width="1200" height="1600"/);
   assert.deepEqual(launchSelectionRoutes, ['/deity-selection', '/more']);
 });
 
@@ -94,14 +95,18 @@ test('deity Page A and Page B navigation preserves each approved route and actio
   assert.match(app, /if\(path===adyaMaaServicePath\) return <AdyaMaaServicePage\/>/);
 });
 
-test('the Maa Adya portrait appears on both information and booking routes only', () => {
+test('the Maa Adya master image appears on the deity tile and both profile pages', () => {
+  const deityTile = render('/deity-selection', createElement(DeitySelectionPage));
+  assert.match(deityTile, /src="\/visuals\/maa-adya-profile-user\.jpg" alt="[^"]*" width="1200" height="1600"/);
+
   const adyaPage = render(adyaMaaServicePath, createElement(AdyaMaaServicePage));
   assert.match(adyaPage, /src="\/visuals\/maa-adya-profile-user\.jpg"/);
-  assert.match(adyaPage, /width="478" height="877"/);
+  assert.match(adyaPage, /width="1200" height="1600"/);
   assert.match(adyaPage, /<figcaption>Maa Adya<\/figcaption>/);
 
   const adyaInformation = render(adyaMaaInformationPath, createElement(DeviInformationPage, { path: adyaMaaInformationPath }));
   assert.match(adyaInformation, /src="\/visuals\/maa-adya-profile-user\.jpg"/);
+  assert.match(adyaInformation, /width="1200" height="1600"/);
   assert.match(adyaInformation, /<figcaption>Maa Adya<\/figcaption>/);
   assert.match(adyaInformation, /Book Your Service/);
   assert.equal(adyaMaaInformationPath, '/devis/adya');

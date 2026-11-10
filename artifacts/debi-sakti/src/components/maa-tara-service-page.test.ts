@@ -49,6 +49,17 @@ test('Maa Tara uses the same selectable packages and server-backed draft flow', 
   assert.doesNotMatch(html, /Options are not configured\.|Choose Arpan · unavailable|Choose Seva · unavailable/);
 });
 
+test('the shared booking editor and review are available to guests without an entry sign-in gate', () => {
+  const html = render();
+  const source = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+  assert.match(html, /data-testid="deity-booking-page-tara"/);
+  assert.doesNotMatch(html, /data-testid="service-account-gate"/);
+  assert.match(html, /Review booking details/);
+  assert.match(source, /You may browse and review without an account/);
+  assert.match(source, /Sign in is required only to save this draft or submit a booking/);
+  assert.match(source, /phone-only activation is not supported/i);
+});
+
 test('Maa Tara booking page uses the shared journey without a top advertisement strip', () => {
   assert.ok(serviceCatalog.every(item => !('deity' in item && item.deity === 'Maa Tara')));
   assert.match(render(), /data-testid="deity-booking-page-tara"/);
