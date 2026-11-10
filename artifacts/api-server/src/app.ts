@@ -14,6 +14,10 @@ import {
   createPujaDeliveryAddressRouter,
   parseDeliveryAddressEncryptionKey,
 } from "./routes/puja-delivery-addresses";
+import {
+  createProfileSavedAddressesRouter,
+  parseProfileSavedAddressEncryptionKey,
+} from "./routes/profile-saved-addresses";
 import { createPujaAuthHandoffRouter } from "./routes/puja-auth-handoff";
 import {
   CLERK_PROXY_PATH,
@@ -67,6 +71,23 @@ app.use(
     ),
   })),
   createPujaDraftRouter(),
+);
+app.use(
+  "/api/profile/addresses",
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+  createProfileSavedAddressesRouter({
+    enabled: process.env.NODE_ENV === "development"
+      && process.env.PROFILE_SAVED_ADDRESSES_ENABLED === "true",
+    encryptionKey: parseProfileSavedAddressEncryptionKey(
+      process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY,
+    ),
+    keyVersion: process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY_VERSION ?? "v1",
+  }),
 );
 app.use(
   "/api/puja-bookings",

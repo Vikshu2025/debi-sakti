@@ -674,6 +674,251 @@ export const SavePujaBookingDeliveryAddressResponse = zod.object({
 
 
 /**
+ * Profile-only data. No address is shared with drafts, bookings, Community or other services by this endpoint.
+ * @summary List the signed-in owner's reusable Profile addresses
+ */
+export const listProfileSavedAddressesResponseAddressesItemAddressRecipientNameMax = 120;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressMobileMax = 24;
+
+
+export const listProfileSavedAddressesResponseAddressesItemAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const listProfileSavedAddressesResponseAddressesItemAddressHouseNumberMax = 100;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressStreetAddressMax = 160;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressLocalityMax = 120;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressLandmarkMax = 120;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressCityMax = 100;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressStateMax = 100;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const listProfileSavedAddressesResponseAddressesItemAddressInstructionsMax = 500;
+
+
+
+export const ListProfileSavedAddressesResponse = zod.object({
+  "addresses": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "recipientName": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressRecipientNameMax),
+  "mobile": zod.string().max(listProfileSavedAddressesResponseAddressesItemAddressMobileMax).regex(listProfileSavedAddressesResponseAddressesItemAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressLocalityMax),
+  "landmark": zod.string().max(listProfileSavedAddressesResponseAddressesItemAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressCityMax),
+  "state": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressStateMax),
+  "pinCode": zod.string().regex(listProfileSavedAddressesResponseAddressesItemAddressPinCodeRegExp),
+  "instructions": zod.string().max(listProfileSavedAddressesResponseAddressesItemAddressInstructionsMax).optional()
+}),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Add a reusable Profile address
+ */
+export const createProfileSavedAddressBodyLabelMax = 40;
+
+export const createProfileSavedAddressBodyAddressRecipientNameMax = 120;
+
+export const createProfileSavedAddressBodyAddressMobileMax = 24;
+
+
+export const createProfileSavedAddressBodyAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const createProfileSavedAddressBodyAddressHouseNumberMax = 100;
+
+export const createProfileSavedAddressBodyAddressStreetAddressMax = 160;
+
+export const createProfileSavedAddressBodyAddressLocalityMax = 120;
+
+export const createProfileSavedAddressBodyAddressLandmarkMax = 120;
+
+export const createProfileSavedAddressBodyAddressCityMax = 100;
+
+export const createProfileSavedAddressBodyAddressStateMax = 100;
+
+export const createProfileSavedAddressBodyAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const createProfileSavedAddressBodyAddressInstructionsMax = 500;
+
+
+
+export const CreateProfileSavedAddressBody = zod.object({
+  "label": zod.string().min(1).max(createProfileSavedAddressBodyLabelMax),
+  "address": zod.object({
+  "recipientName": zod.string().min(1).max(createProfileSavedAddressBodyAddressRecipientNameMax),
+  "mobile": zod.string().max(createProfileSavedAddressBodyAddressMobileMax).regex(createProfileSavedAddressBodyAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(createProfileSavedAddressBodyAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(createProfileSavedAddressBodyAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(createProfileSavedAddressBodyAddressLocalityMax),
+  "landmark": zod.string().max(createProfileSavedAddressBodyAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(createProfileSavedAddressBodyAddressCityMax),
+  "state": zod.string().min(1).max(createProfileSavedAddressBodyAddressStateMax),
+  "pinCode": zod.string().regex(createProfileSavedAddressBodyAddressPinCodeRegExp),
+  "instructions": zod.string().max(createProfileSavedAddressBodyAddressInstructionsMax).optional()
+})
+})
+
+export const createProfileSavedAddressResponseAddressAddressRecipientNameMax = 120;
+
+export const createProfileSavedAddressResponseAddressAddressMobileMax = 24;
+
+
+export const createProfileSavedAddressResponseAddressAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const createProfileSavedAddressResponseAddressAddressHouseNumberMax = 100;
+
+export const createProfileSavedAddressResponseAddressAddressStreetAddressMax = 160;
+
+export const createProfileSavedAddressResponseAddressAddressLocalityMax = 120;
+
+export const createProfileSavedAddressResponseAddressAddressLandmarkMax = 120;
+
+export const createProfileSavedAddressResponseAddressAddressCityMax = 100;
+
+export const createProfileSavedAddressResponseAddressAddressStateMax = 100;
+
+export const createProfileSavedAddressResponseAddressAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const createProfileSavedAddressResponseAddressAddressInstructionsMax = 500;
+
+
+
+export const CreateProfileSavedAddressResponse = zod.object({
+  "address": zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "recipientName": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressRecipientNameMax),
+  "mobile": zod.string().max(createProfileSavedAddressResponseAddressAddressMobileMax).regex(createProfileSavedAddressResponseAddressAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressLocalityMax),
+  "landmark": zod.string().max(createProfileSavedAddressResponseAddressAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressCityMax),
+  "state": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressStateMax),
+  "pinCode": zod.string().regex(createProfileSavedAddressResponseAddressAddressPinCodeRegExp),
+  "instructions": zod.string().max(createProfileSavedAddressResponseAddressAddressInstructionsMax).optional()
+}),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Edit an owned reusable Profile address
+ */
+export const UpdateProfileSavedAddressParams = zod.object({
+  "addressId": zod.coerce.string().uuid()
+})
+
+export const updateProfileSavedAddressBodyLabelMax = 40;
+
+export const updateProfileSavedAddressBodyAddressRecipientNameMax = 120;
+
+export const updateProfileSavedAddressBodyAddressMobileMax = 24;
+
+
+export const updateProfileSavedAddressBodyAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const updateProfileSavedAddressBodyAddressHouseNumberMax = 100;
+
+export const updateProfileSavedAddressBodyAddressStreetAddressMax = 160;
+
+export const updateProfileSavedAddressBodyAddressLocalityMax = 120;
+
+export const updateProfileSavedAddressBodyAddressLandmarkMax = 120;
+
+export const updateProfileSavedAddressBodyAddressCityMax = 100;
+
+export const updateProfileSavedAddressBodyAddressStateMax = 100;
+
+export const updateProfileSavedAddressBodyAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const updateProfileSavedAddressBodyAddressInstructionsMax = 500;
+
+
+
+export const UpdateProfileSavedAddressBody = zod.object({
+  "label": zod.string().min(1).max(updateProfileSavedAddressBodyLabelMax),
+  "address": zod.object({
+  "recipientName": zod.string().min(1).max(updateProfileSavedAddressBodyAddressRecipientNameMax),
+  "mobile": zod.string().max(updateProfileSavedAddressBodyAddressMobileMax).regex(updateProfileSavedAddressBodyAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(updateProfileSavedAddressBodyAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(updateProfileSavedAddressBodyAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(updateProfileSavedAddressBodyAddressLocalityMax),
+  "landmark": zod.string().max(updateProfileSavedAddressBodyAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(updateProfileSavedAddressBodyAddressCityMax),
+  "state": zod.string().min(1).max(updateProfileSavedAddressBodyAddressStateMax),
+  "pinCode": zod.string().regex(updateProfileSavedAddressBodyAddressPinCodeRegExp),
+  "instructions": zod.string().max(updateProfileSavedAddressBodyAddressInstructionsMax).optional()
+})
+})
+
+export const updateProfileSavedAddressResponseAddressAddressRecipientNameMax = 120;
+
+export const updateProfileSavedAddressResponseAddressAddressMobileMax = 24;
+
+
+export const updateProfileSavedAddressResponseAddressAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const updateProfileSavedAddressResponseAddressAddressHouseNumberMax = 100;
+
+export const updateProfileSavedAddressResponseAddressAddressStreetAddressMax = 160;
+
+export const updateProfileSavedAddressResponseAddressAddressLocalityMax = 120;
+
+export const updateProfileSavedAddressResponseAddressAddressLandmarkMax = 120;
+
+export const updateProfileSavedAddressResponseAddressAddressCityMax = 100;
+
+export const updateProfileSavedAddressResponseAddressAddressStateMax = 100;
+
+export const updateProfileSavedAddressResponseAddressAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const updateProfileSavedAddressResponseAddressAddressInstructionsMax = 500;
+
+
+
+export const UpdateProfileSavedAddressResponse = zod.object({
+  "address": zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "recipientName": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressRecipientNameMax),
+  "mobile": zod.string().max(updateProfileSavedAddressResponseAddressAddressMobileMax).regex(updateProfileSavedAddressResponseAddressAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressLocalityMax),
+  "landmark": zod.string().max(updateProfileSavedAddressResponseAddressAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressCityMax),
+  "state": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressStateMax),
+  "pinCode": zod.string().regex(updateProfileSavedAddressResponseAddressAddressPinCodeRegExp),
+  "instructions": zod.string().max(updateProfileSavedAddressResponseAddressAddressInstructionsMax).optional()
+}),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Permanently delete an owned reusable Profile address
+ */
+export const DeleteProfileSavedAddressParams = zod.object({
+  "addressId": zod.coerce.string().uuid()
+})
+
+export const DeleteProfileSavedAddressHeader = zod.object({
+  "X-Confirm-Delete": zod.enum(['true'])
+})
+
+export const DeleteProfileSavedAddressResponse = zod.void()
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

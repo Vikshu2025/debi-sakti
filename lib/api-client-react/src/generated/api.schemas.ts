@@ -327,6 +327,31 @@ export interface PujaDeliveryAddress {
   instructions?: string;
 }
 
+export interface ProfileSavedAddressInput {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  label: string;
+  address: PujaDeliveryAddress;
+}
+
+export interface ProfileSavedAddress {
+  id: string;
+  label: string;
+  address: PujaDeliveryAddress;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProfileSavedAddressList {
+  addresses: ProfileSavedAddress[];
+}
+
+export interface ProfileSavedAddressResponse {
+  address: ProfileSavedAddress;
+}
+
 export interface PujaBookingDeliveryAddressInput {
   deliveryAddress: PujaDeliveryAddress;
 }

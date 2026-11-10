@@ -22,6 +22,9 @@ import type {
 import type {
   EventRegistrationInput,
   HealthStatus,
+  ProfileSavedAddressInput,
+  ProfileSavedAddressList,
+  ProfileSavedAddressResponse,
   PujaAuthHandoffRestoreInput,
   PujaAuthHandoffSealInput,
   PujaBookingDeliveryAddressInput,
@@ -1217,6 +1220,335 @@ export const useSavePujaBookingDeliveryAddress = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getSavePujaBookingDeliveryAddressMutationOptions(options));
+    }
+
+export const getListProfileSavedAddressesUrl = () => {
+
+
+
+
+  return `/api/profile/addresses`
+}
+
+/**
+ * Profile-only data. No address is shared with drafts, bookings, Community or other services by this endpoint.
+ * @summary List the signed-in owner's reusable Profile addresses
+ */
+export const listProfileSavedAddresses = async ( options?: Parameters<typeof customFetch>[1]): Promise<ProfileSavedAddressList> => {
+
+  return customFetch<ProfileSavedAddressList>(getListProfileSavedAddressesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListProfileSavedAddressesQueryKey = () => {
+    return [
+    `/api/profile/addresses`
+    ] as const;
+    }
+
+
+export const getListProfileSavedAddressesQueryOptions = <TData = Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListProfileSavedAddressesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProfileSavedAddresses>>> = ({ signal }) => listProfileSavedAddresses({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListProfileSavedAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof listProfileSavedAddresses>>>
+export type ListProfileSavedAddressesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the signed-in owner's reusable Profile addresses
+ */
+
+export function useListProfileSavedAddresses<TData = Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListProfileSavedAddressesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateProfileSavedAddressUrl = () => {
+
+
+
+
+  return `/api/profile/addresses`
+}
+
+/**
+ * @summary Add a reusable Profile address
+ */
+export const createProfileSavedAddress = async (profileSavedAddressInput: ProfileSavedAddressInput, options?: Parameters<typeof customFetch>[1]): Promise<ProfileSavedAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfileSavedAddressResponse>(getCreateProfileSavedAddressUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(profileSavedAddressInput)
+  }
+);}
+
+
+
+
+
+export const getCreateProfileSavedAddressMutationKey = () => ['createProfileSavedAddress'] as const;
+
+export const getCreateProfileSavedAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProfileSavedAddress>>, TError,CreateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createProfileSavedAddress>>, TError,CreateProfileSavedAddressMutationVariables, TContext> => {
+
+const mutationKey = getCreateProfileSavedAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createProfileSavedAddress>>, CreateProfileSavedAddressMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createProfileSavedAddress(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProfileSavedAddressMutationResult = NonNullable<Awaited<ReturnType<typeof createProfileSavedAddress>>>
+    export type CreateProfileSavedAddressMutationBody = BodyType<ProfileSavedAddressInput>
+    export type CreateProfileSavedAddressMutationError = ErrorType<void>
+    export type CreateProfileSavedAddressMutationVariables = {data: BodyType<ProfileSavedAddressInput>}
+
+    /**
+ * @summary Add a reusable Profile address
+ */
+export const useCreateProfileSavedAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProfileSavedAddress>>, TError,CreateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createProfileSavedAddress>>,
+        TError,
+        CreateProfileSavedAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateProfileSavedAddressMutationOptions(options));
+    }
+
+export const getUpdateProfileSavedAddressUrl = (addressId: string,) => {
+
+
+
+
+  return `/api/profile/addresses/${addressId}`
+}
+
+/**
+ * @summary Edit an owned reusable Profile address
+ */
+export const updateProfileSavedAddress = async (addressId: string,
+    profileSavedAddressInput: ProfileSavedAddressInput, options?: Parameters<typeof customFetch>[1]): Promise<ProfileSavedAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfileSavedAddressResponse>(getUpdateProfileSavedAddressUrl(addressId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(profileSavedAddressInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateProfileSavedAddressMutationKey = () => ['updateProfileSavedAddress'] as const;
+
+export const getUpdateProfileSavedAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfileSavedAddress>>, TError,UpdateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProfileSavedAddress>>, TError,UpdateProfileSavedAddressMutationVariables, TContext> => {
+
+const mutationKey = getUpdateProfileSavedAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProfileSavedAddress>>, UpdateProfileSavedAddressMutationVariables> = (props) => {
+          const {addressId,data} = props ?? {};
+
+          return  updateProfileSavedAddress(addressId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProfileSavedAddressMutationResult = NonNullable<Awaited<ReturnType<typeof updateProfileSavedAddress>>>
+    export type UpdateProfileSavedAddressMutationBody = BodyType<ProfileSavedAddressInput>
+    export type UpdateProfileSavedAddressMutationError = ErrorType<void>
+    export type UpdateProfileSavedAddressMutationVariables = {addressId: string;data: BodyType<ProfileSavedAddressInput>}
+
+    /**
+ * @summary Edit an owned reusable Profile address
+ */
+export const useUpdateProfileSavedAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfileSavedAddress>>, TError,UpdateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateProfileSavedAddress>>,
+        TError,
+        UpdateProfileSavedAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateProfileSavedAddressMutationOptions(options));
+    }
+
+export const getDeleteProfileSavedAddressUrl = (addressId: string,) => {
+
+
+
+
+  return `/api/profile/addresses/${addressId}`
+}
+
+/**
+ * @summary Permanently delete an owned reusable Profile address
+ */
+export const deleteProfileSavedAddress = async (addressId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteProfileSavedAddressUrl(addressId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteProfileSavedAddressMutationKey = () => ['deleteProfileSavedAddress'] as const;
+
+export const getDeleteProfileSavedAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, TError,DeleteProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, TError,DeleteProfileSavedAddressMutationVariables, TContext> => {
+
+const mutationKey = getDeleteProfileSavedAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, DeleteProfileSavedAddressMutationVariables> = (props) => {
+          const {addressId} = props ?? {};
+
+          return  deleteProfileSavedAddress(addressId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteProfileSavedAddressMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProfileSavedAddress>>>
+
+    export type DeleteProfileSavedAddressMutationError = ErrorType<void>
+    export type DeleteProfileSavedAddressMutationVariables = {addressId: string}
+
+    /**
+ * @summary Permanently delete an owned reusable Profile address
+ */
+export const useDeleteProfileSavedAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, TError,DeleteProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteProfileSavedAddress>>,
+        TError,
+        DeleteProfileSavedAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteProfileSavedAddressMutationOptions(options));
     }
 
 export const getHealthCheckUrl = () => {

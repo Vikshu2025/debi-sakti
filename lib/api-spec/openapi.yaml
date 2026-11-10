@@ -331,6 +331,107 @@ paths:
           description: Booking is not eligible for delivery checkout
         "503":
           description: Delivery address storage is disabled or unavailable
+  /profile/addresses:
+    get:
+      operationId: listProfileSavedAddresses
+      summary: List the signed-in owner's reusable Profile addresses
+      description: Profile-only data. No address is shared with drafts, bookings, Community or other services by this endpoint.
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Addresses owned by the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSavedAddressList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Profile address storage is disabled or unavailable
+    post:
+      operationId: createProfileSavedAddress
+      summary: Add a reusable Profile address
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileSavedAddressInput"
+      responses:
+        "201":
+          description: Address added for its owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSavedAddressResponse"
+        "400":
+          description: Address validation failed
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Profile address storage is disabled or unavailable
+  /profile/addresses/{addressId}:
+    parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateProfileSavedAddress
+      summary: Edit an owned reusable Profile address
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileSavedAddressInput"
+      responses:
+        "200":
+          description: Address updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSavedAddressResponse"
+        "400":
+          description: Address validation failed
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Address not found for this owner
+        "503":
+          description: Profile address storage is disabled or unavailable
+    delete:
+      operationId: deleteProfileSavedAddress
+      summary: Permanently delete an owned reusable Profile address
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: X-Confirm-Delete
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: ["true"]
+      responses:
+        "204":
+          description: Address deleted
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Address not found for this owner
+        "503":
+          description: Profile address storage is disabled or unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -674,6 +775,51 @@ components:
         instructions:
           type: string
           maxLength: 500
+    ProfileSavedAddressInput:
+      type: object
+      additionalProperties: false
+      required: [label, address]
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 40
+        address:
+          $ref: "#/components/schemas/PujaDeliveryAddress"
+    ProfileSavedAddress:
+      type: object
+      additionalProperties: false
+      required: [id, label, address, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        address:
+          $ref: "#/components/schemas/PujaDeliveryAddress"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProfileSavedAddressList:
+      type: object
+      additionalProperties: false
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfileSavedAddress"
+    ProfileSavedAddressResponse:
+      type: object
+      additionalProperties: false
+      required: [address]
+      properties:
+        address:
+          $ref: "#/components/schemas/ProfileSavedAddress"
     PujaBookingDeliveryAddressInput:
       type: object
       additionalProperties: false

@@ -15,6 +15,15 @@ is configured by this Stage 1 work. Do not add address retention or staff-access
 behavior until the privacy period, support contact, and staff authorization
 policy are approved.
 
+## Optional Profile saved addresses
+
+`0003_profile_saved_addresses.sql` creates a separate table for reusable
+Profile addresses. The label and full address payload are encrypted together;
+the table stores only the Clerk owner ID and authenticated-encryption metadata
+in queryable columns. The Profile key and enable flag are distinct from the
+booking-snapshot key and flag. Do not apply this migration to production
+manually; no retention or support policy is inferred by this schema.
+
 `0001_event_registrations.sql` creates one new table and three unique indexes in
 one transaction. It never drops, replaces, updates or deletes existing data.
 It intentionally fails if the table exists; do not rerun blindly or substitute

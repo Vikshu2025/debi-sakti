@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import './personal-pages.css';
 import { usePlatformUserId } from './clerk-ui-context';
+import ProfileSavedAddresses from './ProfileSavedAddresses';
 import {
   profileSections, accountSections, activityDistinctions,
   personalPreviewNotice, personalReadinessNotice,
@@ -14,7 +15,7 @@ export default function PersonalPage({ kind }: { kind: 'profile' | 'account' }) 
   return (
     <div className="pp wrap">
       <header className="pp-head">
-        <p className="event-label">Planned · read-only</p>
+        <p className="event-label">{isProfile ? 'Profile · development preview' : 'Planned · read-only'}</p>
         <h1>{title}</h1>
         {platformUserId && (
           <p className="pp-note" data-testid="platform-user-id">
@@ -28,6 +29,7 @@ export default function PersonalPage({ kind }: { kind: 'profile' | 'account' }) 
           ))}
         </nav>
       </header>
+      {isProfile && import.meta.env.DEV && <ProfileSavedAddresses />}
       <div className="pp-grid">
         {sections.map((s) => (
           <section key={s.id} id={`${kind}-${s.id}`} className="pp-card" aria-labelledby={`${kind}-${s.id}-h`}>
