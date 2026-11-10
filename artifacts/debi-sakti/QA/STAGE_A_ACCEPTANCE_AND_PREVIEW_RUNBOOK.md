@@ -11,6 +11,7 @@
 | Save → Account → resume/reload for Maa Kali, Maa Tara, Maa Bhabatarini and Maa Adya | **Passed** | Automated journeys used synthetic, programmatically authenticated Clerk sessions; each used synthetic data and the test drafts were deleted. This did not exercise interactive sign-up or email OTP. |
 | Package browser cases | **Passed** | Covered cases: Kali Family (3), Tara Single, Bhabatarini Couple, Adya Single. This is not the full package/deity matrix. |
 | Full package matrix, including Family (3/4) and Big Family (5/6) on every deity | **Not tested** | Server-side participant-count tests passed; the complete browser matrix did not. |
+| Save Draft → Create account uses email address/password and explicitly requests an email code | **Passed** | The installed Clerk SDK supports an app-controlled email-code flow, and the current Preview sign-up page displays email/password. The Save Draft action now uses that flow, omits phone/SMS, and stops with a visible error if Clerk requires a phone field. This does not verify email delivery or OTP acceptance. |
 | Real sign-up, email delivery/OTP, and exact preview restoration after verification | **Not tested** | Requires an inbox controlled by the tester. No OTP was received or entered during these checks. |
 | Delivery address entry, validation, save and resume in a browser | **Not tested** | Address validation has automated coverage; the browser journey and restoration have not been verified. |
 | Delivery address timing after verified preview and at the payment stage | **Not tested** | Payment remains disabled, so this stage cannot currently be exercised. Do not treat address collection during an earlier booking step as satisfying this requirement. |
@@ -23,7 +24,7 @@
 
 - Workspace typecheck: **passed**.
 - API build and web build: **passed**. The web build emitted non-blocking sourcemap and bundle-size warnings.
-- Focused handoff, draft-load, email-verification and draft-validation tests: **27/27 passed**.
+- Focused handoff, draft-load, email-sign-up flow, email-verification and draft-validation tests: **32/32 passed**.
 - Maa Tara route/page tests: **11/11 passed**.
 - Focused saved-draft route and participant-count tests: **2/2 passed**.
 
@@ -53,3 +54,9 @@ The web and API Preview workflows were running when this record was prepared. Th
 | H | In a separate signed-out Preview session, use an expired or malformed handoff and try a saved-draft URL. | Safe recovery text appears; no private draft fields render; Account is linked. | **Passed** in automated Chromium smoke checks |
 
 **Stage A acceptance remains pending** until the real email-verification return, full package/Gotra/deity matrix, delivery-address timing/restoration, and signed-in fetch-failure/retry checks have recorded results. Keep booking submission and payment disabled until their separate approvals and prerequisites are met.
+
+## Update: Save Draft email sign-up correction
+
+The Save Draft **Create account** action now uses an app-controlled Clerk sign-up request containing only email address and password, then explicitly requests `email_code` verification. A successful, verified email is required before activating the Clerk session. No mobile field or SMS branch is used; if Clerk reports a phone field as mandatory, the flow stops with a visible configuration error rather than requesting SMS. The standard sign-in action and `/sign-up` route were not changed. The encrypted handoff is still prepared before sign-up and restored when the verified Clerk identity becomes active.
+
+The current Preview showed the standard Clerk email/password sign-up page, and the installed SDK exposes the required custom email-code methods, so no dashboard setting change was needed for this code path. No account was created and no real verification email or OTP was sent during implementation. Live delivery and end-to-end restoration after a real OTP remain **Not tested**.

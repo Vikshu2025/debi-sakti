@@ -7,6 +7,7 @@ import {
   usePujaAuthHandoff,
   type PujaEditorSnapshot,
 } from './puja-auth-handoff';
+import { PujaEmailSignUpDialog } from './PujaEmailSignUpDialog';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './clerk-ui-context';
 import {
@@ -179,9 +180,10 @@ function PujaDraftSaveAction({
   onPrepareAuth: () => Promise<void>;
 }) {
   const { isLoaded, isSignedIn } = useAuth();
-  const { openSignIn, openSignUp } = useClerk();
+  const { openSignIn } = useClerk();
   const [preparing, setPreparing] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [emailSignUpOpen, setEmailSignUpOpen] = useState(false);
   const startAuthentication = async (kind: 'sign-in' | 'sign-up') => {
     setPreparing(true);
     setAuthError('');
@@ -191,7 +193,7 @@ function PujaDraftSaveAction({
       if (kind === 'sign-in') {
         openSignIn({ forceRedirectUrl: returnUrl, signUpForceRedirectUrl: returnUrl });
       } else {
-        openSignUp({ forceRedirectUrl: returnUrl, signInForceRedirectUrl: returnUrl });
+        setEmailSignUpOpen(true);
       }
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'Could not prepare secure sign-in. Your details remain on this page.');
@@ -202,14 +204,20 @@ function PujaDraftSaveAction({
   if (!isLoaded) return <button type="button" className="btn" disabled>Checking account…</button>;
   if (!isSignedIn) {
     return (
-      <div className="puja-draft-save-auth">
-        <div className="puja-draft-save-auth__actions">
-          <button type="button" className="btn btn-outline" disabled={preparing} onClick={() => void startAuthentication('sign-in')}>Sign in to save</button>
-          <button type="button" className="btn" disabled={preparing} onClick={() => void startAuthentication('sign-up')}>Create account</button>
+      <>
+        <div className="puja-draft-save-auth">
+          <div className="puja-draft-save-auth__actions">
+            <button type="button" className="btn btn-outline" disabled={preparing} onClick={() => void startAuthentication('sign-in')}>Sign in to save</button>
+            <button type="button" className="btn" disabled={preparing} onClick={() => void startAuthentication('sign-up')}>Create account</button>
+          </div>
+          <p>Your selections stay on this page while you sign in. A temporary encrypted copy protects them through sign-in redirects or reloads for up to one hour and is removed after saving. A verified email is required; phone-only activation is not supported in this initial phase.</p>
+          {authError && <p role="alert">{authError}</p>}
         </div>
-        <p>Your selections stay on this page while you sign in. A temporary encrypted copy protects them through sign-in redirects or reloads for up to one hour and is removed after saving. A verified email is required; phone-only activation is not supported in this initial phase.</p>
-        {authError && <p role="alert">{authError}</p>}
-      </div>
+        <PujaEmailSignUpDialog
+          open={emailSignUpOpen}
+          onOpenChange={setEmailSignUpOpen}
+        />
+      </>
     );
   }
   return (

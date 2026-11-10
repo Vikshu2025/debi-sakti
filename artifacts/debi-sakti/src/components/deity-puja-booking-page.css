@@ -213,6 +213,17 @@
 .puja-draft-save-auth p{margin:0;color:#6c5c62;font-size:.8rem;line-height:1.4}
 .puja-draft-save-auth__actions{display:flex;flex-wrap:wrap;gap:10px}
 .puja-draft-save-auth__actions>*{display:flex}
+.puja-email-signup{width:min(100vw - 2rem,32rem);max-height:90dvh;overflow-y:auto;display:grid;gap:18px}
+.puja-email-signup__header{display:grid;gap:8px}
+.puja-email-signup__form{display:grid;gap:14px}
+.puja-email-signup__field{display:grid;gap:6px;color:#392c31;font-size:.92rem;font-weight:600}
+.puja-email-signup__actions{display:flex;flex-wrap:wrap;gap:10px}
+.puja-email-signup__actions .btn{flex:1 1 12rem}
+.puja-email-signup__address{margin:0;color:#392c31;font-weight:600;overflow-wrap:anywhere}
+.puja-email-signup__notice,.puja-email-signup__error{margin:0;font-size:.9rem;line-height:1.5}
+.puja-email-signup__notice{color:#4f6150}
+.puja-email-signup__error{color:#9d2939}
+@media(max-width:520px){.puja-email-signup__actions .btn{flex:1 1 100%}}
 .delivery-address-dialog{box-sizing:border-box;display:grid;width:min(calc(100vw - 24px),560px);max-width:560px;height:min(760px,calc(100dvh - 16px));max-height:min(760px,calc(100dvh - 16px));min-height:0;grid-template-rows:auto auto minmax(0,1fr);gap:8px;overflow:hidden;padding:54px 18px max(12px,env(safe-area-inset-bottom));border:1px solid #e5d4c4;border-radius:16px;background:#fffaf5;color:#421a2e;box-shadow:0 24px 70px rgba(41,14,29,.3)}
 .delivery-address-dialog__title{padding:0 32px 0 2px;color:#791540;font:700 clamp(1.14rem,4.8vw,1.42rem)/1.25 var(--app-font-serif)}
 .delivery-address-dialog__description{margin:0;color:#5e5055;font-size:.84rem;line-height:1.4}
