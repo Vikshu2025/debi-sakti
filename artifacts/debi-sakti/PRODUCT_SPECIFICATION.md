@@ -147,7 +147,7 @@ Profile addresses are optional and are not part of registration. An authenticate
 
 - Users may explicitly mark a saved address as Preferred through Profile management.
 - A Preferred designation is explicit Profile state. It may guide a suggestion only where physical delivery is required; it never selects or confirms an address for any transaction.
-- Profile addresses remain available until the user edits/deletes them or closes the account, subject to applicable legal requirements and an approved account-closure process.
+- Profile addresses remain available until the user deletes them or closes the account, subject to applicable legal/statutory obligations. Account closure must remove Profile addresses through a defined, verifiable process where deletion is permitted; retain only information that an approved legal obligation requires, separately restricted. The exact account-closure and exception process remains pending approval.
 - Profile addresses must not be automatically included in drafts or shared with Community, merchants, or service providers.
 
 **Current implementation status:** Profile address schema, API, and development UI exist, but the feature is fail-closed and not enabled. A dedicated Profile-address encryption key and development enable flag are absent. Preferred-address marking, cross-service reuse, and transaction-specific address selection/confirmation are approved requirements but are not currently implemented.
@@ -175,13 +175,15 @@ At checkout:
 
 ### 4.4 Retention, encryption, and access
 
-- Profile addresses and booking-address snapshots are separate data sets, with separate encryption keys and independent lifecycle policies.
-- The proposed booking-address retention period of 30 days after successful delivery is **not approved** and must not be implemented as final policy without legal/privacy approval.
-- Profile-address retention must not be inferred from the saved-draft expiry period.
-- Support contact and final privacy notice remain pending. Do not activate address collection until required notices, retention, support, and consent decisions are approved.
-- Customers can access only their own Profile addresses and booking snapshots.
-- Administrators do not automatically receive address access. Any future fulfilment-staff access requires separately approved least-privilege roles, purpose limits, audit records, and a defined retention process.
-- Key provisioning, backup, rotation, and recovery must be documented before enabling either store. Loss of a key must not be silently handled by returning unreadable or empty address data.
+- Profile addresses and transaction-specific delivery-address snapshots are separate data sets, with separate encryption keys and independent lifecycle policies.
+- **PROPOSED — pending CA/legal review and final owner approval; not legally approved:** retain an encrypted transaction-specific delivery-address snapshot for 30 days after confirmed successful delivery, then delete it through a verifiable automated process. Do not implement this as a final retention rule or activate address collection until the required reviews and approval are complete.
+- The proposed deletion deadline does not apply while a delivery issue remains unresolved, a dispute or refund is in progress, or an applicable legal/statutory obligation requires retention. Any exception must have a documented basis, scope, owner and review/end condition; retain only the address information necessary for that exception. Keep financial records separate and retain only the financial information required for their approved purpose; retaining financial records does not by itself justify retaining a full delivery address.
+- Profile addresses remain until user deletion or account closure, subject to applicable legal/statutory obligations. Profile-address retention must not be inferred from the saved-draft expiry period.
+- Deletion must be verifiable and auditable without recording address content. Record the relevant transaction or address-record identifier, deletion trigger, timestamp, actor or automated process, outcome, and any exception basis; do not put recipient names, address lines, PIN codes, or other address content in the deletion audit.
+- The automated deletion design must account for encrypted backups and replicas: define when expired copies are purged, how deletion is re-applied after a restore, and how completion is verified. Backup handling must not silently extend the approved retention period.
+- Keep encryption keys distinct for Profile addresses and transaction snapshots. Before activation, document controlled provisioning, access, versioning, rotation, backup/recovery, and retirement/destruction procedures, including how key loss or rotation failures are detected and handled without returning empty or silently unreadable address data.
+- Customers can access only their own Profile addresses and transaction snapshots. Administrators do not automatically receive address access. Any future fulfilment-staff access requires separately approved least-privilege roles, assigned-purpose limits, minimum necessary fields, time-bounded access where practical, access logging and review, and a defined retention process. Log access without duplicating address content into audit records.
+- Support contact, final address privacy notice, consent wording, retention rules, account-closure handling, and applicable CA/legal review remain pending. Do not activate address collection until the relevant decisions, safeguards, and approvals are complete.
 
 ### 4.5 Current address implementation status
 
@@ -347,7 +349,7 @@ The following risks must be addressed in implementation and launch testing. List
 | Domestic delivery rules are confused with overseas shipping or a destination outside India is accepted at launch | Validate the confirmed destination as within India for launch-stage physical delivery; keep domestic eligibility/fees and any future overseas eligibility/shipping fees in separate policy/configuration domains; do not offer overseas shipping before the required assessment and explicit approval. |
 | International shipping costs or import/serviceability constraints make overseas fulfilment uneconomic or unavailable | Do not ship Samagri overseas at launch or imply international serviceability. Before any later proposal, assess shipping costs, customs/import restrictions, destination serviceability, taxes, delivery partners, pricing, returns/refunds and operational feasibility, then obtain explicit approval. |
 | The complimentary Basic Arpan Basket is charged separately, sent to a default destination, or shipped separately when it can be consolidated | Include one basket at no extra charge per Puja package; follow the devotee's selected Items Delivery / Use Details option; consolidate it with applicable selected items for the same confirmed domestic delivery and do not add a separate basket-specific delivery charge. |
-| Shared Profile-address data is exposed across services, a transaction snapshot changes with Profile edits, or address data is retained too long or becomes unreadable | Keep drafts address-free; collect addresses only for physical delivery; require explicit per-transaction confirmation; store separate protected transaction snapshots that Profile edits/deletion cannot change; separate encryption keys; enforce purpose-limited access, audit sensitive access, approve retention/support/privacy policy, and document key backup/rotation/recovery before enabling. |
+| Shared Profile-address data is exposed across services, a transaction snapshot changes with Profile edits, deletion cannot be verified, or address data is retained too long or becomes unreadable | Keep drafts address-free; collect addresses only for physical delivery; require explicit per-transaction confirmation; store separate protected transaction snapshots that Profile edits/deletion cannot change; separate encryption keys; enforce purpose-limited access; audit access and deletion without address content; expire backup copies and re-apply deletions after restore; approve retention/support/privacy policy and document key lifecycle before enabling. |
 | Staff can change high-impact settings or view unrelated personal information | Enforce permissions server-side by role, module, record and purpose; keep department permissions least-privileged; audit privileged actions; decide whether high-impact actions require dual control. |
 | Scope is mistaken for a completed or launch-authorized system | Keep booking/payment/address features gated until approvals, integrations, operational workflows and acceptance tests are complete; do not claim availability or payment success based on UI state alone. |
 
@@ -355,12 +357,12 @@ The following risks must be addressed in implementation and launch testing. List
 
 The following remain open or require separate approval before the related capability is activated:
 
-1. Final privacy notice, consent wording, support contact, and applicable retention/deletion rules for Profile and booking addresses.
+1. Final address privacy notice and consent wording, working support contact, Profile-address account-closure process, and applicable retention/deletion rules; obtain CA/legal review and final owner approval before address collection.
 2. Payment provider selection/approval and gateway details: signed webhook verification, server-side payment verification, reconciliation, idempotency, duplicate-charge handling, and refund status callbacks.
 3. Date-availability source and operational definition of administrator capacity, including simultaneous payment reservations and safe release after uncertain outcomes.
 4. Final approved price catalogue, taxes/fees, and operational readiness for booking submission and confirmation.
 5. Dedicated Profile-address and booking-address key provisioning, access, backup, rotation, and recovery procedures. The keys must remain distinct.
-6. The proposed 30-day post-delivery booking-address retention period; it remains pending legal/privacy approval.
+6. **Proposed, pending CA/legal review and final owner approval:** retain encrypted transaction-specific delivery-address snapshots for 30 days after confirmed successful delivery, then verifiably delete them through automation. Define exceptions for unresolved delivery issues, disputes, refunds, and applicable legal/statutory obligations; retain only necessary information, keep financial records separate, and specify deletion audit, backup expiry/restore handling, staff access logging, and encryption-key lifecycle safeguards. This proposal is not legally approved or active.
 7. Whether a customer may designate one or multiple Preferred addresses; the product has not specified cardinality.
 8. Marketplace commercial terms: merchant onboarding, product ownership evidence, commissions, settlement timing, tax, shipping, returns/refunds, disputes, and liability.
 9. Service-provider verification, assigned-data access, operational status transitions, audit requirements, and support responsibilities.
@@ -420,7 +422,7 @@ The following are product requirements or future scope, but this documentation u
 
 ### 10.3 OPEN ITEMS, in priority order
 
-1. Approve final privacy notice, consent wording, working support contact and applicable retention/deletion policies; approve address collection and retention separately.
+1. Approve the final address privacy notice, consent wording, working support contact, account-closure process, and applicable retention/deletion policies after CA/legal review; approve address collection and retention separately. The proposed 30-day post-delivery snapshot rule in item 6 remains pending.
 2. Select and approve the payment provider; define gateway verification, webhook signatures, reconciliation, idempotency, charge/refund event handling and operational access.
 3. Define the date-availability source and administrator capacity workflow, including reservation interaction and safe release.
 4. Approve final prices and any taxes/fees; define delivery-charge rates, tax treatment, configuration permissions and disclosure before the planned immediate post-launch fee begins.
