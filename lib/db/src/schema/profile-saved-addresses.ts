@@ -2,10 +2,13 @@ import {
   customType,
   index,
   pgTable,
+  boolean,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const binary = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "bytea",
@@ -20,6 +23,7 @@ export const profileSavedAddresses = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: text("user_id").notNull(),
+    isPreferred: boolean("is_preferred").notNull().default(false),
     ciphertext: binary("ciphertext").notNull(),
     nonce: binary("nonce").notNull(),
     authTag: binary("auth_tag").notNull(),
@@ -29,6 +33,9 @@ export const profileSavedAddresses = pgTable(
   },
   table => [
     index("profile_saved_addresses_owner_updated_idx").on(table.userId, table.updatedAt),
+    uniqueIndex("profile_saved_addresses_owner_preferred_unique")
+      .on(table.userId)
+      .where(sql`${table.isPreferred}`),
   ],
 );
 

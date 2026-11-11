@@ -1,3 +1,8 @@
+.profile-address-preferred{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px;border:1px solid #e0d4c8;border-radius:10px;background:#f8f3eb;color:#49383d}
+.profile-address-preferred input{margin-top:3px;accent-color:#8d174c}
+.profile-address-preferred span{display:grid;gap:3px}
+.profile-address-preferred small{color:#76676a;font-size:.82rem;line-height:1.45}
+.profile-address-preferred-badge{display:inline-flex;margin-left:8px;padding:3px 7px;border-radius:99px;background:#eee4d2;color:#735c35;font-size:.65rem;font-weight:800;vertical-align:middle}
 .profile-addresses { margin: 22px 0; }
 .profile-addresses__heading { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
 .profile-addresses__heading h2 { font:500 1.5rem/1.25 var(--app-font-serif); color:#421a2e; margin:0 0 8px; }

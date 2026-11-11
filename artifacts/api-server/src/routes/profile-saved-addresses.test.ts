@@ -21,22 +21,24 @@ const ownerB = "synthetic_profile_owner_b";
 const addressId = "f1a09a04-8881-4cda-b979-dcccf8cb915e";
 const validPayload: ProfileAddressPayload = {
   label: "Synthetic Home",
+  isPreferred: false,
   address: {
+    countryCode: "IN",
     recipientName: "Synthetic Recipient",
-    mobile: "00000000",
+    mobile: "9876543210",
     houseNumber: "Test House 0",
     streetAddress: "Synthetic Test Street",
     locality: "Test Area",
     landmark: "",
     city: "Test City",
     state: "Test State",
-    pinCode: "000000",
+    pinCode: "110001",
     instructions: "Synthetic instructions only",
   },
 };
 
-function makeRow(id: string, userId: string, encrypted: EncryptedProfileAddress, now = new Date("2026-11-10T12:00:00Z")): StoredProfileSavedAddress {
-  return { id, ...encrypted, createdAt: now, updatedAt: now };
+function makeRow(id: string, userId: string, encrypted: EncryptedProfileAddress, isPreferred = false, now = new Date("2026-11-10T12:00:00Z")): StoredProfileSavedAddress {
+  return { id, ...encrypted, isPreferred, createdAt: now, updatedAt: now };
 }
 
 function createMemoryStore() {
@@ -47,17 +49,17 @@ function createMemoryStore() {
       calls += 1;
       return [...records.values()].filter(record => record.userId === userId).map(record => record.row);
     },
-    async createOwned(id, userId, encrypted, now) {
+    async createOwned(id, userId, encrypted, isPreferred, now) {
       calls += 1;
-      const row = makeRow(id, userId, encrypted, now);
+      const row = makeRow(id, userId, encrypted, isPreferred, now);
       records.set(id, { userId, row });
       return row;
     },
-    async updateOwned(id, userId, encrypted, now) {
+    async updateOwned(id, userId, encrypted, isPreferred, now) {
       calls += 1;
       const record = records.get(id);
       if (!record || record.userId !== userId) return null;
-      const row = { ...record.row, ...encrypted, updatedAt: now };
+      const row = { ...record.row, ...encrypted, isPreferred, updatedAt: now };
       records.set(id, { userId, row });
       return row;
     },
@@ -240,7 +242,7 @@ test("server validation rejects malformed, missing, or client-supplied owner fie
 test("updates and deletes cannot access another owner's saved address", async () => {
   await withServer(async (endpoint, memory) => {
     const encrypted = encryptProfileSavedAddress(validPayload, key, "v1", { id: addressId, userId: ownerA });
-    await memory.store.createOwned(addressId, ownerA, encrypted, new Date("2026-11-10T12:00:00Z"));
+    await memory.store.createOwned(addressId, ownerA, encrypted, false, new Date("2026-11-10T12:00:00Z"));
 
     const update = await fetch(`${endpoint}/${addressId}`, {
       method: "PATCH",

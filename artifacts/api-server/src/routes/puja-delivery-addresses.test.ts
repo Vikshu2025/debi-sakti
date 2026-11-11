@@ -19,6 +19,7 @@ const ownerId = "user_stage1_delivery_test";
 const bookingId = "9ab8a147-3a6e-4864-9e2f-e5d4e6f12111";
 
 const address = {
+  countryCode: "IN" as const,
   recipientName: "Synthetic Recipient",
   mobile: "00000000",
   houseNumber: "Test House 0",
@@ -27,7 +28,7 @@ const address = {
   landmark: "",
   city: "Test City",
   state: "Test State",
-  pinCode: "000000",
+  pinCode: "700001",
   instructions: "Synthetic instructions only",
 };
 
@@ -148,14 +149,14 @@ test("checkout address endpoint requires authentication and verified email", asy
   }, { userEmailVerified: false });
 });
 
-test("only an owner can save and retrieve an address for a confirmed delivered booking", async () => {
+test("legacy post-confirmation address writes are retired and reads remain owner-scoped", async () => {
   await withServer(async (endpoint, memory) => {
     const otherOwner = await fetch(endpoint, {
       method: "PUT",
       headers: { "content-type": "application/json", "x-test-user": "different_user" },
       body: JSON.stringify({ deliveryAddress: address }),
     });
-    assert.equal(otherOwner.status, 404);
+    assert.equal(otherOwner.status, 410);
     assert.equal(memory.saved(), null);
     const hiddenRead = await fetch(endpoint, {
       headers: { "x-test-user": "different_user" },
@@ -167,20 +168,11 @@ test("only an owner can save and retrieve an address for a confirmed delivered b
       headers: { "content-type": "application/json", "x-test-user": ownerId },
       body: JSON.stringify({ deliveryAddress: address }),
     });
-    assert.equal(saved.status, 200);
+    assert.equal(saved.status, 410);
     assert.equal(saved.headers.get("cache-control"), "no-store");
-    const savedBody = await saved.json() as { bookingId: string; deliveryAddress: typeof address };
-    assert.equal(savedBody.bookingId, bookingId);
-    assert.deepEqual(savedBody.deliveryAddress, address);
-
-    const stored = memory.saved();
-    assert.ok(stored);
-    assert.equal(JSON.stringify(stored).includes(address.recipientName), false);
-    assert.equal(JSON.stringify(stored).includes(address.mobile), false);
-
     const fetched = await fetch(endpoint, { headers: { "x-test-user": ownerId } });
-    assert.equal(fetched.status, 200);
-    assert.deepEqual((await fetched.json() as { deliveryAddress: typeof address }).deliveryAddress, address);
+    assert.equal(fetched.status, 404);
+    assert.equal(memory.saved(), null);
   });
 });
 
@@ -199,7 +191,7 @@ test("checkout address save rejects pending, non-delivery and payment-started bo
           headers: { "content-type": "application/json", "x-test-user": ownerId },
           body: JSON.stringify({ deliveryAddress: address }),
         });
-        assert.equal(response.status, 409);
+        assert.equal(response.status, 410);
       }, { initial: booking(overrides) });
     });
   }
@@ -221,13 +213,13 @@ test("checkout address payload is server-validated and rejects extra fields", as
           headers: { "content-type": "application/json", "x-test-user": ownerId },
           body: JSON.stringify({ deliveryAddress: invalid }),
         });
-        assert.equal(response.status, 400);
+        assert.equal(response.status, 410);
       });
     });
   }
 });
 
-test("address retries update the one booking-scoped encrypted row without creating duplicates", async () => {
+test("legacy address write retries are rejected without creating any address row", async () => {
   await withServer(async (endpoint, memory) => {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const response = await fetch(endpoint, {
@@ -235,10 +227,9 @@ test("address retries update the one booking-scoped encrypted row without creati
         headers: { "content-type": "application/json", "x-test-user": ownerId },
         body: JSON.stringify({ deliveryAddress: address }),
       });
-      assert.equal(response.status, 200);
+      assert.equal(response.status, 410);
     }
-    assert.equal(memory.saved()?.bookingId, bookingId);
-    assert.ok(memory.saved()?.ciphertext.length);
+    assert.equal(memory.saved(), null);
   });
 });
 

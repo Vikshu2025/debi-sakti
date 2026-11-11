@@ -10,6 +10,7 @@ import { registrationStore } from "./lib/registration-store";
 import { createSevakRouter } from "./routes/ai-sevak";
 import { createPujaDraftRouter } from "./routes/puja-drafts";
 import { createPujaBookingRouter } from "./routes/puja-bookings";
+import { createPujaCheckoutRouter, parsePujaCheckoutEncryptionKey } from "./routes/puja-checkouts";
 import {
   createPujaDeliveryAddressRouter,
   parseDeliveryAddressEncryptionKey,
@@ -87,6 +88,30 @@ app.use(
       process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY,
     ),
     keyVersion: process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY_VERSION ?? "v1",
+  }),
+);
+app.use(
+  "/api/puja-checkouts",
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+  createPujaCheckoutRouter({
+    enabled: process.env.NODE_ENV === "development"
+      && process.env.PUJA_CHECKOUT_ENABLED === "true",
+    addressEnabled: process.env.NODE_ENV === "development"
+      && process.env.PUJA_CHECKOUT_ADDRESS_ENABLED === "true"
+      && process.env.PROFILE_SAVED_ADDRESSES_ENABLED === "true",
+    checkoutEncryptionKey: parseDeliveryAddressEncryptionKey(
+      process.env.PUJA_DELIVERY_ADDRESS_ENCRYPTION_KEY,
+    ),
+    checkoutKeyVersion: process.env.PUJA_DELIVERY_ADDRESS_ENCRYPTION_KEY_VERSION ?? "v1",
+    profileEncryptionKey: parseProfileSavedAddressEncryptionKey(
+      process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY,
+    ),
+    profileKeyVersion: process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY_VERSION ?? "v1",
   }),
 );
 app.use(

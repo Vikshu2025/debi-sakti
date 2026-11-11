@@ -305,8 +305,8 @@ paths:
           description: Delivery address storage is disabled or unavailable
     put:
       operationId: savePujaBookingDeliveryAddress
-      summary: Save or update an address for an eligible confirmed booking
-      description: Address is stored separately from drafts and only for Delivered to you. This does not initiate payment or fulfilment.
+      summary: Retired legacy post-confirmation address endpoint
+      description: Use the pre-payment Puja checkout address endpoint. This endpoint never writes an address.
       security: [{ clerkSession: [] }]
       requestBody:
         required: true
@@ -316,7 +316,7 @@ paths:
               $ref: "#/components/schemas/PujaBookingDeliveryAddressInput"
       responses:
         "200":
-          description: Encrypted address stored and returned to its owner
+          description: Legacy response shape; writes are no longer supported
           content:
             application/json:
               schema:
@@ -328,9 +328,158 @@ paths:
         "404":
           description: Booking not found for this owner
         "409":
-          description: Booking is not eligible for delivery checkout
+          description: Legacy booking is not eligible for checkout address collection
+        "410":
+          description: Address collection moved to pre-payment checkout
         "503":
           description: Delivery address storage is disabled or unavailable
+  /puja-checkouts:
+    post:
+      operationId: createPujaCheckout
+      summary: Create or safely retry an owner-scoped pre-payment Puja checkout session
+      description: Reloads an owned saved draft, validates it, and recalculates the quote. Does not submit a booking or initiate payment.
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaCheckoutInput"
+      responses:
+        "201":
+          description: Pre-payment checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutResponse"
+        "200":
+          description: Idempotent retry of the same checkout request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutResponse"
+        "400":
+          description: Draft validation failed
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "409":
+          description: Idempotency key conflicts with different checkout details
+        "503":
+          description: Checkout foundation is disabled or unavailable
+  /puja-checkouts/{checkoutId}:
+    parameters:
+      - name: checkoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPujaCheckout
+      summary: Retrieve an owner-scoped pre-payment checkout session
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Checkout state, booking/payment status axes, and trusted quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutResponse"
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout not found or expired for this owner
+        "503":
+          description: Checkout foundation is disabled or unavailable
+  /puja-checkouts/{checkoutId}/saved-addresses:
+    parameters:
+      - name: checkoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: listPujaCheckoutSavedAddresses
+      summary: List the authenticated owner's saved addresses for a delivery checkout
+      description: Returns only the owner's saved addresses, only for Delivered to you, and only while address collection is enabled.
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Owner's reusable addresses and Preferred suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutAddressList"
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout not found for this owner
+        "409":
+          description: Checkout does not require delivery
+        "503":
+          description: Address collection is disabled or unavailable
+  /puja-checkouts/{checkoutId}/delivery-address:
+    parameters:
+      - name: checkoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPujaCheckoutDeliveryAddress
+      summary: Retrieve the owner's confirmed checkout address snapshot
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Confirmed address returned only to its transaction owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout or address snapshot not found for this owner
+        "503":
+          description: Address collection is disabled or unavailable
+    post:
+      operationId: confirmPujaCheckoutDeliveryAddress
+      summary: Resolve or validate and explicitly confirm an address for this checkout
+      description: Saved-address identifiers are resolved server-side for the authenticated owner. A confirmed encrypted snapshot cannot be overwritten.
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaCheckoutAddressConfirmationInput"
+      responses:
+        "201":
+          description: Address confirmed and encrypted snapshot created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
+        "200":
+          description: Safe retry of the same address confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
+        "400":
+          description: Address or destination validation failed
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout or saved address not found for this owner
+        "409":
+          description: Address is already confirmed or fulfilment does not require delivery
+        "503":
+          description: Address collection is disabled or unavailable
   /profile/addresses:
     get:
       operationId: listProfileSavedAddresses
@@ -736,8 +885,11 @@ components:
     PujaDeliveryAddress:
       type: object
       additionalProperties: false
-      required: [recipientName, mobile, houseNumber, streetAddress, locality, city, state, pinCode]
+      required: [countryCode, recipientName, mobile, houseNumber, streetAddress, locality, city, state, pinCode]
       properties:
+        countryCode:
+          type: string
+          enum: [IN]
         recipientName:
           type: string
           minLength: 1
@@ -786,10 +938,13 @@ components:
           maxLength: 40
         address:
           $ref: "#/components/schemas/PujaDeliveryAddress"
+        isPreferred:
+          type: boolean
+          default: false
     ProfileSavedAddress:
       type: object
       additionalProperties: false
-      required: [id, label, address, createdAt, updatedAt]
+      required: [id, label, address, isPreferred, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -798,6 +953,8 @@ components:
           type: string
         address:
           $ref: "#/components/schemas/PujaDeliveryAddress"
+        isPreferred:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -820,6 +977,137 @@ components:
       properties:
         address:
           $ref: "#/components/schemas/ProfileSavedAddress"
+    PujaCheckoutInput:
+      type: object
+      additionalProperties: false
+      required: [sourceDraftId, idempotencyKey]
+      properties:
+        sourceDraftId:
+          type: string
+          format: uuid
+        idempotencyKey:
+          type: string
+          format: uuid
+    PujaCheckout:
+      type: object
+      additionalProperties: false
+      required: [id, sourceDraftId, deitySlug, deityName, category, packageId, pujaDate, fulfilment, quote, checkoutStatus, bookingStatus, paymentStatus, paymentEnabled, addressCollectionEnabled, createdAt, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceDraftId:
+          type: string
+          format: uuid
+        deitySlug:
+          type: string
+          enum: [kali, tara, bhavatarini, adya]
+        deityName:
+          type: string
+          enum: [Kali, "Maa Tara", "Maa Bhavatarini", "Maa Adya"]
+        category:
+          type: string
+          enum: [Regular, Special]
+        packageId:
+          type: string
+          enum: [single, two-persons, family, large-family]
+        pujaDate:
+          type: string
+          format: date
+        fulfilment:
+          type: string
+          enum: [delivered, temple, distressed]
+        quote:
+          $ref: "#/components/schemas/PujaDraftQuote"
+        checkoutStatus:
+          type: string
+          enum: [awaiting_address, ready_for_payment, expired, cancelled]
+        bookingStatus:
+          type: string
+          enum: [not_submitted]
+        paymentStatus:
+          type: string
+          enum: [not_started]
+        paymentEnabled:
+          type: boolean
+          enum: [false]
+        addressCollectionEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+    PujaCheckoutResponse:
+      type: object
+      additionalProperties: false
+      required: [checkout, message]
+      properties:
+        checkout:
+          $ref: "#/components/schemas/PujaCheckout"
+        message:
+          type: string
+    PujaCheckoutAddressList:
+      type: object
+      additionalProperties: false
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfileSavedAddress"
+    PujaCheckoutAddressConfirmationInput:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [mode, savedAddressId, confirmationKey, confirmForTransaction]
+          properties:
+            mode:
+              type: string
+              enum: [saved]
+            savedAddressId:
+              type: string
+              format: uuid
+            confirmationKey:
+              type: string
+              format: uuid
+            confirmForTransaction:
+              type: boolean
+              enum: [true]
+        - type: object
+          additionalProperties: false
+          required: [mode, address, confirmationKey, confirmForTransaction, saveAsProfileAddress]
+          properties:
+            mode:
+              type: string
+              enum: [one_time]
+            address:
+              $ref: "#/components/schemas/PujaDeliveryAddress"
+            confirmationKey:
+              type: string
+              format: uuid
+            confirmForTransaction:
+              type: boolean
+              enum: [true]
+            saveAsProfileAddress:
+              type: boolean
+            profileLabel:
+              type: string
+              maxLength: 40
+    PujaCheckoutDeliveryAddressResponse:
+      type: object
+      additionalProperties: false
+      required: [checkoutId, deliveryAddress, confirmedAt]
+      properties:
+        checkoutId:
+          type: string
+          format: uuid
+        deliveryAddress:
+          $ref: "#/components/schemas/PujaDeliveryAddress"
+        confirmedAt:
+          type: string
+          format: date-time
     PujaBookingDeliveryAddressInput:
       type: object
       additionalProperties: false

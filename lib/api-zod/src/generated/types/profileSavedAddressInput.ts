@@ -14,4 +14,5 @@ export interface ProfileSavedAddressInput {
      */
   label: string;
   address: PujaDeliveryAddress;
+  isPreferred?: boolean;
 }

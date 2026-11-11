@@ -29,6 +29,11 @@ import type {
   PujaAuthHandoffSealInput,
   PujaBookingDeliveryAddressInput,
   PujaBookingDeliveryAddressResponse,
+  PujaCheckoutAddressConfirmationInput,
+  PujaCheckoutAddressList,
+  PujaCheckoutDeliveryAddressResponse,
+  PujaCheckoutInput,
+  PujaCheckoutResponse,
   PujaDraftInput,
   PujaDraftList,
   PujaDraftResponse,
@@ -1141,8 +1146,8 @@ export const getSavePujaBookingDeliveryAddressUrl = (bookingId: string,) => {
 }
 
 /**
- * Address is stored separately from drafts and only for Delivered to you. This does not initiate payment or fulfilment.
- * @summary Save or update an address for an eligible confirmed booking
+ * Use the pre-payment Puja checkout address endpoint. This endpoint never writes an address.
+ * @summary Retired legacy post-confirmation address endpoint
  */
 export const savePujaBookingDeliveryAddress = async (bookingId: string,
     pujaBookingDeliveryAddressInput: PujaBookingDeliveryAddressInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaBookingDeliveryAddressResponse> => {
@@ -1209,7 +1214,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SavePujaBookingDeliveryAddressMutationVariables = {bookingId: string;data: BodyType<PujaBookingDeliveryAddressInput>}
 
     /**
- * @summary Save or update an address for an eligible confirmed booking
+ * @summary Retired legacy post-confirmation address endpoint
  */
 export const useSavePujaBookingDeliveryAddress = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePujaBookingDeliveryAddress>>, TError,SavePujaBookingDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -1220,6 +1225,417 @@ export const useSavePujaBookingDeliveryAddress = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getSavePujaBookingDeliveryAddressMutationOptions(options));
+    }
+
+export const getCreatePujaCheckoutUrl = () => {
+
+
+
+
+  return `/api/puja-checkouts`
+}
+
+/**
+ * Reloads an owned saved draft, validates it, and recalculates the quote. Does not submit a booking or initiate payment.
+ * @summary Create or safely retry an owner-scoped pre-payment Puja checkout session
+ */
+export const createPujaCheckout = async (pujaCheckoutInput: PujaCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaCheckoutResponse>(getCreatePujaCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaCheckoutInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePujaCheckoutMutationKey = () => ['createPujaCheckout'] as const;
+
+export const getCreatePujaCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPujaCheckout>>, TError,CreatePujaCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPujaCheckout>>, TError,CreatePujaCheckoutMutationVariables, TContext> => {
+
+const mutationKey = getCreatePujaCheckoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPujaCheckout>>, CreatePujaCheckoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPujaCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePujaCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof createPujaCheckout>>>
+    export type CreatePujaCheckoutMutationBody = BodyType<PujaCheckoutInput>
+    export type CreatePujaCheckoutMutationError = ErrorType<void>
+    export type CreatePujaCheckoutMutationVariables = {data: BodyType<PujaCheckoutInput>}
+
+    /**
+ * @summary Create or safely retry an owner-scoped pre-payment Puja checkout session
+ */
+export const useCreatePujaCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPujaCheckout>>, TError,CreatePujaCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPujaCheckout>>,
+        TError,
+        CreatePujaCheckoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePujaCheckoutMutationOptions(options));
+    }
+
+export const getGetPujaCheckoutUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}`
+}
+
+/**
+ * @summary Retrieve an owner-scoped pre-payment checkout session
+ */
+export const getPujaCheckout = async (checkoutId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutResponse> => {
+
+  return customFetch<PujaCheckoutResponse>(getGetPujaCheckoutUrl(checkoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPujaCheckoutQueryKey = (checkoutId: string,) => {
+    return [
+    `/api/puja-checkouts/${checkoutId}`
+    ] as const;
+    }
+
+
+export const getGetPujaCheckoutQueryOptions = <TData = Awaited<ReturnType<typeof getPujaCheckout>>, TError = ErrorType<void>>(checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckout>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPujaCheckoutQueryKey(checkoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPujaCheckout>>> = ({ signal }) => getPujaCheckout(checkoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkoutId !== null && checkoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckout>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPujaCheckoutQueryResult = NonNullable<Awaited<ReturnType<typeof getPujaCheckout>>>
+export type GetPujaCheckoutQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve an owner-scoped pre-payment checkout session
+ */
+
+export function useGetPujaCheckout<TData = Awaited<ReturnType<typeof getPujaCheckout>>, TError = ErrorType<void>>(
+ checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckout>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPujaCheckoutQueryOptions(checkoutId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPujaCheckoutSavedAddressesUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}/saved-addresses`
+}
+
+/**
+ * Returns only the owner's saved addresses, only for Delivered to you, and only while address collection is enabled.
+ * @summary List the authenticated owner's saved addresses for a delivery checkout
+ */
+export const listPujaCheckoutSavedAddresses = async (checkoutId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutAddressList> => {
+
+  return customFetch<PujaCheckoutAddressList>(getListPujaCheckoutSavedAddressesUrl(checkoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPujaCheckoutSavedAddressesQueryKey = (checkoutId: string,) => {
+    return [
+    `/api/puja-checkouts/${checkoutId}/saved-addresses`
+    ] as const;
+    }
+
+
+export const getListPujaCheckoutSavedAddressesQueryOptions = <TData = Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError = ErrorType<void>>(checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPujaCheckoutSavedAddressesQueryKey(checkoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>> = ({ signal }) => listPujaCheckoutSavedAddresses(checkoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkoutId !== null && checkoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPujaCheckoutSavedAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>>
+export type ListPujaCheckoutSavedAddressesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the authenticated owner's saved addresses for a delivery checkout
+ */
+
+export function useListPujaCheckoutSavedAddresses<TData = Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError = ErrorType<void>>(
+ checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPujaCheckoutSavedAddressesQueryOptions(checkoutId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPujaCheckoutDeliveryAddressUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}/delivery-address`
+}
+
+/**
+ * @summary Retrieve the owner's confirmed checkout address snapshot
+ */
+export const getPujaCheckoutDeliveryAddress = async (checkoutId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutDeliveryAddressResponse> => {
+
+  return customFetch<PujaCheckoutDeliveryAddressResponse>(getGetPujaCheckoutDeliveryAddressUrl(checkoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPujaCheckoutDeliveryAddressQueryKey = (checkoutId: string,) => {
+    return [
+    `/api/puja-checkouts/${checkoutId}/delivery-address`
+    ] as const;
+    }
+
+
+export const getGetPujaCheckoutDeliveryAddressQueryOptions = <TData = Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError = ErrorType<void>>(checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPujaCheckoutDeliveryAddressQueryKey(checkoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>> = ({ signal }) => getPujaCheckoutDeliveryAddress(checkoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkoutId !== null && checkoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPujaCheckoutDeliveryAddressQueryResult = NonNullable<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>>
+export type GetPujaCheckoutDeliveryAddressQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve the owner's confirmed checkout address snapshot
+ */
+
+export function useGetPujaCheckoutDeliveryAddress<TData = Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError = ErrorType<void>>(
+ checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPujaCheckoutDeliveryAddressQueryOptions(checkoutId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmPujaCheckoutDeliveryAddressUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}/delivery-address`
+}
+
+/**
+ * Saved-address identifiers are resolved server-side for the authenticated owner. A confirmed encrypted snapshot cannot be overwritten.
+ * @summary Resolve or validate and explicitly confirm an address for this checkout
+ */
+export const confirmPujaCheckoutDeliveryAddress = async (checkoutId: string,
+    pujaCheckoutAddressConfirmationInput: PujaCheckoutAddressConfirmationInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutDeliveryAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaCheckoutDeliveryAddressResponse>(getConfirmPujaCheckoutDeliveryAddressUrl(checkoutId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaCheckoutAddressConfirmationInput)
+  }
+);}
+
+
+
+
+
+export const getConfirmPujaCheckoutDeliveryAddressMutationKey = () => ['confirmPujaCheckoutDeliveryAddress'] as const;
+
+export const getConfirmPujaCheckoutDeliveryAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, TError,ConfirmPujaCheckoutDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, TError,ConfirmPujaCheckoutDeliveryAddressMutationVariables, TContext> => {
+
+const mutationKey = getConfirmPujaCheckoutDeliveryAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, ConfirmPujaCheckoutDeliveryAddressMutationVariables> = (props) => {
+          const {checkoutId,data} = props ?? {};
+
+          return  confirmPujaCheckoutDeliveryAddress(checkoutId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmPujaCheckoutDeliveryAddressMutationResult = NonNullable<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>>
+    export type ConfirmPujaCheckoutDeliveryAddressMutationBody = BodyType<PujaCheckoutAddressConfirmationInput>
+    export type ConfirmPujaCheckoutDeliveryAddressMutationError = ErrorType<void>
+    export type ConfirmPujaCheckoutDeliveryAddressMutationVariables = {checkoutId: string;data: BodyType<PujaCheckoutAddressConfirmationInput>}
+
+    /**
+ * @summary Resolve or validate and explicitly confirm an address for this checkout
+ */
+export const useConfirmPujaCheckoutDeliveryAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, TError,ConfirmPujaCheckoutDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>,
+        TError,
+        ConfirmPujaCheckoutDeliveryAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmPujaCheckoutDeliveryAddressMutationOptions(options));
     }
 
 export const getListProfileSavedAddressesUrl = () => {

@@ -30,6 +30,7 @@ const fieldDefinitions: Array<{
 
 export function createEmptyPujaDeliveryAddress(): PujaDeliveryAddress {
   return {
+    countryCode: "IN",
     recipientName: "",
     mobile: "",
     houseNumber: "",
@@ -99,6 +100,7 @@ export function PujaCheckoutDeliveryAddressForm({
     setBusy(true);
     try {
       await onContinue({
+        countryCode: "IN",
         recipientName: address.recipientName.trim(),
         mobile: address.mobile.trim(),
         houseNumber: address.houseNumber.trim(),

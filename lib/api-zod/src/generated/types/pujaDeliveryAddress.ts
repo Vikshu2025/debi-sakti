@@ -5,8 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { PujaDeliveryAddressCountryCode } from './pujaDeliveryAddressCountryCode';
 
 export interface PujaDeliveryAddress {
+  countryCode: PujaDeliveryAddressCountryCode;
   /**
      * @minLength 1
      * @maxLength 120

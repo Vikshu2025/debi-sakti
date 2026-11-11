@@ -14,6 +14,7 @@ const MAX_MOBILE_DIGITS = 15;
 const MIN_MOBILE_DIGITS = 8;
 const mobileSyntax = /^\+?[0-9][0-9\s().-]{6,19}$/;
 const addressSchema = z.object({
+  countryCode: z.literal("IN").default("IN"),
   recipientName: z.string().trim().min(1).max(120),
   mobile: z.string().trim().max(24).regex(mobileSyntax).refine(value => {
     const digits = value.replace(/\D/g, "").length;
@@ -25,7 +26,7 @@ const addressSchema = z.object({
   landmark: z.string().trim().max(120).optional().default(""),
   city: z.string().trim().min(1).max(100),
   state: z.string().trim().min(1).max(100),
-  pinCode: z.string().trim().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code."),
+  pinCode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid Indian 6-digit PIN code."),
   instructions: z.string().trim().max(500).optional().default(""),
 }).strict();
 
@@ -281,52 +282,10 @@ export function createPujaDeliveryAddressRouter(options: {
   });
 
   router.put("/:bookingId/delivery-address", async (req, res): Promise<void> => {
-    if (!enabled || !encryptionKey) {
-      res.status(503).json({ code: "DELIVERY_ADDRESS_STORAGE_DISABLED", message: "Checkout address storage is not enabled." });
-      return;
-    }
-    if (!validUuid(req.params.bookingId)) {
-      res.status(404).json({ message: "Booking not found." });
-      return;
-    }
-    const generatedContract = SavePujaBookingDeliveryAddressBody.safeParse(req.body);
-    const parsed = z.object({ deliveryAddress: addressSchema }).strict().safeParse(req.body);
-    if (!generatedContract.success || !parsed.success) {
-      res.status(400).json({ message: "Enter the required delivery details using the requested formats." });
-      return;
-    }
-    const userId = String(res.locals.platformUserId ?? "");
-    try {
-      const booking = await store.getOwnedBooking(req.params.bookingId, userId);
-      if (!booking) {
-        res.status(404).json({ message: "Booking not found." });
-        return;
-      }
-      assertBookingCanAcceptAddress(booking);
-      const encrypted = encryptDeliveryAddress(
-        parsed.data.deliveryAddress,
-        encryptionKey,
-        keyVersion,
-        { bookingId: req.params.bookingId, userId },
-      );
-      const saved = await store.saveForEligibleBooking(req.params.bookingId, userId, encrypted);
-      if (!saved) {
-        res.status(404).json({ message: "Booking not found." });
-        return;
-      }
-      const deliveryAddress = decryptDeliveryAddress(saved, encryptionKey, {
-        bookingId: req.params.bookingId,
-        userId,
-      });
-      res.json(serializeAddress(req.params.bookingId, deliveryAddress, saved.updatedAt));
-    } catch (error) {
-      const status = Number((error as Partial<HttpFailure>)?.status);
-      if (status >= 400 && status < 500) {
-        res.status(status).json({ message: (error as Error).message });
-        return;
-      }
-      res.status(503).json({ message: "Delivery details could not be saved right now. No payment or fulfilment action was started." });
-    }
+    res.status(410).json({
+      code: "ADDRESS_FLOW_MOVED_TO_PREPAYMENT_CHECKOUT",
+      message: "Address confirmation now belongs to an owner-authenticated pre-payment Puja checkout session.",
+    });
   });
 
   router.all("/:bookingId/delivery-address", (_req, res) => {

@@ -11,6 +11,7 @@ export interface ProfileSavedAddress {
   id: string;
   label: string;
   address: PujaDeliveryAddress;
+  isPreferred: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

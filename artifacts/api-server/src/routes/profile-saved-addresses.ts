@@ -21,7 +21,9 @@ import {
 const mobileSyntax = /^\+?[0-9][0-9\s().-]{6,19}$/;
 export const profileSavedAddressSchema = z.object({
   label: z.string().trim().min(1).max(40),
+  isPreferred: z.boolean().default(false),
   address: z.object({
+    countryCode: z.literal("IN").default("IN"),
     recipientName: z.string().trim().min(1).max(120),
     mobile: z.string().trim().max(24).regex(mobileSyntax).refine(value => {
       const digits = value.replace(/\D/g, "").length;
@@ -33,7 +35,7 @@ export const profileSavedAddressSchema = z.object({
     landmark: z.string().trim().max(120).optional().default(""),
     city: z.string().trim().min(1).max(100),
     state: z.string().trim().min(1).max(100),
-    pinCode: z.string().trim().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code."),
+    pinCode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid Indian 6-digit PIN code."),
     instructions: z.string().trim().max(500).optional().default(""),
   }).strict(),
 }).strict();
@@ -48,6 +50,7 @@ export type EncryptedProfileAddress = {
 };
 export type StoredProfileSavedAddress = EncryptedProfileAddress & {
   id: string;
+  isPreferred: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -57,12 +60,14 @@ export type ProfileSavedAddressStore = {
     id: string,
     userId: string,
     encrypted: EncryptedProfileAddress,
+    isPreferred: boolean,
     now: Date,
   ): Promise<StoredProfileSavedAddress>;
   updateOwned(
     id: string,
     userId: string,
     encrypted: EncryptedProfileAddress,
+    isPreferred: boolean,
     now: Date,
   ): Promise<StoredProfileSavedAddress | null>;
   deleteOwned(id: string, userId: string): Promise<boolean>;
@@ -117,48 +122,64 @@ const databaseStore: ProfileSavedAddressStore = {
       nonce: profileSavedAddresses.nonce,
       authTag: profileSavedAddresses.authTag,
       keyVersion: profileSavedAddresses.keyVersion,
+      isPreferred: profileSavedAddresses.isPreferred,
       createdAt: profileSavedAddresses.createdAt,
       updatedAt: profileSavedAddresses.updatedAt,
     }).from(profileSavedAddresses)
       .where(eq(profileSavedAddresses.userId, userId))
       .orderBy(desc(profileSavedAddresses.updatedAt));
   },
-  async createOwned(id, userId, encrypted, now) {
-    const [saved] = await db.insert(profileSavedAddresses).values({
-      id,
-      userId,
-      ...encrypted,
-      createdAt: now,
-      updatedAt: now,
-    }).returning({
-      id: profileSavedAddresses.id,
-      ciphertext: profileSavedAddresses.ciphertext,
-      nonce: profileSavedAddresses.nonce,
-      authTag: profileSavedAddresses.authTag,
-      keyVersion: profileSavedAddresses.keyVersion,
-      createdAt: profileSavedAddresses.createdAt,
-      updatedAt: profileSavedAddresses.updatedAt,
+  async createOwned(id, userId, encrypted, isPreferred, now) {
+    return db.transaction(async tx => {
+      if (isPreferred) {
+        await tx.update(profileSavedAddresses).set({ isPreferred: false })
+          .where(eq(profileSavedAddresses.userId, userId));
+      }
+      const [saved] = await tx.insert(profileSavedAddresses).values({
+        id, userId, ...encrypted, isPreferred, createdAt: now, updatedAt: now,
+      }).returning({
+        id: profileSavedAddresses.id,
+        ciphertext: profileSavedAddresses.ciphertext,
+        nonce: profileSavedAddresses.nonce,
+        authTag: profileSavedAddresses.authTag,
+        keyVersion: profileSavedAddresses.keyVersion,
+        isPreferred: profileSavedAddresses.isPreferred,
+        createdAt: profileSavedAddresses.createdAt,
+        updatedAt: profileSavedAddresses.updatedAt,
+      });
+      if (!saved) throw new Error("Profile address was not stored.");
+      return saved;
     });
-    if (!saved) throw new Error("Profile address was not stored.");
-    return saved;
   },
-  async updateOwned(id, userId, encrypted, now) {
-    const [saved] = await db.update(profileSavedAddresses).set({
-      ...encrypted,
-      updatedAt: now,
-    }).where(and(
-      eq(profileSavedAddresses.id, id),
-      eq(profileSavedAddresses.userId, userId),
-    )).returning({
-      id: profileSavedAddresses.id,
-      ciphertext: profileSavedAddresses.ciphertext,
-      nonce: profileSavedAddresses.nonce,
-      authTag: profileSavedAddresses.authTag,
-      keyVersion: profileSavedAddresses.keyVersion,
-      createdAt: profileSavedAddresses.createdAt,
-      updatedAt: profileSavedAddresses.updatedAt,
+  async updateOwned(id, userId, encrypted, isPreferred, now) {
+    return db.transaction(async tx => {
+      const [owned] = await tx.select({ id: profileSavedAddresses.id })
+        .from(profileSavedAddresses).where(and(
+          eq(profileSavedAddresses.id, id),
+          eq(profileSavedAddresses.userId, userId),
+        )).for("update").limit(1);
+      if (!owned) return null;
+      if (isPreferred) {
+        await tx.update(profileSavedAddresses).set({ isPreferred: false })
+          .where(eq(profileSavedAddresses.userId, userId));
+      }
+      const [saved] = await tx.update(profileSavedAddresses).set({
+        ...encrypted, isPreferred, updatedAt: now,
+      }).where(and(
+        eq(profileSavedAddresses.id, id),
+        eq(profileSavedAddresses.userId, userId),
+      )).returning({
+        id: profileSavedAddresses.id,
+        ciphertext: profileSavedAddresses.ciphertext,
+        nonce: profileSavedAddresses.nonce,
+        authTag: profileSavedAddresses.authTag,
+        keyVersion: profileSavedAddresses.keyVersion,
+        isPreferred: profileSavedAddresses.isPreferred,
+        createdAt: profileSavedAddresses.createdAt,
+        updatedAt: profileSavedAddresses.updatedAt,
+      });
+      return saved ?? null;
     });
-    return saved ?? null;
   },
   async deleteOwned(id, userId) {
     const deleted = await db.delete(profileSavedAddresses).where(and(
@@ -180,6 +201,7 @@ function assertEnabled(enabled: boolean, key: Buffer | null): key is Buffer {
 function serialize(
   id: string,
   payload: ProfileAddressPayload,
+  isPreferred: boolean,
   createdAt: Date,
   updatedAt: Date,
 ) {
@@ -187,6 +209,7 @@ function serialize(
     id,
     label: payload.label,
     address: payload.address,
+    isPreferred,
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   };
@@ -253,6 +276,7 @@ export function createProfileSavedAddressesRouter(options: {
       const addresses = rows.map(row => serialize(
         row.id,
         decryptProfileSavedAddress(row, encryptionKey, { id: row.id, userId }),
+        row.isPreferred,
         row.createdAt,
         row.updatedAt,
       ));
@@ -278,10 +302,11 @@ export function createProfileSavedAddressesRouter(options: {
     const now = new Date();
     try {
       const encrypted = encryptProfileSavedAddress(parsed.data, encryptionKey, keyVersion, { id, userId });
-      const saved = await store.createOwned(id, userId, encrypted, now);
+      const saved = await store.createOwned(id, userId, encrypted, parsed.data.isPreferred, now);
       const address = serialize(
         saved.id,
         decryptProfileSavedAddress(saved, encryptionKey, { id: saved.id, userId }),
+        saved.isPreferred,
         saved.createdAt,
         saved.updatedAt,
       );
@@ -310,7 +335,9 @@ export function createProfileSavedAddressesRouter(options: {
         id: params.data.addressId,
         userId,
       });
-      const saved = await store.updateOwned(params.data.addressId, userId, encrypted, new Date());
+      const saved = await store.updateOwned(
+        params.data.addressId, userId, encrypted, parsed.data.isPreferred, new Date(),
+      );
       if (!saved) {
         res.status(404).json({ message: "Saved address not found." });
         return;
@@ -318,6 +345,7 @@ export function createProfileSavedAddressesRouter(options: {
       const address = serialize(
         saved.id,
         decryptProfileSavedAddress(saved, encryptionKey, { id: saved.id, userId }),
+        saved.isPreferred,
         saved.createdAt,
         saved.updatedAt,
       );

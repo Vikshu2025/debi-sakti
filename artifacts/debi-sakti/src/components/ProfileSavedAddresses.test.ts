@@ -5,6 +5,7 @@ import test from "node:test";
 const page = readFileSync("artifacts/debi-sakti/src/components/PersonalPage.tsx", "utf8");
 const component = readFileSync("artifacts/debi-sakti/src/components/ProfileSavedAddresses.tsx", "utf8");
 const addressType = readFileSync("artifacts/debi-sakti/src/components/puja-draft-types.ts", "utf8");
+const checkout = readFileSync("artifacts/debi-sakti/src/components/PujaCheckoutPage.tsx", "utf8");
 
 test("saved-address management appears only on the Profile page in development", () => {
   assert.match(page, /isProfile && import\.meta\.env\.DEV && <ProfileSavedAddresses \/>/);
@@ -28,8 +29,11 @@ test("address entry stays unavailable when storage is disabled or email is unver
   assert.match(component, /visibleState === "ready" && \(/);
 });
 
-test("Profile addresses are not integrated into checkout or saved-draft payloads", () => {
-  assert.match(component, /This feature is not connected to Puja checkout/);
+test("checkout can suggest Preferred without selecting it; drafts remain address-free", () => {
+  assert.match(component, /Only one address can be Preferred/);
+  assert.match(checkout, /Preferred · suggestion/);
+  assert.match(checkout, /selectedAddressId, setSelectedAddressId] = useState\(''\)/);
+  assert.match(checkout, /Confirm selected address for this checkout/);
   const draftData = addressType.slice(
     addressType.indexOf("export type PujaDraftData"),
     addressType.indexOf("export type PujaDraftQuote"),

@@ -283,7 +283,15 @@ export interface PujaDraftResponse {
   message?: string;
 }
 
+export type PujaDeliveryAddressCountryCode = typeof PujaDeliveryAddressCountryCode[keyof typeof PujaDeliveryAddressCountryCode];
+
+
+export const PujaDeliveryAddressCountryCode = {
+  IN: 'IN',
+} as const;
+
 export interface PujaDeliveryAddress {
+  countryCode: PujaDeliveryAddressCountryCode;
   /**
      * @minLength 1
      * @maxLength 120
@@ -334,12 +342,14 @@ export interface ProfileSavedAddressInput {
      */
   label: string;
   address: PujaDeliveryAddress;
+  isPreferred?: boolean;
 }
 
 export interface ProfileSavedAddress {
   id: string;
   label: string;
   address: PujaDeliveryAddress;
+  isPreferred: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -350,6 +360,131 @@ export interface ProfileSavedAddressList {
 
 export interface ProfileSavedAddressResponse {
   address: ProfileSavedAddress;
+}
+
+export interface PujaCheckoutInput {
+  sourceDraftId: string;
+  idempotencyKey: string;
+}
+
+export type PujaCheckoutDeitySlug = typeof PujaCheckoutDeitySlug[keyof typeof PujaCheckoutDeitySlug];
+
+
+export const PujaCheckoutDeitySlug = {
+  kali: 'kali',
+  tara: 'tara',
+  bhavatarini: 'bhavatarini',
+  adya: 'adya',
+} as const;
+
+export type PujaCheckoutDeityName = typeof PujaCheckoutDeityName[keyof typeof PujaCheckoutDeityName];
+
+
+export const PujaCheckoutDeityName = {
+  Kali: 'Kali',
+  Maa_Tara: 'Maa Tara',
+  Maa_Bhavatarini: 'Maa Bhavatarini',
+  Maa_Adya: 'Maa Adya',
+} as const;
+
+export type PujaCheckoutCategory = typeof PujaCheckoutCategory[keyof typeof PujaCheckoutCategory];
+
+
+export const PujaCheckoutCategory = {
+  Regular: 'Regular',
+  Special: 'Special',
+} as const;
+
+export type PujaCheckoutPackageId = typeof PujaCheckoutPackageId[keyof typeof PujaCheckoutPackageId];
+
+
+export const PujaCheckoutPackageId = {
+  single: 'single',
+  'two-persons': 'two-persons',
+  family: 'family',
+  'large-family': 'large-family',
+} as const;
+
+export type PujaCheckoutFulfilment = typeof PujaCheckoutFulfilment[keyof typeof PujaCheckoutFulfilment];
+
+
+export const PujaCheckoutFulfilment = {
+  delivered: 'delivered',
+  temple: 'temple',
+  distressed: 'distressed',
+} as const;
+
+export type PujaCheckoutCheckoutStatus = typeof PujaCheckoutCheckoutStatus[keyof typeof PujaCheckoutCheckoutStatus];
+
+
+export const PujaCheckoutCheckoutStatus = {
+  awaiting_address: 'awaiting_address',
+  ready_for_payment: 'ready_for_payment',
+  expired: 'expired',
+  cancelled: 'cancelled',
+} as const;
+
+export type PujaCheckoutBookingStatus = typeof PujaCheckoutBookingStatus[keyof typeof PujaCheckoutBookingStatus];
+
+
+export const PujaCheckoutBookingStatus = {
+  not_submitted: 'not_submitted',
+} as const;
+
+export type PujaCheckoutPaymentStatus = typeof PujaCheckoutPaymentStatus[keyof typeof PujaCheckoutPaymentStatus];
+
+
+export const PujaCheckoutPaymentStatus = {
+  not_started: 'not_started',
+} as const;
+
+export interface PujaCheckout {
+  id: string;
+  sourceDraftId: string;
+  deitySlug: PujaCheckoutDeitySlug;
+  deityName: PujaCheckoutDeityName;
+  category: PujaCheckoutCategory;
+  packageId: PujaCheckoutPackageId;
+  pujaDate: string;
+  fulfilment: PujaCheckoutFulfilment;
+  quote: PujaDraftQuote;
+  checkoutStatus: PujaCheckoutCheckoutStatus;
+  bookingStatus: PujaCheckoutBookingStatus;
+  paymentStatus: PujaCheckoutPaymentStatus;
+  paymentEnabled: false;
+  addressCollectionEnabled: boolean;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface PujaCheckoutResponse {
+  checkout: PujaCheckout;
+  message: string;
+}
+
+export interface PujaCheckoutAddressList {
+  addresses: ProfileSavedAddress[];
+}
+
+export type PujaCheckoutAddressConfirmationInput = {
+  mode: 'saved';
+  savedAddressId: string;
+  confirmationKey: string;
+  confirmForTransaction: true;
+} | {
+  mode: 'one_time';
+  address: PujaDeliveryAddress;
+  confirmationKey: string;
+  confirmForTransaction: true;
+  saveAsProfileAddress: boolean;
+  /** @maxLength 40 */
+  profileLabel?: string;
+};
+
+export interface PujaCheckoutDeliveryAddressResponse {
+  checkoutId: string;
+  deliveryAddress: PujaDeliveryAddress;
+  confirmedAt: string;
 }
 
 export interface PujaBookingDeliveryAddressInput {

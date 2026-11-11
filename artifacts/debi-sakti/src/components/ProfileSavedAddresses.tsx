@@ -5,6 +5,8 @@ import "./profile-saved-addresses.css";
 
 type AddressFormState = {
   label: string;
+  isPreferred: boolean;
+  countryCode: "IN";
   recipientName: string;
   mobile: string;
   houseNumber: string;
@@ -19,6 +21,8 @@ type AddressFormState = {
 
 const emptyForm: AddressFormState = {
   label: "",
+  isPreferred: false,
+  countryCode: "IN",
   recipientName: "",
   mobile: "",
   houseNumber: "",
@@ -34,6 +38,8 @@ const emptyForm: AddressFormState = {
 function formFromAddress(address: ProfileSavedAddress): AddressFormState {
   return {
     label: address.label,
+    isPreferred: address.isPreferred,
+    countryCode: address.address.countryCode,
     recipientName: address.address.recipientName,
     mobile: address.address.mobile,
     houseNumber: address.address.houseNumber,
@@ -50,7 +56,9 @@ function formFromAddress(address: ProfileSavedAddress): AddressFormState {
 function inputFromForm(form: AddressFormState): ProfileSavedAddressInput {
   return {
     label: form.label.trim(),
+    isPreferred: form.isPreferred,
     address: {
+      countryCode: "IN",
       recipientName: form.recipientName.trim(),
       mobile: form.mobile.trim(),
       houseNumber: form.houseNumber.trim(),
@@ -116,6 +124,14 @@ function AddressForm({
           required
         />
       </label>
+      <label className="profile-address-preferred">
+        <input
+          type="checkbox"
+          checked={form.isPreferred}
+          onChange={event => setForm(current => ({ ...current, isPreferred: event.target.checked }))}
+        />
+        <span><strong>Mark as Preferred Address</strong><small>Only one address can be Preferred. It may be suggested at checkout, but is never selected or confirmed automatically.</small></span>
+      </label>
       <div className="profile-address-form__grid">
         <label>Recipient name<input value={form.recipientName} onChange={event => set("recipientName", event.target.value)} autoComplete="name" maxLength={120} required /></label>
         <label>Contact mobile number<input value={form.mobile} onChange={event => set("mobile", event.target.value)} autoComplete="tel" inputMode="tel" maxLength={24} required /></label>
@@ -125,7 +141,7 @@ function AddressForm({
         <label>Landmark <span>(optional)</span><input value={form.landmark} onChange={event => set("landmark", event.target.value)} maxLength={120} /></label>
         <label>City<input value={form.city} onChange={event => set("city", event.target.value)} autoComplete="address-level2" maxLength={100} required /></label>
         <label>State<input value={form.state} onChange={event => set("state", event.target.value)} autoComplete="address-level1" maxLength={100} required /></label>
-        <label>PIN code<input value={form.pinCode} onChange={event => set("pinCode", event.target.value)} autoComplete="postal-code" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required /></label>
+        <label>PIN code<input value={form.pinCode} onChange={event => set("pinCode", event.target.value)} autoComplete="postal-code" inputMode="numeric" maxLength={6} pattern="[1-9][0-9]{5}" required /></label>
       </div>
       <label className="profile-address-form__label">
         Additional instructions <span>(optional)</span>
@@ -261,7 +277,7 @@ export default function ProfileSavedAddresses() {
         <div>
           <p className="event-label">Optional · Profile only</p>
           <h2 id="profile-addresses-title">Saved Addresses</h2>
-          <p>Manage reusable addresses for your account. This feature is not connected to Puja checkout.</p>
+          <p>Manage reusable addresses for your account. If delivery-address checkout is enabled, you can choose one for a specific Puja and confirm it there. Saved addresses are not included in drafts or Review.</p>
         </div>
         {visibleState === "ready" && editing === null && (
           <button type="button" className="btn" onClick={() => { setError(""); setEditing("new"); }}>Add address</button>
@@ -308,7 +324,7 @@ export default function ProfileSavedAddresses() {
               {addresses.map(address => (
                 <article className="profile-addresses__item" key={address.id} data-testid="profile-saved-address">
                   <div>
-                    <h3>{address.label}</h3>
+                    <h3>{address.label}{address.isPreferred && <span className="profile-address-preferred-badge">Preferred</span>}</h3>
                     <address>{formatAddress(address.address).map((line, index) => <span key={`${address.id}-${index}`}>{line}</span>)}</address>
                     {address.address.instructions && <p className="profile-addresses__instructions">Instructions: {address.address.instructions}</p>}
                   </div>

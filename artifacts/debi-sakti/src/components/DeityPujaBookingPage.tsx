@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
+import { useCreatePujaCheckout } from '@workspace/api-client-react';
 import { Link, useSearch } from 'wouter';
 import {
   getPujaDraftLoadState,
@@ -692,6 +693,10 @@ export function DeityPujaBookingPage({
   const clerkUiReady = useContext(ClerkUiReadyContext);
   const isSignedIn = useContext(ClerkSignedInContext);
   const currentUserId = useContext(PlatformUserIdContext);
+  const createCheckout = useCreatePujaCheckout();
+  const checkoutIdempotencyKey = useRef<string | null>(null);
+  const checkoutUiEnabled = import.meta.env.DEV && import.meta.env.VITE_PUJA_CHECKOUT_ENABLED === 'true';
+  const [checkoutStartError, setCheckoutStartError] = useState('');
   const search = useSearch();
   const requestedDraftId = new URLSearchParams(search).get('draftId');
   const [pujaCategory, setPujaCategory] = useState<'Regular' | 'Special'>('Regular');
@@ -1242,8 +1247,8 @@ export function DeityPujaBookingPage({
       setReviewQuoteLoading(false);
     }
   };
-  const handleSaveDraft = async () => {
-    if (!selectedPujaOption || !selectedPujaDate || reviewValidationIssues.length > 0 || !isSignedIn) return;
+  const handleSaveDraft = async (): Promise<string | null> => {
+    if (!selectedPujaOption || !selectedPujaDate || reviewValidationIssues.length > 0 || !isSignedIn) return null;
     setDraftSaving(true);
     setDraftSaveError('');
     setDraftSaveNotice('');
@@ -1251,7 +1256,7 @@ export function DeityPujaBookingPage({
     if (!draftData) {
       setDraftSaveError('Complete the puja details before saving this draft.');
       setDraftSaving(false);
-      return;
+      return null;
     }
     const signature = JSON.stringify(draftData);
     const idempotencyKey = draftIdempotency?.signature === signature
@@ -1286,10 +1291,42 @@ export function DeityPujaBookingPage({
         `${body.message || 'Draft saved to your account.'} Server-calculated total: Rs. ${formatRupees(saved.quote.grandTotal)}/-. Scheduled expiry: ${formatExpiryDate(saved.expiresAt)}.`,
       );
       setDraftIdempotency(null);
+      checkoutIdempotencyKey.current = null;
+      return saved.id;
     } catch (error) {
       setDraftSaveError(error instanceof Error ? error.message : 'Draft could not be saved. Your entered details remain on this page.');
+      return null;
     } finally {
       setDraftSaving(false);
+    }
+  };
+  const handleStartCheckout = async () => {
+    setCheckoutStartError('');
+    if (!checkoutUiEnabled) {
+      setCheckoutStartError('Pre-payment checkout is not enabled in this development Preview. No booking, address or payment was created.');
+      return;
+    }
+    if (!isSignedIn) {
+      setCheckoutStartError('Sign in and save this draft before continuing to checkout.');
+      return;
+    }
+    const sourceDraftId = await handleSaveDraft();
+    if (!sourceDraftId) return;
+    const idempotencyKey = checkoutIdempotencyKey.current ?? globalThis.crypto.randomUUID();
+    checkoutIdempotencyKey.current = idempotencyKey;
+    try {
+      const result = await createCheckout.mutateAsync({
+        data: { sourceDraftId, idempotencyKey },
+      });
+      checkoutIdempotencyKey.current = null;
+      window.location.assign(`/puja-checkout/${encodeURIComponent(result.checkout.id)}`);
+    } catch (error) {
+      const response = error as { payload?: { message?: string }; message?: string };
+      setCheckoutStartError(
+        response.payload?.message
+          || response.message
+          || 'Checkout could not be prepared. Your saved draft remains available; no booking or payment was created.',
+      );
     }
   };
 
@@ -2008,6 +2045,21 @@ export function DeityPujaBookingPage({
         ) : (
           <button type="button" className="btn" disabled>Account sign-in is required to save this draft.</button>
         )}
+        <section className="booking-review__checkout-action" aria-labelledby={`${prefix}-checkout-title`}>
+          <h3 id={`${prefix}-checkout-title`}>Continue to pre-payment checkout</h3>
+          <p>Checkout reloads your saved draft and recalculates its quote. It does not submit a Puja booking or start payment. An address is requested only for “Delivered to you” when the approved address feature is enabled.</p>
+          {!checkoutUiEnabled && <p className="booking-review__muted">This development checkout foundation is under review and is not enabled. No address or payment can be submitted.</p>}
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={!checkoutUiEnabled || !isSignedIn || specialDayGateActive || reviewValidationIssues.length > 0 || createCheckout.isPending || draftSaving}
+            onClick={() => void handleStartCheckout()}
+            data-testid={`${prefix}-continue-checkout`}
+          >
+            {createCheckout.isPending || draftSaving ? 'Preparing checkout…' : 'Continue to checkout'}
+          </button>
+          {checkoutStartError && <p className="booking-review__save-error" role="alert">{checkoutStartError}</p>}
+        </section>
         <p className="booking-review__submit-status booking-review__muted">
           You may browse and review without an account. Sign in is required only to save this draft or submit a booking.
           A verified email is required for initial activation. Phone-only activation is not supported in this phase; any mobile number is not treated as verified. Booking submission is not enabled yet.
