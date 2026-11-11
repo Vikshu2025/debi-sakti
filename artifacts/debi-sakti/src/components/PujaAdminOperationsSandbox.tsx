@@ -4,15 +4,25 @@ import {
   RotateCcw, ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
 import {
-  AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug, PaymentStatus, ROLES,
+  ACCESS_TEST_STATES, AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug,
+  OPERATIONAL_ROLES, PaymentStatus,
   SandboxRole, SyntheticBooking, SYNTHETIC_FIXTURES, canPerform, changeSyntheticPayment,
-  appendAudit, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
+  appendAudit, archiveAuditForReset, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
   getCapacityAvailability, proposeAlternativeDates, respondToAlternativeDate,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
 
 const deityNames: Record<DeitySlug, string> = {
   kali: "Maa Kali", tara: "Maa Tara", bhavatarini: "Maa Bhabatarini", adya: "Maa Adya",
+};
+const roleScopes: Record<SandboxRole, string> = {
+  Guest: "No sandbox records or actions.",
+  "Unauthorized role": "No sandbox records or actions.",
+  "Puja Booking": "Puja booking operations only, including alternatives and confirmation decisions.",
+  "Accounts & Payments": "Financial operations and synthetic payment outcomes only.",
+  "Samagri & Inventory": "Samagri and inventory operations only.",
+  Delivery: "Assigned delivery operations only.",
+  "Super Administrator": "Full authority across every department, staff permissions, capacity and availability; may perform all work personally.",
 };
 const initialAvailability: AvailabilityState = {
   globalOpen: true,
@@ -28,12 +38,13 @@ function StatusPill({ children, tone = "neutral" }: { children: string; tone?: s
 }
 
 function SyntheticCard({
-  booking, showPayments, canOperate, canPay, onAction, onPayment, onAlternatives,
+  booking, showPayments, canOperate, canPay, hasReason, onAction, onPayment, onAlternatives,
 }: {
   booking: SyntheticBooking;
   showPayments: boolean;
   canOperate: boolean;
   canPay: boolean;
+  hasReason: boolean;
   onAction: (id: string, action: "confirm" | "decline") => void;
   onPayment: (id: string, status: PaymentStatus) => void;
   onAlternatives: (booking: SyntheticBooking) => void;
@@ -61,15 +72,15 @@ function SyntheticCard({
       <small>Devotee response is simulated locally; no message is sent.</small>
     </div>}
     {showPayments && canPay && <label className="pujaops-payment-control">Set synthetic payment outcome
-      <select value={booking.paymentStatus} onChange={event => onPayment(booking.id, event.target.value as PaymentStatus)} data-testid={`payment-${booking.id}`}>
+      <select disabled={!hasReason} value={booking.paymentStatus} onChange={event => onPayment(booking.id, event.target.value as PaymentStatus)} data-testid={`payment-${booking.id}`}>
         {(["not-started", "pending", "verification-pending", "successful", "failed", "refunded"] as PaymentStatus[]).map(status =>
           <option key={status} value={status}>{status.replaceAll("-", " ")}</option>)}
       </select>
     </label>}
     {canOperate && <div className="pujaops-inline-actions">
-      <button className="pujaops-button pujaops-button--small" disabled={!ready} onClick={() => onAction(booking.id, "confirm")}><Check size={14}/> Confirm</button>
-      <button className="pujaops-button pujaops-button--small pujaops-button--quiet" disabled={!ready} onClick={() => onAction(booking.id, "decline")}><X size={14}/> Decline</button>
-      <button className="pujaops-button pujaops-button--small pujaops-button--quiet" disabled={booking.bookingStatus === "confirmed" || booking.bookingStatus === "cancelled"} onClick={() => onAlternatives(booking)}><CalendarDays size={14}/> Offer dates</button>
+      <button className="pujaops-button pujaops-button--small" disabled={!ready || !hasReason} onClick={() => onAction(booking.id, "confirm")}><Check size={14}/> Confirm</button>
+      <button className="pujaops-button pujaops-button--small pujaops-button--quiet" disabled={!ready || !hasReason} onClick={() => onAction(booking.id, "decline")}><X size={14}/> Decline</button>
+      <button className="pujaops-button pujaops-button--small pujaops-button--quiet" disabled={!hasReason || booking.bookingStatus === "confirmed" || booking.bookingStatus === "cancelled"} onClick={() => onAlternatives(booking)}><CalendarDays size={14}/> Offer dates</button>
     </div>}
   </article>;
 }
@@ -82,9 +93,11 @@ export function PujaAdminOperationsSandbox() {
     ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {},
   }));
   const [actor, setActor] = useState("Ops rehearsal");
+  const [auditReason, setAuditReason] = useState("");
   const [dateInput, setDateInput] = useState("");
   const [capacityDeity, setCapacityDeity] = useState<DeitySlug>("kali");
   const [configuredDates, setConfiguredDates] = useState<string[]>([]);
+  const [capacityInputs, setCapacityInputs] = useState<Record<string, string>>({});
   const [alternativeInputs, setAlternativeInputs] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
   const [activeTab, setActiveTab] = useState<"queues" | "availability" | "audit">("queues");
@@ -93,6 +106,10 @@ export function PujaAdminOperationsSandbox() {
   const canOperate = canPerform(role, "confirm-booking");
   const canPay = canPerform(role, "change-payment");
   const canManage = canPerform(role, "manage-availability");
+  const canViewAudit = canPerform(role, "view-audit");
+  const hasReason = auditReason.trim().length > 0;
+  const hasDepartmentScopeOnly = !canViewBookings && !canViewPayments &&
+    (canPerform(role, "view-samagri") || canPerform(role, "view-delivery"));
   const visibleBookings = canViewBookings || canViewPayments ? bookings : [];
   const queues = useMemo(() => classifyQueues(visibleBookings), [visibleBookings]);
   const dates = [...new Set([...bookings.map(item => item.date), ...configuredDates])].sort();
@@ -101,30 +118,44 @@ export function PujaAdminOperationsSandbox() {
   const announce = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 3200); };
   const updateRecord = (id: string, updater: (record: SyntheticBooking) => SyntheticBooking) =>
     setBookings(current => current.map(record => record.id === id ? updater(record) : record));
-  const recordAdminAction = (detail: string) =>
-    setSandboxAudit(current => appendAudit(current, role, auditActor(actor), nowIso(), detail));
+  const recordAdminAction = (actionName: string, change: string, reason: string) =>
+    setSandboxAudit(current => appendAudit(current, role, auditActor(actor), nowIso(), actionName, change, reason));
+  const readReason = () => {
+    const reason = auditReason.trim();
+    if (!reason) announce("Add a reason before recording this sensitive action.");
+    return reason;
+  };
   const action = (id: string, kind: "confirm" | "decline") => {
+    const reason = readReason();
+    if (!reason) return;
     try {
       updateRecord(id, item => kind === "confirm"
-        ? confirmBooking(item, role, auditActor(actor), nowIso())
-        : declineBooking(item, role, auditActor(actor), nowIso()));
+        ? confirmBooking(item, role, auditActor(actor), nowIso(), reason)
+        : declineBooking(item, role, auditActor(actor), nowIso(), reason));
+      setAuditReason("");
       announce(kind === "confirm" ? "Synthetic request confirmed." : "Synthetic request declined.");
     } catch (error) { announce(error instanceof Error ? error.message : "Action unavailable."); }
   };
   const changePayment = (id: string, status: PaymentStatus) => {
+    const reason = readReason();
+    if (!reason) return;
     try {
-      updateRecord(id, item => changeSyntheticPayment(item, status, role, auditActor(actor), nowIso()));
+      updateRecord(id, item => changeSyntheticPayment(item, status, role, auditActor(actor), nowIso(), reason));
+      setAuditReason("");
       announce(status === "successful"
         ? "Synthetic payment reconciled successfully; only an awaiting-confirmation request entered the Puja queue."
         : "Synthetic payment outcome updated; no booking was confirmed.");
     } catch (error) { announce(error instanceof Error ? error.message : "Action unavailable."); }
   };
   const propose = (booking: SyntheticBooking) => {
+    const reason = readReason();
+    if (!reason) return;
     const raw = alternativeInputs[booking.id] || "";
     const datesToOffer = raw.split(",").map(date => date.trim()).filter(Boolean);
     try {
-      updateRecord(booking.id, item => proposeAlternativeDates(item, datesToOffer, role, auditActor(actor), nowIso()));
+      updateRecord(booking.id, item => proposeAlternativeDates(item, datesToOffer, role, auditActor(actor), nowIso(), reason));
       setAlternativeInputs(current => ({ ...current, [booking.id]: "" }));
+      setAuditReason("");
       announce("Alternative dates offered. Original date is retained until a devotee choice.");
     } catch (error) { announce(error instanceof Error ? error.message : "Add one or more YYYY-MM-DD dates."); }
   };
@@ -140,16 +171,41 @@ export function PujaAdminOperationsSandbox() {
     } catch (error) { announce(error instanceof Error ? error.message : "Response unavailable."); }
   };
   const reset = () => {
+    setSandboxAudit(current => archiveAuditForReset(
+      current,
+      bookings,
+      role,
+      auditActor(actor),
+      nowIso(),
+      auditReason.trim() || "Reset requested in development sandbox",
+    ));
     setRole("Guest");
     setBookings(SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })));
-    setSandboxAudit([]);
     setAvailability({ ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {} });
     setActor("Ops rehearsal");
+    setAuditReason("");
     setDateInput("");
     setCapacityDeity("kali");
     setConfiguredDates([]);
+    setCapacityInputs({});
     setAlternativeInputs({});
+    setAuditReason("");
     announce("Sandbox reset in memory.");
+  };
+  const applyAvailabilityChange = (
+    actionName: string,
+    change: string,
+    update: (reason: string) => void,
+  ) => {
+    const reason = readReason();
+    if (!reason) return;
+    try {
+      update(reason);
+      recordAdminAction(actionName, change, reason);
+      setAuditReason("");
+    } catch (error) {
+      announce(error instanceof Error ? error.message : "Availability change unavailable.");
+    }
   };
 
   return <div className="pujaops">
@@ -173,28 +229,37 @@ export function PujaAdminOperationsSandbox() {
       <section className="pujaops-controls" aria-label="Sandbox controls">
         <div className="pujaops-role">
           <label htmlFor="sandbox-role">Rehearse as</label>
-          <div className="pujaops-select-wrap"><select id="sandbox-role" value={role} onChange={event => { setRole(event.target.value as SandboxRole); setActiveTab("queues"); }} data-testid="select-sandbox-role">
-            {ROLES.map(option => <option key={option}>{option}</option>)}
+          <div className="pujaops-select-wrap"><select id="sandbox-role" value={role} onChange={event => { setRole(event.target.value as SandboxRole); setAuditReason(""); setActiveTab("queues"); }} data-testid="select-sandbox-role">
+            <optgroup label="Five operational roles">{OPERATIONAL_ROLES.map(option => <option key={option}>{option}</option>)}</optgroup>
+            <optgroup label="Access test states">{ACCESS_TEST_STATES.map(option => <option key={option}>{option}</option>)}</optgroup>
           </select><ChevronDown size={15}/></div>
         </div>
         <div className="pujaops-actor"><label htmlFor="sandbox-actor">Audit actor label</label><input id="sandbox-actor" value={actor} onChange={event => setActor(event.target.value)} maxLength={32} data-testid="input-sandbox-actor"/></div>
-        <button className="pujaops-button pujaops-button--reset" onClick={reset} data-testid="button-reset"><RotateCcw size={15}/> Reset rehearsal</button>
+        <div className="pujaops-reason"><label htmlFor="sandbox-reason">Reason for next sensitive action</label><input id="sandbox-reason" value={auditReason} onChange={event => setAuditReason(event.target.value)} maxLength={180} placeholder="Required for staff actions and configuration changes" data-testid="input-audit-reason"/><small>Reset keeps the audit trail; it only resets synthetic fixture state.</small></div>
+        <button type="button" className="pujaops-button pujaops-button--reset" onClick={reset} data-testid="button-reset"><RotateCcw size={15}/> Reset rehearsal</button>
       </section>
 
       <section className="pujaops-permission-note">
-        <LockKeyhole size={16}/><div><strong>Assumed permissions · owner review</strong><span>These are development assumptions, not live authorization rules. Guest and Unauthorized role see no records or actions.</span></div>
-        <span className="pujaops-permission-note__matrix">Puja Booking: booking operations · Accounts & Payments: payment outcomes only · Super Administrator: both + availability</span>
+        <LockKeyhole size={16}/><div><strong>Proposed role model · development sandbox only</strong><span>These are not production authorization rules. Super Administrator has every listed scope and can act personally; specialist roles remain limited to their department.</span></div>
+        <div className="pujaops-role-matrix" aria-label="Proposed role scopes">
+          {OPERATIONAL_ROLES.map(item => <div key={item}><strong>{item}</strong><span>{roleScopes[item]}</span></div>)}
+        </div>
+        <div className="pujaops-current-scope"><strong>Current simulated scope · {role}</strong><span>{roleScopes[role]}</span><small>Guest and Unauthorized are access-test states, not admin roles. Clerk claims are not used. Sensitive staff actions require an audit reason. Audit entries are append-only in this session; staff have no edit or delete control.</small></div>
       </section>
 
       {toast && <div className="pujaops-toast" role="status">{toast}</div>}
-      {!canViewBookings && !canViewPayments ? <section className="pujaops-locked">
+      {!canViewBookings && !canViewPayments && hasDepartmentScopeOnly ? <section className="pujaops-locked pujaops-scope-only">
+        <div className="pujaops-lock-mark"><ShieldCheck size={25}/></div><span className="pujaops-micro">DEPARTMENT PERMISSION SCOPE</span>
+        <h2>{role}</h2><p>{roleScopes[role]}</p>
+        <p>This Puja-focused rehearsal has no Samagri, Delivery or staff-management records/actions. Super Administrator is granted all these scopes in the proposed model; this screen does not modify real accounts or operations.</p>
+      </section> : !canViewBookings && !canViewPayments ? <section className="pujaops-locked">
         <div className="pujaops-lock-mark"><LockKeyhole size={25}/></div><span className="pujaops-micro">NO SANDBOX ACCESS FOR THIS ROLE</span>
         <h2>Nothing to rehearse here.</h2><p>Choose a development role above to review synthetic operations. This role selector grants no production access.</p>
       </section> : <>
         <nav className="pujaops-tabs" aria-label="Sandbox sections">
           <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")}><Activity size={15}/> Operations queues</button>
           {canManage && <button className={activeTab === "availability" ? "is-active" : ""} onClick={() => setActiveTab("availability")}><SlidersHorizontal size={15}/> Capacity & availability</button>}
-          {(role === "Puja Booking" || role === "Accounts & Payments" || role === "Super Administrator") && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{role === "Super Administrator" ? audit.length : audit.filter(entry => entry.role === role).length}</span></button>}
+          {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{role === "Super Administrator" ? audit.length : audit.filter(entry => entry.role === role).length}</span></button>}
         </nav>
         {activeTab === "queues" && <div className="pujaops-section">
           <div className="pujaops-section-heading"><div><span className="pujaops-micro">{canViewBookings ? "BOOKING OPERATIONS" : "PAYMENTS OPERATIONS"}</span><h2>{canViewBookings ? "Request handoff" : "Synthetic payment outcomes"}</h2></div><span className="pujaops-muted">{visibleBookings.length} synthetic records</span></div>
@@ -202,7 +267,7 @@ export function PujaAdminOperationsSandbox() {
             <div className="pujaops-queue-heading"><span>01</span><div><h3>Confirmation queue</h3><p>Successful synthetic payment outcome + awaiting administrative confirmation only.</p></div><b>{queues.confirmation.length.toString().padStart(2, "0")}</b></div>
             <div className="pujaops-record-grid">
               {queues.confirmation.length ? queues.confirmation.map(booking => <div key={booking.id}>
-                <SyntheticCard booking={booking} showPayments={canViewPayments} canOperate={canOperate} canPay={canPay} onAction={action} onPayment={changePayment} onAlternatives={item => {
+                <SyntheticCard booking={booking} showPayments={canViewPayments} canOperate={canOperate} canPay={canPay} hasReason={hasReason} onAction={action} onPayment={changePayment} onAlternatives={item => {
                   if (item.bookingStatus === "cancelled" || item.date !== booking.date) respond(item);
                   else if (item.bookingStatus === "alternatives-offered") respond(item);
                   else {
@@ -216,19 +281,19 @@ export function PujaAdminOperationsSandbox() {
                     document.getElementById(`alt-${item.id}`)?.focus();
                   }
                 }}/>
-                {canOperate && <div className="pujaops-alternative-form"><label htmlFor={`alt-${booking.id}`}>Offer dates · comma-separated, YYYY-MM-DD</label><div><input id={`alt-${booking.id}`} value={alternativeInputs[booking.id] || ""} onChange={event => setAlternativeInputs(current => ({ ...current, [booking.id]: event.target.value }))} placeholder="Enter one or more calendar dates"/><button type="button" className="pujaops-button pujaops-button--small" onClick={() => propose(booking)}>Offer</button></div></div>}
+                {canOperate && <div className="pujaops-alternative-form"><label htmlFor={`alt-${booking.id}`}>Offer dates · comma-separated, YYYY-MM-DD</label><div><input id={`alt-${booking.id}`} value={alternativeInputs[booking.id] || ""} onChange={event => setAlternativeInputs(current => ({ ...current, [booking.id]: event.target.value }))} placeholder="Enter one or more calendar dates"/><button type="button" disabled={!hasReason} className="pujaops-button pujaops-button--small" onClick={() => propose(booking)}>Offer</button></div></div>}
               </div>) : <div className="pujaops-empty"><Check size={17}/> No synthetic requests are ready for confirmation.</div>}
             </div>
           </>}
           {(canViewBookings || canViewPayments) && <div className="pujaops-queue-heading pujaops-queue-heading--separate"><span>02</span><div><h3>{canViewBookings ? "Not ready for confirmation" : "Payment outcomes"}</h3><p>{canViewBookings ? "Unpaid, pending and verification-pending outcomes stay separate and cannot be confirmed." : "Only synthetic outcomes can be adjusted; this role cannot confirm or decline puja."}</p></div><b>{canViewBookings ? queues.notReady.length.toString().padStart(2, "0") : visibleBookings.length.toString().padStart(2, "0")}</b></div>}
           <div className="pujaops-record-grid">
-            {(canViewBookings ? queues.notReady : visibleBookings).map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} onAction={action} onPayment={changePayment} onAlternatives={respond}/>)}
+             {(canViewBookings ? queues.notReady : visibleBookings).map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} hasReason={hasReason} onAction={action} onPayment={changePayment} onAlternatives={respond}/>)}
           </div>
           {canViewBookings && <p className="pujaops-footnote"><ShieldCheck size={14}/> Confirmation guard blocks every unpaid, pending, failed, refunded or verification-pending outcome.</p>}
            {canViewBookings && queues.resolved.length > 0 && <>
              <div className="pujaops-queue-heading pujaops-queue-heading--separate"><span>03</span><div><h3>Resolved synthetic records</h3><p>Read-only booking outcomes; payment status remains separately visible.</p></div><b>{queues.resolved.length.toString().padStart(2, "0")}</b></div>
              <div className="pujaops-record-grid">
-               {queues.resolved.map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} onAction={action} onPayment={changePayment} onAlternatives={respond}/>)}
+               {queues.resolved.map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} hasReason={hasReason} onAction={action} onPayment={changePayment} onAlternatives={respond}/>)}
              </div>
            </>}
         </div>}
@@ -236,10 +301,10 @@ export function PujaAdminOperationsSandbox() {
         {activeTab === "availability" && <div className="pujaops-section">
           <div className="pujaops-section-heading"><div><span className="pujaops-micro">ADMIN CONFIGURATION</span><h2>Capacity, never a promise.</h2></div><StatusPill tone={canManage ? "ready" : "neutral"}>{canManage ? "Editable by this assumed role" : "View only"}</StatusPill></div>
           {!canManage && <div className="pujaops-readonly-note">Availability controls are an assumed Super Administrator capability. Review the capacity model below; no reservations are created.</div>}
-          <div className="pujaops-global-control"><div><span className="pujaops-micro">GLOBAL SWITCH</span><strong>Service availability</strong><small>Overrides every deity and date.</small></div><button type="button" disabled={!canManage} aria-pressed={availability.globalOpen} className={`pujaops-switch ${availability.globalOpen ? "is-on" : ""}`} onClick={() => { const nextOpen = !availability.globalOpen; setAvailability(current => setGlobalAvailability(current, nextOpen, role)); recordAdminAction(`Set global availability ${nextOpen ? "open" : "closed"}`); }}><span/>{availability.globalOpen ? "Open" : "Closed"}</button></div>
+          <div className="pujaops-global-control"><div><span className="pujaops-micro">GLOBAL SWITCH</span><strong>Service availability</strong><small>Overrides every deity and date.</small></div><button type="button" disabled={!canManage || !hasReason} aria-pressed={availability.globalOpen} className={`pujaops-switch ${availability.globalOpen ? "is-on" : ""}`} onClick={() => { const nextOpen = !availability.globalOpen; applyAvailabilityChange("availability.global", `Set global availability to ${nextOpen ? "open" : "closed"}`, reason => setAvailability(setGlobalAvailability(availability, nextOpen, role, reason))); }}><span/>{availability.globalOpen ? "Open" : "Closed"}</button></div>
           <div className="pujaops-deities">{DEITY_SLUGS.map(slug => <div className="pujaops-deity" key={slug}>
             <div><span className="pujaops-deity__symbol">{slug.slice(0, 1).toUpperCase()}</span><strong>{deityNames[slug]}</strong><small>{slug}</small></div>
-            <button type="button" disabled={!canManage} aria-pressed={availability.deityOpen[slug] !== false} className={`pujaops-switch ${availability.deityOpen[slug] !== false ? "is-on" : ""}`} onClick={() => { const nextOpen = availability.deityOpen[slug] === false; setAvailability(current => setDeityAvailability(current, slug, nextOpen, role)); recordAdminAction(`Set ${deityNames[slug]} availability ${nextOpen ? "open" : "closed"}`); }}>{availability.deityOpen[slug] !== false ? "Open" : "Closed"}</button>
+            <button type="button" disabled={!canManage || !hasReason} aria-pressed={availability.deityOpen[slug] !== false} className={`pujaops-switch ${availability.deityOpen[slug] !== false ? "is-on" : ""}`} onClick={() => { const nextOpen = availability.deityOpen[slug] === false; applyAvailabilityChange("availability.deity", `Set ${deityNames[slug]} availability to ${nextOpen ? "open" : "closed"}`, reason => setAvailability(setDeityAvailability(availability, slug, nextOpen, role, reason))); }}>{availability.deityOpen[slug] !== false ? "Open" : "Closed"}</button>
           </div>)}</div>
           <div className="pujaops-section-heading pujaops-date-heading"><div><span className="pujaops-micro">DATE-BY-DATE OVERRIDES</span><h3>Service dates</h3></div></div>
           <label className="pujaops-capacity-deity">Capacity view by deity
@@ -247,22 +312,41 @@ export function PujaAdminOperationsSandbox() {
               {DEITY_SLUGS.map(slug => <option value={slug} key={slug}>{deityNames[slug]}</option>)}
             </select>
           </label>
-          <div className="pujaops-add-date"><label htmlFor="date-to-configure">Add date to configure</label><input id="date-to-configure" type="date" value={dateInput} onChange={event => setDateInput(event.target.value)} disabled={!canManage}/><button disabled={!canManage || !dateInput || configuredDates.includes(dateInput)} className="pujaops-button pujaops-button--small" onClick={() => { const addedDate = dateInput; setConfiguredDates(current => [...new Set([...current, addedDate])]); setDateInput(""); recordAdminAction(`Added date ${addedDate} to availability controls`); }}>Add date</button></div>
+          <div className="pujaops-add-date"><label htmlFor="date-to-configure">Add date to configure</label><input id="date-to-configure" type="date" value={dateInput} onChange={event => setDateInput(event.target.value)} disabled={!canManage}/><button type="button" disabled={!canManage || !hasReason || !dateInput || configuredDates.includes(dateInput)} className="pujaops-button pujaops-button--small" onClick={() => { const reason = readReason(); const addedDate = dateInput; if (!reason || !addedDate) return; setConfiguredDates(current => [...new Set([...current, addedDate])]); recordAdminAction("availability.date-added", `Added ${addedDate} to date controls`, reason); setDateInput(""); setAuditReason(""); }}>Add date</button></div>
            <div className="pujaops-capacity-list">{[...new Set([...dates, ...(dateInput ? [dateInput] : [])])].sort().map(date => {
             const count = countCapacity(bookings, capacityDeity, date);
-            const configuredCapacity = availability.capacities[capacityKey(capacityDeity, date)];
+            const capacityAddress = capacityKey(capacityDeity, date);
+            const configuredCapacity = availability.capacities[capacityAddress];
             const summary = getCapacityAvailability(availability, bookings, capacityDeity, date);
+            const capacityInput = Object.prototype.hasOwnProperty.call(capacityInputs, capacityAddress)
+              ? capacityInputs[capacityAddress]
+              : configuredCapacity ?? "";
             return <div className="pujaops-capacity-row" key={date}>
               <div className="pujaops-capacity-date"><CalendarDays size={16}/><strong>{date}</strong><span>{deityNames[capacityDeity]} synthetic count</span><StatusPill tone={summary.isOpen ? "ready" : "neutral"}>{summary.isOpen ? (summary.configured ? "Open" : "Open · cap unset") : "Closed"}</StatusPill></div>
               <div className="pujaops-capacity-count"><span>Booked <b>{count.booked}</b></span><span>Active holds <b>{count.activePaymentHolds}</b></span><span>Remaining <b>{summary.remaining ?? "—"}</b></span></div>
               <label className="pujaops-capacity-input">Capacity
-                <input type="number" min="0" step="1" placeholder="Unconfigured" aria-label={`${deityNames[capacityDeity]} capacity for ${date}`} value={configuredCapacity ?? ""} disabled={!canManage} data-testid={`capacity-${capacityDeity}-${date}`} onChange={event => {
-                  const next = event.target.value === "" ? null : Number(event.target.value);
-                  try { setAvailability(current => setDateCapacity(current, capacityDeity, date, next, role)); } catch { /* Invalid keystroke is ignored by the pure model. */ }
-                }} onBlur={event => { const value = event.target.value === "" ? "unconfigured" : event.target.value; recordAdminAction(`Set ${deityNames[capacityDeity]} · ${date} capacity to ${value}`); }}/>
+                <input type="number" min="0" step="1" placeholder="Unconfigured" aria-label={`${deityNames[capacityDeity]} capacity for ${date}`} value={capacityInput} disabled={!canManage || !hasReason} data-testid={`capacity-${capacityDeity}-${date}`} onChange={event => setCapacityInputs(current => ({ ...current, [capacityAddress]: event.target.value }))} onBlur={event => {
+                  const raw = event.target.value;
+                  const next = raw === "" ? null : Number(raw);
+                  const prior = configuredCapacity ?? "";
+                  if (String(raw) === String(prior)) {
+                    setCapacityInputs(current => { const nextInputs = { ...current }; delete nextInputs[capacityAddress]; return nextInputs; });
+                    return;
+                  }
+                  const reason = auditReason.trim();
+                  if (!reason) { announce("Add an audit reason before changing capacity."); return; }
+                  try {
+                    setAvailability(setDateCapacity(availability, capacityDeity, date, next, role, reason));
+                    recordAdminAction("capacity.changed", `Set ${deityNames[capacityDeity]} on ${date} to ${raw === "" ? "unconfigured" : raw}`, reason);
+                    setAuditReason("");
+                  } catch (error) {
+                    announce(error instanceof Error ? error.message : "Capacity change unavailable.");
+                    setCapacityInputs(current => { const nextInputs = { ...current }; delete nextInputs[capacityAddress]; return nextInputs; });
+                  }
+                }}/>
               </label>
               <label className="pujaops-date-switch">Date · all deities
-                <button type="button" disabled={!canManage} aria-pressed={availability.dateOpen[date] !== false} className={`pujaops-switch ${availability.dateOpen[date] !== false ? "is-on" : ""}`} onClick={() => { const nextOpen = availability.dateOpen[date] === false; setAvailability(current => setDateAvailability(current, date, nextOpen, role)); recordAdminAction(`Set ${date} availability ${nextOpen ? "open" : "closed"}`); }}>{availability.dateOpen[date] !== false ? "Open" : "Closed"}</button>
+                <button type="button" disabled={!canManage || !hasReason} aria-pressed={availability.dateOpen[date] !== false} className={`pujaops-switch ${availability.dateOpen[date] !== false ? "is-on" : ""}`} onClick={() => { const nextOpen = availability.dateOpen[date] === false; applyAvailabilityChange("availability.date", `Set ${date} availability to ${nextOpen ? "open" : "closed"}`, reason => setAvailability(setDateAvailability(availability, date, nextOpen, role, reason))); }}>{availability.dateOpen[date] !== false ? "Open" : "Closed"}</button>
               </label>
             </div>;
           })}</div>
@@ -271,7 +355,7 @@ export function PujaAdminOperationsSandbox() {
 
         {activeTab === "audit" && <div className="pujaops-section">
           <div className="pujaops-section-heading"><div><span className="pujaops-micro">LOCAL SESSION ONLY</span><h2>Rehearsal audit</h2></div><span className="pujaops-muted">Clears on reload</span></div>
-           {(role === "Super Administrator" ? audit : audit.filter(entry => entry.role === role)).length ? <div className="pujaops-audit-list">{(role === "Super Administrator" ? audit : audit.filter(entry => entry.role === role)).map((entry, index) => <article className="pujaops-audit" key={`${entry.id}-${index}`}><span className="pujaops-audit__dot"/><div><strong>{entry.detail}</strong><span>{entry.actor} · {entry.role}</span></div><time>{new Date(entry.timestamp).toLocaleString()}</time></article>)}</div>
+           {(role === "Super Administrator" ? audit : audit.filter(entry => entry.role === role)).length ? <div className="pujaops-audit-list">{(role === "Super Administrator" ? audit : audit.filter(entry => entry.role === role)).map((entry, index) => <article className="pujaops-audit" key={`${entry.id}-${index}`}><span className="pujaops-audit__dot"/><div><strong>{entry.action}</strong><span>{entry.change} · {entry.actor} · {entry.role}</span>{entry.reason && <small>Reason: {entry.reason}</small>}</div><time>{new Date(entry.timestamp).toLocaleString()}</time></article>)}</div>
             : <div className="pujaops-empty pujaops-empty--large"><Clock3 size={20}/><strong>No actions recorded yet.</strong><span>Every simulated action will show its synthetic actor, role and timestamp here.</span></div>}
         </div>}
       </>}

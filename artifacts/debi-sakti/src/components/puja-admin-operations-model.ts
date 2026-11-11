@@ -5,6 +5,8 @@ export type SandboxRole =
   | "Unauthorized role"
   | "Puja Booking"
   | "Accounts & Payments"
+  | "Samagri & Inventory"
+  | "Delivery"
   | "Super Administrator";
 export type PaymentStatus =
   | "successful"
@@ -24,17 +26,28 @@ export type BookingStatus =
 export type SandboxAction =
   | "view-bookings"
   | "view-payments"
+  | "manage-financial-operations"
+  | "view-samagri"
+  | "manage-samagri"
+  | "view-delivery"
+  | "manage-delivery"
   | "propose-alternatives"
   | "confirm-booking"
   | "decline-booking"
   | "change-payment"
-  | "manage-availability";
+  | "manage-availability"
+  | "view-staff-permissions"
+  | "manage-staff-permissions"
+  | "view-audit";
 
 export interface AuditEntry {
   id: string;
   actor: string;
   role: SandboxRole;
   timestamp: string;
+  action: string;
+  change: string;
+  reason?: string;
   detail: string;
 }
 
@@ -66,13 +79,17 @@ export interface CapacitySummary {
   configured: boolean;
 }
 
-export const ROLES: SandboxRole[] = [
-  "Guest",
-  "Unauthorized role",
+export const ACCESS_TEST_STATES: SandboxRole[] = ["Guest", "Unauthorized role"];
+
+export const OPERATIONAL_ROLES: SandboxRole[] = [
   "Puja Booking",
   "Accounts & Payments",
+  "Samagri & Inventory",
+  "Delivery",
   "Super Administrator",
 ];
+
+export const ROLES: SandboxRole[] = [...ACCESS_TEST_STATES, ...OPERATIONAL_ROLES];
 
 export const ROLE_PERMISSIONS: Record<SandboxRole, SandboxAction[]> = {
   Guest: [],
@@ -82,18 +99,47 @@ export const ROLE_PERMISSIONS: Record<SandboxRole, SandboxAction[]> = {
     "propose-alternatives",
     "confirm-booking",
     "decline-booking",
+    "view-audit",
   ],
-  "Accounts & Payments": ["view-payments", "change-payment"],
+  "Accounts & Payments": ["view-payments", "manage-financial-operations", "change-payment", "view-audit"],
+  "Samagri & Inventory": ["view-samagri", "manage-samagri", "view-audit"],
+  Delivery: ["view-delivery", "manage-delivery", "view-audit"],
   "Super Administrator": [
     "view-bookings",
     "view-payments",
+    "manage-financial-operations",
+    "view-samagri",
+    "manage-samagri",
+    "view-delivery",
+    "manage-delivery",
     "propose-alternatives",
     "confirm-booking",
     "decline-booking",
     "change-payment",
     "manage-availability",
+    "view-staff-permissions",
+    "manage-staff-permissions",
+    "view-audit",
   ],
 };
+
+export const SANDBOX_ACTIONS: SandboxAction[] = [
+  "view-bookings",
+  "view-payments",
+  "manage-financial-operations",
+  "view-samagri",
+  "manage-samagri",
+  "view-delivery",
+  "manage-delivery",
+  "propose-alternatives",
+  "confirm-booking",
+  "decline-booking",
+  "change-payment",
+  "manage-availability",
+  "view-staff-permissions",
+  "manage-staff-permissions",
+  "view-audit",
+];
 
 function addUtcDays(date: Date, days: number) {
   const result = new Date(date);
@@ -245,9 +291,27 @@ export function appendAudit(
   role: SandboxRole,
   actor: string,
   timestamp: string,
-  detail: string,
+  action: string,
+  change: string,
+  reason?: string,
 ): AuditEntry[] {
-  return [...existing, { id: `SIM-AUDIT-${existing.length + 1}`, actor, role, timestamp, detail }];
+  const normalizedReason = reason?.trim();
+  return [...existing, {
+    id: `SIM-AUDIT-${existing.length + 1}`,
+    actor: actor.trim() || "Development operator",
+    role,
+    timestamp,
+    action,
+    change,
+    ...(normalizedReason ? { reason: normalizedReason } : {}),
+    detail: `${action}: ${change}`,
+  }];
+}
+
+function requireActionReason(reason: string) {
+  const normalized = reason.trim();
+  if (!normalized) throw new Error("Enter a reason for this sensitive action");
+  return normalized;
 }
 
 export function proposeAlternativeDates(
@@ -256,8 +320,10 @@ export function proposeAlternativeDates(
   role: SandboxRole,
   actor: string,
   timestamp: string,
+  reason: string,
 ): SyntheticBooking {
   if (!canPerform(role, "propose-alternatives")) throw new Error("Role cannot propose alternatives");
+  const actionReason = requireActionReason(reason);
   if (booking.paymentStatus !== "successful" || booking.bookingStatus !== "awaiting-confirmation") {
     throw new Error("Only successful synthetic payment outcomes awaiting confirmation can receive alternatives");
   }
@@ -270,7 +336,7 @@ export function proposeAlternativeDates(
     ...booking,
     alternativeDates: options,
     bookingStatus: "alternatives-offered",
-    audit: appendAudit(booking.audit, role, actor, timestamp, `Offered ${options.length} alternative date(s)`),
+    audit: appendAudit(booking.audit, role, actor, timestamp, "booking.propose-alternatives", `Offered ${options.length} date(s)`, actionReason),
   };
 }
 
@@ -286,7 +352,7 @@ export function respondToAlternativeDate(
       ...booking,
       bookingStatus: "cancelled",
       alternativeDates: [],
-      audit: appendAudit(booking.audit, "Guest", "Synthetic devotee", timestamp, "Declined all offered dates; booking marked cancelled"),
+      audit: appendAudit(booking.audit, "Guest", "Synthetic devotee", timestamp, "booking.alternatives-declined", "Booking marked cancelled", "Devotee declined all offered dates"),
     };
   }
   if (!booking.alternativeDates.includes(response)) throw new Error("Response must match an offered date");
@@ -295,7 +361,7 @@ export function respondToAlternativeDate(
     date: response,
     bookingStatus: "awaiting-confirmation",
     alternativeDates: [],
-    audit: appendAudit(booking.audit, "Guest", "Synthetic devotee", timestamp, `Accepted offered date ${response}`),
+    audit: appendAudit(booking.audit, "Guest", "Synthetic devotee", timestamp, "booking.alternative-accepted", `Date changed to ${response}`, "Devotee explicitly selected this offered date"),
   };
 }
 
@@ -304,15 +370,17 @@ export function confirmBooking(
   role: SandboxRole,
   actor: string,
   timestamp: string,
+  reason: string,
 ): SyntheticBooking {
   if (!canPerform(role, "confirm-booking")) throw new Error("Role cannot confirm puja");
+  const actionReason = requireActionReason(reason);
   if (booking.paymentStatus !== "successful" || booking.bookingStatus !== "awaiting-confirmation") {
     throw new Error("Only successful synthetic payment outcomes awaiting confirmation can be confirmed");
   }
   return {
     ...booking,
     bookingStatus: "confirmed",
-    audit: appendAudit(booking.audit, role, actor, timestamp, "Confirmed synthetic puja request"),
+    audit: appendAudit(booking.audit, role, actor, timestamp, "booking.confirm", "Status changed to confirmed", actionReason),
   };
 }
 
@@ -321,15 +389,17 @@ export function declineBooking(
   role: SandboxRole,
   actor: string,
   timestamp: string,
+  reason: string,
 ): SyntheticBooking {
   if (!canPerform(role, "decline-booking")) throw new Error("Role cannot decline puja");
+  const actionReason = requireActionReason(reason);
   if (booking.paymentStatus !== "successful" || booking.bookingStatus !== "awaiting-confirmation") {
     throw new Error("Only ready synthetic requests can be declined");
   }
   return {
     ...booking,
     bookingStatus: "declined",
-    audit: appendAudit(booking.audit, role, actor, timestamp, "Declined synthetic puja request"),
+    audit: appendAudit(booking.audit, role, actor, timestamp, "booking.decline", "Status changed to declined", actionReason),
   };
 }
 
@@ -339,8 +409,10 @@ export function changeSyntheticPayment(
   role: SandboxRole,
   actor: string,
   timestamp: string,
+  reason: string,
 ): SyntheticBooking {
   if (!canPerform(role, "change-payment")) throw new Error("Role cannot change synthetic payment outcomes");
+  const actionReason = requireActionReason(reason);
   const bookingStatus = paymentStatus === "successful" &&
     ["awaiting-payment", "payment-verification-pending"].includes(booking.bookingStatus)
     ? "awaiting-confirmation"
@@ -349,7 +421,7 @@ export function changeSyntheticPayment(
     ...booking,
     paymentStatus,
     bookingStatus,
-    audit: appendAudit(booking.audit, role, actor, timestamp, `Set synthetic payment outcome to ${paymentStatus}`),
+    audit: appendAudit(booking.audit, role, actor, timestamp, "payment.synthetic-status-change", `Payment status changed to ${paymentStatus}`, actionReason),
   };
 }
 
@@ -357,8 +429,10 @@ export function setGlobalAvailability(
   availability: AvailabilityState,
   open: boolean,
   role: SandboxRole,
+  reason: string,
 ): AvailabilityState {
   if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  requireActionReason(reason);
   return { ...availability, globalOpen: open };
 }
 
@@ -367,8 +441,10 @@ export function setDeityAvailability(
   deity: DeitySlug,
   open: boolean,
   role: SandboxRole,
+  reason: string,
 ): AvailabilityState {
   if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  requireActionReason(reason);
   return { ...availability, deityOpen: { ...availability.deityOpen, [deity]: open } };
 }
 
@@ -377,8 +453,10 @@ export function setDateAvailability(
   date: string,
   open: boolean,
   role: SandboxRole,
+  reason: string,
 ): AvailabilityState {
   if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  requireActionReason(reason);
   if (!isCalendarDate(date)) throw new Error("Enter a valid calendar date");
   return { ...availability, dateOpen: { ...availability.dateOpen, [date]: open } };
 }
@@ -389,8 +467,10 @@ export function setDateCapacity(
   date: string,
   capacity: number | null,
   role: SandboxRole,
+  reason: string,
 ): AvailabilityState {
   if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  requireActionReason(reason);
   if (!isCalendarDate(date)) throw new Error("Enter a valid calendar date");
   if (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 0)) {
     throw new Error("Capacity must be an integer zero or greater");
@@ -405,4 +485,30 @@ export function setDateCapacity(
 export function getAuditHistory(bookings: SyntheticBooking[]): AuditEntry[] {
   return bookings.flatMap((booking) => booking.audit.map((entry) => ({ ...entry, detail: `${booking.id} · ${entry.detail}` })))
     .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+}
+
+export function archiveAuditForReset(
+  existing: AuditEntry[],
+  bookings: SyntheticBooking[],
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): AuditEntry[] {
+  const timestampId = timestamp.replace(/\D/g, "");
+  const archived = getAuditHistory(bookings).map((entry, index) => ({
+    ...entry,
+    id: `SIM-ARCHIVE-${timestampId}-${index + 1}`,
+  }));
+  const preserved = [...existing, ...archived];
+  const reset = appendAudit(
+    preserved,
+    role,
+    actor,
+    timestamp,
+    "sandbox.reset",
+    "Reset synthetic rehearsal state",
+    reason,
+  ).at(-1)!;
+  return [...preserved, reset];
 }

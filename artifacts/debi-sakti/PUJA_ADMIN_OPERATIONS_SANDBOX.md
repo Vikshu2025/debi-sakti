@@ -9,18 +9,31 @@ The sandbox uses fixed synthetic records and in-memory React state only. It rese
 
 The development role picker is a simulation, not Clerk authorization. It can be switched by anyone who can open the dev-only preview. Never reuse it as a live access-control mechanism.
 
-## Development assumptions for owner review
+## Owner-approved principle and development assumptions
 
-### Simulated role/action matrix
+**Owner-approved principle for this sandbox model:** one Super Administrator has full authority across Puja Booking, Accounts & Payments, Samagri & Inventory, Delivery, staff permissions, capacity, and availability. The Super Administrator may perform work in any of these areas personally; specialist staff are not a prerequisite.
 
-| Simulated role | Sandbox permissions |
+The permission mapping below is a proposed development rehearsal model only. It is not production authorization.
+
+### Five-role action matrix
+
+| Proposed operational role | Sandbox permission scope |
 |---|---|
-| Guest / Unauthorized role | No synthetic record or operational action access. |
 | Puja Booking | View synthetic booking queues; propose alternatives; simulate confirmation or decline only for a request with a successful synthetic payment outcome. |
-| Accounts & Payments | View synthetic payment outcomes and change those outcomes in the simulator; cannot confirm or decline a Puja. |
-| Super Administrator | All sandbox actions, including synthetic payment outcomes and availability/capacity controls. |
+| Accounts & Payments | Financial operations and synthetic payment outcomes only; cannot confirm or decline a Puja. |
+| Samagri & Inventory | Samagri and inventory operations only. |
+| Delivery | Assigned delivery operations only. |
+| Super Administrator | All listed actions across all departments, staff permissions, and capacity/availability; can act personally without delegating to specialist staff. |
 
-Only the Super Administrator simulation can change global, deity, date, or capacity settings. These boundaries are provisional development assumptions. The production identity source and exact role/action matrix remain open for approval.
+Guest and Unauthorized are access-test states, not operational roles; both see no synthetic records or actions. The five named roles above are the proposed operational roles.
+
+Only the Super Administrator simulation can change global, deity, date, or capacity settings. Specialist permissions are restricted to their respective department, apart from viewing their own audit entries.
+
+This Puja-focused page operationally rehearses only Puja queue actions, synthetic payment outcomes, and capacity/availability. Samagri, Delivery, and staff-permission scopes are represented in the permission model but have no records or operational controls here. The role picker remains freely switchable by a development-preview visitor and does not use Clerk roles.
+
+### Audit requirements in the sandbox
+
+Sensitive simulated staff actions require a reason and record actor label, timestamp, action, change, and reason. The audit view is read-only; there are no edit/delete controls or permissions. Resetting the synthetic fixtures archives their action entries into the session audit and appends a reset entry rather than clearing history. The audit is still in-memory and clears on page reload; it is not a durable or tamper-resistant production audit system.
 
 ### Option B queue semantics
 
@@ -47,7 +60,7 @@ The UI suggests three dates as a practical default but imposes no maximum. Propo
 
 ## Owner review required before a live workflow
 
-1. Approve the production role source and exact action matrix.
+1. Define the production role source and exact action matrix, including staff creation/suspension, assignment, scope changes, and approval requirements.
 2. Define the operational availability source, capacity counting, reservation expiry/reconciliation, and date/time-zone rules.
 3. Align the persistent booking/API status lifecycle with approved Option B before enabling submissions or any staff workflow over real records.
 4. Close the product specification's privacy, support, retention, payment-provider, and launch-acceptance gates.
