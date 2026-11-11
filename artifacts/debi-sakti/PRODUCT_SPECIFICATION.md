@@ -1,13 +1,24 @@
 # DEBI SAKTI Master Product & Architecture Specification
 
 **Document status:** Product and architecture requirements; not authorization to build or activate every described capability.
-**Scope:** Current four-deity Puja experience, agreed address handling, and planned post-launch expansion.
+**Scope:** Four-deity Puja and Samagri launch requirements, agreed address handling, and planned post-launch expansion.
+
+### Decision record — 2026-11-11
+
+This dated record consolidates the user-approved initial-launch transaction and operations decisions from the latest product discussion. These decisions define intended launch behavior; they do not mean the flows are implemented, tested, approved for production, or enabled. Existing product decisions elsewhere in this specification remain in force unless this record explicitly clarifies them.
+
+Status labels used below:
+
+- **USER-APPROVED** — explicitly approved product direction or working policy.
+- **RECOMMENDATION NOT YET APPROVED** — a suggested implementation or operational choice that still needs a decision.
+- **OPEN ITEM** — a dependency or policy decision still required before the relevant capability can launch.
 
 ## 1. Purpose and status conventions
 
 This document is the product reference for the current DEBI SAKTI launch scope and its intended extensions. It distinguishes:
 
-- **Current scope** — the four-deity shared Puja journey and the currently configured package and offering catalogue.
+- **Initial public-launch scope** — four-deity Puja booking with online payment and administrative confirmation, plus optional, separately paid Samagri orders with online payment and home delivery. This is approved product scope, not a claim that these capabilities are implemented or launch-ready.
+- **Current development scope** — the four-deity shared Puja preview and address-free saved-draft experience described below.
 - **Implemented but gated** — code or data structures that exist but are deliberately unavailable for real customer use.
 - **Planned / deferred** — approved direction that requires a later implementation and its own readiness checks.
 - **Open / approval required** — a policy, commercial, legal, provider, or operational decision not yet approved.
@@ -73,7 +84,15 @@ Current fixed-price Dan/Seva choices are Jeeva Seva (₹258) and Prasad Seva (�
 
 The values above describe the current configured interface. They do not establish that service availability, fulfilment, or final production pricing has been approved.
 
-### 3.4 Date and category rules
+### 3.4 Minimum and additional Samagri
+
+**USER-APPROVED — Minimum Samagri for Puja:** Every Puja booking includes the cost of Minimum Samagri in the Puja booking price. It is not a separate mandatory checkout charge. DEBI SAKTI provides this Samagri for every Puja. If the devotee does not request physical delivery, DEBI SAKTI arranges it at the temple for the priest. If the devotee requests it, the Minimum Samagri may be delivered to the devotee's confirmed address.
+
+**USER-APPROVED — additional/enhanced Samagri:** Optional additional or enhanced Samagri is separately priced, purchased as a separate transaction, and paid online. Initial fulfilment for separately purchased Samagri is home delivery only; there is no temple-collection option. Initial delivery charges are zero. The platform must not make a permanent free-delivery promise: a delivery charge is intended to be introduced immediately after launch, separately calculated, administrator-configurable, and clearly disclosed before payment.
+
+Samagri included in a Puja booking and separately purchased Samagri must be distinguishable in the catalogue, quote, transaction records, payment status, fulfilment and history. The separately purchased Samagri order must not be represented as part of the Puja booking lifecycle.
+
+### 3.5 Date and category rules
 
 - Tuesday and Saturday are the only currently configured Special Day Puja weekdays.
 - A marked date does not automatically change the selected category. The user must explicitly select Special Day Puja or choose an ordinary date to continue.
@@ -82,11 +101,17 @@ The values above describe the current configured interface. They do not establis
 - The maximum advance-booking window is three calendar months. This does not create a minimum lead-time rule.
 - Date markings and provisional pricing do not mean availability has been checked.
 
-### 3.5 Current operational status
+### 3.6 Current operational status
 
 The four-deity Book Your Puja flow supports preview and saved-draft work. Drafts retain the fulfilment preference but must not contain a delivery address. Booking submission, confirmation, payment, and live fulfilment remain disabled pending their separate approvals and operational dependencies.
 
 The separate general service directory currently includes illustrative/demo entries such as Devi Puja, Sankalp & Archana, and Kriya. They are not live service bookings. The general sample shop/cart is also a prototype, not a production marketplace.
+
+### 3.7 Initial public-launch transaction scope
+
+**USER-APPROVED:** Initial public launch is intended to support both (a) a Puja booking transaction and (b) a separate optional Samagri purchase transaction. Both require online payment. They must have separate records, references, payment states and lifecycles, even when associated with the same devotee or Puja. A Samagri purchase is optional; Minimum Samagri is included in every Puja booking price as described above.
+
+This is a product-scope decision, not permission to enable booking submission or payment now. The current implementation status remains as stated in §3.6 until the privacy, support, retention, payment-provider, operational and acceptance gates in this specification have been closed.
 
 ## 4. Address architecture
 
@@ -113,7 +138,7 @@ Profile addresses are optional and are not part of registration. An authenticate
 
 ### 4.3 Checkout-only address collection
 
-Address collection occurs only at the future Puja checkout/payment stage, and only when the user selected “Delivered to you.” It does not occur while browsing, filling the booking editor, creating or reviewing a draft, saving, resuming, or completing authentication.
+For a Puja, address collection occurs only at the future Puja checkout/payment stage, and only when the user selected “Delivered to you.” It does not occur while browsing, filling the booking editor, creating or reviewing a draft, saving, resuming, or completing authentication. A separately purchased Samagri order is home-delivery only and therefore needs its own confirmed order destination at its checkout; detailed reuse of Profile addresses and its retention policy remain gated and must not be inferred from the Puja flow.
 
 At checkout:
 
@@ -170,9 +195,35 @@ These are product boundaries for future phases, not a requirement to create all 
 
 A Puja booking request and a marketplace order are different business records with different validation, confirmation, fulfilment, cancellation, and support rules. They must not share an order ID, status field, payment inference, or fulfilment completion event.
 
-Puja booking status and payment status remain independent. The current requested booking statuses are Pending Verification, Confirmed, Declined, and Cancelled; any future transition must be authorized and audited. Payment status must never be inferred from booking status.
+Puja booking and separately purchased Samagri also remain separate transactions, even if the latter is purchased alongside a Puja. Each needs its own reference, record, payment status and lifecycle. Do not combine the two into one transaction or infer one transaction's state from the other.
 
-Marketplace order states, payment timing, partial fulfilment, returns, refunds, and dispute handling require a separate marketplace state-machine specification before implementation.
+#### 5.3.1 Puja booking and payment workflow
+
+**USER-APPROVED — initial Option B:** The devotee pays online first. After verified payment success, the payment status is Successful and the separate booking status is Awaiting Administrative Confirmation. The user-facing combined status may read **Payment Successful — Awaiting Administrative Confirmation**; do not store or treat that combined label as a single payment/booking state. Payment success is not Puja confirmation. Only an authorized administrator may accept/confirm the Puja. Booking and payment status changes are recorded separately in history/audit.
+
+If the requested date cannot be accommodated after payment, an administrator must offer alternative dates before cancellation. Multiple alternatives may be offered; three is the practical default, not a fixed maximum. The devotee must explicitly choose an alternative. No date changes without that consent. If all offered alternatives are declined, cancel the booking and initiate a full refund. Record proposals, the devotee's response and any agreed date change. Disclose any price difference or extra payment in advance and obtain the devotee's approval before applying it.
+
+After the system has operated smoothly, the product may move to **Option C hybrid confirmation**: automatic confirmation for eligible bookings and administrator handling for exceptions. This is a future planned change and is not enabled for initial launch.
+
+#### 5.3.2 Payment outcomes and reservation policy
+
+**USER-APPROVED — payment safety rules:** A failed payment remains unpaid and may be retried only after safe reconciliation. A closed payment window or delayed gateway response has the separate payment status **Payment Verification Pending**, not automatically Failed. If the devotee reports a deduction but confirmation is delayed, verify with the gateway before requesting another payment. Detect duplicate successful charges and initiate a refund for the duplicate. Verify payment success server-side with the gateway; never trust browser-only success. Use unique transaction references and idempotent processing to prevent duplicate bookings, orders and charges. Booking and payment statuses must remain independent.
+
+Refund initiation and refund completion are distinct states and must both be tracked. A booking/order cancellation does not by itself prove a refund completed.
+
+**USER-APPROVED working reservation policy, subject to testing and operational review:** Reserve the applicable booking capacity for 15 minutes while payment is in progress. If the gateway outcome is uncertain, allow up to 30 additional minutes for verification. This additional period is a verification grace period, not permission to assume failure. Do not request a second payment while the first outcome is unresolved. Reconcile with the gateway and escalate to an administrator if still uncertain. Release the reservation only after a conclusive failed/expired outcome and reconciliation. These timings are approved working policy, not a proven gateway guarantee.
+
+#### 5.3.3 Separately purchased Samagri transaction
+
+**USER-APPROVED:** An optional Samagri purchase is a separate online-payment transaction with its own unique reference, order record, payment status, inventory/fulfilment state and order history. Initial separately purchased Samagri fulfilment is home delivery only, with zero initial delivery charge. Its delivery address must be confirmed for that order and kept separate from Puja booking address snapshots; exact integration and retention remain gated by the privacy, support, key-management and retention approvals. A future delivery charge must be calculated separately, configurable by an administrator and disclosed before payment; no permanent free-delivery promise is approved.
+
+Marketplace-order machinery must not be used to collapse Puja booking and Samagri purchase into one lifecycle. Any later marketplace order model may share appropriate platform capabilities but must retain transaction-specific records and state.
+
+**OPEN ITEM:** Define whether a devotee can purchase additional Samagri independently of a Puja booking, or only in connection with one.
+
+#### 5.3.4 Marketplace order lifecycle
+
+Marketplace order states, payment timing, partial fulfilment, returns, refunds and dispute handling require a separate marketplace state-machine specification before implementation. The future marketplace lifecycle remains separate from both Puja booking and the initial Samagri transaction lifecycle.
 
 ### 5.4 Product ownership and merchant separation
 
@@ -186,55 +237,162 @@ Do not represent a merchant’s item as DEBI SAKTI-owned. Preserve seller and pr
 ### 5.5 Roles and access boundaries
 
 - **Customer:** read/update their own permitted Profile data; access their own drafts, Puja bookings, marketplace orders, and relevant notifications.
-- **Administrator:** access only assigned operational modules. Sensitive record access and status changes require least privilege and audit.
+- **Super Administrator:** one top-level role with full control, including creating/suspending staff accounts and assigning permissions. Protect this role with strong authentication and audit all privileged actions.
+- **Department administrator/staff:** access only the explicitly assigned operational module and actions, using least privilege. Department staff cannot change global settings or staff permissions unless separately authorized.
 - **Service provider:** access only assigned service requests and information needed to perform that service. No default access to Profile addresses, marketplace orders, or unrelated Puja data.
 - **Merchant:** manage only their own approved products, inventory, and marketplace orders as permitted by merchant agreements. No access to another merchant’s records, Puja bookings, or customer Profile addresses.
 
 Role names alone are not authorization. Enforce access server-side by owner, record, module, and purpose; audit privileged access and changes.
 
+### 5.6 Booking controls and operational administration
+
+**USER-APPROVED:** Administrators need controls for:
+
+- Globally opening/closing Puja bookings.
+- Independently opening/closing bookings for Maa Kali, Maa Tara, Maa Adya and Maa Bhabatarini.
+- Independently opening/closing specific Puja dates.
+- Setting/changing booking capacity per deity and date, and manually closing/reopening bookings. Do not impose arbitrary fixed capacities; enforce only administrator-defined capacity.
+- Viewing booked, pending and remaining capacity.
+- Safely reconciling pending payments before capacity is released or a booking is changed. Existing confirmed bookings remain unaffected by later closure.
+- Recording who changed a setting, when, and the reason. Reopening may be manual or scheduled.
+
+The admin dashboard should provide operational views for Puja bookings, calendar/capacity, payments/refunds, Samagri catalogue/inventory/orders, delivery, devotee booking-related coordination, reports and system settings. Keep Puja booking and Samagri order histories separate even when linked to the same devotee.
+
+Priority queues:
+
+1. Paid bookings awaiting administrative confirmation.
+2. Alternative-date proposals awaiting the devotee's response.
+3. Payment verification pending.
+4. Refunds awaiting initiation or completion.
+5. Samagri preparation/dispatch and delivery exceptions.
+
+Department permissions and audit requirements are specified in §5.7. No admin view should grant access to unrelated private data merely because records share a customer identity.
+
+### 5.7 Admin hierarchy and least-privilege permissions
+
+**USER-APPROVED hierarchy:** One Super Administrator has full control, can create or suspend staff accounts and assign permissions. Department roles are Puja Booking, Accounts & Payments, Samagri & Inventory, and Delivery. Operational staff receive only least-privilege permissions; department staff cannot change global settings or staff permissions unless explicitly authorized. Important actions require an audit trail with actor and timestamp.
+
+The role matrix below is the approved functional boundary; exact per-action permissions and implementation details must be defined before launch:
+
+| Role | Intended access |
+|---|---|
+| Super Administrator | Full platform administration, staff/permission management, global controls and all operational modules; privileged access audited. |
+| Puja Booking | Puja booking review/confirmation, date alternatives and booking-related coordination; no payment credential access or unrelated marketplace/profile data. |
+| Accounts & Payments | Payment reconciliation, payment/refund states and financial reports; no authority to confirm Puja unless separately assigned. |
+| Samagri & Inventory | Samagri catalogue, stock, order preparation and inventory operations; only the order/customer information needed to fulfil the order. |
+| Delivery | Dispatch and delivery exceptions, with only the address and order details needed for assigned delivery; access must be purpose-limited and audited. |
+
+**RECOMMENDATION NOT YET APPROVED:** Require dual-control approval for high-impact actions such as refunds above a configurable threshold, changing payment settings, or assigning Super Administrator privileges. Thresholds and whether to adopt dual control are open decisions.
+
 ## 6. Phased roadmap
 
-### Phase 1 — Current four-deity launch foundation
+### Phase 1 — Initial public launch: Puja and Samagri transactions
 
-**In scope:** shared Book Your Puja preview and address-free saved drafts for Maa Kali, Maa Tara, Maa Bhabatarini, and Maa Adya; common package/offering rules; one Clerk identity; owner-scoped account access.
+**USER-APPROVED target scope:** complete and accept both (a) the shared four-deity Puja booking workflow with online payment followed by administrative confirmation (Option B), and (b) the separate optional Samagri order, online payment and home-delivery workflow. Include the minimum Samagri cost in every Puja booking price. Initially set Samagri delivery charges to zero without promising permanent free delivery. Keep the two transactions separate.
 
-**Current gates:** booking submission and payment remain disabled. Address capture, Profile address storage, Preferred-address management, and checkout integration remain disabled until the required privacy/support/retention approvals and dedicated key setup are complete. No live availability claim is permitted.
+**Current development state and gates:** the four-deity preview and address-free saved-draft flow exist; booking submission, payment, confirmation and live fulfilment remain disabled as stated in §3.6. This specification records the approved target, not completion. Before activation, close the privacy notice, consent, support-contact, retention, provider, key-management, availability/capacity, admin-workflow and end-to-end acceptance gates. Checkout address capture and Profile-address use remain disabled until the applicable approvals and dedicated keys are in place.
 
-### Phase 2 — Post-launch devotional marketplace
+Operate initial launch with administrative confirmation and zero Samagri delivery charge. Introduce a separately calculated, administrator-configurable delivery charge immediately after launch, with clear disclosure before payment and any required legal/tax review.
 
-After a separately approved launch plan, introduce DEBI SAKTI-owned products and third-party merchant products, merchant onboarding, explicit product ownership, catalogue, inventory, cart, marketplace orders, payment, fulfilment, returns/refunds, commission/settlement, notifications, and customer support workflows.
+### Phase 2 — Immediate post-launch operations and refinement
 
-Do not treat a successful Puja booking or payment as a marketplace order, or vice versa.
+Immediately after the initial zero-delivery-charge launch period, introduce the separately calculated, administrator-configurable delivery charge with clear pre-payment disclosure and any required legal/tax approval. After the initial service has operated smoothly, consider Option C hybrid confirmation for eligible bookings and administrator handling for exceptions. Define measurable operational stability criteria and obtain approval before changing the confirmation model.
 
-### Phase 3 — Additional devotional services and providers
+### Phase 3 — DEBI SAKTI-owned devotional products
 
-Add other devotional services and qualified service providers through the service catalogue/provider capability. Each service requires its own approved scope, availability, pricing, provider eligibility, fulfilment, cancellation/refund, privacy, and support rules. Keep these records separate from Puja bookings and marketplace orders while associating them with the same customer identity.
+Once initial Puja and Samagri services are stable, add a marketplace starting with DEBI SAKTI-owned products only. Approve the catalogue, inventory, order/payment/fulfilment, tax, returns/refunds and customer-support rules before implementation. Keep marketplace orders separate from Puja bookings and Samagri transaction history.
 
-## 7. Dependencies, open decisions, and approval gates
+### Phase 4 — Third-party merchants and further services
+
+Introduce third-party merchants only after legal, financial, settlement, fulfilment and access controls are ready, including merchant onboarding and explicit seller responsibility. Add further devotional services and service providers only with their own approved scope, availability, pricing, provider eligibility, fulfilment, cancellation/refund, privacy and support rules. Keep records separate while associating them with the same customer identity.
+
+## 7. Risks and safeguards
+
+The following risks must be addressed in implementation and launch testing. Listing a safeguard here does not mean it is implemented or that the relevant gate is closed.
+
+| Risk | Required safeguard / launch evidence |
+|---|---|
+| A delayed or uncertain gateway result causes a duplicate charge, false failure, or second payment request | Verify payment server-side; validate signed gateway notifications; reconcile uncertain outcomes; maintain Payment Verification Pending; use idempotent processing; do not request another payment or release reserved capacity before reconciliation. Test delayed, repeated and out-of-order gateway events. |
+| Concurrent payments exceed administrator-defined Puja capacity | Reserve capacity atomically for the approved window; reconcile pending outcomes before release; test concurrent attempts and closure while payments are pending. |
+| Payment success is confused with Puja confirmation, or a booking payment is confused with a Samagri payment | Keep separate transaction records, references and status machines; show explicit status language; test that payment state never implies confirmation and one transaction cannot change the other. |
+| A date cannot be fulfilled after payment, or an alternative is applied without consent | Record each proposal and response; require explicit devotee choice before changing date; disclose and obtain approval for price differences; track cancellation and full-refund initiation/completion. |
+| Samagri inventory changes after order placement | Define reservation and out-of-stock handling before launch; prevent overselling; provide an operational resolution path and track any cancellation/refund independently. |
+| Delivery fees are introduced without clear disclosure or are accidentally treated as permanently zero | Keep zero-charge behavior limited to the initial launch period; configure fee separately; test administrator changes, calculation, tax treatment and pre-payment disclosure before the fee starts. |
+| Puja/checkout address or Profile-address data is exposed, retained too long, or becomes unreadable | Keep drafts address-free; require explicit booking confirmation; store an independent encrypted snapshot; separate encryption keys; enforce purpose-limited access, audit sensitive access, approve retention/support/privacy policy, and document key backup/rotation/recovery before enabling. |
+| Staff can change high-impact settings or view unrelated personal information | Enforce permissions server-side by role, module, record and purpose; keep department permissions least-privileged; audit privileged actions; decide whether high-impact actions require dual control. |
+| Scope is mistaken for a completed or launch-authorized system | Keep booking/payment/address features gated until approvals, integrations, operational workflows and acceptance tests are complete; do not claim availability or payment success based on UI state alone. |
+
+## 8. Dependencies, open decisions, and approval gates
 
 The following remain open or require separate approval before the related capability is activated:
 
 1. Final privacy notice, consent wording, support contact, and applicable retention/deletion rules for Profile and booking addresses.
-2. Whether and how to select a suggested saved Profile address when no address is explicitly Preferred. No implicit default is authorized.
-3. Whether a customer may designate one or multiple Preferred addresses; the product has not specified cardinality.
-4. Dedicated Profile-address and booking-address key provisioning, access, backup, rotation, and recovery procedures. The keys must remain distinct.
-5. The proposed 30-day post-delivery booking-address retention period; it remains pending legal/privacy approval.
-6. Booking availability source, final approved price catalogue, booking submission/confirmation requirements, and payment provider.
-7. Marketplace commercial terms: merchant onboarding, product ownership evidence, commissions, settlement timing, tax, shipping, returns/refunds, disputes, and liability.
-8. Service-provider verification, assigned-data access, operational status transitions, audit requirements, and support responsibilities.
-9. Notification channels, consent, delivery guarantees, and privacy-safe message content.
+2. Payment provider selection/approval and gateway details: signed webhook verification, server-side payment verification, reconciliation, idempotency, duplicate-charge handling, and refund status callbacks.
+3. Date-availability source and operational definition of administrator capacity, including simultaneous payment reservations and safe release after uncertain outcomes.
+4. Final approved price catalogue, taxes/fees, and operational readiness for booking submission and confirmation.
+5. Dedicated Profile-address and booking-address key provisioning, access, backup, rotation, and recovery procedures. The keys must remain distinct.
+6. The proposed 30-day post-delivery booking-address retention period; it remains pending legal/privacy approval.
+7. Whether a customer may designate one or multiple Preferred addresses; the product has not specified cardinality.
+8. Marketplace commercial terms: merchant onboarding, product ownership evidence, commissions, settlement timing, tax, shipping, returns/refunds, disputes, and liability.
+9. Service-provider verification, assigned-data access, operational status transitions, audit requirements, and support responsibilities.
+10. Notification channels, consent, delivery guarantees, and privacy-safe message content.
+11. Samagri inventory reservation, stock changes and handling of an item becoming unavailable after order placement.
+12. Delivery provider/dispatch integration, delivery exceptions and proof-of-delivery requirements.
+13. Delivery-fee start date, rates/configuration permissions, tax treatment and devotee disclosure. The intended timing is immediately after the initial zero-fee launch period; implementation details remain open.
+14. Whether additional Samagri may be ordered independently of a Puja booking.
+15. Whether to adopt the recommendation for dual control on high-impact administrative actions and the relevant thresholds.
+16. Exact role/action matrix, including any narrowly authorized exceptions to department restrictions.
+17. Working reservation timing needs end-to-end testing and operational review; the approved 15-minute reservation plus up to 30-minute verification grace is not a gateway guarantee.
+18. Launch acceptance remains pending, including Stage A QA and complete Puja/Samagri payment and admin-operation testing.
 
 Until each relevant gate is closed, keep its feature disabled and show users only accurate, approved status information. This specification does not approve a retention duration, support address, payment provider, merchant, service provider, availability source, or production deployment.
 
-## 8. Non-goals for this specification
+## 9. Non-goals and implementation gates
 
-This document does not authorize or implement:
+The following are product requirements or future scope, but this documentation update does not authorize or implement them:
 
 - Checkout address collection or Profile-to-checkout integration
 - Profile Preferred-address controls
-- Booking submission, confirmation, or payment
+- Puja booking submission, payment, confirmation, or fulfilment
+- Samagri order submission, payment, inventory reservation, or fulfilment
 - Marketplace purchase, merchant onboarding, settlement, or fulfilment
 - New database schemas, data migrations, or production changes
 - Privacy notices, consent, retention, support-contact changes
 - Changes to the separate Kali Puja 2026 event-registration system
 - Production publishing or deployment
+
+## 10. Decision register and remaining open decisions
+
+### 10.1 USER-APPROVED decisions
+
+1. Initial public launch includes four-deity Puja booking and separate optional Samagri purchase; both require online payment and have independent records, references, statuses and lifecycles.
+2. Minimum Samagri is included in every Puja booking price and supplied by DEBI SAKTI. It is arranged at the temple for the priest unless the devotee requests delivery to a confirmed address.
+3. Additional/enhanced Samagri is optional, separately priced, paid online, and initially fulfilled by home delivery only; no temple collection for those purchases.
+4. Samagri delivery charge is zero initially but is intended to be introduced immediately after launch as a separately calculated, administrator-configurable charge disclosed before payment. Do not promise permanently free delivery.
+5. Initial Puja workflow is Option B: online payment first, then “Payment Successful — Awaiting Administrative Confirmation”; payment success never means Puja confirmation. Option C hybrid confirmation is future-only.
+6. For an unavailable requested date after payment, offer alternative dates before cancellation. Three is the practical default. The devotee must explicitly accept any date change. If all alternatives are declined, cancel and initiate a full refund. Record the interaction and obtain approval before applying any price difference or extra payment.
+7. Payment uncertainty, gateway reconciliation, duplicate-charge handling, server-side verification, unique references and idempotency follow §5.3.2. A distinct Payment Verification Pending state is required.
+8. Working reservation policy is 15 minutes plus up to 30 minutes of verification grace for uncertain gateway outcomes. Do not request a second payment or release capacity until the outcome is reconciled; timing remains subject to testing and operational review.
+9. Booking controls include global, deity-wise and date-wise open/close; administrator-defined capacity; booked/pending/remaining views; safe pending-payment reconciliation; confirmed bookings unaffected by closure; and auditable changes with actor, timestamp and reason.
+10. Admin dashboard operational areas and priority queues are listed in §5.6.
+11. One Super Administrator manages staff and permissions; department roles are Puja Booking, Accounts & Payments, Samagri & Inventory, and Delivery. Department staff are least-privileged and cannot alter global settings or staff permissions unless explicitly authorized. Important actions are audited.
+12. Initial rollout operates with admin confirmation and zero Samagri delivery charge; configurable delivery charges follow immediately after launch. Hybrid confirmation, owned-product marketplace, third-party merchants and further services follow only in later phases.
+
+### 10.2 RECOMMENDATIONS NOT YET APPROVED
+
+1. Use dual-control approval for high-impact actions such as large refunds, payment-setting changes or Super Administrator assignment. Thresholds and adoption are undecided.
+2. Treat three alternative dates as a practical default while permitting operations to offer a different number when appropriate; three is not a hard limit.
+3. Define measurable operational stability criteria before considering the later Option C confirmation model.
+
+### 10.3 OPEN ITEMS, in priority order
+
+1. Approve final privacy notice, consent wording, working support contact and applicable retention/deletion policies; approve address collection and retention separately.
+2. Select and approve the payment provider; define gateway verification, webhook signatures, reconciliation, idempotency, charge/refund event handling and operational access.
+3. Define the date-availability source and administrator capacity workflow, including reservation interaction and safe release.
+4. Approve final prices and any taxes/fees; define delivery-charge rates, tax treatment, configuration permissions and disclosure before the planned immediate post-launch fee begins.
+5. Define Samagri inventory reservation and out-of-stock handling, and decide whether separate Samagri orders may be placed without a Puja.
+6. Select/approve delivery provider and define dispatch, exception and proof-of-delivery operations.
+7. Approve the exact admin role/action matrix, dual-control policy, thresholds and audit retention/access.
+8. Complete and accept Stage A QA and end-to-end launch tests for guest review, authentication, drafts, Puja payment/admin confirmation, Samagri payment/home delivery, refunds, alternative dates and capacity operations.
+9. Approve merchant legal/commercial/financial/settlement/fulfilment terms before any third-party marketplace phase.
+10. Approve service-provider eligibility, verification, scope and service-specific operational terms before adding further devotional services.

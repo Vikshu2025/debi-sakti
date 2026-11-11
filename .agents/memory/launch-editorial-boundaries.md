@@ -116,3 +116,9 @@ When saved drafts begin storing a new sensitive information category, version th
 **Why:** Consent to store devotional and participant details does not automatically extend to newly collected recipient contact and delivery-address data.
 
 **How to apply:** Keep the notice version in the draft payload, compare it when resuming older drafts, and request consent again before the next save. Preserve the draft data while consent is pending.
+
+Initial public launch is intended to have two separate online-paid transactions: Puja booking (Option B: payment success, then admin confirmation) and optional Samagri purchase. Minimum Samagri is included in every Puja price; separately purchased Samagri is home-delivery only, initially with zero delivery charge followed by a configurable charge immediately after launch. Gateway uncertainty remains pending until reconciled; the approved 15-minute reservation plus up-to-30-minute verification grace is a working policy, not a guarantee. The full product decisions and open gates are in the DEBI SAKTI master product specification.
+
+**Why:** The owner approved separate Puja and Samagri payment lifecycles, non-confirming payment success, and specific initial operations while leaving provider, privacy, availability and implementation gates open.
+
+**How to apply:** Keep payment, booking confirmation, Samagri inventory/order status and refunds independent. Do not activate payment or submission merely because the product scope is approved; first close the documented approvals and operational tests.
