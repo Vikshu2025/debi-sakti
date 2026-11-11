@@ -1648,7 +1648,7 @@ export function DeityPujaBookingPage({
             }}
             data-testid={`${prefix}-review-back-to-edit`}
           >
-            Back to editing
+            Edit this draft
           </button>
           <h1>Book Your Puja · {pujaCategoryLabel}</h1>
         </header>

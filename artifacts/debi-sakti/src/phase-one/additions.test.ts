@@ -762,6 +762,10 @@ test('saved puja draft actions resume the correct deity booking editor and prese
   assert.match(savedDraftsPage, /href=\{KALI_BOOKING_ROUTE\}/);
   assert.match(bookingPage, /new URLSearchParams\(search\)\.get\('draftId'\)/);
   assert.match(bookingPage, /shouldLoadOwnedPujaDraft\(currentUserId, draftId, loadedDraftKey\.current\)/);
+  assert.match(bookingPage, /setSavedDraftId\(draft\.id\);[\s\S]*setReviewStage\(true\);/);
+  assert.match(bookingPage, /data-testid=\{\`\$\{prefix\}-review-back-to-edit\`\}[\s\S]*Edit this draft/);
+  assert.match(bookingPage, /onClick=\{\(\) => \{\s*setReviewStage\(false\);/);
+  assert.match(bookingPage, /method: savedDraftId \? 'PATCH' : 'POST'/);
   assert.doesNotMatch(bookingPage, /if \(!draftId \|\| draftOwnerUserId\.current === currentUserId\) return/);
   assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
   assert.match(bookingPage, /participants: participantSummaryRows\.map/);
