@@ -23,12 +23,23 @@ export type BookingStatus =
   | "alternatives-offered"
   | "declined"
   | "cancelled";
+export type SamagriOrderStatus =
+  | "received"
+  | "preparing"
+  | "packing"
+  | "ready-for-handover"
+  | "handed-over"
+  | "dispatched"
+  | "completed"
+  | "cancelled";
 export type SandboxAction =
   | "view-bookings"
   | "view-payments"
   | "manage-financial-operations"
   | "view-samagri"
   | "manage-samagri"
+  | "view-inventory"
+  | "manage-inventory"
   | "view-delivery"
   | "manage-delivery"
   | "propose-alternatives"
@@ -60,6 +71,24 @@ export interface SyntheticBooking {
   holdExpiresAt?: string;
   verificationGraceUntil?: string;
   alternativeDates: string[];
+  audit: AuditEntry[];
+}
+
+export interface SyntheticSamagriOrder {
+  id: string;
+  status: SamagriOrderStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+  items: { inventoryItemId: string; quantity: number }[];
+  audit: AuditEntry[];
+}
+
+export interface SyntheticInventoryItem {
+  id: string;
+  name: string;
+  unit: string;
+  stockOnHand: number;
+  lowStockThreshold: number;
   audit: AuditEntry[];
 }
 
@@ -102,7 +131,7 @@ export const ROLE_PERMISSIONS: Record<SandboxRole, SandboxAction[]> = {
     "view-audit",
   ],
   "Accounts & Payments": ["view-payments", "manage-financial-operations", "change-payment", "view-audit"],
-  "Samagri & Inventory": ["view-samagri", "manage-samagri", "view-audit"],
+  "Samagri & Inventory": ["view-samagri", "manage-samagri", "view-inventory", "manage-inventory", "view-audit"],
   Delivery: ["view-delivery", "manage-delivery", "view-audit"],
   "Super Administrator": [
     "view-bookings",
@@ -110,6 +139,8 @@ export const ROLE_PERMISSIONS: Record<SandboxRole, SandboxAction[]> = {
     "manage-financial-operations",
     "view-samagri",
     "manage-samagri",
+    "view-inventory",
+    "manage-inventory",
     "view-delivery",
     "manage-delivery",
     "propose-alternatives",
@@ -129,6 +160,8 @@ export const SANDBOX_ACTIONS: SandboxAction[] = [
   "manage-financial-operations",
   "view-samagri",
   "manage-samagri",
+  "view-inventory",
+  "manage-inventory",
   "view-delivery",
   "manage-delivery",
   "propose-alternatives",
@@ -214,8 +247,157 @@ export function createSyntheticFixtures(now: Date = new Date()): SyntheticBookin
 
 export const SYNTHETIC_FIXTURES: SyntheticBooking[] = createSyntheticFixtures();
 
+export const SYNTHETIC_INVENTORY_FIXTURES: SyntheticInventoryItem[] = [
+  { id: "SIM-INV-01", name: "Incense sticks", unit: "pack", stockOnHand: 24, lowStockThreshold: 8, audit: [] },
+  { id: "SIM-INV-02", name: "Cotton wicks", unit: "bundle", stockOnHand: 7, lowStockThreshold: 10, audit: [] },
+  { id: "SIM-INV-03", name: "Camphor tablets", unit: "box", stockOnHand: 18, lowStockThreshold: 5, audit: [] },
+  { id: "SIM-INV-04", name: "Offering cloth", unit: "piece", stockOnHand: 3, lowStockThreshold: 3, audit: [] },
+];
+
+export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
+  {
+    id: "SIM-SAM-101",
+    status: "received",
+    paymentStatus: "successful",
+    createdAt: "2026-11-09T09:15:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-01", quantity: 2 }, { inventoryItemId: "SIM-INV-02", quantity: 1 }],
+    audit: [],
+  },
+  {
+    id: "SIM-SAM-204",
+    status: "preparing",
+    paymentStatus: "successful",
+    createdAt: "2026-11-09T11:40:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-03", quantity: 1 }, { inventoryItemId: "SIM-INV-04", quantity: 1 }],
+    audit: [],
+  },
+  {
+    id: "SIM-SAM-309",
+    status: "ready-for-handover",
+    paymentStatus: "successful",
+    createdAt: "2026-11-10T07:20:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-02", quantity: 2 }],
+    audit: [],
+  },
+  {
+    id: "SIM-SAM-412",
+    status: "dispatched",
+    paymentStatus: "successful",
+    createdAt: "2026-11-10T13:05:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-01", quantity: 1 }, { inventoryItemId: "SIM-INV-04", quantity: 2 }],
+    audit: [],
+  },
+  {
+    id: "SIM-SAM-518",
+    status: "received",
+    paymentStatus: "pending",
+    createdAt: "2026-11-11T08:30:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-03", quantity: 1 }],
+    audit: [],
+  },
+];
+
+export const SAMAGRI_ORDER_TRANSITIONS: Record<SamagriOrderStatus, SamagriOrderStatus[]> = {
+  received: ["preparing", "cancelled"],
+  preparing: ["packing", "cancelled"],
+  packing: ["ready-for-handover", "cancelled"],
+  "ready-for-handover": ["handed-over", "dispatched", "cancelled"],
+  "handed-over": ["completed"],
+  dispatched: ["completed"],
+  completed: [],
+  cancelled: [],
+};
+
 export function canPerform(role: SandboxRole, action: SandboxAction): boolean {
   return ROLE_PERMISSIONS[role]?.includes(action) ?? false;
+}
+
+export function isLowStock(item: Pick<SyntheticInventoryItem, "stockOnHand" | "lowStockThreshold">): boolean {
+  return item.stockOnHand <= item.lowStockThreshold;
+}
+
+export function changeSamagriOrderStatus(
+  order: SyntheticSamagriOrder,
+  status: SamagriOrderStatus,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticSamagriOrder {
+  if (!canPerform(role, "manage-samagri")) throw new Error("Role cannot manage Samagri orders");
+  const actionReason = requireActionReason(reason);
+  if (!SAMAGRI_ORDER_TRANSITIONS[order.status].includes(status)) {
+    throw new Error(`Order cannot move from ${order.status} to ${status}`);
+  }
+  if (status !== "cancelled" && order.paymentStatus !== "successful") {
+    throw new Error("Only a successful synthetic payment can enter or continue fulfilment");
+  }
+  return {
+    ...order,
+    status,
+    audit: appendAudit(order.audit, role, actor, timestamp, "samagri.order-status", `Order status changed from ${order.status} to ${status}`, actionReason),
+  };
+}
+
+export function adjustInventoryStock(
+  item: SyntheticInventoryItem,
+  direction: "add" | "remove",
+  quantity: number,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticInventoryItem {
+  if (!canPerform(role, "manage-inventory")) throw new Error("Role cannot adjust inventory");
+  const actionReason = requireActionReason(reason);
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new Error("Stock adjustment must be a positive whole number");
+  const adjustment = direction === "add" ? quantity : -quantity;
+  const stockOnHand = item.stockOnHand + adjustment;
+  if (!Number.isSafeInteger(stockOnHand) || stockOnHand < 0) {
+    throw new Error("Stock adjustment cannot make stock negative or exceed the safe integer limit");
+  }
+  return {
+    ...item,
+    stockOnHand,
+    audit: appendAudit(
+      item.audit,
+      role,
+      actor,
+      timestamp,
+      "inventory.stock-adjustment",
+      `${direction === "add" ? "Added" : "Removed"} ${quantity} ${item.unit}; stock is now ${stockOnHand}`,
+      actionReason,
+    ),
+  };
+}
+
+export function setInventoryLowStockThreshold(
+  item: SyntheticInventoryItem,
+  threshold: number,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticInventoryItem {
+  if (!canPerform(role, "manage-inventory")) throw new Error("Role cannot change inventory thresholds");
+  const actionReason = requireActionReason(reason);
+  if (!Number.isSafeInteger(threshold) || threshold < 0) {
+    throw new Error("Low-stock threshold must be a whole number zero or greater");
+  }
+  if (threshold === item.lowStockThreshold) throw new Error("The low-stock threshold is unchanged");
+  return {
+    ...item,
+    lowStockThreshold: threshold,
+    audit: appendAudit(
+      item.audit,
+      role,
+      actor,
+      timestamp,
+      "inventory.threshold-change",
+      `Low-stock threshold changed from ${item.lowStockThreshold} to ${threshold}`,
+      actionReason,
+    ),
+  };
 }
 
 export function classifyQueues(

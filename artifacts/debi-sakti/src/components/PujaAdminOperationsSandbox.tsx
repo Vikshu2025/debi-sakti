@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from "react";
 import {
-  Activity, CalendarDays, Check, ChevronDown, CircleAlert, Clock3, LockKeyhole,
+  Activity, Boxes, CalendarDays, Check, ChevronDown, CircleAlert, Clock3, LockKeyhole,
   RotateCcw, ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
 import {
   ACCESS_TEST_STATES, AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug,
   OPERATIONAL_ROLES, PaymentStatus,
-  SandboxRole, SyntheticBooking, SYNTHETIC_FIXTURES, canPerform, changeSyntheticPayment,
+  SandboxRole, SyntheticBooking, SyntheticInventoryItem, SyntheticSamagriOrder,
+  SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
+  canPerform, changeSyntheticPayment,
   appendAudit, archiveAuditForReset, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
   getCapacityAvailability, proposeAlternativeDates, respondToAlternativeDate,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
+import SamagriInventoryWorkspace from "./SamagriInventoryWorkspace";
 
 const deityNames: Record<DeitySlug, string> = {
   kali: "Maa Kali", tara: "Maa Tara", bhavatarini: "Maa Bhabatarini", adya: "Maa Adya",
@@ -88,6 +91,13 @@ function SyntheticCard({
 export function PujaAdminOperationsSandbox() {
   const [role, setRole] = useState<SandboxRole>("Guest");
   const [bookings, setBookings] = useState<SyntheticBooking[]>(() => SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })));
+  const [samagriOrders, setSamagriOrders] = useState<SyntheticSamagriOrder[]>(() =>
+    SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, items: order.items.map(item => ({ ...item })), audit: [] })),
+  );
+  const [inventoryItems, setInventoryItems] = useState<SyntheticInventoryItem[]>(() =>
+    SYNTHETIC_INVENTORY_FIXTURES.map(item => ({ ...item, audit: [] })),
+  );
+  const [selectedSamagriOrderId, setSelectedSamagriOrderId] = useState("SIM-SAM-101");
   const [sandboxAudit, setSandboxAudit] = useState<AuditEntry[]>([]);
   const [availability, setAvailability] = useState<AvailabilityState>(() => ({
     ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {},
@@ -100,16 +110,18 @@ export function PujaAdminOperationsSandbox() {
   const [capacityInputs, setCapacityInputs] = useState<Record<string, string>>({});
   const [alternativeInputs, setAlternativeInputs] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
-  const [activeTab, setActiveTab] = useState<"queues" | "availability" | "audit">("queues");
+  const [activeTab, setActiveTab] = useState<"queues" | "samagri" | "availability" | "audit">("queues");
   const canViewBookings = canPerform(role, "view-bookings");
   const canViewPayments = canPerform(role, "view-payments");
+  const canViewSamagri = canPerform(role, "view-samagri");
   const canOperate = canPerform(role, "confirm-booking");
   const canPay = canPerform(role, "change-payment");
   const canManage = canPerform(role, "manage-availability");
   const canViewAudit = canPerform(role, "view-audit");
   const hasReason = auditReason.trim().length > 0;
-  const hasDepartmentScopeOnly = !canViewBookings && !canViewPayments &&
-    (canPerform(role, "view-samagri") || canPerform(role, "view-delivery"));
+  const hasDepartmentScopeOnly = !canViewBookings && !canViewPayments && !canViewSamagri &&
+    canPerform(role, "view-delivery");
+  const hasAnyAccess = canViewBookings || canViewPayments || canViewSamagri;
   const visibleBookings = canViewBookings || canViewPayments ? bookings : [];
   const queues = useMemo(() => classifyQueues(visibleBookings), [visibleBookings]);
   const dates = [...new Set([...bookings.map(item => item.date), ...configuredDates])].sort();
@@ -120,6 +132,10 @@ export function PujaAdminOperationsSandbox() {
     setBookings(current => current.map(record => record.id === id ? updater(record) : record));
   const recordAdminAction = (actionName: string, change: string, reason: string) =>
     setSandboxAudit(current => appendAudit(current, role, auditActor(actor), nowIso(), actionName, change, reason));
+  const recordSamagriAudit = (entry: AuditEntry) => setSandboxAudit(current => [
+    ...current,
+    { ...entry, id: `SIM-SAMAGRI-AUDIT-${current.length + 1}` },
+  ]);
   const readReason = () => {
     const reason = auditReason.trim();
     if (!reason) announce("Add a reason before recording this sensitive action.");
@@ -181,6 +197,9 @@ export function PujaAdminOperationsSandbox() {
     ));
     setRole("Guest");
     setBookings(SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })));
+    setSamagriOrders(SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, items: order.items.map(item => ({ ...item })), audit: [] })));
+    setInventoryItems(SYNTHETIC_INVENTORY_FIXTURES.map(item => ({ ...item, audit: [] })));
+    setSelectedSamagriOrderId("SIM-SAM-101");
     setAvailability({ ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {} });
     setActor("Ops rehearsal");
     setAuditReason("");
@@ -216,7 +235,7 @@ export function PujaAdminOperationsSandbox() {
       </header>
       <section className="pujaops-hero">
         <div>
-          <span className="pujaops-kicker"><Activity size={14}/> DEV-ONLY · PUJA ADMIN & CAPACITY</span>
+          <span className="pujaops-kicker"><Activity size={14}/> DEV-ONLY · ADMIN OPERATIONS SANDBOX</span>
           <h1>Rehearse the<br/><em>rhythm of service.</em></h1>
           <p>Practice clear operational handoffs with synthetic requests. Nothing here books a puja or reserves a date.</p>
         </div>
@@ -229,12 +248,12 @@ export function PujaAdminOperationsSandbox() {
       <section className="pujaops-controls" aria-label="Sandbox controls">
         <div className="pujaops-role">
           <label htmlFor="sandbox-role">Rehearse as</label>
-          <div className="pujaops-select-wrap"><select id="sandbox-role" value={role} onChange={event => { setRole(event.target.value as SandboxRole); setAuditReason(""); setActiveTab("queues"); }} data-testid="select-sandbox-role">
+          <div className="pujaops-select-wrap"><select id="sandbox-role" value={role} onChange={event => { const nextRole = event.target.value as SandboxRole; setRole(nextRole); setAuditReason(""); setActiveTab(nextRole === "Samagri & Inventory" ? "samagri" : "queues"); }} data-testid="select-sandbox-role">
             <optgroup label="Five operational roles">{OPERATIONAL_ROLES.map(option => <option key={option}>{option}</option>)}</optgroup>
             <optgroup label="Access test states">{ACCESS_TEST_STATES.map(option => <option key={option}>{option}</option>)}</optgroup>
           </select><ChevronDown size={15}/></div>
         </div>
-        <div className="pujaops-actor"><label htmlFor="sandbox-actor">Audit actor label</label><input id="sandbox-actor" value={actor} onChange={event => setActor(event.target.value)} maxLength={32} data-testid="input-sandbox-actor"/></div>
+        <div className="pujaops-actor"><label htmlFor="sandbox-actor">Simulated audit actor label</label><input id="sandbox-actor" value={actor} onChange={event => setActor(event.target.value)} maxLength={32} data-testid="input-sandbox-actor"/><small>Typed test label only; not an authenticated identity.</small></div>
         <div className="pujaops-reason"><label htmlFor="sandbox-reason">Reason for next sensitive action</label><input id="sandbox-reason" value={auditReason} onChange={event => setAuditReason(event.target.value)} maxLength={180} placeholder="Required for staff actions and configuration changes" data-testid="input-audit-reason"/><small>Reset keeps the audit trail; it only resets synthetic fixture state.</small></div>
         <button type="button" className="pujaops-button pujaops-button--reset" onClick={reset} data-testid="button-reset"><RotateCcw size={15}/> Reset rehearsal</button>
       </section>
@@ -248,19 +267,34 @@ export function PujaAdminOperationsSandbox() {
       </section>
 
       {toast && <div className="pujaops-toast" role="status">{toast}</div>}
-      {!canViewBookings && !canViewPayments && hasDepartmentScopeOnly ? <section className="pujaops-locked pujaops-scope-only">
+      {!hasAnyAccess && hasDepartmentScopeOnly ? <section className="pujaops-locked pujaops-scope-only">
         <div className="pujaops-lock-mark"><ShieldCheck size={25}/></div><span className="pujaops-micro">DEPARTMENT PERMISSION SCOPE</span>
         <h2>{role}</h2><p>{roleScopes[role]}</p>
-        <p>This Puja-focused rehearsal has no Samagri, Delivery or staff-management records/actions. Super Administrator is granted all these scopes in the proposed model; this screen does not modify real accounts or operations.</p>
-      </section> : !canViewBookings && !canViewPayments ? <section className="pujaops-locked">
+        <p>This Puja and Samagri-focused rehearsal has no Delivery records or delivery actions. Delivery operations belong to a later sandbox milestone; Super Administrator's broader permission scope does not activate them here.</p>
+      </section> : !hasAnyAccess ? <section className="pujaops-locked">
         <div className="pujaops-lock-mark"><LockKeyhole size={25}/></div><span className="pujaops-micro">NO SANDBOX ACCESS FOR THIS ROLE</span>
         <h2>Nothing to rehearse here.</h2><p>Choose a development role above to review synthetic operations. This role selector grants no production access.</p>
       </section> : <>
         <nav className="pujaops-tabs" aria-label="Sandbox sections">
-          <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")}><Activity size={15}/> Operations queues</button>
+          {(canViewBookings || canViewPayments) && <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")}><Activity size={15}/> Operations queues</button>}
+          {canViewSamagri && <button className={activeTab === "samagri" ? "is-active" : ""} onClick={() => setActiveTab("samagri")} data-testid="tab-samagri"><Boxes size={15}/> Samagri & Inventory</button>}
           {canManage && <button className={activeTab === "availability" ? "is-active" : ""} onClick={() => setActiveTab("availability")}><SlidersHorizontal size={15}/> Capacity & availability</button>}
           {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{role === "Super Administrator" ? audit.length : audit.filter(entry => entry.role === role).length}</span></button>}
         </nav>
+        {activeTab === "samagri" && canViewSamagri && <SamagriInventoryWorkspace
+          role={role}
+          actor={auditActor(actor)}
+          reason={auditReason}
+          orders={samagriOrders}
+          setOrders={setSamagriOrders}
+          inventory={inventoryItems}
+          setInventory={setInventoryItems}
+          selectedOrderId={selectedSamagriOrderId}
+          setSelectedOrderId={setSelectedSamagriOrderId}
+          onReasonConsumed={() => setAuditReason("")}
+          onAudit={recordSamagriAudit}
+          onAnnounce={announce}
+        />}
         {activeTab === "queues" && <div className="pujaops-section">
           <div className="pujaops-section-heading"><div><span className="pujaops-micro">{canViewBookings ? "BOOKING OPERATIONS" : "PAYMENTS OPERATIONS"}</span><h2>{canViewBookings ? "Request handoff" : "Synthetic payment outcomes"}</h2></div><span className="pujaops-muted">{visibleBookings.length} synthetic records</span></div>
           {canViewBookings && <>

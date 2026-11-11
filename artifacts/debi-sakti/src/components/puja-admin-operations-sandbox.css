@@ -37,6 +37,7 @@
 .pujaops-select-wrap select { appearance:none; padding-right:30px; }
 .pujaops-select-wrap svg { position:absolute; right:10px; top:12px; pointer-events:none; color:#8b6471; }
 .pujaops-actor { width:min(240px, 28vw); }
+.pujaops-actor small { display:block; margin-top:5px; color:#8b7d78; font-size:.61rem; line-height:1.4; }
 .pujaops-reason { flex:1 1 260px; min-width:220px; }
 .pujaops-reason input { width:100%; min-height:39px; padding:8px 10px; border:1px solid #dfd2c5; background:#fffdf9; color:#42323a; border-radius:2px; font-size:.75rem; }
 .pujaops-reason small { display:block; margin-top:5px; color:#8b7d78; font-size:.61rem; line-height:1.4; }
@@ -147,6 +148,60 @@
 .pujaops-audit strong { font-size:.75rem; font-weight:800; }
 .pujaops-audit span,.pujaops-audit time { color:#897a7c; font-size:.65rem; margin-top:3px; }
 .pujaops-audit small { display:block; margin-top:4px; color:#756a60; font-size:.65rem; line-height:1.45; }
+.samagri-banner { margin:0 0 16px; padding:12px 14px; border-left:3px solid #8e7950; background:#eee9dc; color:#70634e; font-size:.72rem; line-height:1.55; }
+.samagri-subtabs { display:flex; gap:5px; border-bottom:1px solid var(--ops-line); margin:0 0 18px; }
+.samagri-subtabs button { display:flex; align-items:center; gap:7px; padding:11px 13px; border:0; border-bottom:2px solid transparent; background:transparent; color:#806f70; font-size:.71rem; font-weight:800; }
+.samagri-subtabs button.is-active { border-color:#8d2450; color:#702040; }
+.samagri-orders-layout { display:grid; grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr); gap:14px; align-items:start; }
+.samagri-order-queue,.samagri-order-detail,.samagri-inventory-card { border:1px solid var(--ops-line); background:var(--ops-paper); padding:15px; }
+.samagri-panel-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.samagri-panel-heading h3,.samagri-inventory-heading h3 { margin:4px 0 0; color:#4b2939; font:600 1.08rem var(--app-font-serif, Lora, Georgia, serif); }
+.samagri-panel-heading > span { color:#8c7e7e; font-size:.67rem; }
+.samagri-panel-heading > svg { color:#8b3654; }
+.samagri-order-row { display:flex; width:100%; justify-content:space-between; align-items:center; gap:12px; padding:11px 9px; border:0; border-top:1px solid #eee6dc; background:transparent; text-align:left; color:var(--ops-ink); }
+.samagri-order-row.is-selected { background:#f2ebdf; box-shadow:inset 3px 0 #8d2450; }
+.samagri-order-row > span,.samagri-order-row strong,.samagri-order-row small { display:block; }
+.samagri-order-row strong { font:700 .75rem var(--app-font-mono, monospace); color:#4b2939; }
+.samagri-order-row small { color:#8b7d7d; font-size:.61rem; margin-top:5px; }
+.samagri-status { display:inline-flex; padding:4px 6px; border:1px solid #e4dacf; background:#f3eee7; color:#725d59; font-size:.59rem; font-weight:900; text-transform:uppercase; letter-spacing:.04em; }
+.samagri-status--completed { background:#e8eee3; border-color:#c9d6be; color:#526d49; }
+.samagri-status--cancelled { background:#f3e5e2; border-color:#e3c8be; color:#78344b; }
+.samagri-status-pair { display:grid; grid-template-columns:1fr 1fr; border:1px solid #eee5dc; background:#faf6ee; }
+.samagri-status-pair > div { padding:10px; }
+.samagri-status-pair > div + div { border-left:1px solid #eee5dc; }
+.samagri-status-pair span,.samagri-status-pair strong,.samagri-detail-meta span,.samagri-detail-meta strong { display:block; }
+.samagri-status-pair span,.samagri-detail-meta span { color:#8d7c7c; font-size:.61rem; }
+.samagri-status-pair strong,.samagri-detail-meta strong { color:#4d3941; font-size:.74rem; margin-top:4px; text-transform:capitalize; }
+.samagri-detail-meta { display:flex; justify-content:space-between; gap:10px; padding:11px 1px; border-bottom:1px solid #eee5dc; }
+.samagri-order-detail h4 { margin:14px 0 7px; color:#5a3444; font:700 .76rem var(--app-font-sans, "Nunito Sans", sans-serif); }
+.samagri-line-items { margin:0; padding:0; list-style:none; }
+.samagri-line-items li { display:flex; justify-content:space-between; gap:12px; padding:8px 2px; border-bottom:1px solid #f0e9e0; color:#67575a; font-size:.7rem; }
+.samagri-line-items li strong { color:#4c333e; }
+.samagri-transition-actions { margin-top:14px; padding-top:3px; }
+.samagri-transition-actions > div { display:flex; flex-wrap:wrap; gap:7px; }
+.samagri-muted,.samagri-readonly-note,.samagri-footer-note,.samagri-empty-audit { color:#817475; font-size:.67rem; line-height:1.55; }
+.samagri-readonly-note { margin:12px 0; padding:10px; background:#f3eee5; }
+.samagri-audit-details { margin-top:13px; border-top:1px solid #eee5dc; padding-top:10px; }
+.samagri-audit-details summary { color:#654755; font-size:.69rem; font-weight:800; cursor:pointer; }
+.samagri-audit-details summary span { display:inline-flex; margin-left:5px; padding:2px 6px; border-radius:20px; background:#efe5da; font-size:.6rem; }
+.samagri-audit-list { list-style:none; padding:0; margin:9px 0 0; }
+.samagri-audit-list li { padding:8px 0; border-top:1px solid #f0e9e0; }
+.samagri-audit-list strong,.samagri-audit-list span,.samagri-audit-list small { display:block; margin-top:3px; overflow-wrap:anywhere; }
+.samagri-audit-list strong { color:#563747; font-size:.67rem; }
+.samagri-audit-list span,.samagri-audit-list small { color:#827475; font-size:.61rem; line-height:1.45; }
+.samagri-inventory-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.samagri-inventory-heading { display:flex; justify-content:space-between; align-items:start; gap:10px; }
+.samagri-stock-flag { padding:4px 7px; font-size:.58rem; font-weight:900; letter-spacing:.04em; text-transform:uppercase; border:1px solid #cad7c0; background:#eaf0e5; color:#526d49; white-space:nowrap; }
+.samagri-stock-flag.is-low { border-color:#e2c9b6; background:#f5e9dc; color:#905323; }
+.samagri-stock-count { display:flex; justify-content:space-between; align-items:center; padding:11px 0; margin:10px 0; border-top:1px solid #eee5dc; border-bottom:1px solid #eee5dc; color:#897a7b; font-size:.68rem; }
+.samagri-stock-count strong { color:#4d333e; font:600 1.2rem var(--app-font-serif, Lora, Georgia, serif); }
+.samagri-stock-count small { font:500 .65rem var(--app-font-sans, "Nunito Sans", sans-serif); color:#837577; }
+.samagri-threshold-control label,.samagri-adjust-control label { display:block; margin:10px 0 5px; color:#746267; font-size:.65rem; font-weight:800; }
+.samagri-threshold-control > div { display:flex; gap:7px; }
+.samagri-threshold-control input,.samagri-adjust-control input { width:100%; min-width:0; min-height:34px; padding:7px 9px; border:1px solid #dfd2c5; background:#fffdf9; color:#42323a; font-size:.73rem; }
+.samagri-threshold-control > div input { flex:1; }
+.samagri-adjust-control > div { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+.samagri-footer-note { margin:15px 0 0; }
 .pujaops-footer { display:flex; justify-content:space-between; gap:12px; border-top:1px solid #dfd2c4; padding-top:14px; color:#978889; font-size:.58rem; letter-spacing:.08em; }
 @keyframes pujaops-in { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 @media (max-width: 760px) {
@@ -164,6 +219,7 @@
   .pujaops-capacity-row { grid-template-columns:1fr 1fr; }
   .pujaops-capacity-date { grid-column:1 / -1; }
   .pujaops-add-date { flex-wrap:wrap; }
+  .samagri-orders-layout { grid-template-columns:1fr; }
 }
 @media (max-width: 460px) {
   .pujaops-shell { width:calc(100% - 24px); }
@@ -183,5 +239,10 @@
   .pujaops-footer { flex-direction:column; }
   .pujaops-audit { grid-template-columns:12px 1fr; }
   .pujaops-audit time { grid-column:2; }
+  .samagri-inventory-grid { grid-template-columns:1fr; }
+  .samagri-order-row { align-items:start; flex-direction:column; }
+  .samagri-status-pair { grid-template-columns:1fr; }
+  .samagri-status-pair > div + div { border-left:0; border-top:1px solid #eee5dc; }
+  .samagri-subtabs button { padding:11px 9px; font-size:.64rem; }
 }
 @media (prefers-reduced-motion: reduce) { .pujaops *, .pujaops *::before, .pujaops *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }

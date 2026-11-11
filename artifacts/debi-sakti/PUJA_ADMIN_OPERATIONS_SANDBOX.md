@@ -5,7 +5,7 @@
 
 ## Isolation boundary
 
-The sandbox uses fixed synthetic records and in-memory React state only. It resets on reload and does not read or write booking records, customer data, addresses, payment services, event registrations, or browser storage. Payment outcome controls change only synthetic fixture state; they do not initiate or reconcile a provider transaction. No booking is submitted, confirmed, reserved, or sent to a devotee.
+The sandbox uses fixed synthetic Puja and Samagri records, synthetic inventory, and in-memory React state only. It resets on reload and does not read or write booking records, customer data, addresses, payment services, event registrations, or browser storage. Payment outcome controls change only synthetic Puja fixture state; the Samagri payment status is displayed read-only. Nothing initiates or reconciles a provider transaction. No booking or order is submitted to a live service, no date or stock is reserved, and no message is sent to a devotee.
 
 The development role picker is a simulation, not Clerk authorization. It can be switched by anyone who can open the dev-only preview. Never reuse it as a live access-control mechanism.
 
@@ -21,7 +21,7 @@ The permission mapping below is a proposed development rehearsal model only. It 
 |---|---|
 | Puja Booking | View synthetic booking queues; propose alternatives; simulate confirmation or decline only for a request with a successful synthetic payment outcome. |
 | Accounts & Payments | Financial operations and synthetic payment outcomes only; cannot confirm or decline a Puja. |
-| Samagri & Inventory | Samagri and inventory operations only. |
+| Samagri & Inventory | View and manage synthetic Samagri orders and inventory only. |
 | Delivery | Assigned delivery operations only. |
 | Super Administrator | All listed actions across all departments, staff permissions, and capacity/availability; can act personally without delegating to specialist staff. |
 
@@ -29,11 +29,22 @@ Guest and Unauthorized are access-test states, not operational roles; both see n
 
 Only the Super Administrator simulation can change global, deity, date, or capacity settings. Specialist permissions are restricted to their respective department, apart from viewing their own audit entries.
 
-This Puja-focused page operationally rehearses only Puja queue actions, synthetic payment outcomes, and capacity/availability. Samagri, Delivery, and staff-permission scopes are represented in the permission model but have no records or operational controls here. The role picker remains freely switchable by a development-preview visitor and does not use Clerk roles.
+This sandbox operationally rehearses Puja queue actions, synthetic payment outcomes, capacity/availability, and Samagri/inventory workflows. Delivery and staff-permission scopes are represented in the permission model but have no records or operational controls here. The role picker remains freely switchable by a development-preview visitor and does not use Clerk roles.
 
 ### Audit requirements in the sandbox
 
 Sensitive simulated staff actions require a reason and record actor label, timestamp, action, change, and reason. The audit view is read-only; there are no edit/delete controls or permissions. Resetting the synthetic fixtures archives their action entries into the session audit and appends a reset entry rather than clearing history. The audit is still in-memory and clears on page reload; it is not a durable or tamper-resistant production audit system.
+
+### Samagri and inventory rehearsal
+
+- The queue and detail view use only `SIM-SAM-*` synthetic orders. Order/fulfilment status and payment status are separate fields. Payment status is read-only in this workflow and has no gateway connection.
+- The simulated fulfilment path is `Received → Preparing → Packing → Ready for handover → Handed over → Completed`, or `Ready for handover → Dispatched → Completed`. Eligible pre-completion states can be cancelled. A pending or unsuccessful synthetic payment cannot enter or continue fulfilment; cancellation remains available.
+- “Dispatched” is a status-only rehearsal. There is no carrier, delivery assignment, tracking, or proof-of-delivery workflow.
+- The catalogue uses `SIM-INV-*` synthetic items. Stock-on-hand must remain a non-negative whole number. Staff can add or remove whole units and configure a non-negative whole-number low-stock threshold; each change requires a reason and records actor label, time, change, and reason.
+- The low-stock indicator is active when `stock on hand ≤ configured threshold`.
+- Order status changes do not reserve, deduct, or replenish stock. Inventory is not coupled to orders in this milestone.
+- Only the Samagri & Inventory specialist and Super Administrator can view or manage this workspace. Puja Booking, Accounts & Payments, and Delivery receive no Samagri/inventory permissions or records. Payment outcome remains outside this workspace.
+- Super Administrator has the complete Samagri/inventory permission scope and may rehearse these actions personally. Staff-permission management is only represented in the role model; no account or permission editor exists in this sandbox.
 
 ### Option B queue semantics
 
