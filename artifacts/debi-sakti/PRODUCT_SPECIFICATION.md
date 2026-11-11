@@ -185,7 +185,98 @@ At checkout:
 - Customers can access only their own Profile addresses and transaction snapshots. Administrators do not automatically receive address access. Any future fulfilment-staff access requires separately approved least-privilege roles, assigned-purpose limits, minimum necessary fields, time-bounded access where practical, access logging and review, and a defined retention process. Log access without duplicating address content into audit records.
 - Support contact, final address privacy notice, consent wording, retention rules, account-closure handling, and applicable CA/legal review remain pending. Do not activate address collection until the relevant decisions, safeguards, and approvals are complete.
 
-### 4.5 Current address implementation status
+### 4.5 Internal draft: Delivery Address Privacy Notice and transaction confirmation
+
+The following preserves the proposed user-facing notice and transaction confirmation wording for eventual checkout review. It is not approved for display or activation. The transaction confirmation and optional Profile-saving choice are separate; the Profile-saving checkbox must not be pre-selected.
+
+#### DEBI SAKTI
+
+#### Delivery Address Privacy Notice
+
+**Status: Internal Draft — Pending CA/Legal Review and Final Owner Approval**
+
+##### 1. When we collect your delivery address
+
+DEBI SAKTI requests a delivery address only when you select “Delivered to you” for a service or purchase that requires physical delivery.
+
+We do not require a delivery address when you select:
+
+- Offer at Temple
+- Distressed People
+- A digital service or other non-delivery option
+
+At launch, physical delivery is limited to eligible addresses in India.
+
+##### 2. Why we use your address
+
+Your delivery address may be used for:
+
+- Arranging and completing delivery of the items associated with your transaction.
+- Coordinating delivery and resolving delivery-related issues.
+- Responding to relevant customer-support enquiries.
+- Maintaining the transaction record where necessary for applicable business, accounting or legal obligations.
+
+##### 3. Saved addresses and your choice
+
+You may optionally save an address in your DEBI SAKTI Profile for future use.
+
+A Preferred Address may be suggested to you, but it will never be automatically selected or confirmed. You must review and confirm the address separately for each transaction.
+
+You may also enter a one-time address without saving it to your Profile.
+
+##### 4. Transaction-specific address record
+
+When you confirm an address for a transaction, a separate transaction-specific address record is created.
+
+Changing or deleting an address in your Profile will not automatically change the address already associated with a transaction.
+
+##### 5. Retention and deletion
+
+Profile addresses are intended to remain until you delete them or close your account, subject to applicable legal and statutory obligations.
+
+For transaction-specific delivery addresses, DEBI SAKTI is considering a standard retention period of 30 days after confirmed successful delivery.
+
+This period is proposed and not yet approved or active. Different handling may be necessary for unresolved delivery issues, disputes, refunds or applicable legal and statutory requirements.
+
+The final retention and deletion policy will be published after the necessary review and approval.
+
+##### 6. Access and security
+
+Address information is intended to be protected through access restrictions and appropriate security safeguards.
+
+Customer access is limited to the customer's own address information. Any future access by authorised fulfilment personnel or service providers will require separately defined permissions, purpose limitations and access auditing.
+
+The final notice will describe the approved operational and security arrangements.
+
+##### 7. Your choices and requests
+
+You may manage saved Profile addresses through the available Profile controls.
+
+The process for account closure, deletion requests and any applicable legal-retention exceptions will be described in the final approved policy.
+
+##### 8. Responsible entity and support
+
+Responsible legal entity / Data Controller: [To be confirmed]
+
+Privacy and address-related support: [Approved support email or contact to be inserted]
+
+Privacy policy URL: [To be confirmed]
+
+#### Proposed Transaction Address Confirmation
+
+**Mandatory transaction confirmation checkbox**
+
+“I have reviewed and confirm that the delivery address displayed above is accurate for this transaction. I understand that it will be stored as a transaction-specific record and used for delivery and related support in accordance with the Delivery Address Privacy Notice.”
+
+**Optional Profile-saving checkbox**
+
+“Save this address to my DEBI SAKTI Profile for possible use in future transactions.”
+
+The optional Profile-saving checkbox must not be pre-selected.
+
+**Important:** Transaction address confirmation and optional Profile saving are separate choices. This wording is a product-design draft, not a determination of the applicable legal basis for processing personal information.
+
+### 4.6 Current address implementation status
 
 The development project has a separate Profile-address table and owner-scoped API, plus an encrypted booking-address snapshot foundation. Both are gated; checkout does not use Profile addresses, and booking submission/payment remain disabled. The development Profile-address table is additive and currently empty. No production migration or data operation is authorized by this specification. These foundations do not enable overseas delivery; launch-stage physical destinations must be in India.
 
