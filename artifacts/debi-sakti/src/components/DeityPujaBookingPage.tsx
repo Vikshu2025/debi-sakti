@@ -8,6 +8,10 @@ import {
   type PujaEditorSnapshot,
 } from './puja-auth-handoff';
 import { PujaEmailSignUpDialog } from './PujaEmailSignUpDialog';
+import {
+  resolvePujaReviewEditorDestination,
+  type PujaReviewEditSegment,
+} from './puja-review-edit-navigation';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './clerk-ui-context';
 import {
@@ -247,6 +251,27 @@ function SummaryOfferingList({
         </li>
       ))}
     </ul>
+  );
+}
+
+function ReviewEditAction({
+  label,
+  onClick,
+  testId,
+}: {
+  label: string;
+  onClick: () => void;
+  testId: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="booking-review__edit-action"
+      onClick={onClick}
+      data-testid={testId}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -1122,6 +1147,34 @@ export function DeityPujaBookingPage({
     && participantCountIsAllowed
     && participantDetailsAvailable;
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
+  const navigateFromReviewToEditor = (segment: PujaReviewEditSegment) => {
+    const destination = resolvePujaReviewEditorDestination(
+      segment,
+      prefix,
+      selectedPujaOptionId,
+    );
+    setReviewStage(false);
+    setServerQuote(null);
+    setReviewQuoteError('');
+    if (destination.kind === 'dialog') {
+      const selectedOption = regularPujaOptions.find(option => option.id === destination.packageId);
+      if (selectedOption) {
+        setDetailsDialogOptionId(selectedOption.id);
+        setDialogStep(destination.step);
+        return;
+      }
+    }
+    const sectionId = destination.kind === 'section'
+      ? destination.sectionId
+      : `${prefix}-selection`;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const section = document.getElementById(sectionId);
+        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        section?.focus({ preventScroll: true });
+      });
+    });
+  };
   const buildDraftData = (): PujaDraftData | null => {
     if (!selectedPujaOption || !selectedPujaDate || !arpanFulfilment) return null;
     return {
@@ -1373,6 +1426,7 @@ export function DeityPujaBookingPage({
         id={`${prefix}-selection`}
         className="tara-service-panel"
         aria-label={`${pujaCategoryLabel} selection`}
+        tabIndex={-1}
       >
         <div className="regular-puja-date-field">
           <span className="regular-puja-date-field__label">Select Puja Date</span>
@@ -1571,11 +1625,13 @@ export function DeityPujaBookingPage({
       </section>
 
       <section
+        id={`${prefix}-delivery-section`}
         className="regular-puja-summary"
         aria-labelledby={`${prefix}-selected-summary-title`}
         aria-live="polite"
           aria-disabled={specialDayGateActive || undefined}
         data-testid={`${prefix}-selected-summary`}
+        tabIndex={-1}
       >
         <h3 id={`${prefix}-selected-summary-title`}>Items Delivery/ Use Details</h3>
         <fieldset
@@ -1607,9 +1663,11 @@ export function DeityPujaBookingPage({
       </section>
 
       <section
+        id={`${prefix}-sankalp-section`}
         className={`tara-service-panel${specialDayGateActive ? ' is-special-day-gated' : ''}`}
         aria-labelledby={`${prefix}-devotee-title`}
         aria-disabled={specialDayGateActive || undefined}
+        tabIndex={-1}
       >
         <div className="tara-service-section-heading">
           <span className="eyebrow">Step 3 · Purpose</span>
@@ -1687,7 +1745,14 @@ export function DeityPujaBookingPage({
 
         <div className="booking-review__grid">
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-request`}>
-            <h3 id={`${prefix}-review-request`}>Request details</h3>
+            <div className="booking-review__card-heading">
+              <h3 id={`${prefix}-review-request`}>Request details</h3>
+              <ReviewEditAction
+                label="Edit date & package"
+                onClick={() => navigateFromReviewToEditor('booking-details')}
+                testId={`${prefix}-edit-booking-details`}
+              />
+            </div>
             <dl className="booking-review__details">
               <div><dt>Deity</dt><dd>{deityName}</dd></div>
               <div><dt>Puja category</dt><dd>{pujaCategoryLabel}</dd></div>
@@ -1717,19 +1782,33 @@ export function DeityPujaBookingPage({
               </div>
               <div>
                 <dt>Items Delivery/ Use Details</dt>
-                <dd>{arpanFulfilment === 'delivered'
-                  ? 'Delivered to you'
-                  : arpanFulfilment === 'temple'
-                    ? 'Offer at Temple'
-                    : arpanFulfilment === 'distressed'
-                      ? 'Distressed People'
-                      : 'Not selected'}</dd>
+                <dd>
+                  {arpanFulfilment === 'delivered'
+                    ? 'Delivered to you'
+                    : arpanFulfilment === 'temple'
+                      ? 'Offer at Temple'
+                      : arpanFulfilment === 'distressed'
+                        ? 'Distressed People'
+                        : 'Not selected'}
+                  <ReviewEditAction
+                    label="Edit"
+                    onClick={() => navigateFromReviewToEditor('delivery')}
+                    testId={`${prefix}-edit-delivery`}
+                  />
+                </dd>
               </div>
             </dl>
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-participants`}>
-            <h3 id={`${prefix}-review-participants`}>Participant details</h3>
+            <div className="booking-review__card-heading">
+              <h3 id={`${prefix}-review-participants`}>Participant details</h3>
+              <ReviewEditAction
+                label="Edit participants"
+                onClick={() => navigateFromReviewToEditor('participants')}
+                testId={`${prefix}-edit-participants`}
+              />
+            </div>
             {selectedPujaOption && participantSummaryRows.length > 0 ? (
               <ol className="booking-review__participants">
                 {participantSummaryRows.map((entry, index) => (
@@ -1747,7 +1826,14 @@ export function DeityPujaBookingPage({
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-sankalp`}>
-            <h3 id={`${prefix}-review-sankalp`}>Sankalp / purpose</h3>
+            <div className="booking-review__card-heading">
+              <h3 id={`${prefix}-review-sankalp`}>Sankalp / purpose</h3>
+              <ReviewEditAction
+                label="Edit Sankalp"
+                onClick={() => navigateFromReviewToEditor('sankalp')}
+                testId={`${prefix}-edit-sankalp`}
+              />
+            </div>
             <p className="booking-review__sankalp" data-testid={`${prefix}-sankalp-review`}>
               {sankalpText.trim() || 'No Sankalp entered'}
             </p>
@@ -1755,7 +1841,14 @@ export function DeityPujaBookingPage({
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-participation`}>
-            <h3 id={`${prefix}-review-participation`}>Participation</h3>
+            <div className="booking-review__card-heading">
+              <h3 id={`${prefix}-review-participation`}>Participation</h3>
+              <ReviewEditAction
+                label="Edit package"
+                onClick={() => navigateFromReviewToEditor('participation')}
+                testId={`${prefix}-edit-participation`}
+              />
+            </div>
             {selectedPujaOption ? (
               <div className="booking-review__subtotal booking-review__subtotal--segment" data-testid={`${prefix}-participation-review`}>
                 <span>{selectedPujaOption.label} · {formatParticipantCount(participantSummaryRows.length)}</span>
@@ -1773,7 +1866,14 @@ export function DeityPujaBookingPage({
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-arpan`}>
-            <h3 id={`${prefix}-review-arpan`}>Arpan</h3>
+            <div className="booking-review__card-heading">
+              <h3 id={`${prefix}-review-arpan`}>Arpan</h3>
+              <ReviewEditAction
+                label="Edit Arpan"
+                onClick={() => navigateFromReviewToEditor('arpan')}
+                testId={`${prefix}-edit-arpan`}
+              />
+            </div>
             {reviewArpanItems.length > 0 ? (
               <ul className="booking-review__items">
                 {reviewArpanItems.map(item => (
@@ -1802,7 +1902,14 @@ export function DeityPujaBookingPage({
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-seva`}>
-            <h3 id={`${prefix}-review-seva`}>Seva / Dan</h3>
+            <div className="booking-review__card-heading">
+              <h3 id={`${prefix}-review-seva`}>Seva / Dan</h3>
+              <ReviewEditAction
+                label="Edit Seva"
+                onClick={() => navigateFromReviewToEditor('seva')}
+                testId={`${prefix}-edit-seva`}
+              />
+            </div>
             {reviewSevaItems.length > 0 ? (
               <ul className="booking-review__items">
                 {reviewSevaItems.map(item => (

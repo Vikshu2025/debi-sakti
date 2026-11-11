@@ -14,6 +14,7 @@ import {
   specialPujaCalendarConfig,
 } from '../components/puja-date-rules';
 import { isDraftExpiryReminderDue } from '../components/puja-draft-types';
+import { resolvePujaReviewEditorDestination } from '../components/puja-review-edit-navigation';
 import { assetManifest } from '../asset-provenance';
 import { MahavidyaPage } from './MahavidyaPage';
 import { mahavidyas, mahavidyaPaths, mahavidyaMeta, kaliKnowYourDeityPath, taraKnowYourDeityPath } from './mahavidya-content';
@@ -770,6 +771,54 @@ test('saved puja draft actions resume the correct deity booking editor and prese
   assert.match(bookingPage, /setSelectedParticipantCount\(data\.participants\.length\)/);
   assert.match(bookingPage, /participants: participantSummaryRows\.map/);
   assert.doesNotMatch(bookingPage, /deliveryAddress|Delivery Destination Details/);
+});
+
+test('resumed puja review edit actions target each matching editor section or popup step', () => {
+  const bookingPage = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+  for (const segment of ['booking-details', 'participation', 'participants', 'delivery', 'sankalp', 'arpan', 'seva']) {
+    assert.ok(
+      bookingPage.includes(`navigateFromReviewToEditor('${segment}')`),
+      `Review tile should navigate to the ${segment} editor`,
+    );
+  }
+  assert.match(bookingPage, /const selectedOption = regularPujaOptions\.find\(option => option\.id === destination\.packageId\);[\s\S]*setDetailsDialogOptionId\(selectedOption\.id\);[\s\S]*setDialogStep\(destination\.step\);/);
+  const navigationHandler = bookingPage
+    .slice(bookingPage.indexOf('const navigateFromReviewToEditor'), bookingPage.indexOf('const buildDraftData'));
+  assert.doesNotMatch(navigationHandler, /setBasicArpanQuantity|setAdditionalArpanQuantities|setJeevaSevaSelected|setPrasadSevaSelected|setDanVikshaAmount|setDevoteeDetails/);
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('booking-details', 'kali', 'family'),
+    { kind: 'section', sectionId: 'kali-selection' },
+  );
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('participation', 'kali', 'family'),
+    { kind: 'section', sectionId: 'kali-selection' },
+  );
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('participants', 'kali', 'family'),
+    { kind: 'dialog', packageId: 'family', step: 'details' },
+  );
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('delivery', 'kali', 'family'),
+    { kind: 'section', sectionId: 'kali-delivery-section' },
+  );
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('sankalp', 'kali', 'family'),
+    { kind: 'section', sectionId: 'kali-sankalp-section' },
+  );
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('arpan', 'kali', 'family'),
+    { kind: 'dialog', packageId: 'family', step: 'arpan' },
+  );
+  assert.deepEqual(
+    resolvePujaReviewEditorDestination('seva', 'kali', 'family'),
+    { kind: 'dialog', packageId: 'family', step: 'seva' },
+  );
+  for (const segment of ['participants', 'arpan', 'seva'] as const) {
+    assert.deepEqual(
+      resolvePujaReviewEditorDestination(segment, 'kali', null),
+      { kind: 'section', sectionId: 'kali-selection' },
+    );
+  }
 });
 
 test('participant-count selector preserves actual Family and Big Family counts', () => {
