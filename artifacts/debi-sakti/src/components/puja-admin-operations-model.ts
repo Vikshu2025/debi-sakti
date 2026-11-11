@@ -1,0 +1,408 @@
+export const DEITY_SLUGS = ["kali", "tara", "bhavatarini", "adya"] as const;
+export type DeitySlug = (typeof DEITY_SLUGS)[number];
+export type SandboxRole =
+  | "Guest"
+  | "Unauthorized role"
+  | "Puja Booking"
+  | "Accounts & Payments"
+  | "Super Administrator";
+export type PaymentStatus =
+  | "successful"
+  | "pending"
+  | "not-started"
+  | "verification-pending"
+  | "failed"
+  | "refunded";
+export type BookingStatus =
+  | "awaiting-payment"
+  | "payment-verification-pending"
+  | "awaiting-confirmation"
+  | "confirmed"
+  | "alternatives-offered"
+  | "declined"
+  | "cancelled";
+export type SandboxAction =
+  | "view-bookings"
+  | "view-payments"
+  | "propose-alternatives"
+  | "confirm-booking"
+  | "decline-booking"
+  | "change-payment"
+  | "manage-availability";
+
+export interface AuditEntry {
+  id: string;
+  actor: string;
+  role: SandboxRole;
+  timestamp: string;
+  detail: string;
+}
+
+export interface SyntheticBooking {
+  id: string;
+  deity: DeitySlug;
+  date: string;
+  bookingStatus: BookingStatus;
+  paymentStatus: PaymentStatus;
+  holdExpiresAt?: string;
+  verificationGraceUntil?: string;
+  alternativeDates: string[];
+  audit: AuditEntry[];
+}
+
+export interface AvailabilityState {
+  globalOpen: boolean;
+  deityOpen: Partial<Record<DeitySlug, boolean>>;
+  dateOpen: Record<string, boolean>;
+  capacities: Record<string, number>;
+}
+
+export interface CapacitySummary {
+  booked: number;
+  activePaymentHolds: number;
+  remaining: number | null;
+  capacity: number | null;
+  isOpen: boolean;
+  configured: boolean;
+}
+
+export const ROLES: SandboxRole[] = [
+  "Guest",
+  "Unauthorized role",
+  "Puja Booking",
+  "Accounts & Payments",
+  "Super Administrator",
+];
+
+export const ROLE_PERMISSIONS: Record<SandboxRole, SandboxAction[]> = {
+  Guest: [],
+  "Unauthorized role": [],
+  "Puja Booking": [
+    "view-bookings",
+    "propose-alternatives",
+    "confirm-booking",
+    "decline-booking",
+  ],
+  "Accounts & Payments": ["view-payments", "change-payment"],
+  "Super Administrator": [
+    "view-bookings",
+    "view-payments",
+    "propose-alternatives",
+    "confirm-booking",
+    "decline-booking",
+    "change-payment",
+    "manage-availability",
+  ],
+};
+
+function addUtcDays(date: Date, days: number) {
+  const result = new Date(date);
+  result.setUTCHours(12, 0, 0, 0);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+function isCalendarDate(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+export function capacityKey(deity: DeitySlug, date: string) {
+  return `${deity}:${date}`;
+}
+
+export function createSyntheticFixtures(now: Date = new Date()): SyntheticBooking[] {
+  const futureInstant = (minutes: number) => new Date(now.getTime() + minutes * 60_000).toISOString();
+  const firstDate = addUtcDays(now, 15);
+  return [
+      {
+        id: "SIM-KALI-104",
+        deity: "kali",
+        date: firstDate,
+        bookingStatus: "awaiting-confirmation",
+        paymentStatus: "successful",
+        alternativeDates: [],
+        audit: [],
+      },
+      {
+        id: "SIM-TARA-208",
+        deity: "tara",
+        date: addUtcDays(now, 16),
+        bookingStatus: "awaiting-payment",
+        paymentStatus: "pending",
+        holdExpiresAt: futureInstant(15),
+        alternativeDates: [],
+        audit: [],
+      },
+      {
+        id: "SIM-BHAV-311",
+        deity: "bhavatarini",
+        date: addUtcDays(now, 17),
+        bookingStatus: "payment-verification-pending",
+        paymentStatus: "verification-pending",
+        verificationGraceUntil: futureInstant(30),
+        alternativeDates: [],
+        audit: [],
+      },
+      {
+        id: "SIM-ADYA-407",
+        deity: "adya",
+        date: addUtcDays(now, 18),
+        bookingStatus: "awaiting-payment",
+        paymentStatus: "not-started",
+        alternativeDates: [],
+        audit: [],
+      },
+      {
+        id: "SIM-KALI-512",
+        deity: "kali",
+        date: firstDate,
+        bookingStatus: "confirmed",
+        paymentStatus: "successful",
+        alternativeDates: [],
+        audit: [],
+      },
+  ];
+}
+
+export const SYNTHETIC_FIXTURES: SyntheticBooking[] = createSyntheticFixtures();
+
+export function canPerform(role: SandboxRole, action: SandboxAction): boolean {
+  return ROLE_PERMISSIONS[role]?.includes(action) ?? false;
+}
+
+export function classifyQueues(
+  bookings: SyntheticBooking[],
+): { confirmation: SyntheticBooking[]; notReady: SyntheticBooking[]; resolved: SyntheticBooking[] } {
+  const ready: SyntheticBooking[] = [];
+  const notReady: SyntheticBooking[] = [];
+  const resolved: SyntheticBooking[] = [];
+  bookings.forEach((booking) => {
+    if (
+      booking.paymentStatus === "successful" &&
+      booking.bookingStatus === "awaiting-confirmation"
+    ) ready.push(booking);
+    else if (["confirmed", "declined", "cancelled"].includes(booking.bookingStatus)) resolved.push(booking);
+    else notReady.push(booking);
+  });
+  return { confirmation: ready, notReady, resolved };
+}
+
+export function countCapacity(
+  bookings: SyntheticBooking[],
+  deity: DeitySlug,
+  date: string,
+  now: Date | string = new Date(),
+): { booked: number; activePaymentHolds: number } {
+  const instant = new Date(now).getTime();
+  const matching = bookings.filter((booking) => booking.deity === deity && booking.date === date);
+  const booked = matching.filter((booking) =>
+    booking.paymentStatus === "successful" &&
+    !["cancelled", "declined"].includes(booking.bookingStatus),
+  ).length;
+  const activePaymentHolds = matching.filter((booking) => {
+    if (booking.bookingStatus === "cancelled" || booking.bookingStatus === "declined") return false;
+    if (booking.paymentStatus === "pending") {
+      return !!booking.holdExpiresAt && new Date(booking.holdExpiresAt).getTime() > instant;
+    }
+    if (booking.paymentStatus === "verification-pending") {
+      return !!booking.verificationGraceUntil &&
+        new Date(booking.verificationGraceUntil).getTime() > instant;
+    }
+    return false;
+  }).length;
+  return { booked, activePaymentHolds };
+}
+
+export function getCapacityAvailability(
+  availability: AvailabilityState,
+  bookings: SyntheticBooking[],
+  deity: DeitySlug,
+  date: string,
+  now: Date | string = new Date(),
+): CapacitySummary {
+  const counts = countCapacity(bookings, deity, date, now);
+  const capacity = availability.capacities[capacityKey(deity, date)];
+  const configured = Number.isInteger(capacity) && capacity >= 0;
+  const remaining = configured
+    ? Math.max(0, capacity - counts.booked - counts.activePaymentHolds)
+    : null;
+  return {
+    ...counts,
+    capacity: configured ? capacity : null,
+    configured,
+    remaining,
+    isOpen: availability.globalOpen &&
+      availability.deityOpen[deity] !== false &&
+      availability.dateOpen[date] !== false &&
+      (!configured || (remaining ?? 0) > 0),
+  };
+}
+
+export function appendAudit(
+  existing: AuditEntry[],
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  detail: string,
+): AuditEntry[] {
+  return [...existing, { id: `SIM-AUDIT-${existing.length + 1}`, actor, role, timestamp, detail }];
+}
+
+export function proposeAlternativeDates(
+  booking: SyntheticBooking,
+  dates: string[],
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+): SyntheticBooking {
+  if (!canPerform(role, "propose-alternatives")) throw new Error("Role cannot propose alternatives");
+  if (booking.paymentStatus !== "successful" || booking.bookingStatus !== "awaiting-confirmation") {
+    throw new Error("Only successful synthetic payment outcomes awaiting confirmation can receive alternatives");
+  }
+  if (dates.some(date => !isCalendarDate(date) || date === booking.date)) {
+    throw new Error("Every alternative must be a valid calendar date different from the requested date");
+  }
+  const options = [...new Set(dates)];
+  if (!options.length) throw new Error("Add at least one valid option date");
+  return {
+    ...booking,
+    alternativeDates: options,
+    bookingStatus: "alternatives-offered",
+    audit: appendAudit(booking.audit, role, actor, timestamp, `Offered ${options.length} alternative date(s)`),
+  };
+}
+
+export function respondToAlternativeDate(
+  booking: SyntheticBooking,
+  response: string | "decline-all",
+  timestamp: string,
+): SyntheticBooking {
+  if (booking.bookingStatus !== "alternatives-offered") throw new Error("No alternative offer is awaiting a response");
+  if (booking.paymentStatus !== "successful") throw new Error("A successful payment outcome is required to respond to date alternatives");
+  if (response === "decline-all") {
+    return {
+      ...booking,
+      bookingStatus: "cancelled",
+      alternativeDates: [],
+      audit: appendAudit(booking.audit, "Guest", "Synthetic devotee", timestamp, "Declined all offered dates; booking marked cancelled"),
+    };
+  }
+  if (!booking.alternativeDates.includes(response)) throw new Error("Response must match an offered date");
+  return {
+    ...booking,
+    date: response,
+    bookingStatus: "awaiting-confirmation",
+    alternativeDates: [],
+    audit: appendAudit(booking.audit, "Guest", "Synthetic devotee", timestamp, `Accepted offered date ${response}`),
+  };
+}
+
+export function confirmBooking(
+  booking: SyntheticBooking,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+): SyntheticBooking {
+  if (!canPerform(role, "confirm-booking")) throw new Error("Role cannot confirm puja");
+  if (booking.paymentStatus !== "successful" || booking.bookingStatus !== "awaiting-confirmation") {
+    throw new Error("Only successful synthetic payment outcomes awaiting confirmation can be confirmed");
+  }
+  return {
+    ...booking,
+    bookingStatus: "confirmed",
+    audit: appendAudit(booking.audit, role, actor, timestamp, "Confirmed synthetic puja request"),
+  };
+}
+
+export function declineBooking(
+  booking: SyntheticBooking,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+): SyntheticBooking {
+  if (!canPerform(role, "decline-booking")) throw new Error("Role cannot decline puja");
+  if (booking.paymentStatus !== "successful" || booking.bookingStatus !== "awaiting-confirmation") {
+    throw new Error("Only ready synthetic requests can be declined");
+  }
+  return {
+    ...booking,
+    bookingStatus: "declined",
+    audit: appendAudit(booking.audit, role, actor, timestamp, "Declined synthetic puja request"),
+  };
+}
+
+export function changeSyntheticPayment(
+  booking: SyntheticBooking,
+  paymentStatus: PaymentStatus,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+): SyntheticBooking {
+  if (!canPerform(role, "change-payment")) throw new Error("Role cannot change synthetic payment outcomes");
+  const bookingStatus = paymentStatus === "successful" &&
+    ["awaiting-payment", "payment-verification-pending"].includes(booking.bookingStatus)
+    ? "awaiting-confirmation"
+    : booking.bookingStatus;
+  return {
+    ...booking,
+    paymentStatus,
+    bookingStatus,
+    audit: appendAudit(booking.audit, role, actor, timestamp, `Set synthetic payment outcome to ${paymentStatus}`),
+  };
+}
+
+export function setGlobalAvailability(
+  availability: AvailabilityState,
+  open: boolean,
+  role: SandboxRole,
+): AvailabilityState {
+  if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  return { ...availability, globalOpen: open };
+}
+
+export function setDeityAvailability(
+  availability: AvailabilityState,
+  deity: DeitySlug,
+  open: boolean,
+  role: SandboxRole,
+): AvailabilityState {
+  if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  return { ...availability, deityOpen: { ...availability.deityOpen, [deity]: open } };
+}
+
+export function setDateAvailability(
+  availability: AvailabilityState,
+  date: string,
+  open: boolean,
+  role: SandboxRole,
+): AvailabilityState {
+  if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  if (!isCalendarDate(date)) throw new Error("Enter a valid calendar date");
+  return { ...availability, dateOpen: { ...availability.dateOpen, [date]: open } };
+}
+
+export function setDateCapacity(
+  availability: AvailabilityState,
+  deity: DeitySlug,
+  date: string,
+  capacity: number | null,
+  role: SandboxRole,
+): AvailabilityState {
+  if (!canPerform(role, "manage-availability")) throw new Error("Role cannot manage availability");
+  if (!isCalendarDate(date)) throw new Error("Enter a valid calendar date");
+  if (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 0)) {
+    throw new Error("Capacity must be an integer zero or greater");
+  }
+  const capacities = { ...availability.capacities };
+  const key = capacityKey(deity, date);
+  if (capacity === null) delete capacities[key];
+  else capacities[key] = capacity;
+  return { ...availability, capacities };
+}
+
+export function getAuditHistory(bookings: SyntheticBooking[]): AuditEntry[] {
+  return bookings.flatMap((booking) => booking.audit.map((entry) => ({ ...entry, detail: `${booking.id} · ${entry.detail}` })))
+    .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+}
