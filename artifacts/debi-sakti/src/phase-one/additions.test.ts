@@ -159,7 +159,8 @@ test('all ten detail routes keep their appropriate informational structure witho
       const sevaReview = bookingComponent.slice(sevaReviewStart, itemisedTotalStart);
       const itemisedTotal = bookingComponent.slice(itemisedTotalStart, bookingComponent.indexOf('</section>', itemisedTotalStart));
       assert.doesNotMatch(requestReview, /displayPriceForOption\(selectedPujaOption\)/);
-      assert.match(participationReview, /displayPriceForOption\(selectedPujaOption\)/);
+      assert.match(participationReview, /serverQuote\.package\.amount/);
+      assert.doesNotMatch(participationReview, /displayPriceForOption\(selectedPujaOption\)/);
       assert.match(participationReview, /booking-review__subtotal--segment/);
       assert.match(arpanReview, /booking-review__subtotal--segment/);
       assert.match(sevaReview, /booking-review__subtotal--segment/);
@@ -641,6 +642,13 @@ test('common Book Your Puja Arpan step includes one free basket and supports sav
   assert.match(component, /Math\.max\(0, basicArpanQuantity - 1\) \* basicArpanExtraPriceFor/);
   assert.match(component, /basicArpanQuantity,/);
   assert.match(component, /additionalArpanQuantities: Object\.fromEntries/);
+  const reviewParticipation = component
+    .split('data-testid={`${prefix}-participation-review`}')[1]
+    ?.split('</section>')[0];
+  assert.ok(reviewParticipation, 'Review has a distinct Participation summary');
+  assert.match(reviewParticipation, /serverQuote\.package\.amount/);
+  assert.doesNotMatch(reviewParticipation, /displayPriceForOption/);
+  assert.match(component, /Amount-based contribution; a product quantity does not apply/);
   assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid[\s\S]*name: 'Pranami Arpan to Pujariji'/);
   assert.match(component, /const arpanSubtotal = selectedArpanItems\.reduce/);
   assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);

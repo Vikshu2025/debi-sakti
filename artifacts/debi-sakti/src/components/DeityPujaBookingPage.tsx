@@ -1759,7 +1759,13 @@ export function DeityPujaBookingPage({
             {selectedPujaOption ? (
               <div className="booking-review__subtotal booking-review__subtotal--segment" data-testid={`${prefix}-participation-review`}>
                 <span>{selectedPujaOption.label} · {formatParticipantCount(participantSummaryRows.length)}</span>
-                <strong>{displayPriceForOption(selectedPujaOption)}</strong>
+                <strong>
+                  {serverQuote
+                    ? `Rs. ${formatRupees(serverQuote.package.amount)}/-`
+                    : reviewQuoteLoading
+                      ? 'Calculating…'
+                      : 'Server quote unavailable'}
+                </strong>
               </div>
             ) : (
               <p className="booking-review__empty">No participation package selected</p>
@@ -2263,6 +2269,9 @@ export function DeityPujaBookingPage({
                 </label>
                 <p className="puja-arpan-offering__livelihood">
                   This contribution helps Pujariji to earn his livelihood
+                </p>
+                <p className="puja-arpan-offering__quantity-help">
+                  Amount-based contribution; a product quantity does not apply.
                 </p>
                 <p
                   id="puja-arpan-pranami-help"
