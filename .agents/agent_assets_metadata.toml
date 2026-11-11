@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "nWyXxLgNs7RYjncZ6LSdC"
+uri = "file://artifacts/debi-sakti/PRODUCT_SPECIFICATION.md"
+type = "text"
+title = "DEBI SAKTI Master Product & Architecture Specification"
+description = "Development project specification covering current four-deity Puja scope, address handling, identity and access boundaries, modular architecture, roadmap, and approval gates."
+logical_id = "b40cbd1d-26ce-45c0-a10a-3c87b574a504"
+content_hash = "sha256:e76b0552b87ed6c686ea138cc39d09ed72f959f16e07899b9470347e6bb73c11"
+size = 17450
+mtime_ms = 1794367499914
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:8695ad06-9c82-432a-954d-ae54469e5a1f/b40cbd1d-26ce-45c0-a10a-3c87b574a504/3058edc2-8e2c-49e6-95f6-aad1502fa4c7"
+storage_version_token = "1794367535895060"
+content_type = "text/markdown"
