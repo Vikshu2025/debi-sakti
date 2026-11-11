@@ -1,19 +1,22 @@
 import React, { useMemo, useState } from "react";
 import {
   Activity, Boxes, CalendarDays, Check, ChevronDown, CircleAlert, Clock3, LockKeyhole,
-  RotateCcw, ShieldCheck, SlidersHorizontal, X,
+  RotateCcw, ShieldCheck, SlidersHorizontal, Truck, X,
 } from "lucide-react";
 import {
   ACCESS_TEST_STATES, AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug,
-  OPERATIONAL_ROLES, PaymentStatus,
-  SandboxRole, SyntheticBooking, SyntheticInventoryItem, SyntheticSamagriOrder,
-  SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
+  OPERATIONAL_ROLES, PaymentStatus, SyntheticDelivery, SyntheticSamagriOrder,
+  SandboxRole, SyntheticBooking, SyntheticInventoryItem,
+  DELIVERY_STAFF_FIXTURES, SYNTHETIC_DELIVERY_FIXTURES, SYNTHETIC_FIXTURES,
+  SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
   canPerform, changeSyntheticPayment,
   appendAudit, archiveAuditForReset, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
-  getCapacityAvailability, proposeAlternativeDates, respondToAlternativeDate,
+  getAvailableSyntheticDeliverySourceIds, getCapacityAvailability, getSyntheticDeliveriesForRole,
+  proposeAlternativeDates, respondToAlternativeDate,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
 import SamagriInventoryWorkspace from "./SamagriInventoryWorkspace";
+import DeliveryAdminWorkspace from "./DeliveryAdminWorkspace";
 
 const deityNames: Record<DeitySlug, string> = {
   kali: "Maa Kali", tara: "Maa Tara", bhavatarini: "Maa Bhabatarini", adya: "Maa Adya",
@@ -35,6 +38,13 @@ const initialAvailability: AvailabilityState = {
 };
 const nowIso = () => new Date().toISOString();
 const auditActor = (value: string) => value.trim() || "Development operator";
+const cloneSyntheticDeliveries = () => SYNTHETIC_DELIVERY_FIXTURES.map(delivery => ({
+  ...delivery,
+  dispatchTimestamps: delivery.dispatchTimestamps.map(event => ({ ...event })),
+  retryScheduleHistory: delivery.retryScheduleHistory.map(event => ({ ...event })),
+  attempts: delivery.attempts.map(attempt => ({ ...attempt })),
+  audit: delivery.audit.map(entry => ({ ...entry })),
+}));
 
 function StatusPill({ children, tone = "neutral" }: { children: string; tone?: string }) {
   return <span className={`pujaops-pill pujaops-pill--${tone}`}>{children}</span>;
@@ -98,6 +108,9 @@ export function PujaAdminOperationsSandbox() {
     SYNTHETIC_INVENTORY_FIXTURES.map(item => ({ ...item, audit: [] })),
   );
   const [selectedSamagriOrderId, setSelectedSamagriOrderId] = useState("SIM-SAM-101");
+  const [deliveries, setDeliveries] = useState<SyntheticDelivery[]>(cloneSyntheticDeliveries);
+  const [selectedDeliveryId, setSelectedDeliveryId] = useState("SIM-DEL-101");
+  const [activeDeliveryStaffId, setActiveDeliveryStaffId] = useState(DELIVERY_STAFF_FIXTURES[0].id);
   const [sandboxAudit, setSandboxAudit] = useState<AuditEntry[]>([]);
   const [availability, setAvailability] = useState<AvailabilityState>(() => ({
     ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {},
@@ -110,22 +123,33 @@ export function PujaAdminOperationsSandbox() {
   const [capacityInputs, setCapacityInputs] = useState<Record<string, string>>({});
   const [alternativeInputs, setAlternativeInputs] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
-  const [activeTab, setActiveTab] = useState<"queues" | "samagri" | "availability" | "audit">("queues");
+  const [activeTab, setActiveTab] = useState<"queues" | "samagri" | "delivery" | "availability" | "audit">("queues");
   const canViewBookings = canPerform(role, "view-bookings");
   const canViewPayments = canPerform(role, "view-payments");
   const canViewSamagri = canPerform(role, "view-samagri");
+  const canViewDelivery = canPerform(role, "view-delivery");
   const canOperate = canPerform(role, "confirm-booking");
   const canPay = canPerform(role, "change-payment");
   const canManage = canPerform(role, "manage-availability");
   const canViewAudit = canPerform(role, "view-audit");
   const hasReason = auditReason.trim().length > 0;
-  const hasDepartmentScopeOnly = !canViewBookings && !canViewPayments && !canViewSamagri &&
-    canPerform(role, "view-delivery");
-  const hasAnyAccess = canViewBookings || canViewPayments || canViewSamagri;
+  const hasAnyAccess = canViewBookings || canViewPayments || canViewSamagri || canViewDelivery;
   const visibleBookings = canViewBookings || canViewPayments ? bookings : [];
   const queues = useMemo(() => classifyQueues(visibleBookings), [visibleBookings]);
   const dates = [...new Set([...bookings.map(item => item.date), ...configuredDates])].sort();
+  const visibleDeliveries = useMemo(
+    () => getSyntheticDeliveriesForRole(deliveries, role, activeDeliveryStaffId),
+    [deliveries, role, activeDeliveryStaffId],
+  );
+  const availableDeliverySourceIds = role === "Super Administrator"
+    ? getAvailableSyntheticDeliverySourceIds(deliveries)
+    : [];
   const audit = [...getAuditHistory(bookings), ...sandboxAudit].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  const scopedAudit = role === "Super Administrator"
+    ? audit
+    : role === "Delivery"
+      ? audit.filter(entry => visibleDeliveries.some(delivery => entry.detail.includes(delivery.id)))
+      : audit.filter(entry => entry.role === role);
 
   const announce = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 3200); };
   const updateRecord = (id: string, updater: (record: SyntheticBooking) => SyntheticBooking) =>
@@ -136,6 +160,13 @@ export function PujaAdminOperationsSandbox() {
     ...current,
     { ...entry, id: `SIM-SAMAGRI-AUDIT-${current.length + 1}` },
   ]);
+  const recordDeliveryAudit = (entry: AuditEntry) => setSandboxAudit(current => [
+    ...current,
+    { ...entry, id: `SIM-DELIVERY-AUDIT-${current.length + 1}` },
+  ]);
+  const updateDelivery = (updated: SyntheticDelivery) =>
+    setDeliveries(current => current.map(delivery => delivery.id === updated.id ? updated : delivery));
+  const addDelivery = (created: SyntheticDelivery) => setDeliveries(current => [...current, created]);
   const readReason = () => {
     const reason = auditReason.trim();
     if (!reason) announce("Add a reason before recording this sensitive action.");
@@ -200,6 +231,9 @@ export function PujaAdminOperationsSandbox() {
     setSamagriOrders(SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, items: order.items.map(item => ({ ...item })), audit: [] })));
     setInventoryItems(SYNTHETIC_INVENTORY_FIXTURES.map(item => ({ ...item, audit: [] })));
     setSelectedSamagriOrderId("SIM-SAM-101");
+    setDeliveries(cloneSyntheticDeliveries());
+    setSelectedDeliveryId("SIM-DEL-101");
+    setActiveDeliveryStaffId(DELIVERY_STAFF_FIXTURES[0].id);
     setAvailability({ ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {} });
     setActor("Ops rehearsal");
     setAuditReason("");
@@ -237,18 +271,18 @@ export function PujaAdminOperationsSandbox() {
         <div>
           <span className="pujaops-kicker"><Activity size={14}/> DEV-ONLY · ADMIN OPERATIONS SANDBOX</span>
           <h1>Rehearse the<br/><em>rhythm of service.</em></h1>
-          <p>Practice clear operational handoffs with synthetic requests. Nothing here books a puja or reserves a date.</p>
+          <p>Practice clear operational handoffs with synthetic records. Nothing here books a puja, reserves a date, or dispatches a real delivery.</p>
         </div>
         <aside className="pujaops-warning" role="note">
           <CircleAlert size={19}/>
-          <div><strong>Simulation only — not production authorization</strong><p>The role picker and every record are development simulation only. No live customer records, Clerk role claims, provider calls or persistence.</p></div>
+          <div><strong>Simulation only — not production authorization</strong><p>The role picker and every record are development simulation only. No live customer records, addresses, Clerk role claims, provider calls or persistence.</p></div>
         </aside>
       </section>
 
       <section className="pujaops-controls" aria-label="Sandbox controls">
         <div className="pujaops-role">
           <label htmlFor="sandbox-role">Rehearse as</label>
-          <div className="pujaops-select-wrap"><select id="sandbox-role" value={role} onChange={event => { const nextRole = event.target.value as SandboxRole; setRole(nextRole); setAuditReason(""); setActiveTab(nextRole === "Samagri & Inventory" ? "samagri" : "queues"); }} data-testid="select-sandbox-role">
+          <div className="pujaops-select-wrap"><select id="sandbox-role" value={role} onChange={event => { const nextRole = event.target.value as SandboxRole; setRole(nextRole); setAuditReason(""); setActiveTab(nextRole === "Samagri & Inventory" ? "samagri" : nextRole === "Delivery" ? "delivery" : "queues"); }} data-testid="select-sandbox-role">
             <optgroup label="Five operational roles">{OPERATIONAL_ROLES.map(option => <option key={option}>{option}</option>)}</optgroup>
             <optgroup label="Access test states">{ACCESS_TEST_STATES.map(option => <option key={option}>{option}</option>)}</optgroup>
           </select><ChevronDown size={15}/></div>
@@ -267,19 +301,16 @@ export function PujaAdminOperationsSandbox() {
       </section>
 
       {toast && <div className="pujaops-toast" role="status">{toast}</div>}
-      {!hasAnyAccess && hasDepartmentScopeOnly ? <section className="pujaops-locked pujaops-scope-only">
-        <div className="pujaops-lock-mark"><ShieldCheck size={25}/></div><span className="pujaops-micro">DEPARTMENT PERMISSION SCOPE</span>
-        <h2>{role}</h2><p>{roleScopes[role]}</p>
-        <p>This Puja and Samagri-focused rehearsal has no Delivery records or delivery actions. Delivery operations belong to a later sandbox milestone; Super Administrator's broader permission scope does not activate them here.</p>
-      </section> : !hasAnyAccess ? <section className="pujaops-locked">
+      {!hasAnyAccess ? <section className="pujaops-locked">
         <div className="pujaops-lock-mark"><LockKeyhole size={25}/></div><span className="pujaops-micro">NO SANDBOX ACCESS FOR THIS ROLE</span>
         <h2>Nothing to rehearse here.</h2><p>Choose a development role above to review synthetic operations. This role selector grants no production access.</p>
       </section> : <>
         <nav className="pujaops-tabs" aria-label="Sandbox sections">
           {(canViewBookings || canViewPayments) && <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")}><Activity size={15}/> Operations queues</button>}
           {canViewSamagri && <button className={activeTab === "samagri" ? "is-active" : ""} onClick={() => setActiveTab("samagri")} data-testid="tab-samagri"><Boxes size={15}/> Samagri & Inventory</button>}
+          {canViewDelivery && <button className={activeTab === "delivery" ? "is-active" : ""} onClick={() => setActiveTab("delivery")} data-testid="tab-delivery"><Truck size={15}/> Delivery</button>}
           {canManage && <button className={activeTab === "availability" ? "is-active" : ""} onClick={() => setActiveTab("availability")}><SlidersHorizontal size={15}/> Capacity & availability</button>}
-          {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{role === "Super Administrator" ? audit.length : audit.filter(entry => entry.role === role).length}</span></button>}
+          {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{scopedAudit.length}</span></button>}
         </nav>
         {activeTab === "samagri" && canViewSamagri && <SamagriInventoryWorkspace
           role={role}
@@ -293,6 +324,22 @@ export function PujaAdminOperationsSandbox() {
           setSelectedOrderId={setSelectedSamagriOrderId}
           onReasonConsumed={() => setAuditReason("")}
           onAudit={recordSamagriAudit}
+          onAnnounce={announce}
+        />}
+        {activeTab === "delivery" && canViewDelivery && <DeliveryAdminWorkspace
+          role={role}
+          actor={auditActor(actor)}
+          reason={auditReason}
+          deliveries={visibleDeliveries}
+          availableSourceOrderIds={availableDeliverySourceIds}
+          activeStaffId={activeDeliveryStaffId}
+          setActiveStaffId={setActiveDeliveryStaffId}
+          selectedDeliveryId={selectedDeliveryId}
+          setSelectedDeliveryId={setSelectedDeliveryId}
+          onChangeDelivery={updateDelivery}
+          onCreateDelivery={addDelivery}
+          onReasonConsumed={() => setAuditReason("")}
+          onAudit={recordDeliveryAudit}
           onAnnounce={announce}
         />}
         {activeTab === "queues" && <div className="pujaops-section">
@@ -389,8 +436,8 @@ export function PujaAdminOperationsSandbox() {
 
         {activeTab === "audit" && <div className="pujaops-section">
           <div className="pujaops-section-heading"><div><span className="pujaops-micro">LOCAL SESSION ONLY</span><h2>Rehearsal audit</h2></div><span className="pujaops-muted">Clears on reload</span></div>
-           {(role === "Super Administrator" ? audit : audit.filter(entry => entry.role === role)).length ? <div className="pujaops-audit-list">{(role === "Super Administrator" ? audit : audit.filter(entry => entry.role === role)).map((entry, index) => <article className="pujaops-audit" key={`${entry.id}-${index}`}><span className="pujaops-audit__dot"/><div><strong>{entry.action}</strong><span>{entry.change} · {entry.actor} · {entry.role}</span>{entry.reason && <small>Reason: {entry.reason}</small>}</div><time>{new Date(entry.timestamp).toLocaleString()}</time></article>)}</div>
-            : <div className="pujaops-empty pujaops-empty--large"><Clock3 size={20}/><strong>No actions recorded yet.</strong><span>Every simulated action will show its synthetic actor, role and timestamp here.</span></div>}
+           {scopedAudit.length ? <div className="pujaops-audit-list">{scopedAudit.map((entry, index) => <article className="pujaops-audit" key={`${entry.id}-${index}`}><span className="pujaops-audit__dot"/><div><strong>{entry.action}</strong><span>{entry.change} · {entry.actor} · {entry.role}</span>{entry.reason && <small>Reason: {entry.reason}</small>}</div><time>{new Date(entry.timestamp).toLocaleString()}</time></article>)}</div>
+             : <div className="pujaops-empty pujaops-empty--large"><Clock3 size={20}/><strong>No actions recorded yet.</strong><span>Every simulated action will show its synthetic actor, role and timestamp here.</span></div>}
         </div>}
       </>}
       <footer className="pujaops-footer"><span>DEBI SAKTI · INTERNAL OPERATIONS REHEARSAL</span><span>Memory only · resets on reload · synthetic fixtures</span></footer>

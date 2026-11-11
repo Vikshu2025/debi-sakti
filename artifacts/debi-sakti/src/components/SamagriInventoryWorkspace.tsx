@@ -184,7 +184,7 @@ export function SamagriInventoryWorkspace({
           </button>)}</div>
           {!SAMAGRI_ORDER_TRANSITIONS[selectedOrder.status].length && <p className="samagri-muted">This synthetic order is at a terminal status.</p>}
         </div>
-        <p className="samagri-readonly-note">“Dispatched” is only a synthetic order-status rehearsal; carrier selection, delivery tracking, and proof of delivery belong to a later Delivery milestone.</p>
+        <p className="samagri-readonly-note">“Dispatched” is only a synthetic Samagri order status. It does not create or update a record in the separate Delivery sandbox, and no carrier or tracking integration is connected.</p>
         <details className="samagri-audit-details">
           <summary>Order audit history <span>{selectedOrder.audit.length}</span></summary>
           <AuditRows entries={selectedOrder.audit}/>

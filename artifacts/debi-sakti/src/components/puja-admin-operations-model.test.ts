@@ -5,16 +5,21 @@ import type { Dispatch, SetStateAction } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   ACCESS_TEST_STATES, AvailabilityState, DEITY_SLUGS, OPERATIONAL_ROLES, ROLE_PERMISSIONS,
-  SANDBOX_ACTIONS, SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES,
-  SYNTHETIC_SAMAGRI_ORDER_FIXTURES, SyntheticBooking,
+  SANDBOX_ACTIONS, SYNTHETIC_DELIVERY_FIXTURES, SYNTHETIC_DELIVERY_SOURCE_ORDERS,
+  SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES,
+  SYNTHETIC_SAMAGRI_ORDER_FIXTURES, SyntheticBooking, SyntheticDelivery,
   SyntheticInventoryItem, SyntheticSamagriOrder,
-  appendAudit, archiveAuditForReset, adjustInventoryStock,
-  canPerform, changeSamagriOrderStatus, changeSyntheticPayment, classifyQueues, confirmBooking, countCapacity, declineBooking,
+  DELIVERY_STAFF_FIXTURES, DELIVERY_STATUS_TRANSITIONS,
+  appendAudit, archiveAuditForReset, adjustInventoryStock, assignSyntheticDelivery,
+  canPerform, changeSamagriOrderStatus, changeSyntheticDeliveryStatus, changeSyntheticPayment,
+  classifyQueues, confirmBooking, countCapacity, createSyntheticDeliveryFromEligibleOrder, declineBooking,
   capacityKey, createSyntheticFixtures, getAuditHistory, getCapacityAvailability,
-  isLowStock, proposeAlternativeDates, respondToAlternativeDate, setInventoryLowStockThreshold,
+  getAvailableSyntheticDeliverySourceIds, getSyntheticDeliveriesForRole, isLowStock,
+  proposeAlternativeDates, respondToAlternativeDate, scheduleSyntheticDeliveryRetry, setInventoryLowStockThreshold,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
 import { PujaAdminOperationsSandbox } from "./PujaAdminOperationsSandbox";
+import { DeliveryAdminWorkspace } from "./DeliveryAdminWorkspace";
 import { SamagriInventoryWorkspace } from "./SamagriInventoryWorkspace";
 
 const paid = (): SyntheticBooking => ({ ...SYNTHETIC_FIXTURES[0], audit: [] });
@@ -55,11 +60,13 @@ describe("puja operations sandbox model", () => {
     assert.equal(canPerform("Samagri & Inventory", "manage-delivery"), false);
     assert.equal(canPerform("Samagri & Inventory", "manage-staff-permissions"), false);
     assert.equal(canPerform("Delivery", "manage-delivery"), true);
+    assert.equal(canPerform("Delivery", "assign-delivery"), false);
     assert.equal(canPerform("Delivery", "manage-samagri"), false);
     assert.equal(canPerform("Delivery", "view-samagri"), false);
     assert.equal(canPerform("Delivery", "confirm-booking"), false);
     assert.equal(canPerform("Delivery", "manage-staff-permissions"), false);
     assert.ok(SANDBOX_ACTIONS.every(action => canPerform("Super Administrator", action)));
+    assert.equal(canPerform("Super Administrator", "assign-delivery"), true);
     assert.equal(canPerform("Super Administrator", "view-staff-permissions"), true);
     assert.equal(canPerform("Super Administrator", "manage-staff-permissions"), true);
     assert.deepEqual(OPERATIONAL_ROLES, [
@@ -92,6 +99,14 @@ describe("puja operations sandbox model", () => {
     assert.doesNotMatch(JSON.stringify([SYNTHETIC_SAMAGRI_ORDER_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES]), /address|email|phone|customerName/i);
     assert.ok(SYNTHETIC_SAMAGRI_ORDER_FIXTURES.every(order => order.audit.length === 0));
     assert.ok(SYNTHETIC_INVENTORY_FIXTURES.every(item => item.audit.length === 0));
+    assert.ok(SYNTHETIC_DELIVERY_FIXTURES.every(delivery => delivery.id.startsWith("SIM-DEL-")));
+    assert.ok(SYNTHETIC_DELIVERY_SOURCE_ORDERS.every(order => order.id.startsWith("SIM-ORDER-DEL-")));
+    assert.ok(SYNTHETIC_DELIVERY_SOURCE_ORDERS.every(order => order.eligibleForDelivery === true));
+    assert.ok(SYNTHETIC_DELIVERY_FIXTURES.every(delivery => !("paymentStatus" in delivery)));
+    assert.doesNotMatch(JSON.stringify(SYNTHETIC_DELIVERY_FIXTURES), /email|phone|clerkId|profileAddress/i);
+    assert.ok(SYNTHETIC_DELIVERY_FIXTURES.every(delivery => delivery.recipientLabel.startsWith("Synthetic recipient")));
+    assert.ok(SYNTHETIC_DELIVERY_FIXTURES.every(delivery => delivery.destinationLabel.includes("Mock House")));
+    assert.ok(SYNTHETIC_DELIVERY_SOURCE_ORDERS.every(order => !("paymentStatus" in order)));
   });
 
   it("enforces Samagri order transitions, role limits, reasons and separate payment status", () => {
@@ -186,10 +201,217 @@ describe("puja operations sandbox model", () => {
       assert.match(html, /SIM-SAM-101/);
       assert.match(html, /Payment status · separate/);
       assert.match(html, /Inventory catalogue/);
-      assert.match(html, /carrier selection, delivery tracking, and proof of delivery belong to a later Delivery milestone/);
+      assert.match(html, /separate Delivery sandbox/);
       assert.doesNotMatch(html, /Set synthetic payment outcome/);
     }
     for (const role of ["Puja Booking", "Accounts & Payments", "Delivery"] as const) {
+      assert.equal(render(role), "");
+    }
+  });
+
+  it("scopes Delivery queue and updates to assigned synthetic staff", () => {
+    const staffA = DELIVERY_STAFF_FIXTURES[0].id;
+    const staffB = DELIVERY_STAFF_FIXTURES[1].id;
+    const visibleA = getSyntheticDeliveriesForRole(SYNTHETIC_DELIVERY_FIXTURES, "Delivery", staffA);
+    const visibleB = getSyntheticDeliveriesForRole(SYNTHETIC_DELIVERY_FIXTURES, "Delivery", staffB);
+    assert.equal(getSyntheticDeliveriesForRole(SYNTHETIC_DELIVERY_FIXTURES, "Super Administrator", staffA).length, SYNTHETIC_DELIVERY_FIXTURES.length);
+    assert.ok(visibleA.length > 0 && visibleB.length > 0);
+    assert.ok(visibleA.every((delivery) => delivery.assignedStaffId === staffA));
+    assert.ok(visibleB.every((delivery) => delivery.assignedStaffId === staffB));
+    assert.ok(!visibleA.some((delivery) => visibleB.some((other) => other.id === delivery.id)));
+    assert.deepEqual(getSyntheticDeliveriesForRole(SYNTHETIC_DELIVERY_FIXTURES, "Accounts & Payments", staffA), []);
+
+    const delivery = visibleA.find((item) => item.status === "assigned")!;
+    assert.throws(() => changeSyntheticDeliveryStatus(
+      delivery, "ready-for-dispatch", "Delivery", staffB, "Wrong staff", timestamp, "Not assigned to me",
+    ));
+    const updated = assignSyntheticDelivery(
+      delivery, staffB, "Super Administrator", "Synthetic administrator", timestamp, "Reassign test delivery",
+    );
+    assert.equal(updated.assignedStaffId, staffB);
+    assert.equal(updated.audit.at(-1)?.actor, "Synthetic administrator");
+    assert.equal(updated.audit.at(-1)?.reason, "Reassign test delivery");
+    assert.ok(!getSyntheticDeliveriesForRole([updated], "Delivery", staffA).length);
+    assert.equal(getSyntheticDeliveriesForRole([updated], "Delivery", staffB)[0].id, updated.id);
+    assert.throws(() => assignSyntheticDelivery(
+      delivery, staffB, "Delivery", "Synthetic delivery staff", timestamp, "Staff cannot assign",
+    ));
+  });
+
+  it("creates deliveries only from explicit synthetic eligible-order references", () => {
+    const sourceId = "SIM-ORDER-DEL-720";
+    assert.ok(getAvailableSyntheticDeliverySourceIds(SYNTHETIC_DELIVERY_FIXTURES).includes(sourceId));
+    const created = createSyntheticDeliveryFromEligibleOrder(
+      sourceId, SYNTHETIC_DELIVERY_FIXTURES, DELIVERY_STAFF_FIXTURES[0].id,
+      "Super Administrator", "Synthetic administrator", timestamp, "Create synthetic rehearsal delivery",
+    );
+    assert.equal(created.id, "SIM-DEL-720");
+    assert.equal(created.status, "assigned");
+    assert.equal(created.sourceSyntheticOrderId, sourceId);
+    assert.match(created.recipientLabel, /^Synthetic recipient/);
+    assert.match(created.destinationLabel, /Mock House/);
+    assert.equal(created.audit.at(-1)?.reason, "Create synthetic rehearsal delivery");
+    assert.throws(() => createSyntheticDeliveryFromEligibleOrder(
+      "LIVE-ORDER-1", [], DELIVERY_STAFF_FIXTURES[0].id,
+      "Super Administrator", "Synthetic administrator", timestamp, "Reject non-synthetic source",
+    ));
+    assert.throws(() => createSyntheticDeliveryFromEligibleOrder(
+      sourceId, SYNTHETIC_DELIVERY_FIXTURES, DELIVERY_STAFF_FIXTURES[0].id,
+      "Delivery", "Synthetic delivery staff", timestamp, "Delivery staff cannot create",
+    ));
+    assert.throws(() => createSyntheticDeliveryFromEligibleOrder(
+      sourceId, [...SYNTHETIC_DELIVERY_FIXTURES, created], DELIVERY_STAFF_FIXTURES[0].id,
+      "Super Administrator", "Synthetic administrator", timestamp, "Reject duplicate",
+    ));
+  });
+
+  it("records delivery states, dispatch/delivery times, failed reasons, and explicit retries", () => {
+    const samagriBefore = JSON.stringify(SYNTHETIC_SAMAGRI_ORDER_FIXTURES);
+    const original = SYNTHETIC_DELIVERY_FIXTURES.find((item) => item.status === "assigned")!;
+    const staffId = original.assignedStaffId;
+    let delivery = changeSyntheticDeliveryStatus(
+      original, "ready-for-dispatch", "Delivery", staffId, "Synthetic staff", timestamp, "Packed for rehearsal",
+    );
+    delivery = changeSyntheticDeliveryStatus(
+      delivery, "dispatched", "Delivery", staffId, "Synthetic staff", timestamp, "Mock dispatch",
+    );
+    assert.equal(delivery.dispatchTimestamps.at(-1)?.timestamp, timestamp);
+    delivery = changeSyntheticDeliveryStatus(
+      delivery, "out-for-delivery", "Delivery", staffId, "Synthetic staff", timestamp, "Begin test route",
+    );
+    assert.throws(() => changeSyntheticDeliveryStatus(
+      delivery, "failed-delivery", "Delivery", staffId, "Synthetic staff", timestamp, "No attempt note", "",
+    ));
+    assert.throws(() => changeSyntheticDeliveryStatus(
+      delivery, "failed-delivery", "Delivery", staffId, "Synthetic staff", timestamp, " ", "Synthetic failure note",
+    ));
+    const failed = changeSyntheticDeliveryStatus(
+      delivery, "failed-delivery", "Delivery", staffId, "Synthetic staff", timestamp,
+      "Mock address unavailable", "Synthetic doorstep attempt not completed",
+    );
+    assert.equal(failed.status, "failed-delivery");
+    assert.deepEqual(
+      {
+        actor: failed.audit.at(-1)?.actor,
+        timestamp: failed.audit.at(-1)?.timestamp,
+        action: failed.audit.at(-1)?.action,
+        change: failed.audit.at(-1)?.change,
+        reason: failed.audit.at(-1)?.reason,
+      },
+      {
+        actor: "Synthetic staff",
+        timestamp,
+        action: "delivery.status.failed-delivery",
+        change: "Delivery status changed from out-for-delivery to failed-delivery",
+        reason: "Mock address unavailable",
+      },
+    );
+    assert.deepEqual(
+      { outcome: failed.attempts.at(-1)?.outcome, note: failed.attempts.at(-1)?.note, reason: failed.attempts.at(-1)?.reason },
+      { outcome: "failed", note: "Synthetic doorstep attempt not completed", reason: "Mock address unavailable" },
+    );
+    const retryDate = "2026-01-03T10:00:00.000Z";
+    const retry = scheduleSyntheticDeliveryRetry(
+      failed, retryDate, "Delivery", staffId, "Synthetic staff", timestamp,
+      "Recipient requested another attempt", "Synthetic retry requested",
+    );
+    assert.equal(retry.status, "retry-scheduled");
+    assert.equal(retry.retryScheduledFor, retryDate);
+    assert.equal(retry.sourceSyntheticOrderId, original.sourceSyntheticOrderId);
+    assert.equal(retry.destinationLabel, original.destinationLabel);
+    assert.equal(retry.recipientLabel, original.recipientLabel);
+    assert.equal(retry.assignedStaffId, original.assignedStaffId);
+    assert.equal(retry.attempts.length, 1);
+    assert.equal(retry.retryScheduleHistory.length, 1);
+    assert.equal(retry.audit.at(-1)?.reason, "Recipient requested another attempt");
+    const rescheduled = scheduleSyntheticDeliveryRetry(
+      retry, "2026-01-04T10:00:00.000Z", "Delivery", staffId, "Synthetic staff", timestamp,
+      "Reschedule after recipient request", "Second synthetic retry date",
+    );
+    assert.equal(rescheduled.retryScheduleHistory.length, 2);
+    assert.equal(rescheduled.sourceSyntheticOrderId, original.sourceSyntheticOrderId);
+    assert.equal(rescheduled.destinationLabel, original.destinationLabel);
+    assert.equal(rescheduled.assignedStaffId, original.assignedStaffId);
+    assert.throws(() => scheduleSyntheticDeliveryRetry(
+      rescheduled, "2026-01-04T10:00:00.000Z", "Delivery", staffId, "Synthetic staff", timestamp,
+      "Same date", "No actual change",
+    ));
+    assert.throws(() => changeSyntheticDeliveryStatus(
+      rescheduled, "ready-for-dispatch", "Delivery", staffId, "Synthetic staff", timestamp, "Too early",
+    ));
+    let ready = changeSyntheticDeliveryStatus(
+      rescheduled, "ready-for-dispatch", "Delivery", staffId, "Synthetic staff", "2026-01-04T10:00:00.000Z", "Retry window reached",
+    );
+    ready = changeSyntheticDeliveryStatus(
+      ready, "dispatched", "Delivery", staffId, "Synthetic staff", "2026-01-03T10:05:00.000Z", "Second mock dispatch",
+    );
+    ready = changeSyntheticDeliveryStatus(
+      ready, "out-for-delivery", "Delivery", staffId, "Synthetic staff", "2026-01-03T10:06:00.000Z", "Second attempt starts",
+    );
+    const delivered = changeSyntheticDeliveryStatus(
+      ready, "delivered", "Delivery", staffId, "Synthetic staff", "2026-01-03T11:00:00.000Z",
+      "Mock recipient accepted", "Synthetic handoff confirmed",
+    );
+    assert.equal(delivered.status, "delivered");
+    assert.equal(delivered.deliveredAt, "2026-01-03T11:00:00.000Z");
+    assert.equal(delivered.dispatchTimestamps.length, 2);
+    assert.equal(delivered.attempts.at(-1)?.outcome, "delivered");
+    assert.throws(() => changeSyntheticDeliveryStatus(
+      delivered, "cancelled", "Super Administrator", staffId, "Admin", timestamp, "Terminal status",
+    ));
+    const returned = changeSyntheticDeliveryStatus(
+      failed, "returned", "Super Administrator", "", "Synthetic administrator", timestamp, "Return mock shipment",
+    );
+    assert.equal(returned.returnedAt, timestamp);
+    const cancelled = changeSyntheticDeliveryStatus(
+      original, "cancelled", "Delivery", staffId, "Synthetic staff", timestamp, "Cancel synthetic delivery",
+    );
+    assert.equal(cancelled.cancelledAt, timestamp);
+    assert.ok(DELIVERY_STATUS_TRANSITIONS["failed-delivery"].includes("returned"));
+    assert.equal(JSON.stringify(SYNTHETIC_SAMAGRI_ORDER_FIXTURES), samagriBefore);
+  });
+
+  it("renders only assigned mock deliveries and does not expose payment details", () => {
+    const render = (
+      role: "Super Administrator" | "Delivery" | "Puja Booking" | "Accounts & Payments" | "Samagri & Inventory",
+      staffId = DELIVERY_STAFF_FIXTURES[0].id,
+      selectedId?: string,
+    ) => {
+      const visible = getSyntheticDeliveriesForRole(SYNTHETIC_DELIVERY_FIXTURES, role, staffId);
+      return renderToStaticMarkup(createElement(DeliveryAdminWorkspace, {
+        role,
+        actor: "Synthetic operator",
+        reason: "",
+        deliveries: visible,
+        availableSourceOrderIds: role === "Super Administrator" ? getAvailableSyntheticDeliverySourceIds(SYNTHETIC_DELIVERY_FIXTURES) : [],
+        activeStaffId: staffId,
+        setActiveStaffId: () => {},
+        selectedDeliveryId: selectedId ?? visible[0]?.id ?? "",
+        setSelectedDeliveryId: () => {},
+        onChangeDelivery: () => {},
+        onCreateDelivery: () => {},
+        onReasonConsumed: () => {},
+        onAudit: () => {},
+        onAnnounce: () => {},
+      }));
+    };
+    const staffA = render("Delivery");
+    assert.match(staffA, /Synthetic recipient/);
+    assert.match(staffA, /Mock House/);
+    assert.match(staffA, /Simulate assigned staff identity/);
+    assert.doesNotMatch(staffA, /SIM-DEL-204|SIM-DEL-412|Payment status|paymentStatus|Successful/);
+    assert.doesNotMatch(staffA, /Create synthetic delivery/);
+    const outForDelivery = render("Delivery", DELIVERY_STAFF_FIXTURES[0].id, "SIM-DEL-309");
+    assert.match(outForDelivery, /Delivery attempt note/);
+    assert.match(outForDelivery, /failed attempt requires both this note and a reason/);
+    const failedForDelivery = render("Delivery", DELIVERY_STAFF_FIXTURES[1].id, "SIM-DEL-412");
+    assert.match(failedForDelivery, /Retry or reschedule/);
+    assert.match(failedForDelivery, /Synthetic delivery could not be completed/);
+    const administrator = render("Super Administrator");
+    assert.match(administrator, /Create synthetic delivery/);
+    assert.match(administrator, /Reassign delivery/);
+    assert.match(administrator, /Simulated audit history/);
+    for (const role of ["Puja Booking", "Accounts & Payments", "Samagri & Inventory"] as const) {
       assert.equal(render(role), "");
     }
   });
@@ -357,6 +579,12 @@ describe("puja operations sandbox model", () => {
     assert.match(samagriSource, /Payment status was not changed/);
     assert.match(samagriSource, /no payment, delivery, or dispatch integration/);
     assert.doesNotMatch(samagriSource, /deleteAudit|removeAudit|clearAudit|onEditAudit/i);
+    const deliverySource = fs.readFileSync(new URL("./DeliveryAdminWorkspace.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(deliverySource, /\b(fetch\s*\(|localStorage|sessionStorage|initiatePayment|paymentApi|registerEvent|bookingApi)\b/i);
+    assert.doesNotMatch(deliverySource, /paymentStatus|paymentAmount|customerEmail|customerPhone|profileAddress|bookingAddressSnapshot/i);
+    assert.doesNotMatch(deliverySource, /deleteAudit|removeAudit|clearAudit|onEditAudit/i);
+    assert.match(deliverySource, /getSyntheticDeliveriesForRole/);
+    assert.match(deliverySource, /Only deliveries assigned to this synthetic staff identity are shown/);
   });
 
   it("defaults to guest denial without rendering synthetic booking identifiers", () => {

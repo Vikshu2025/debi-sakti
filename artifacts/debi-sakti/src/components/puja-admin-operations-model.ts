@@ -32,6 +32,16 @@ export type SamagriOrderStatus =
   | "dispatched"
   | "completed"
   | "cancelled";
+export type DeliveryStatus =
+  | "assigned"
+  | "ready-for-dispatch"
+  | "dispatched"
+  | "out-for-delivery"
+  | "delivered"
+  | "failed-delivery"
+  | "retry-scheduled"
+  | "returned"
+  | "cancelled";
 export type SandboxAction =
   | "view-bookings"
   | "view-payments"
@@ -42,6 +52,7 @@ export type SandboxAction =
   | "manage-inventory"
   | "view-delivery"
   | "manage-delivery"
+  | "assign-delivery"
   | "propose-alternatives"
   | "confirm-booking"
   | "decline-booking"
@@ -89,6 +100,45 @@ export interface SyntheticInventoryItem {
   unit: string;
   stockOnHand: number;
   lowStockThreshold: number;
+  audit: AuditEntry[];
+}
+
+export interface SyntheticDeliverySourceOrder {
+  id: string;
+  eligibleForDelivery: true;
+  recipientLabel: string;
+  destinationLabel: string;
+}
+
+export interface SyntheticDeliveryStaff {
+  id: string;
+  label: string;
+}
+
+export interface SyntheticDeliveryAttempt {
+  id: string;
+  attemptedAt: string;
+  outcome: "delivered" | "failed";
+  note: string;
+  reason?: string;
+  actor: string;
+  role: SandboxRole;
+}
+
+export interface SyntheticDelivery {
+  id: string;
+  sourceSyntheticOrderId: string;
+  status: DeliveryStatus;
+  assignedStaffId: string;
+  recipientLabel: string;
+  destinationLabel: string;
+  dispatchTimestamps: { timestamp: string; actor: string; role: SandboxRole; reason: string }[];
+  deliveredAt?: string;
+  returnedAt?: string;
+  cancelledAt?: string;
+  retryScheduledFor?: string;
+  retryScheduleHistory: { scheduledFor: string; timestamp: string; actor: string; role: SandboxRole; reason: string; note: string }[];
+  attempts: SyntheticDeliveryAttempt[];
   audit: AuditEntry[];
 }
 
@@ -143,6 +193,7 @@ export const ROLE_PERMISSIONS: Record<SandboxRole, SandboxAction[]> = {
     "manage-inventory",
     "view-delivery",
     "manage-delivery",
+    "assign-delivery",
     "propose-alternatives",
     "confirm-booking",
     "decline-booking",
@@ -164,6 +215,7 @@ export const SANDBOX_ACTIONS: SandboxAction[] = [
   "manage-inventory",
   "view-delivery",
   "manage-delivery",
+  "assign-delivery",
   "propose-alternatives",
   "confirm-booking",
   "decline-booking",
@@ -307,6 +359,289 @@ export const SAMAGRI_ORDER_TRANSITIONS: Record<SamagriOrderStatus, SamagriOrderS
   completed: [],
   cancelled: [],
 };
+
+export const DELIVERY_STAFF_FIXTURES: SyntheticDeliveryStaff[] = [
+  { id: "SIM-DELIVERY-STAFF-01", label: "Synthetic delivery staff A" },
+  { id: "SIM-DELIVERY-STAFF-02", label: "Synthetic delivery staff B" },
+];
+
+export const SYNTHETIC_DELIVERY_SOURCE_ORDERS: SyntheticDeliverySourceOrder[] = [
+  { id: "SIM-ORDER-DEL-101", eligibleForDelivery: true, recipientLabel: "Synthetic recipient A", destinationLabel: "Mock House 101 · Demo Lane · Sample City · 000000" },
+  { id: "SIM-ORDER-DEL-204", eligibleForDelivery: true, recipientLabel: "Synthetic recipient B", destinationLabel: "Mock House 204 · Demo Lane · Sample City · 000000" },
+  { id: "SIM-ORDER-DEL-309", eligibleForDelivery: true, recipientLabel: "Synthetic recipient C", destinationLabel: "Mock House 309 · Demo Lane · Sample City · 000000" },
+  { id: "SIM-ORDER-DEL-412", eligibleForDelivery: true, recipientLabel: "Synthetic recipient D", destinationLabel: "Mock House 412 · Demo Lane · Sample City · 000000" },
+  { id: "SIM-ORDER-DEL-518", eligibleForDelivery: true, recipientLabel: "Synthetic recipient E", destinationLabel: "Mock House 518 · Demo Lane · Sample City · 000000" },
+  { id: "SIM-ORDER-DEL-619", eligibleForDelivery: true, recipientLabel: "Synthetic recipient F", destinationLabel: "Mock House 619 · Demo Lane · Sample City · 000000" },
+  { id: "SIM-ORDER-DEL-720", eligibleForDelivery: true, recipientLabel: "Synthetic recipient G", destinationLabel: "Mock House 720 · Demo Lane · Sample City · 000000" },
+];
+
+function createDeliveryFixture(
+  sourceOrderId: string,
+  status: DeliveryStatus,
+  assignedStaffId: string,
+  extra: Partial<SyntheticDelivery> = {},
+): SyntheticDelivery {
+  const source = SYNTHETIC_DELIVERY_SOURCE_ORDERS.find((order) => order.id === sourceOrderId);
+  if (!source) throw new Error("Delivery fixture source must be synthetic and explicitly eligible");
+  const suffix = sourceOrderId.split("-").at(-1);
+  if (!suffix) throw new Error("Synthetic delivery source ID is malformed");
+  return {
+    id: `SIM-DEL-${suffix}`,
+    sourceSyntheticOrderId: source.id,
+    status,
+    assignedStaffId,
+    recipientLabel: source.recipientLabel,
+    destinationLabel: source.destinationLabel,
+    dispatchTimestamps: [],
+    retryScheduleHistory: [],
+    attempts: [],
+    audit: [],
+    ...extra,
+  };
+}
+
+export const SYNTHETIC_DELIVERY_FIXTURES: SyntheticDelivery[] = [
+  createDeliveryFixture("SIM-ORDER-DEL-101", "assigned", "SIM-DELIVERY-STAFF-01"),
+  createDeliveryFixture("SIM-ORDER-DEL-204", "ready-for-dispatch", "SIM-DELIVERY-STAFF-02"),
+  createDeliveryFixture("SIM-ORDER-DEL-309", "out-for-delivery", "SIM-DELIVERY-STAFF-01", {
+    dispatchTimestamps: [{ timestamp: "2026-11-10T08:05:00.000Z", actor: "Synthetic delivery staff A", role: "Delivery", reason: "Rehearse dispatch" }],
+  }),
+  createDeliveryFixture("SIM-ORDER-DEL-412", "failed-delivery", "SIM-DELIVERY-STAFF-02", {
+    dispatchTimestamps: [{ timestamp: "2026-11-10T09:10:00.000Z", actor: "Synthetic delivery staff B", role: "Delivery", reason: "Rehearse dispatch" }],
+    attempts: [{ id: "SIM-DEL-ATTEMPT-412-1", attemptedAt: "2026-11-10T10:20:00.000Z", outcome: "failed", note: "Mock gate access unavailable", reason: "Synthetic delivery could not be completed", actor: "Synthetic delivery staff B", role: "Delivery" }],
+  }),
+  createDeliveryFixture("SIM-ORDER-DEL-518", "delivered", "SIM-DELIVERY-STAFF-01", {
+    dispatchTimestamps: [{ timestamp: "2026-11-10T07:00:00.000Z", actor: "Synthetic delivery staff A", role: "Delivery", reason: "Rehearse dispatch" }],
+    deliveredAt: "2026-11-10T09:30:00.000Z",
+    attempts: [{ id: "SIM-DEL-ATTEMPT-518-1", attemptedAt: "2026-11-10T09:30:00.000Z", outcome: "delivered", note: "Mock delivery confirmation", actor: "Synthetic delivery staff A", role: "Delivery" }],
+  }),
+  createDeliveryFixture("SIM-ORDER-DEL-619", "returned", "SIM-DELIVERY-STAFF-02", {
+    dispatchTimestamps: [{ timestamp: "2026-11-09T07:20:00.000Z", actor: "Synthetic delivery staff B", role: "Delivery", reason: "Rehearse dispatch" }],
+    returnedAt: "2026-11-10T12:00:00.000Z",
+  }),
+];
+
+export const DELIVERY_STATUS_TRANSITIONS: Record<DeliveryStatus, DeliveryStatus[]> = {
+  assigned: ["ready-for-dispatch", "cancelled"],
+  "ready-for-dispatch": ["dispatched", "cancelled"],
+  dispatched: ["out-for-delivery", "returned", "cancelled"],
+  "out-for-delivery": ["delivered", "failed-delivery"],
+  delivered: [],
+  "failed-delivery": ["retry-scheduled", "returned", "cancelled"],
+  "retry-scheduled": ["ready-for-dispatch", "cancelled"],
+  returned: [],
+  cancelled: [],
+};
+
+function isTerminalDeliveryStatus(status: DeliveryStatus) {
+  return ["delivered", "returned", "cancelled"].includes(status);
+}
+
+function assertDeliveryScope(delivery: SyntheticDelivery, role: SandboxRole, staffId: string) {
+  if (!canPerform(role, "manage-delivery")) throw new Error("Role cannot manage deliveries");
+  if (role === "Delivery" && delivery.assignedStaffId !== staffId) {
+    throw new Error("Delivery staff can update assigned deliveries only");
+  }
+  if (role === "Delivery" && !DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === staffId)) {
+    throw new Error("Select a valid synthetic delivery staff identity");
+  }
+}
+
+export function getSyntheticDeliveriesForRole(
+  deliveries: SyntheticDelivery[],
+  role: SandboxRole,
+  staffId: string,
+): SyntheticDelivery[] {
+  if (!canPerform(role, "view-delivery")) return [];
+  if (role === "Super Administrator") return deliveries;
+  if (role !== "Delivery" || !DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === staffId)) return [];
+  return deliveries.filter((delivery) => delivery.assignedStaffId === staffId);
+}
+
+export function getAvailableSyntheticDeliverySourceIds(deliveries: SyntheticDelivery[]): string[] {
+  const assignedSources = new Set(deliveries.map((delivery) => delivery.sourceSyntheticOrderId));
+  return SYNTHETIC_DELIVERY_SOURCE_ORDERS
+    .filter((source) => !assignedSources.has(source.id))
+    .map((source) => source.id);
+}
+
+export function createSyntheticDeliveryFromEligibleOrder(
+  sourceOrderId: string,
+  existing: SyntheticDelivery[],
+  assignedStaffId: string,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticDelivery {
+  if (!canPerform(role, "assign-delivery")) throw new Error("Only Super Administrator can create or assign deliveries");
+  const actionReason = requireActionReason(reason);
+  const source = SYNTHETIC_DELIVERY_SOURCE_ORDERS.find((order) => order.id === sourceOrderId);
+  if (!source?.eligibleForDelivery) throw new Error("Delivery can be created only from an explicitly eligible synthetic order");
+  if (existing.some((delivery) => delivery.sourceSyntheticOrderId === sourceOrderId)) {
+    throw new Error("This synthetic order already has a delivery");
+  }
+  if (!DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === assignedStaffId)) {
+    throw new Error("Choose a valid synthetic delivery staff member");
+  }
+  const delivery = createDeliveryFixture(sourceOrderId, "assigned", assignedStaffId);
+  return {
+    ...delivery,
+    audit: appendAudit(
+      delivery.audit,
+      role,
+      actor,
+      timestamp,
+      "delivery.create-assign",
+      `Created synthetic delivery ${delivery.id} for ${sourceOrderId} and assigned it`,
+      actionReason,
+    ),
+  };
+}
+
+export function assignSyntheticDelivery(
+  delivery: SyntheticDelivery,
+  assignedStaffId: string,
+  role: SandboxRole,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticDelivery {
+  if (!canPerform(role, "assign-delivery")) throw new Error("Only Super Administrator can assign deliveries");
+  const actionReason = requireActionReason(reason);
+  if (isTerminalDeliveryStatus(delivery.status)) throw new Error("Completed, returned, or cancelled delivery cannot be reassigned");
+  if (!DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === assignedStaffId)) {
+    throw new Error("Choose a valid synthetic delivery staff member");
+  }
+  if (delivery.assignedStaffId === assignedStaffId) throw new Error("Delivery is already assigned to this staff member");
+  return {
+    ...delivery,
+    assignedStaffId,
+    audit: appendAudit(
+      delivery.audit,
+      role,
+      actor,
+      timestamp,
+      "delivery.assignment",
+      `Assigned ${delivery.id} to ${assignedStaffId}`,
+      actionReason,
+    ),
+  };
+}
+
+export function changeSyntheticDeliveryStatus(
+  delivery: SyntheticDelivery,
+  status: DeliveryStatus,
+  role: SandboxRole,
+  staffId: string,
+  actor: string,
+  timestamp: string,
+  reason: string,
+  attemptNote = "",
+): SyntheticDelivery {
+  assertDeliveryScope(delivery, role, staffId);
+  const actionReason = requireActionReason(reason);
+  if (!DELIVERY_STATUS_TRANSITIONS[delivery.status].includes(status)) {
+    throw new Error(`Delivery cannot move from ${delivery.status} to ${status}`);
+  }
+  if (status === "retry-scheduled") throw new Error("Use the explicit retry/reschedule action");
+  if (
+    delivery.status === "retry-scheduled" &&
+    status === "ready-for-dispatch" &&
+    (!delivery.retryScheduledFor || new Date(timestamp).getTime() < new Date(delivery.retryScheduledFor).getTime())
+  ) {
+    throw new Error("The scheduled retry time has not arrived");
+  }
+  const note = attemptNote.trim();
+  if ((status === "failed-delivery" || status === "delivered") && !note) {
+    throw new Error("Record a delivery attempt note");
+  }
+  if (status === "failed-delivery" && !actionReason) {
+    throw new Error("A reason is required for failed delivery");
+  }
+  const attempt: SyntheticDeliveryAttempt | null =
+    status === "failed-delivery" || status === "delivered"
+      ? {
+          id: `SIM-DEL-ATTEMPT-${delivery.id}-${delivery.attempts.length + 1}`,
+          attemptedAt: timestamp,
+          outcome: status === "delivered" ? "delivered" : "failed",
+          note,
+          ...(status === "failed-delivery" ? { reason: actionReason } : {}),
+          actor,
+          role,
+        }
+      : null;
+  const dispatchTimestamps = status === "dispatched"
+    ? [...delivery.dispatchTimestamps, { timestamp, actor, role, reason: actionReason }]
+    : delivery.dispatchTimestamps;
+  return {
+    ...delivery,
+    status,
+    ...(status === "dispatched" ? { retryScheduledFor: undefined } : {}),
+    ...(status === "ready-for-dispatch" ? { retryScheduledFor: undefined } : {}),
+    ...(status === "delivered" ? { deliveredAt: timestamp } : {}),
+    ...(status === "returned" ? { returnedAt: timestamp } : {}),
+    ...(status === "cancelled" ? { cancelledAt: timestamp } : {}),
+    dispatchTimestamps,
+    attempts: attempt ? [...delivery.attempts, attempt] : delivery.attempts,
+    audit: appendAudit(
+      delivery.audit,
+      role,
+      actor,
+      timestamp,
+      `delivery.status.${status}`,
+      `Delivery status changed from ${delivery.status} to ${status}`,
+      actionReason,
+    ),
+  };
+}
+
+export function scheduleSyntheticDeliveryRetry(
+  delivery: SyntheticDelivery,
+  scheduledFor: string,
+  role: SandboxRole,
+  staffId: string,
+  actor: string,
+  timestamp: string,
+  reason: string,
+  note: string,
+): SyntheticDelivery {
+  assertDeliveryScope(delivery, role, staffId);
+  const actionReason = requireActionReason(reason);
+  const attemptNote = note.trim();
+  if (!["failed-delivery", "retry-scheduled"].includes(delivery.status)) {
+    throw new Error("Only failed deliveries can be retried or rescheduled");
+  }
+  const parsedSchedule = new Date(scheduledFor).getTime();
+  const now = new Date(timestamp).getTime();
+  if (!Number.isFinite(parsedSchedule) || parsedSchedule <= now) {
+    throw new Error("Choose a retry date and time in the future");
+  }
+  if (
+    delivery.status === "retry-scheduled" &&
+    delivery.retryScheduledFor &&
+    new Date(delivery.retryScheduledFor).getTime() === parsedSchedule
+  ) {
+    throw new Error("Choose a different retry time to reschedule");
+  }
+  if (!attemptNote) throw new Error("Add a note for the retry or reschedule");
+  const scheduleEntry = { scheduledFor, timestamp, actor, role, reason: actionReason, note: attemptNote };
+  return {
+    ...delivery,
+    status: "retry-scheduled",
+    retryScheduledFor: scheduledFor,
+    retryScheduleHistory: [...delivery.retryScheduleHistory, scheduleEntry],
+    audit: appendAudit(
+      delivery.audit,
+      role,
+      actor,
+      timestamp,
+      "delivery.retry-scheduled",
+      `${delivery.id} retry scheduled for ${scheduledFor}; selected order and destination retained`,
+      actionReason,
+    ),
+  };
+}
 
 export function canPerform(role: SandboxRole, action: SandboxAction): boolean {
   return ROLE_PERMISSIONS[role]?.includes(action) ?? false;
