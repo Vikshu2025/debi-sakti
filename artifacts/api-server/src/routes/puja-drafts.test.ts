@@ -75,6 +75,22 @@ test("server quote applies provisional 150% fixed prices and leaves entered Dan 
   assert.equal(quote.grandTotal, 2871.5);
 });
 
+test("server accepts saved drafts only when both acceptance fields are explicitly true", () => {
+  for (const [privacyNoticeAccepted, requestDeclarationAccepted] of [
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ] as const) {
+    const result = pujaDraftInputSchema.safeParse({
+      ...draft(),
+      privacyNoticeAccepted,
+      requestDeclarationAccepted,
+    });
+    assert.equal(result.success, privacyNoticeAccepted && requestDeclarationAccepted);
+  }
+});
+
 test("server quote uses regular catalogue rates for Regular Puja", () => {
   const quote = calculateQuote(draft({
     category: "Regular",

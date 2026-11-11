@@ -88,11 +88,42 @@ export type PujaDraftData = {
   jeevaSevaSelected: boolean;
   prasadSevaSelected: boolean;
   danVikshaAmount: string;
-  privacyNoticeAccepted: true;
+  privacyNoticeAccepted: boolean;
   /** Absent only on drafts saved before this notice version. */
   privacyNoticeVersion?: typeof PUJA_DRAFT_PRIVACY_NOTICE_VERSION;
-  requestDeclarationAccepted: true;
+  requestDeclarationAccepted: boolean;
 };
+
+export function buildPujaDraftAcceptanceFields(
+  requestDeclarationAccepted: boolean,
+  privacyNoticeAccepted: boolean,
+): Pick<PujaDraftData, "requestDeclarationAccepted" | "privacyNoticeAccepted"> {
+  return { requestDeclarationAccepted, privacyNoticeAccepted };
+}
+
+export function restorePujaDraftAcceptanceFields(value: {
+  requestDeclarationAccepted?: unknown;
+  privacyNoticeAccepted?: unknown;
+  privacyNoticeVersion?: unknown;
+}): Pick<PujaDraftData, "requestDeclarationAccepted" | "privacyNoticeAccepted"> {
+  return {
+    requestDeclarationAccepted: value.requestDeclarationAccepted === true,
+    privacyNoticeAccepted: value.privacyNoticeAccepted === true
+      && value.privacyNoticeVersion === PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  };
+}
+
+export type PujaDraftAcceptanceField = "requestDeclarationAccepted" | "privacyNoticeAccepted";
+
+export function getMissingPujaDraftAcceptanceFields(
+  requestDeclarationAccepted: boolean,
+  privacyNoticeAccepted: boolean,
+): PujaDraftAcceptanceField[] {
+  return [
+    ...(!requestDeclarationAccepted ? ["requestDeclarationAccepted" as const] : []),
+    ...(!privacyNoticeAccepted ? ["privacyNoticeAccepted" as const] : []),
+  ];
+}
 
 export type PujaDraftQuote = {
   package: { id: string; name: string; peopleCount: string; amount: number };

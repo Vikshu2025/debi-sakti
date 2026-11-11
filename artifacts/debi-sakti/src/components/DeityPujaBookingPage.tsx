@@ -27,8 +27,11 @@ import {
   PujaDeitySlug,
   PujaDraftData,
   PujaDraftResponse,
+  buildPujaDraftAcceptanceFields,
+  getMissingPujaDraftAcceptanceFields,
   isPujaRelationshipValid,
   relationshipForPujaPackage,
+  restorePujaDraftAcceptanceFields,
   resolvePujaGotra,
   restorePujaGotraState,
   SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
@@ -879,11 +882,9 @@ export function DeityPujaBookingPage({
       setJeevaSevaSelected(data.jeevaSevaSelected);
       setPrasadSevaSelected(data.prasadSevaSelected);
       setDanVikshaAmount(data.danVikshaAmount);
-      setPrivacyNoticeAccepted(
-        data.privacyNoticeAccepted === true
-        && data.privacyNoticeVersion === PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
-      );
-      setRequestDeclarationAccepted(true);
+      const restoredAcceptance = restorePujaDraftAcceptanceFields(data);
+      setPrivacyNoticeAccepted(restoredAcceptance.privacyNoticeAccepted);
+      setRequestDeclarationAccepted(restoredAcceptance.requestDeclarationAccepted);
       setCompletedPujaOptionId(data.packageId);
       setReviewStage(true);
       setServerQuote(draft.quote);
@@ -1135,10 +1136,14 @@ export function DeityPujaBookingPage({
   if (!danVikshaAmountValid) {
     reviewValidationIssues.push('Enter a valid zero or positive Dan/ Viksha amount.');
   }
-  if (!requestDeclarationAccepted) {
+  const missingAcceptanceFields = getMissingPujaDraftAcceptanceFields(
+    requestDeclarationAccepted,
+    privacyNoticeAccepted,
+  );
+  if (missingAcceptanceFields.includes('requestDeclarationAccepted')) {
     reviewValidationIssues.push('Confirm that you are saving a draft only, not submitting a booking.');
   }
-  if (!privacyNoticeAccepted) {
+  if (missingAcceptanceFields.includes('privacyNoticeAccepted')) {
     reviewValidationIssues.push('Read and accept the saved-draft privacy notice.');
   }
   const selectArpanFulfilment = (value: 'delivered' | 'temple' | 'distressed') => {
@@ -1210,9 +1215,8 @@ export function DeityPujaBookingPage({
       jeevaSevaSelected,
       prasadSevaSelected,
       danVikshaAmount: danVikshaAmount.trim(),
-      privacyNoticeAccepted: true,
+      ...buildPujaDraftAcceptanceFields(requestDeclarationAccepted, privacyNoticeAccepted),
       privacyNoticeVersion: PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
-      requestDeclarationAccepted: true,
     };
   };
   const handleRequestReview = async () => {

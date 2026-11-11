@@ -13,7 +13,13 @@ import {
   isWithinPujaBookingWindow,
   specialPujaCalendarConfig,
 } from '../components/puja-date-rules';
-import { isDraftExpiryReminderDue } from '../components/puja-draft-types';
+import {
+  buildPujaDraftAcceptanceFields,
+  getMissingPujaDraftAcceptanceFields,
+  isDraftExpiryReminderDue,
+  PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  restorePujaDraftAcceptanceFields,
+} from '../components/puja-draft-types';
 import { resolvePujaReviewEditorDestination } from '../components/puja-review-edit-navigation';
 import { assetManifest } from '../asset-provenance';
 import { MahavidyaPage } from './MahavidyaPage';
@@ -845,4 +851,65 @@ test('saved-draft reminder uses the effective server expiry and appears immediat
   assert.match(server, /where\(lte\(effectiveDraftExpiryExpression, new Date\(\)\)\)/);
   assert.equal((server.match(/gt\(effectiveDraftExpiryExpression,/g) ?? []).length, 5);
   assert.match(server, /expiresAt: calculateEffectiveDraftExpiry\(now, input\.pujaDate\)/);
+});
+
+test('draft acceptance fields reflect the current checkboxes and restore only recorded values', () => {
+  const cases = [
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ] as const;
+  for (const [declaration, privacy] of cases) {
+    assert.deepEqual(buildPujaDraftAcceptanceFields(declaration, privacy), {
+      requestDeclarationAccepted: declaration,
+      privacyNoticeAccepted: privacy,
+    });
+  }
+  assert.deepEqual(getMissingPujaDraftAcceptanceFields(false, false), [
+    'requestDeclarationAccepted',
+    'privacyNoticeAccepted',
+  ]);
+  assert.deepEqual(getMissingPujaDraftAcceptanceFields(true, false), ['privacyNoticeAccepted']);
+  assert.deepEqual(getMissingPujaDraftAcceptanceFields(false, true), ['requestDeclarationAccepted']);
+  assert.deepEqual(getMissingPujaDraftAcceptanceFields(true, true), []);
+  assert.deepEqual(restorePujaDraftAcceptanceFields({
+    requestDeclarationAccepted: true,
+    privacyNoticeAccepted: true,
+    privacyNoticeVersion: PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  }), {
+    requestDeclarationAccepted: true,
+    privacyNoticeAccepted: true,
+  });
+  assert.deepEqual(restorePujaDraftAcceptanceFields({
+    requestDeclarationAccepted: false,
+    privacyNoticeAccepted: true,
+    privacyNoticeVersion: PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  }), {
+    requestDeclarationAccepted: false,
+    privacyNoticeAccepted: true,
+  });
+  assert.deepEqual(restorePujaDraftAcceptanceFields({
+    requestDeclarationAccepted: true,
+    privacyNoticeAccepted: true,
+    privacyNoticeVersion: 'older-version',
+  }), {
+    requestDeclarationAccepted: true,
+    privacyNoticeAccepted: false,
+  });
+  assert.deepEqual(restorePujaDraftAcceptanceFields({}), {
+    requestDeclarationAccepted: false,
+    privacyNoticeAccepted: false,
+  });
+
+  const bookingPage = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
+  const builder = bookingPage.slice(
+    bookingPage.indexOf('const buildDraftData'),
+    bookingPage.indexOf('const handleRequestReview'),
+  );
+  assert.match(builder, /buildPujaDraftAcceptanceFields\(requestDeclarationAccepted, privacyNoticeAccepted\)/);
+  assert.doesNotMatch(builder, /privacyNoticeAccepted:\s*true|requestDeclarationAccepted:\s*true/);
+  assert.match(bookingPage, /getMissingPujaDraftAcceptanceFields\(\s*requestDeclarationAccepted,\s*privacyNoticeAccepted/);
+  assert.match(bookingPage, /reviewValidationIssues\.length > 0/);
+  assert.match(bookingPage, /restorePujaDraftAcceptanceFields\(data\)/);
 });
