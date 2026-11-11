@@ -57,3 +57,11 @@ test("privacy notice preview route is available only in development", () => {
   assert.match(appSource, /import\.meta\.env\.DEV && path === '\/_dev\/puja-address-privacy-preview'/);
   assert.match(appSource, /import\.meta\.env\.DEV\?\[[\s\S]*?\/_dev\/puja-address-privacy-preview/);
 });
+
+test("narrow mobile preview keeps notice clear of fixed navigation with safe bottom spacing", () => {
+  const css = readFileSync(new URL("./puja-address-privacy-preview.css", import.meta.url), "utf8");
+  assert.match(css, /@media\s*\(max-width:\s*520px\)[\s\S]*?\.app-shell:has\(\.puja-address-privacy-preview\)\s*\{\s*padding-bottom:\s*0;/);
+  assert.match(css, /\.app-shell:has\(\.puja-address-privacy-preview\)\s+\.bottom-nav\s*\{[^}]*position:\s*static/);
+  assert.match(css, /padding-bottom:\s*calc\(32px\s*\+\s*env\(safe-area-inset-bottom,\s*0px\)\)/);
+  assert.match(css, /scroll-margin-bottom:\s*calc\(var\(--bottom-nav-total,\s*6\.125rem\)\s*\+\s*16px\)/);
+});

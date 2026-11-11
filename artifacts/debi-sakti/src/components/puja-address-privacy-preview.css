@@ -30,7 +30,7 @@
 .puja-address-privacy-preview__notice p,
 .puja-address-privacy-preview__confirm p {
   margin: 0;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 .puja-address-privacy-preview__status {
@@ -81,18 +81,20 @@
 
 .puja-address-privacy-preview__notice section {
   display: grid;
-  gap: 9px;
+  gap: 12px;
 }
 
 .puja-address-privacy-preview__notice h3 {
   margin: 0;
   color: #59132f;
-  font-size: 1.08rem;
+  font-size: 1.1rem;
+  font-weight: 750;
+  line-height: 1.35;
 }
 
 .puja-address-privacy-preview__notice ul {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding-left: 1.35rem;
   line-height: 1.55;
@@ -146,5 +148,20 @@
   .puja-address-privacy-preview__notice,
   .puja-address-privacy-preview__confirm {
     border-radius: 12px;
+  }
+
+  .app-shell:has(.puja-address-privacy-preview) {
+    padding-bottom: 0;
+  }
+
+  .app-shell:has(.puja-address-privacy-preview) .bottom-nav {
+    position: static;
+    inset: auto;
+    z-index: auto;
+  }
+
+  .puja-address-privacy-preview {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    scroll-margin-bottom: calc(var(--bottom-nav-total, 6.125rem) + 16px);
   }
 }
