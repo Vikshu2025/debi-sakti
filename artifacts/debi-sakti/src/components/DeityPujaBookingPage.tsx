@@ -12,7 +12,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './clerk-ui-context';
 import {
   PUJA_GOTRA_OPTIONS,
+  MAX_PUJA_ARPAN_ITEM_QUANTITY,
   PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
+  PujaArpanPricingResponse,
+  PujaDraftQuote,
   PujaGotraEditorParticipant,
   PujaGotraOption,
   PujaDeityName,
@@ -105,11 +108,6 @@ const fixedDanSevaOfferings = [
 ] as const;
 
 const arpanRateComparisonItems = [
-  {
-    name: 'Debi Sakti Basic Arpan Basket',
-    regularPrice: 369,
-    specialPrice: getProvisionalSpecialDayPrice(369),
-  },
   ...additionalFixedArpanOfferings.map(offering => ({
     name: offering.name,
     regularPrice: offering.price,
@@ -134,6 +132,9 @@ type DialogBounds = {
 type SummaryOffering = {
   id: string;
   name: string;
+  quantity: number;
+  unitPrice?: number | null;
+  complimentaryQuantity?: number;
   amount: number;
   displayAmount?: string;
   artworkSrc?: string;
@@ -227,8 +228,22 @@ function SummaryOfferingList({
               <span>Artwork<br />not supplied</span>
             </div>
           )}
-          <span className="regular-puja-summary__offering-name">{item.name}</span>
-          <strong>Rs. {item.displayAmount ?? formatRupees(item.amount)}/-</strong>
+          <span className="regular-puja-summary__offering-name">
+            {item.id !== 'first-pranami' && item.quantity > 1 ? `${item.quantity} × ` : ''}{item.name}
+            {item.complimentaryQuantity
+              ? <small className="regular-puja-summary__offering-detail">
+                {item.complimentaryQuantity} complimentary · {item.quantity - item.complimentaryQuantity} paid
+                {item.quantity > item.complimentaryQuantity && item.unitPrice !== null
+                  ? ` · Rs. ${formatRupees(item.unitPrice ?? 0)} each`
+                  : ''}
+              </small>
+              : null}
+          </span>
+          <strong>
+            {item.complimentaryQuantity && item.amount === 0
+              ? 'Included'
+              : `Rs. ${item.displayAmount ?? formatRupees(item.amount)}/-`}
+          </strong>
         </li>
       ))}
     </ul>
@@ -279,7 +294,13 @@ function formatExpiryDate(value: string) {
     }).format(date);
 }
 
-function PujaRateComparison({ onBack }: { onBack: () => void }) {
+function PujaRateComparison({
+  onBack,
+  basicArpanExtraUnitPrice,
+}: {
+  onBack: () => void;
+  basicArpanExtraUnitPrice: number | null;
+}) {
   const formatRupees = (amount: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
   const sections = [
     {
@@ -295,7 +316,17 @@ function PujaRateComparison({ onBack }: { onBack: () => void }) {
     },
     {
       title: 'Arpan offerings',
-      rows: arpanRateComparisonItems.map(item => ({
+      rows: [
+        {
+          name: 'Debi Sakti Basic Arpan Basket · additional unit; first basket complimentary',
+          regular: basicArpanExtraUnitPrice === null
+            ? 'Price unavailable'
+            : `₹${formatRupees(basicArpanExtraUnitPrice)}/- each`,
+          special: basicArpanExtraUnitPrice === null
+            ? 'Price unavailable'
+            : `₹${formatRupees(getProvisionalSpecialDayPrice(basicArpanExtraUnitPrice))}/- each · provisional`,
+        },
+        ...arpanRateComparisonItems.map(item => ({
         name: item.name,
         regular: item.name.includes('minimum')
           ? `Min. ₹${formatRupees(item.regularPrice)}/-`
@@ -303,7 +334,8 @@ function PujaRateComparison({ onBack }: { onBack: () => void }) {
         special: item.name.includes('minimum')
           ? `Min. ₹${formatRupees(item.specialPrice)}/-`
           : `₹${formatRupees(item.specialPrice)}/-`,
-      })),
+        })),
+      ],
     },
     {
       title: 'Dan/Seva offerings',
@@ -363,11 +395,13 @@ function PujaDateCalendar({
   minimumDate,
   maximumDate,
   onSelect,
+  basicArpanExtraUnitPrice,
 }: {
   value: string;
   minimumDate: string;
   maximumDate: string;
   onSelect: (date: string) => void;
+  basicArpanExtraUnitPrice: number | null;
 }) {
   const [open, setOpen] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
@@ -424,7 +458,10 @@ function PujaDateCalendar({
             : 'Tuesday and Saturday dates are marked as Special Day Puja.'}
         </DialogDescription>
         {showComparison ? (
-          <PujaRateComparison onBack={() => setShowComparison(false)} />
+          <PujaRateComparison
+            onBack={() => setShowComparison(false)}
+            basicArpanExtraUnitPrice={basicArpanExtraUnitPrice}
+          />
         ) : (
           <div className="puja-date-calendar" data-testid="puja-date-calendar">
             <div className="puja-date-calendar__selected">
@@ -644,9 +681,12 @@ export function DeityPujaBookingPage({
   const [completedPujaOptionId, setCompletedPujaOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [detailsDialogOptionId, setDetailsDialogOptionId] = useState<PujaDetailsOptionId | null>(null);
   const [dialogStep, setDialogStep] = useState<'details' | 'arpan' | 'seva'>('details');
-  const [basicArpanSelected, setBasicArpanSelected] = useState(false);
+  const [basicArpanQuantity, setBasicArpanQuantity] = useState(1);
   const [pranamiAmount, setPranamiAmount] = useState('');
-  const [additionalArpanSelections, setAdditionalArpanSelections] = useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>({});
+  const [additionalArpanQuantities, setAdditionalArpanQuantities] = useState<Partial<Record<AdditionalFixedArpanOfferingId, number>>>({});
+  const [basicArpanExtraUnitPrice, setBasicArpanExtraUnitPrice] = useState<number | null>(null);
+  const [arpanMaxItemQuantity, setArpanMaxItemQuantity] = useState(MAX_PUJA_ARPAN_ITEM_QUANTITY);
+  const [arpanPricingLoadError, setArpanPricingLoadError] = useState('');
   const [arpanFulfilment, setArpanFulfilment] = useState<'delivered' | 'temple' | 'distressed' | null>(null);
   const [jeevaSevaSelected, setJeevaSevaSelected] = useState(false);
   const [prasadSevaSelected, setPrasadSevaSelected] = useState(false);
@@ -661,6 +701,9 @@ export function DeityPujaBookingPage({
   const [draftLoadError, setDraftLoadError] = useState('');
   const [draftLoadAttempt, setDraftLoadAttempt] = useState(0);
   const [loadedDraftIdentity, setLoadedDraftIdentity] = useState<string | null>(null);
+  const [serverQuote, setServerQuote] = useState<PujaDraftQuote | null>(null);
+  const [reviewQuoteLoading, setReviewQuoteLoading] = useState(false);
+  const [reviewQuoteError, setReviewQuoteError] = useState('');
   const draftOwnerUserId = useRef<string | null>(null);
   const loadedDraftKey = useRef<string | null>(null);
   const draftLoadState = getPujaDraftLoadState(
@@ -686,9 +729,9 @@ export function DeityPujaBookingPage({
     setCompletedPujaOptionId(value.completedPujaOptionId);
     setDetailsDialogOptionId(value.detailsDialogOptionId);
     setDialogStep(value.dialogStep);
-    setBasicArpanSelected(value.basicArpanSelected);
+    setBasicArpanQuantity(value.basicArpanQuantity);
     setPranamiAmount(value.pranamiAmount);
-    setAdditionalArpanSelections(value.additionalArpanSelections);
+    setAdditionalArpanQuantities(value.additionalArpanQuantities);
     setArpanFulfilment(value.arpanFulfilment);
     setJeevaSevaSelected(value.jeevaSevaSelected);
     setPrasadSevaSelected(value.prasadSevaSelected);
@@ -696,13 +739,14 @@ export function DeityPujaBookingPage({
     setRequestDeclarationAccepted(value.requestDeclarationAccepted);
     setPrivacyNoticeAccepted(value.privacyNoticeAccepted);
     setReviewStage(value.reviewStage);
+    setServerQuote(null);
     setSavedDraftId(value.savedDraftId);
   };
   const authHandoff = usePujaAuthHandoff({
     deitySlug, pujaCategory, selectedPujaOptionId, selectedPujaDate, devoteeDetails,
     selectedParticipantCount, participantCountsByOption, commonGotra, commonGotraOther,
     sankalpText, completedPujaOptionId, detailsDialogOptionId, dialogStep,
-    basicArpanSelected, pranamiAmount, additionalArpanSelections, arpanFulfilment,
+    basicArpanQuantity, pranamiAmount, additionalArpanQuantities, arpanFulfilment,
     jeevaSevaSelected, prasadSevaSelected, danVikshaAmount,
     requestDeclarationAccepted, privacyNoticeAccepted, reviewStage, savedDraftId,
   }, restoreEditorSnapshot, currentUserId, clerkUiReady, Boolean(requestedDraftId));
@@ -734,9 +778,9 @@ export function DeityPujaBookingPage({
        setCommonGotra('');
        setCommonGotraOther('');
       setSankalpText('');
-      setBasicArpanSelected(false);
+      setBasicArpanQuantity(1);
       setPranamiAmount('');
-      setAdditionalArpanSelections({});
+      setAdditionalArpanQuantities({});
       setArpanFulfilment(null);
       setJeevaSevaSelected(false);
       setPrasadSevaSelected(false);
@@ -799,9 +843,9 @@ export function DeityPujaBookingPage({
       setParticipantCountsByOption({ [data.packageId]: data.participants.length });
       setSankalpText(data.sankalp);
       setArpanFulfilment(data.fulfilment);
-      setBasicArpanSelected(data.basicArpanSelected);
+      setBasicArpanQuantity(data.basicArpanQuantity);
       setPranamiAmount(data.pranamiAmount);
-      setAdditionalArpanSelections(Object.fromEntries(data.additionalArpanIds.map(id => [id, true])));
+      setAdditionalArpanQuantities(data.additionalArpanQuantities);
       setJeevaSevaSelected(data.jeevaSevaSelected);
       setPrasadSevaSelected(data.prasadSevaSelected);
       setDanVikshaAmount(data.danVikshaAmount);
@@ -812,12 +856,43 @@ export function DeityPujaBookingPage({
       setRequestDeclarationAccepted(true);
       setCompletedPujaOptionId(data.packageId);
       setReviewStage(true);
+      setServerQuote(draft.quote);
+      setReviewQuoteError('');
       setDraftSaveNotice(`Draft loaded. Its saved total was Rs. ${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(draft.quote.grandTotal)}/-.`);
     }).catch(error => {
       if (!cancelled) setDraftLoadError(error instanceof Error ? error.message : 'Saved draft could not be loaded.');
     });
     return () => { cancelled = true; };
   }, [clerkUiReady, isSignedIn, currentUserId, deitySlug, requestedDraftId, draftLoadAttempt]);
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/puja-drafts/arpan-pricing', { cache: 'no-store' })
+      .then(async response => {
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.message || 'Current Arpan pricing is unavailable.');
+        const pricing = body as PujaArpanPricingResponse;
+        if (!Number.isSafeInteger(pricing.basicArpanExtraUnitPrice)
+          || pricing.basicArpanExtraUnitPrice < 0
+          || !Number.isSafeInteger(pricing.maxItemQuantity)
+          || pricing.maxItemQuantity < 1
+          || pricing.currency !== 'INR') {
+          throw new Error('The current Arpan pricing response is invalid.');
+        }
+        return pricing;
+      })
+      .then(pricing => {
+        if (!active) return;
+        setBasicArpanExtraUnitPrice(pricing.basicArpanExtraUnitPrice);
+        setArpanMaxItemQuantity(pricing.maxItemQuantity);
+        setArpanPricingLoadError('');
+      })
+      .catch(error => {
+        if (active) setArpanPricingLoadError(
+          error instanceof Error ? error.message : 'Current Arpan pricing is unavailable.',
+        );
+      });
+    return () => { active = false; };
+  }, []);
   const currentDate = new Date();
   const minimumPujaDate = getMinimumPujaDate(currentDate);
   const maximumPujaDate = getMaximumPujaDate(currentDate);
@@ -844,6 +919,9 @@ export function DeityPujaBookingPage({
     Number.parseInt(option.price.replace(/\D/g, ''), 10);
   const cataloguePriceFor = (regularPrice: number) =>
     specialPricingActive ? getProvisionalSpecialDayPrice(regularPrice) : regularPrice;
+  const basicArpanExtraPriceFor = basicArpanExtraUnitPrice === null
+    ? null
+    : cataloguePriceFor(basicArpanExtraUnitPrice);
   const priceForOption = (option: typeof regularPujaOptions[number]) => {
     const regularPrice = regularPriceFor(option);
     if (pujaCategory === 'Regular') return regularPrice;
@@ -883,20 +961,33 @@ export function DeityPujaBookingPage({
       && Math.abs(enteredDanVikshaAmount * 100 - Math.round(enteredDanVikshaAmount * 100)) < 1e-8
     );
   const selectedArpanItems: SummaryOffering[] = [
-    ...(basicArpanSelected
-      ? [{ id: 'basic-arpan', name: 'Debi Sakti Basic Arpan Basket', amount: cataloguePriceFor(369) }]
-      : []),
+    {
+      id: 'basic-arpan',
+      name: 'DEBI SAKTI Basic Arpan Basket',
+      quantity: basicArpanQuantity,
+      unitPrice: basicArpanExtraPriceFor,
+      complimentaryQuantity: 1,
+      amount: basicArpanExtraPriceFor === null
+        ? 0
+        : Math.max(0, basicArpanQuantity - 1) * basicArpanExtraPriceFor,
+    },
     ...(enteredPranamiAmount !== null && pranamiAmountValid
       ? [{
         id: 'first-pranami',
         name: 'Pranami Arpan to Pujariji',
+        quantity: 1,
+        unitPrice: enteredPranamiAmount,
         amount: enteredPranamiAmount,
         displayAmount: pranamiAmount.trim(),
       }]
       : []),
     ...additionalFixedArpanOfferings
-      .filter(offering => additionalArpanSelections[offering.id])
-      .map(offering => ({ id: offering.id, name: offering.name, amount: cataloguePriceFor(offering.price) })),
+      .filter(offering => (additionalArpanQuantities[offering.id] ?? 0) > 0)
+      .map(offering => {
+        const quantity = additionalArpanQuantities[offering.id] ?? 0;
+        const unitPrice = cataloguePriceFor(offering.price);
+        return { id: offering.id, name: offering.name, quantity, unitPrice, amount: quantity * unitPrice };
+      }),
   ];
   const arpanSubtotal = selectedArpanItems.reduce((sum, offering) => sum + offering.amount, 0);
   const arpanTotal = selectedPujaPrice
@@ -906,6 +997,8 @@ export function DeityPujaBookingPage({
       ? [{
         id: fixedDanSevaOfferings[0].id,
         name: fixedDanSevaOfferings[0].name,
+        quantity: 1,
+        unitPrice: cataloguePriceFor(fixedDanSevaOfferings[0].price),
         amount: cataloguePriceFor(fixedDanSevaOfferings[0].price),
       }]
       : []),
@@ -913,6 +1006,8 @@ export function DeityPujaBookingPage({
       ? [{
         id: fixedDanSevaOfferings[1].id,
         name: fixedDanSevaOfferings[1].name,
+        quantity: 1,
+        unitPrice: cataloguePriceFor(fixedDanSevaOfferings[1].price),
         amount: cataloguePriceFor(fixedDanSevaOfferings[1].price),
       }]
       : []),
@@ -920,6 +1015,8 @@ export function DeityPujaBookingPage({
       ? [{
         id: 'dan-viksha',
         name: 'Dan/ Viksha',
+        quantity: 1,
+        unitPrice: enteredDanVikshaAmount,
         amount: enteredDanVikshaAmount,
         displayAmount: danVikshaAmount.trim(),
       }]
@@ -929,6 +1026,10 @@ export function DeityPujaBookingPage({
   const finalTotal = arpanTotal + danSevaSubtotal;
   const formattedArpanTotal = formatRupees(arpanTotal);
   const formattedFinalTotal = formatRupees(finalTotal);
+  const reviewArpanItems: SummaryOffering[] = serverQuote?.arpanItems ?? selectedArpanItems;
+  const reviewSevaItems: SummaryOffering[] = serverQuote?.sevaItems ?? selectedDanSevaItems;
+  const reviewArpanSubtotal = serverQuote?.arpanSubtotal ?? arpanSubtotal;
+  const reviewSevaSubtotal = serverQuote?.sevaSubtotal ?? danSevaSubtotal;
   const selectedPujaCapacity = selectedPujaOption
     ? devoteeCapacityByOption[selectedPujaOption.id as PujaDetailsOptionId]
     : 0;
@@ -940,6 +1041,19 @@ export function DeityPujaBookingPage({
     && selectedParticipantCount >= selectedParticipantMinimum
     && selectedParticipantCount <= selectedPujaCapacity;
   const reviewValidationIssues: string[] = [];
+  if (!Number.isInteger(basicArpanQuantity)
+    || basicArpanQuantity < 1
+    || basicArpanQuantity > arpanMaxItemQuantity) {
+    reviewValidationIssues.push(`Basic Arpan Basket quantity must be a whole number from 1 to ${arpanMaxItemQuantity}. One basket is included automatically.`);
+  }
+  if (basicArpanQuantity > 1 && basicArpanExtraUnitPrice === null) {
+    reviewValidationIssues.push('The current additional Basic Arpan Basket price is unavailable. Retry when pricing is available.');
+  }
+  if (Object.values(additionalArpanQuantities).some(quantity =>
+    !Number.isInteger(quantity) || Number(quantity) < 0 || Number(quantity) > arpanMaxItemQuantity,
+  )) {
+    reviewValidationIssues.push(`Each Arpan item quantity must be a whole number from 0 to ${arpanMaxItemQuantity}.`);
+  }
   if (selectedDateIsSpecial && pujaCategory === 'Regular') {
     reviewValidationIssues.push(
       'A marked Tuesday or Saturday requires explicitly selecting Special Day Puja, or choosing an ordinary date.',
@@ -1008,33 +1122,33 @@ export function DeityPujaBookingPage({
     && participantCountIsAllowed
     && participantDetailsAvailable;
   const detailsDialog = detailsDialogOptionId ? pujaOptionDetails[detailsDialogOptionId] : null;
-  const handleSaveDraft = async () => {
-    if (!selectedPujaOption || !selectedPujaDate || reviewValidationIssues.length > 0 || !isSignedIn) return;
-    setDraftSaving(true);
-    setDraftSaveError('');
-    setDraftSaveNotice('');
-    const draftData: PujaDraftData = {
+  const buildDraftData = (): PujaDraftData | null => {
+    if (!selectedPujaOption || !selectedPujaDate || !arpanFulfilment) return null;
+    return {
       deitySlug,
       deityName,
       category: pujaCategory,
       packageId: selectedPujaOption.id,
       pujaDate: selectedPujaDate,
-       commonGotra: commonGotra || null,
-       commonGotraOther,
+      commonGotra: commonGotra || null,
+      commonGotraOther,
       participants: participantSummaryRows.map(person => ({
         name: person.name.trim(),
         relationship: relationshipFor(person).trim(),
-         gotra: effectiveGotraFor(person),
-         gotraOverride: person.gotraOverride || null,
-         gotraOverrideOther: person.gotraOverrideOther,
+        gotra: effectiveGotraFor(person),
+        gotraOverride: person.gotraOverride || null,
+        gotraOverrideOther: person.gotraOverrideOther,
       })),
       sankalp: sankalpText,
-      fulfilment: arpanFulfilment!,
-      basicArpanSelected,
+      fulfilment: arpanFulfilment,
+      basicArpanQuantity,
       pranamiAmount: pranamiAmount.trim(),
-      additionalArpanIds: additionalFixedArpanOfferings
-        .filter(offering => additionalArpanSelections[offering.id])
-        .map(offering => offering.id),
+      additionalArpanQuantities: Object.fromEntries(
+        additionalFixedArpanOfferings.map(offering => [
+          offering.id,
+          additionalArpanQuantities[offering.id] ?? 0,
+        ]),
+      ),
       jeevaSevaSelected,
       prasadSevaSelected,
       danVikshaAmount: danVikshaAmount.trim(),
@@ -1042,6 +1156,50 @@ export function DeityPujaBookingPage({
       privacyNoticeVersion: PUJA_DRAFT_PRIVACY_NOTICE_VERSION,
       requestDeclarationAccepted: true,
     };
+  };
+  const handleRequestReview = async () => {
+    setReviewStage(true);
+    setServerQuote(null);
+    setReviewQuoteError('');
+    const draftData = buildDraftData();
+    if (!draftData) {
+      setReviewQuoteError('Complete the puja details to calculate a server quote.');
+      return;
+    }
+    const {
+      privacyNoticeAccepted: _privacyAccepted,
+      privacyNoticeVersion: _privacyVersion,
+      requestDeclarationAccepted: _requestDeclaration,
+      ...quoteInput
+    } = draftData;
+    setReviewQuoteLoading(true);
+    try {
+      const response = await fetch('/api/puja-drafts/quote', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(quoteInput),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.message || 'A server quote is unavailable. Review the required fields and retry.');
+      setServerQuote((body as { quote: PujaDraftQuote }).quote);
+    } catch (error) {
+      setReviewQuoteError(error instanceof Error ? error.message : 'A server quote is unavailable. Review the required fields and retry.');
+    } finally {
+      setReviewQuoteLoading(false);
+    }
+  };
+  const handleSaveDraft = async () => {
+    if (!selectedPujaOption || !selectedPujaDate || reviewValidationIssues.length > 0 || !isSignedIn) return;
+    setDraftSaving(true);
+    setDraftSaveError('');
+    setDraftSaveNotice('');
+    const draftData = buildDraftData();
+    if (!draftData) {
+      setDraftSaveError('Complete the puja details before saving this draft.');
+      setDraftSaving(false);
+      return;
+    }
     const signature = JSON.stringify(draftData);
     const idempotencyKey = draftIdempotency?.signature === signature
       ? draftIdempotency.key
@@ -1062,6 +1220,7 @@ export function DeityPujaBookingPage({
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.message || 'Draft could not be saved. Your entered details remain on this page.');
       const saved = (body as PujaDraftResponse).draft;
+      setServerQuote(saved.quote);
       setSavedDraftId(saved.id);
       draftOwnerUserId.current = currentUserId;
       loadedDraftKey.current = `${currentUserId}:${saved.id}`;
@@ -1222,6 +1381,7 @@ export function DeityPujaBookingPage({
             minimumDate={minimumPujaDate}
             maximumDate={maximumPujaDate}
             onSelect={handlePujaDateSelect}
+            basicArpanExtraUnitPrice={basicArpanExtraUnitPrice}
           />
         </div>
         {specialDateRequired && (
@@ -1481,7 +1641,11 @@ export function DeityPujaBookingPage({
           <button
             type="button"
             className="btn btn-outline"
-            onClick={() => setReviewStage(false)}
+            onClick={() => {
+              setReviewStage(false);
+              setServerQuote(null);
+              setReviewQuoteError('');
+            }}
             data-testid={`${prefix}-review-back-to-edit`}
           >
             Back to editing
@@ -1604,24 +1768,38 @@ export function DeityPujaBookingPage({
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-arpan`}>
             <h3 id={`${prefix}-review-arpan`}>Arpan</h3>
-            {selectedArpanItems.length > 0 ? (
+            {reviewArpanItems.length > 0 ? (
               <ul className="booking-review__items">
-                {selectedArpanItems.map(item => (
+                {reviewArpanItems.map(item => (
                   <li key={item.id}>
-                    <span>{item.name}</span>
-                    <strong>Rs. {item.displayAmount ?? formatRupees(item.amount)}/-</strong>
+                    <span>
+                      {item.id !== 'first-pranami' && item.quantity > 1 ? `${item.quantity} × ` : ''}{item.name}
+                      {item.complimentaryQuantity
+                        ? <small className="booking-review__item-detail">
+                          {item.complimentaryQuantity} complimentary · {item.quantity - item.complimentaryQuantity} paid
+                          {item.quantity > item.complimentaryQuantity && item.unitPrice !== null
+                            ? ` · Rs. ${formatRupees(item.unitPrice ?? 0)} each`
+                            : ''}
+                        </small>
+                        : null}
+                    </span>
+                    <strong>
+                      {item.complimentaryQuantity && item.amount === 0
+                        ? 'Included'
+                        : `Rs. ${item.displayAmount ?? formatRupees(item.amount)}/-`}
+                    </strong>
                   </li>
                 ))}
               </ul>
             ) : <p className="booking-review__empty">No Arpan selected</p>}
-            <div className="booking-review__subtotal booking-review__subtotal--segment"><span>Arpan subtotal</span><strong>Rs. {formatRupees(arpanSubtotal)}/-</strong></div>
+            <div className="booking-review__subtotal booking-review__subtotal--segment"><span>Arpan subtotal</span><strong>Rs. {formatRupees(reviewArpanSubtotal)}/-</strong></div>
           </section>
 
           <section className="booking-review__card" aria-labelledby={`${prefix}-review-seva`}>
             <h3 id={`${prefix}-review-seva`}>Seva / Dan</h3>
-            {selectedDanSevaItems.length > 0 ? (
+            {reviewSevaItems.length > 0 ? (
               <ul className="booking-review__items">
-                {selectedDanSevaItems.map(item => (
+                {reviewSevaItems.map(item => (
                   <li key={item.id}>
                     <span>{item.name}</span>
                     <strong>Rs. {item.displayAmount ?? formatRupees(item.amount)}/-</strong>
@@ -1629,16 +1807,30 @@ export function DeityPujaBookingPage({
                 ))}
               </ul>
             ) : <p className="booking-review__empty">No Seva selected</p>}
-            <div className="booking-review__subtotal booking-review__subtotal--segment"><span>Seva / Dan subtotal</span><strong>Rs. {formatRupees(danSevaSubtotal)}/-</strong></div>
+            <div className="booking-review__subtotal booking-review__subtotal--segment"><span>Seva / Dan subtotal</span><strong>Rs. {formatRupees(reviewSevaSubtotal)}/-</strong></div>
           </section>
 
           <section className="booking-review__card booking-review__card--total" aria-labelledby={`${prefix}-review-total`}>
             <h3 id={`${prefix}-review-total`}>Itemised total</h3>
             <div className="booking-review__grand-total">
               <span>Grand Total</span>
-              <strong>{specialDateRequired ? 'Choose a marked date' : `Rs. ${formattedFinalTotal}/-`}</strong>
+              <strong>
+                {specialDateRequired
+                  ? 'Choose a marked date'
+                  : serverQuote
+                    ? `Rs. ${formatRupees(serverQuote.grandTotal)}/-`
+                    : reviewQuoteLoading
+                      ? 'Calculating…'
+                      : 'Server quote unavailable'}
+              </strong>
             </div>
-            <p className="booking-review__muted">Displayed total is calculated in this browser and has not been server-validated. It is not a charge.</p>
+            <p className="booking-review__muted" role={reviewQuoteError ? 'alert' : 'status'}>
+              {reviewQuoteLoading
+                ? 'Calculating this itemised quote on the server. No booking or payment is submitted.'
+                : serverQuote
+                  ? 'Server-calculated quote using validated quantities and current catalogue prices. It is not a charge.'
+                  : reviewQuoteError || 'A server quote will appear when the required booking details are valid.'}
+            </p>
           </section>
         </div>
 
@@ -1714,7 +1906,7 @@ export function DeityPujaBookingPage({
             type="button"
             className="btn"
               disabled={specialDateRequired || specialDayGateActive}
-            onClick={() => setReviewStage(true)}
+            onClick={() => void handleRequestReview()}
             data-testid={`${prefix}-open-review`}
           >
             Review booking details
@@ -1991,19 +2183,39 @@ export function DeityPujaBookingPage({
                 />
                 <div className="puja-arpan-offering__heading">
                   <div>
-                    <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(369))}/-</strong>
+                    <strong className="puja-arpan-offering__price">Stated worth Rs.369/- · included</strong>
+                    <p className="puja-arpan-offering__unit-price">
+                      Additional basket: {basicArpanExtraPriceFor === null
+                        ? 'current price unavailable'
+                        : `Rs.${formatRupees(basicArpanExtraPriceFor)}/- each${specialPricingActive ? ' · provisional' : ''}`}
+                    </p>
                   </div>
-                  <label className="puja-arpan-offering__select">
+                  <div className="puja-arpan-offering__quantity">
+                    <label htmlFor="puja-arpan-basic-quantity">Total quantity</label>
                     <input
-                      type="checkbox"
-                      checked={basicArpanSelected}
-                      disabled={specialDayGateActive}
-                      onChange={event => setBasicArpanSelected(event.target.checked)}
-                      data-testid="puja-arpan-basic-toggle"
+                      id="puja-arpan-basic-quantity"
+                      type="number"
+                      min={1}
+                      max={arpanMaxItemQuantity}
+                      step={1}
+                      inputMode="numeric"
+                      value={Number.isFinite(basicArpanQuantity) ? basicArpanQuantity : ''}
+                      disabled={specialDayGateActive || basicArpanExtraUnitPrice === null}
+                      aria-label="Basic Arpan Basket total quantity, first basket complimentary"
+                      aria-invalid={!Number.isInteger(basicArpanQuantity)
+                        || basicArpanQuantity < 1
+                        || basicArpanQuantity > arpanMaxItemQuantity}
+                      onChange={event => setBasicArpanQuantity(
+                        event.target.value === '' ? Number.NaN : Number(event.target.value),
+                      )}
+                      data-testid="puja-arpan-basic-quantity"
                     />
-                    <span>Add offering</span>
-                  </label>
+                  </div>
                 </div>
+                <p className="puja-arpan-offering__quantity-help">
+                  One basket (worth Rs.369/-) is included automatically with every Puja package at no extra charge.
+                  Only quantities above one are charged. {arpanPricingLoadError}
+                </p>
                 <div className="puja-arpan-offering__contains">
                   <h3>Contains</h3>
                   <ul>
@@ -2063,7 +2275,8 @@ export function DeityPujaBookingPage({
 
               <div className="puja-arpan-page__segment" data-testid="puja-arpan-second-segment">
                 {additionalFixedArpanOfferings.map(offering => {
-                  const isSelected = Boolean(additionalArpanSelections[offering.id]);
+                  const quantity = additionalArpanQuantities[offering.id] ?? 0;
+                  const isSelected = quantity > 0;
                   const titleId = `puja-arpan-additional-${offering.id}-title`;
                   const hasArtworkTitle = [
                     'red-garland',
@@ -2184,22 +2397,32 @@ export function DeityPujaBookingPage({
                           {!hasArtworkTitle && (
                             <h2 id={titleId}>{offering.number}. {offering.name}</h2>
                           )}
-                          <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(offering.price))}/-</strong>
+                          <strong className="puja-arpan-offering__price">Rs.{formatRupees(cataloguePriceFor(offering.price))}/- each</strong>
                         </div>
-                        <label className="puja-arpan-offering__select puja-arpan-offering__select--additional">
+                        <div className="puja-arpan-offering__quantity">
+                          <label htmlFor={`puja-arpan-quantity-${offering.id}`}>Quantity</label>
                           <input
-                            type="checkbox"
-                            checked={isSelected}
+                            id={`puja-arpan-quantity-${offering.id}`}
+                            type="number"
+                            min={0}
+                            max={arpanMaxItemQuantity}
+                            step={1}
+                            inputMode="numeric"
+                            value={Number.isFinite(quantity) ? quantity : ''}
                             disabled={specialDayGateActive}
-                            aria-label={`Select ${offering.name}`}
-                            onChange={event => setAdditionalArpanSelections(current => ({
+                            aria-label={`${offering.name} quantity`}
+                            aria-invalid={!Number.isInteger(quantity)
+                              || quantity < 0
+                              || quantity > arpanMaxItemQuantity}
+                            onChange={event => setAdditionalArpanQuantities(current => ({
                               ...current,
-                              [offering.id]: event.target.checked,
+                              [offering.id]: event.target.value === ''
+                                ? 0
+                                : Number(event.target.value),
                             }))}
-                            data-testid={`puja-arpan-additional-${offering.id}-toggle`}
+                            data-testid={`puja-arpan-quantity-${offering.id}`}
                           />
-                          <span>Add offering</span>
-                        </label>
+                        </div>
                       </div>
                       {'note' in offering && offering.note && (
                         <p className="puja-arpan-offering__note">{offering.note}</p>

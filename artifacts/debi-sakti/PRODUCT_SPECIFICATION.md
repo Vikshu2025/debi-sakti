@@ -69,7 +69,7 @@ The shared booking flow currently contains these configured Arpan choices:
 
 | Arpan choice | Current configured Regular amount or stated worth |
 |---|---:|
-| DEBI SAKTI Basic Arpan Basket | ₹369 stated worth; complimentary with every Puja package |
+| DEBI SAKTI Basic Arpan Basket | ₹369 stated worth; one complimentary basket per Puja package; additional units currently ₹369 each by server default |
 | Pranami Arpan to Pujariji | ₹501 minimum |
 | Red Garland | ₹147 |
 | Mustard Oil | ₹147 |
@@ -83,6 +83,12 @@ The shared booking flow currently contains these configured Arpan choices:
 Current fixed-price Dan/Seva choices are Jeeva Seva (₹258) and Prasad Seva (₹963). Dan/Viksha is a user-entered contribution; the entered amount is not multiplied by the Special Day rule. The application currently validates it as zero or a positive amount with up to two decimal places.
 
 **USER-APPROVED — complimentary Basic Arpan Basket launch promotion:** Every Puja package includes one DEBI SAKTI Basic Arpan Basket, stated worth ₹369, at no extra charge to the devotee. The ₹369 is the basket's stated worth, not a separate charge; do not add it to the Puja total or charge it separately. The devotee's choice in the existing “Items Delivery / Use Details” control determines the basket's destination/use. The basket is not automatically delivered to the devotee or automatically offered to the Pujariji. Keep this complimentary basket distinct from Minimum Samagri included in the Puja price and optional, separately purchased additional/enhanced Samagri.
+
+**USER-APPROVED — Arpan quantities and complimentary allowance:** The basket is included automatically. A devotee choosing a total basket quantity of one pays nothing for it; each quantity above one is charged at the currently applicable Basic Arpan Basket unit price. The current regular unit-price default for additional baskets is ₹369, subject to owner revision. Every separately priced catalogue Arpan item has its own quantity; its subtotal is its validated quantity multiplied by its applicable unit price. The first complimentary basket is never included in the payable Arpan subtotal, and no basket is charged twice. Pranami remains an amount-based contribution with its existing minimum, not a unit-priced catalogue item.
+
+The application enforces a per-item safety range of 0–20 for optional catalogue Arpan quantities and 1–20 for Basic Basket total quantity, because one basket is automatic. This is a technical abuse/validation limit, not an additional price or package rule. Server-side validation is authoritative; the server calculates the quote, quantity breakdown, Arpan subtotal, and grand total. Saved drafts persist the numeric quantities and restore them for review. Legacy drafts with the old basket checkbox normalize to a total quantity of one (the automatic complimentary basket), regardless of the old checkbox value; no paid extra is inferred. Legacy selected catalogue IDs normalize to quantity one. The server recalculates their quote, so an old selected basket is not accidentally charged again.
+
+**Controlled price configuration:** No existing in-app administrator price editor is available. The additional-basket regular unit price is therefore controlled server-side by `PUJA_BASIC_ARPAN_EXTRA_UNIT_PRICE_INR`, with a safe default of ₹369 when unset. An authorized Replit project administrator can revise this environment variable and restart the API Server; ordinary devotees cannot edit it. Invalid values make Arpan pricing unavailable rather than silently using a different price. On Special Day Puja, the existing provisional rounded-up 150% rule is applied to the configured regular additional-basket unit price; it does not change the free allowance or the basket's stated worth. This configuration is not a live checkout or payment activation.
 
 The values above describe the current configured interface. They do not establish that service availability, fulfilment, or final production pricing has been approved.
 
@@ -400,6 +406,7 @@ The following are product requirements or future scope, but this documentation u
 13. Admin dashboard operational areas and priority queues are listed in §5.6.
 14. One Super Administrator manages staff and permissions; department roles are Puja Booking, Accounts & Payments, Samagri & Inventory, and Delivery. Department staff are least-privileged and cannot alter global settings or staff permissions unless explicitly authorized. Important actions are audited.
 15. Initial rollout operates with admin confirmation and zero domestic Samagri delivery charge; configurable domestic delivery charges follow immediately after launch. Overseas delivery is excluded until a separate future assessment and explicit approval. Hybrid confirmation, owned-product marketplace, third-party merchants and further services follow only in later phases.
+16. Each Puja includes one automatically included complimentary Basic Arpan Basket; quantity one is free and additional baskets use the current configurable unit price. Every fixed-price catalogue Arpan offering has a persisted quantity and server-calculated extended price. Legacy selections normalize conservatively without inventing paid extras. The current server configuration and its administrator update path are documented in §3.3.
 
 ### 10.2 RECOMMENDATIONS NOT YET APPROVED
 

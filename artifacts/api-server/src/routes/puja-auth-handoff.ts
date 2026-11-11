@@ -3,6 +3,7 @@ import { Router, type Request } from "express";
 import express from "express";
 import { z } from "zod";
 import { getPlatformUserId } from "../lib/platform-identity";
+import { MAX_ARPAN_ITEM_QUANTITY } from "../lib/puja-arpan-pricing";
 
 const COOKIE = "puja_auth_handoff";
 const TTL = 60 * 60 * 1000;
@@ -14,7 +15,15 @@ const gotra = z.enum(["Atri", "Bharadwaja", "Jamadagni (Bhrigu)", "Gautama", "Ka
   "Vashistha (Basistha)", "Vishwamitra", "Agastya", "Other", "Don't Know", ""]);
 // Partial editor state is deliberately allowed. It is NOT trusted booking input;
 // the existing draft API still performs all validation and price calculation.
-const snapshotSchema = z.object({
+const arpanItemIds = [
+  "red-garland", "mustard-oil", "black-sesame-urad-oil", "coconut",
+  "fruit-basket", "sweet-prasad", "bhog", "bastra-shari",
+] as const;
+const snapshotArpanQuantities = z.record(
+  z.string(),
+  z.number().int().min(0).max(MAX_ARPAN_ITEM_QUANTITY),
+);
+const rawSnapshotSchema = z.object({
   deitySlug: z.enum(["kali", "tara", "bhavatarini", "adya"]),
   pujaCategory: z.enum(["Regular", "Special"]),
   selectedPujaOptionId: option.nullable(), selectedPujaDate: text,
@@ -31,17 +40,73 @@ const snapshotSchema = z.object({
   commonGotra: gotra, commonGotraOther: text, sankalpText: text,
   completedPujaOptionId: option.nullable(), detailsDialogOptionId: option.nullable(),
   dialogStep: z.enum(["details", "arpan", "seva"]),
-  basicArpanSelected: z.boolean(), pranamiAmount: text,
-  additionalArpanSelections: z.record(z.string().max(100), z.boolean()),
+  basicArpanQuantity: z.number().int().min(1).max(MAX_ARPAN_ITEM_QUANTITY).optional(),
+  additionalArpanQuantities: snapshotArpanQuantities.optional(),
+  // Read older sealed guest handoffs without turning the old selected basket
+  // into a newly chargeable extra. It normalizes to the one included basket.
+  basicArpanSelected: z.boolean().optional(),
+  additionalArpanSelections: z.record(z.string().max(100), z.boolean()).optional(),
+  pranamiAmount: text,
   arpanFulfilment: z.enum(["delivered", "temple", "distressed"]).nullable(),
   jeevaSevaSelected: z.boolean(), prasadSevaSelected: z.boolean(), danVikshaAmount: text,
   requestDeclarationAccepted: z.boolean(), privacyNoticeAccepted: z.boolean(),
   reviewStage: z.boolean(), savedDraftId: z.string().uuid().nullable(),
 }).strict();
-const legacyRestoreSnapshotSchema = snapshotSchema.extend({
+
+function normalizeSnapshotArpan(snapshot: z.infer<typeof rawSnapshotSchema>) {
+  const {
+    basicArpanQuantity,
+    additionalArpanQuantities,
+    basicArpanSelected: _legacyBasicSelected,
+    additionalArpanSelections: legacySelections,
+    ...rest
+  } = snapshot;
+  const quantities = additionalArpanQuantities ?? Object.fromEntries(
+    Object.entries(legacySelections ?? {})
+      .filter(([id, selected]) => selected && arpanItemIds.includes(id as (typeof arpanItemIds)[number]))
+      .map(([id]) => [id, 1]),
+  );
+  return {
+    ...rest,
+    basicArpanQuantity: basicArpanQuantity ?? 1,
+    additionalArpanQuantities: Object.fromEntries(
+      Object.entries(quantities).filter(([, quantity]) => quantity > 0),
+    ),
+  };
+}
+
+const validateAndNormalizeSnapshot = rawSnapshotSchema.superRefine((snapshot, context) => {
+  const hasCanonical = snapshot.basicArpanQuantity !== undefined
+    || snapshot.additionalArpanQuantities !== undefined;
+  const hasLegacy = snapshot.basicArpanSelected !== undefined
+    || snapshot.additionalArpanSelections !== undefined;
+  if (hasCanonical && hasLegacy) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Ambiguous Arpan handoff state." });
+  }
+  for (const id of Object.keys(snapshot.additionalArpanQuantities ?? {})) {
+    if (!arpanItemIds.includes(id as (typeof arpanItemIds)[number])) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Unknown Arpan item quantity.", path: ["additionalArpanQuantities", id] });
+    }
+  }
+}).transform(normalizeSnapshotArpan);
+const snapshotSchema = validateAndNormalizeSnapshot;
+const legacyRestoreSnapshotSchema = rawSnapshotSchema.extend({
   // Old sealed handoffs can contain an address; accept it only to redact it.
   deliveryAddress: z.unknown().optional(),
-}).strict().transform(({ deliveryAddress: _legacyAddress, ...snapshot }) => snapshot);
+}).strict().superRefine((snapshot, context) => {
+  const hasCanonical = snapshot.basicArpanQuantity !== undefined
+    || snapshot.additionalArpanQuantities !== undefined;
+  const hasLegacy = snapshot.basicArpanSelected !== undefined
+    || snapshot.additionalArpanSelections !== undefined;
+  if (hasCanonical && hasLegacy) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Ambiguous Arpan handoff state." });
+  }
+  for (const id of Object.keys(snapshot.additionalArpanQuantities ?? {})) {
+    if (!arpanItemIds.includes(id as (typeof arpanItemIds)[number])) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Unknown Arpan item quantity." });
+    }
+  }
+}).transform(({ deliveryAddress: _legacyAddress, ...snapshot }) => normalizeSnapshotArpan(snapshot));
 
 function bindingFrom(req: Request) {
   return req.get("cookie")?.split(";").map(part => part.trim())

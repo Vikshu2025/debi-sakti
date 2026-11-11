@@ -63,9 +63,9 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     }],
     sankalp: "Synthetic test intention",
     fulfilment: "temple",
-    basicArpanSelected: false,
+    basicArpanQuantity: 1,
     pranamiAmount: "",
-    additionalArpanIds: [],
+    additionalArpanQuantities: {},
     jeevaSevaSelected: false,
     prasadSevaSelected: false,
     danVikshaAmount: "",
@@ -299,7 +299,7 @@ test("authenticated puja booking submission, ownership, validation, and idempote
 
     await t.test("recalculates the snapshot from draft details, not a stale draft quote or client quote", async () => {
       const owner = addOwner();
-      const data = draft({ basicArpanSelected: true, pranamiAmount: "501" });
+      const data = draft({ basicArpanQuantity: 2, pranamiAmount: "501" });
       const sourceDraftId = await insertDraft(owner, data, { grandTotal: 1, arpanSubtotal: 0 });
       const response = await submit(owner, sourceDraftId);
       assert.equal(response.status, 201);
@@ -389,7 +389,7 @@ test("authenticated puja booking submission, ownership, validation, and idempote
     await t.test("retrieval is owner-only and the booking price snapshot stays immutable", async () => {
       const owner = addOwner();
       const otherOwner = addOwner();
-      const data = draft({ basicArpanSelected: true });
+      const data = draft({ basicArpanQuantity: 2 });
       const sourceDraftId = await insertDraft(owner, data);
       const response = await submit(owner, sourceDraftId);
       assert.equal(response.status, 201);
@@ -402,7 +402,7 @@ test("authenticated puja booking submission, ownership, validation, and idempote
       assert.equal(retrieved.body.booking?.quote.grandTotal, calculateQuote(data).grandTotal);
 
       await db.update(pujaBookingDrafts).set({
-        draftData: { ...data, basicArpanSelected: false, sankalp: "Edited after submission" },
+        draftData: { ...data, basicArpanQuantity: 1, sankalp: "Edited after submission" },
         quote: { grandTotal: 1 },
       }).where(eq(pujaBookingDrafts.id, sourceDraftId));
       const afterDraftEdit = await request(owner, "GET", undefined, booking.id);

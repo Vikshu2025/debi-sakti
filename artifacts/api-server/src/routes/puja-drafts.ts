@@ -8,6 +8,11 @@ import {
   requireVerifiedPlatformEmail,
   type VerifiedEmailLookup,
 } from "../lib/platform-identity";
+import {
+  getBasicArpanPricingConfig,
+  MAX_ARPAN_ITEM_QUANTITY,
+  readBasicArpanExtraUnitPrice,
+} from "../lib/puja-arpan-pricing";
 
 const packageCatalog = {
   single: { label: "Single", peopleCount: "1 Person", minParticipants: 1, maxParticipants: 1, price: 999 },
@@ -25,6 +30,7 @@ const arpanCatalog = [
   { id: "bhog", name: "Bhog", price: 369 },
   { id: "bastra-shari", name: "Bastra (Shari)", price: 963 },
 ] as const;
+const arpanItemIds = arpanCatalog.map(item => item.id) as [string, ...string[]];
 const sevaCatalog = [
   { id: "jeeva-seva", name: "Jeeva Seva", price: 258 },
   { id: "prasad-seva", name: "Prasad Seva", price: 963 },
@@ -53,6 +59,19 @@ const gotraOptionSchema = z.enum([
   "Other",
   "Don't Know",
 ]);
+const arpanQuantitiesSchema = z.record(z.string(), z.number().int().min(0).max(MAX_ARPAN_ITEM_QUANTITY))
+  .superRefine((quantities, context) => {
+    for (const id of Object.keys(quantities)) {
+      if (!arpanItemIds.includes(id)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Unknown Arpan item quantity.",
+          path: [id],
+        });
+      }
+    }
+  });
+
 const pujaDraftFieldsSchema = z.object({
   idempotencyKey: z.string().uuid(),
   privacyNoticeAccepted: z.literal(true),
@@ -74,15 +93,45 @@ const pujaDraftFieldsSchema = z.object({
   }).strict()).min(1).max(6),
   sankalp: z.string().max(2000),
   fulfilment: z.enum(["delivered", "temple", "distressed"]),
-  basicArpanSelected: z.boolean(),
+  basicArpanQuantity: z.number().int().min(1).max(MAX_ARPAN_ITEM_QUANTITY).optional(),
+  additionalArpanQuantities: arpanQuantitiesSchema.optional(),
+  // Accepted only to normalize existing clients/drafts to the canonical model.
+  basicArpanSelected: z.boolean().optional(),
   pranamiAmount: z.string().max(16),
-  additionalArpanIds: z.array(z.enum(arpanCatalog.map(item => item.id) as [string, ...string[]])).max(8),
+  additionalArpanIds: z.array(z.enum(arpanItemIds)).max(8).optional(),
   jeevaSevaSelected: z.boolean(),
   prasadSevaSelected: z.boolean(),
   danVikshaAmount: z.string().max(16),
 }).strict();
 
-function normalizeSingleParticipantRelationship(input: z.infer<typeof pujaDraftFieldsSchema>) {
+type RawPujaDraft = z.infer<typeof pujaDraftFieldsSchema>;
+type RawArpanFields = Pick<RawPujaDraft,
+  "basicArpanQuantity" | "additionalArpanQuantities" | "basicArpanSelected" | "additionalArpanIds">;
+
+function normalizeDraftArpanQuantities<T extends RawArpanFields>(input: T) {
+  const {
+    basicArpanSelected: _legacyBasketSelected,
+    additionalArpanIds: legacyAdditionalIds,
+    basicArpanQuantity,
+    additionalArpanQuantities,
+    ...fields
+  } = input;
+  const quantities = additionalArpanQuantities ?? Object.fromEntries(
+    (legacyAdditionalIds ?? []).map(id => [id, 1]),
+  );
+  return {
+    ...fields,
+    basicArpanQuantity: basicArpanQuantity ?? 1,
+    additionalArpanQuantities: Object.fromEntries(
+      Object.entries(quantities).filter(([, quantity]) => quantity > 0),
+    ) as Partial<Record<(typeof arpanCatalog)[number]["id"], number>>,
+  };
+}
+
+function normalizeSingleParticipantRelationship<T extends {
+  packageId: string;
+  participants: { relationship: string }[];
+}>(input: T) {
   return input.packageId === "single"
     ? {
       ...input,
@@ -95,7 +144,33 @@ function normalizeSingleParticipantRelationship(input: z.infer<typeof pujaDraftF
 }
 
 /** New draft requests intentionally contain no recipient/address fields. */
-export const pujaDraftInputSchema = pujaDraftFieldsSchema.transform(normalizeSingleParticipantRelationship);
+function validateArpanInputShape(input: RawArpanFields, context: z.RefinementCtx) {
+    const hasCanonical = input.basicArpanQuantity !== undefined || input.additionalArpanQuantities !== undefined;
+    const hasLegacy = input.basicArpanSelected !== undefined || input.additionalArpanIds !== undefined;
+    if (hasCanonical && hasLegacy) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Use either Arpan quantities or legacy selections, not both.",
+      });
+    }
+    if (input.additionalArpanIds && new Set(input.additionalArpanIds).size !== input.additionalArpanIds.length) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Each legacy Arpan offering can be selected only once." });
+    }
+}
+
+export const pujaDraftQuoteInputSchema = pujaDraftFieldsSchema
+  .omit({
+    idempotencyKey: true,
+    privacyNoticeAccepted: true,
+    privacyNoticeVersion: true,
+    requestDeclarationAccepted: true,
+  })
+  .superRefine(validateArpanInputShape)
+  .transform(input => normalizeSingleParticipantRelationship(normalizeDraftArpanQuantities(input)));
+
+export const pujaDraftInputSchema = pujaDraftFieldsSchema
+  .superRefine(validateArpanInputShape)
+  .transform(input => normalizeSingleParticipantRelationship(normalizeDraftArpanQuantities(input)));
 
 /**
  * Existing JSONB drafts may still contain a legacy deliveryAddress. Accept it
@@ -103,12 +178,30 @@ export const pujaDraftInputSchema = pujaDraftFieldsSchema.transform(normalizeSin
  */
 export const pujaStoredDraftSchema = pujaDraftFieldsSchema.extend({
   deliveryAddress: z.unknown().optional(),
-}).strict().transform(({ deliveryAddress: _legacyAddress, ...input }) => (
-  normalizeSingleParticipantRelationship(input)
-));
+}).strict()
+  .superRefine((input, context) => {
+    const hasCanonical = input.basicArpanQuantity !== undefined || input.additionalArpanQuantities !== undefined;
+    const hasLegacy = input.basicArpanSelected !== undefined || input.additionalArpanIds !== undefined;
+    if (hasCanonical && hasLegacy) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Ambiguous Arpan quantity data." });
+    }
+    if (input.additionalArpanIds && new Set(input.additionalArpanIds).size !== input.additionalArpanIds.length) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Repeated legacy Arpan offering." });
+    }
+  })
+  .transform(({ deliveryAddress: _legacyAddress, ...input }) => (
+    normalizeSingleParticipantRelationship(normalizeDraftArpanQuantities(input))
+  ));
 
-export type DraftInput = z.infer<typeof pujaDraftInputSchema>;
-type OfferingLine = { id: string; name: string; amount: number };
+export type DraftInput = z.output<typeof pujaDraftInputSchema>;
+type OfferingLine = {
+  id: string;
+  name: string;
+  quantity: number;
+  unitPrice: number | null;
+  complimentaryQuantity?: number;
+  amount: number;
+};
 type Quote = {
   package: { id: string; name: string; peopleCount: string; amount: number };
   arpanItems: OfferingLine[];
@@ -219,19 +312,56 @@ export function calculateQuote(input: DraftInput): Quote {
   const pkg = packageCatalog[input.packageId];
   const participantCountLabel = `${input.participants.length} ${input.participants.length === 1 ? "Person" : "Persons"}`;
   const arpanItems: OfferingLine[] = [];
-  if (input.basicArpanSelected) arpanItems.push({ id: "basic-arpan", name: "Debi Sakti Basic Arpan Basket", amount: specialPrice(369, input.category) });
+  const basicBasketUnitPrice = specialPrice(readBasicArpanExtraUnitPrice(), input.category);
+  const paidBasicBasketQuantity = input.basicArpanQuantity - 1;
+  arpanItems.push({
+    id: "basic-arpan",
+    name: "DEBI SAKTI Basic Arpan Basket",
+    quantity: input.basicArpanQuantity,
+    unitPrice: basicBasketUnitPrice,
+    complimentaryQuantity: 1,
+    amount: paidBasicBasketQuantity * basicBasketUnitPrice,
+  });
   const pranami = amountValue(input.pranamiAmount, { minimum: specialPrice(501, input.category), maxDecimals: 0 });
-  if (input.pranamiAmount.trim()) arpanItems.push({ id: "first-pranami", name: "Pranami Arpan to Pujariji", amount: pranami! });
+  if (input.pranamiAmount.trim()) {
+    arpanItems.push({
+      id: "first-pranami",
+      name: "Pranami Arpan to Pujariji",
+      quantity: 1,
+      unitPrice: pranami!,
+      amount: pranami!,
+    });
+  }
   for (const item of arpanCatalog) {
-    if (input.additionalArpanIds.includes(item.id)) {
-      arpanItems.push({ id: item.id, name: item.name, amount: specialPrice(item.price, input.category) });
+    const quantity = input.additionalArpanQuantities[item.id] ?? 0;
+    if (quantity > 0) {
+      const unitPrice = specialPrice(item.price, input.category);
+      arpanItems.push({
+        id: item.id,
+        name: item.name,
+        quantity,
+        unitPrice,
+        amount: quantity * unitPrice,
+      });
     }
   }
   const sevaItems: OfferingLine[] = [];
-  if (input.jeevaSevaSelected) sevaItems.push({ ...sevaCatalog[0], amount: specialPrice(sevaCatalog[0].price, input.category) });
-  if (input.prasadSevaSelected) sevaItems.push({ ...sevaCatalog[1], amount: specialPrice(sevaCatalog[1].price, input.category) });
+  if (input.jeevaSevaSelected) sevaItems.push({
+    ...sevaCatalog[0],
+    quantity: 1,
+    unitPrice: specialPrice(sevaCatalog[0].price, input.category),
+    amount: specialPrice(sevaCatalog[0].price, input.category),
+  });
+  if (input.prasadSevaSelected) sevaItems.push({
+    ...sevaCatalog[1],
+    quantity: 1,
+    unitPrice: specialPrice(sevaCatalog[1].price, input.category),
+    amount: specialPrice(sevaCatalog[1].price, input.category),
+  });
   const dan = amountValue(input.danVikshaAmount);
-  if (input.danVikshaAmount.trim() && dan! > 0) sevaItems.push({ id: "dan-viksha", name: "Dan/ Viksha", amount: dan! });
+  if (input.danVikshaAmount.trim() && dan! > 0) {
+    sevaItems.push({ id: "dan-viksha", name: "Dan/ Viksha", quantity: 1, unitPrice: dan!, amount: dan! });
+  }
   const arpanSubtotal = arpanItems.reduce((sum, item) => sum + item.amount, 0);
   const sevaSubtotal = sevaItems.reduce((sum, item) => sum + item.amount, 0);
   return {
@@ -292,8 +422,15 @@ export function validateBusinessRules(input: DraftInput) {
       return "Each participant’s effective Gotra must match the Common Gotra or their individual override.";
     }
   }
-  if (new Set(input.additionalArpanIds).size !== input.additionalArpanIds.length) {
-    return "Each Arpan offering can be selected only once.";
+  if (!Number.isInteger(input.basicArpanQuantity)
+    || input.basicArpanQuantity < 1
+    || input.basicArpanQuantity > MAX_ARPAN_ITEM_QUANTITY) {
+    return `Basic Arpan Basket quantity must be a whole number from 1 to ${MAX_ARPAN_ITEM_QUANTITY}; one basket is included automatically.`;
+  }
+  for (const [id, quantity] of Object.entries(input.additionalArpanQuantities)) {
+    if (!arpanItemIds.includes(id) || !Number.isInteger(quantity) || quantity < 0 || quantity > MAX_ARPAN_ITEM_QUANTITY) {
+      return `Each Arpan quantity must be a whole number from 0 to ${MAX_ARPAN_ITEM_QUANTITY}.`;
+    }
   }
   if (input.pranamiAmount.trim() && amountValue(input.pranamiAmount, { minimum: specialPrice(501, input.category), maxDecimals: 0 }) === null) {
     return `Pranami must be at least Rs.${specialPrice(501, input.category)}/- using whole rupees, or left blank.`;
@@ -318,14 +455,18 @@ export function preserveLegacyDeliveryAddress(
 }
 
 function serializeDraft(row: typeof pujaBookingDrafts.$inferSelect) {
-  const pujaDate = typeof row.draftData.pujaDate === "string" ? row.draftData.pujaDate : "";
+  const parsedData = pujaStoredDraftSchema.safeParse(row.draftData);
+  if (!parsedData.success) throw new Error("Stored draft data could not be normalized.");
+  const data = parsedData.data;
+  const pujaDate = typeof data.pujaDate === "string" ? data.pujaDate : "";
+  const { idempotencyKey: _draftKey, ...publicData } = data;
   return {
     id: row.id,
     data: {
-      ...omitLegacyDeliveryAddress(row.draftData),
-      deitySlug: normalizePujaDeitySlug(String(row.draftData.deitySlug)),
+      ...publicData,
+      deitySlug: normalizePujaDeitySlug(String(data.deitySlug)),
     },
-    quote: row.quote,
+    quote: calculateQuote(data),
     createdAt: row.createdAt.toISOString(),
     lastActivityAt: row.lastActivityAt.toISOString(),
     expiresAt: calculateEffectiveDraftExpiry(row.lastActivityAt, pujaDate, row.expiresAt).toISOString(),
@@ -350,6 +491,54 @@ export function createPujaDraftRouter(
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
     next();
+  });
+  // Public price metadata is non-sensitive and is needed for anonymous preview.
+  // All user/draft APIs below remain authenticated and verified-email protected.
+  router.get("/arpan-pricing", (_req, res): void => {
+    try {
+      res.json(getBasicArpanPricingConfig());
+    } catch {
+      res.status(503).json({ message: "Arpan pricing is temporarily unavailable." });
+    }
+  });
+  router.post("/quote", (req, res): void => {
+    const origin = req.get("origin");
+    const host = req.get("x-forwarded-host")?.split(",")[0].trim() ?? req.get("host");
+    let sameOrigin = false;
+    try { sameOrigin = Boolean(origin && new URL(origin).host === host); } catch { /* reject */ }
+    if (!sameOrigin || req.get("sec-fetch-site") === "cross-site" || !req.is("application/json")) {
+      res.status(403).json({ message: "Use the puja page to request a quote." });
+      return;
+    }
+    const peer = req.socket.remoteAddress ?? "unknown";
+    if (!rateLimit(`quote:${peer}`, 40)) {
+      res.set("Retry-After", "60").status(429).json({ message: "Too many quote requests. Please wait and try again." });
+      return;
+    }
+    const parsed = pujaDraftQuoteInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ message: "Complete the puja and Arpan details to calculate a server quote." });
+      return;
+    }
+    // These acceptance markers exist only to satisfy the shared business-rule
+    // type; quote requests are not stored and do not represent consent.
+    const input: DraftInput = {
+      ...parsed.data,
+      idempotencyKey: "00000000-0000-4000-8000-000000000000",
+      privacyNoticeAccepted: true,
+      privacyNoticeVersion: "saved-puja-drafts-2026-11-delivery-v1",
+      requestDeclarationAccepted: true,
+    };
+    const businessError = validateBusinessRules(input);
+    if (businessError) {
+      res.status(400).json({ message: businessError });
+      return;
+    }
+    try {
+      res.json({ quote: calculateQuote(input) });
+    } catch {
+      res.status(503).json({ message: "Arpan pricing is temporarily unavailable." });
+    }
   });
   router.use(authenticate, requireVerifiedPlatformEmail(verifiedEmailLookup), (req, res, next) => {
     const peer = req.socket.remoteAddress ?? "unknown";
@@ -406,7 +595,8 @@ export function createPujaDraftRouter(
         eq(pujaBookingDrafts.idempotencyKeyHash, idempotencyKeyHash),
       )).limit(1);
       if (existing[0]) {
-        if (stableJson(existing[0].draftData) !== stableJson(data)) {
+        const stored = pujaStoredDraftSchema.safeParse(existing[0].draftData);
+        if (!stored.success || stableJson(stored.data) !== stableJson(data)) {
           res.status(409).json({ message: "This retry token is already linked to different draft details. Save again to begin a new draft." });
           return;
         }

@@ -547,7 +547,7 @@ test('Significant Temples follows Sacred Temples and is curated without an inven
   assert.doesNotMatch(html, /href="\/temples\//);
 });
 
-test('common Book Your Puja Arpan step keeps both segments optional and totals valid selections only', () => {
+test('common Book Your Puja Arpan step includes one free basket and supports saved quantities', () => {
   const component = readFileSync('artifacts/debi-sakti/src/components/DeityPujaBookingPage.tsx', 'utf8');
   const styles = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
   const basicArpanMarkup = component.match(/<section className="puja-arpan-offering" aria-label="Basic Arpan Basket offering">([\s\S]*?)<\/section>/)?.[1];
@@ -558,7 +558,10 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(styles, /\.puja-arpan-offering__image--artwork\{[^}]*aspect-ratio:16\/7[^}]*object-fit:contain/);
   assert.doesNotMatch(basicArpanMarkup, /<h2[^>]*>Debi Sakti Basic Arpan Basket<\/h2>/);
   assert.doesNotMatch(basicArpanMarkup, /Artwork slot/);
-  assert.match(basicArpanMarkup, /cataloguePriceFor\(369\)/);
+  assert.match(basicArpanMarkup, /Stated worth Rs\.369\/- · included/);
+  assert.match(basicArpanMarkup, /One basket \(worth Rs\.369\/-\) is included automatically/);
+  assert.match(basicArpanMarkup, /data-testid="puja-arpan-basic-quantity"/);
+  assert.doesNotMatch(basicArpanMarkup, /type="checkbox"/);
   assert.match(pranamiMarkup, /<img[\s\S]*?src="\/visuals\/pranami-arpan-pujariji-user\.jpg"[\s\S]*?data-testid="puja-arpan-pranami-image"/);
   assert.doesNotMatch(pranamiMarkup, /<h2[^>]*>Pranami Arpan to Pujariji<\/h2>/);
    assert.match(pranamiMarkup, /Min\. \{formatRupees\(pranamiMinimum\)\}/);
@@ -579,8 +582,12 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
 
   for (const text of [
     'Add Arpan to your Puja',
-    'Debi Sakti Basic Arpan Basket',
-    'cataloguePriceFor(369)',
+    'DEBI SAKTI Basic Arpan Basket',
+    'Debi Sakti Basic Arpan Basket · additional unit; first basket complimentary',
+    'basicArpanQuantity',
+    'additionalArpanQuantities',
+    'One basket (worth Rs.369/-) is included automatically',
+    'Only quantities above one are charged.',
     'a) flowers mostly red hibiscus, marigold &amp; Bilva Patra.',
     'b) Incense &amp; Diya',
     'c) Red dye and Vermilion (Alta &amp; Sindoor)',
@@ -623,12 +630,17 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
     'No Arpan selected',
     'No Seva selected',
     'Continue opens the Dan/Seva selection step only; no booking or payment is submitted.',
+    'Debi Sakti Basic Arpan Basket · additional unit; first basket complimentary',
   ]) assert.ok(component.includes(text), `Missing approved Arpan content: ${text}`);
   assert.doesNotMatch(component, /Submit booking request/);
 
-  assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, boolean>>>\(\{\}\)/);
-  assert.match(component, /additionalFixedArpanOfferings[\s\S]*\.filter\(offering => additionalArpanSelections\[offering\.id\]\)/);
-  assert.match(component, /basicArpanSelected[\s\S]{0,220}name: 'Debi Sakti Basic Arpan Basket', amount: cataloguePriceFor\(369\)/);
+  assert.match(component, /useState\(1\)/);
+  assert.match(component, /useState<Partial<Record<AdditionalFixedArpanOfferingId, number>>>\(\{\}\)/);
+  assert.match(component, /additionalFixedArpanOfferings[\s\S]*\.filter\(offering => \(additionalArpanQuantities\[offering\.id\] \?\? 0\) > 0\)/);
+  assert.match(component, /name: 'DEBI SAKTI Basic Arpan Basket'[\s\S]{0,250}complimentaryQuantity: 1/);
+  assert.match(component, /Math\.max\(0, basicArpanQuantity - 1\) \* basicArpanExtraPriceFor/);
+  assert.match(component, /basicArpanQuantity,/);
+  assert.match(component, /additionalArpanQuantities: Object\.fromEntries/);
   assert.match(component, /enteredPranamiAmount !== null && pranamiAmountValid[\s\S]*name: 'Pranami Arpan to Pujariji'/);
   assert.match(component, /const arpanSubtotal = selectedArpanItems\.reduce/);
   assert.match(component, /const arpanTotal = selectedPujaPrice[\s\S]*\+ arpanSubtotal/);
@@ -708,7 +720,10 @@ test('common Book Your Puja Arpan step keeps both segments optional and totals v
   assert.match(component, /const finalTotal = arpanTotal \+ danSevaSubtotal/);
    assert.match(component, /disabled=\{specialDayGateActive \|\| !danVikshaAmountValid\}[\s\S]*setDetailsDialogOptionId\(null\)/);
   assert.doesNotMatch(component, /setPaymentNoticeVisible|Payment is not configured/);
-  assert.match(component, /type="checkbox"[\s\S]*checked=\{basicArpanSelected\}[\s\S]*onChange=\{event => setBasicArpanSelected/);
+  assert.match(component, /data-testid="puja-arpan-basic-quantity"/);
+  assert.match(component, /data-testid=\{`puja-arpan-quantity-\$\{offering\.id\}`\}/);
+  assert.match(component, /data-testid=\{`puja-arpan-quantity-\$\{offering\.id\}`\}/);
+  assert.match(component, /setAdditionalArpanQuantities\(current => \(\{/);
    assert.match(component, /type="number"[\s\S]*min=\{pranamiMinimum\}[\s\S]*value=\{pranamiAmount\}[\s\S]*setPranamiAmount/);
   assert.match(component, /aria-invalid=\{!pranamiAmountValid\}[\s\S]*onInvalid/);
   assert.doesNotMatch(component, /Leave blank if you do not wish to add this offering|Optional amount|puja-arpan-offering__optional|Punariji/);

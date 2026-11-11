@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import express, { type RequestHandler } from "express";
 import { test } from "node:test";
 import {
   calculateEffectiveDraftExpiry,
@@ -10,6 +11,7 @@ import {
   validateBusinessRules,
   type DraftInput,
 } from "./puja-drafts";
+import { createPujaDraftRouter } from "./puja-drafts";
 
 function localDateKey(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -52,9 +54,9 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
     }],
     sankalp: "",
     fulfilment: "temple",
-    basicArpanSelected: true,
+    basicArpanQuantity: 1,
     pranamiAmount: "752",
-    additionalArpanIds: ["red-garland"],
+    additionalArpanQuantities: { "red-garland": 1 },
     jeevaSevaSelected: true,
     prasadSevaSelected: false,
     danVikshaAmount: "12.50",
@@ -65,9 +67,12 @@ function draft(overrides: Partial<DraftInput> = {}): DraftInput {
 test("server quote applies provisional 150% fixed prices and leaves entered Dan amount unchanged", () => {
   const quote = calculateQuote(draft());
   assert.equal(quote.package.amount, 1499);
-  assert.equal(quote.arpanSubtotal, 1527); // 554 basket + 752 Pranami + 221 garland
+  assert.equal(quote.arpanSubtotal, 973); // one complimentary basket + 752 Pranami + 221 garland
+  assert.equal(quote.arpanItems[0].amount, 0);
+  assert.equal(quote.arpanItems[0].quantity, 1);
+  assert.equal(quote.arpanItems[0].complimentaryQuantity, 1);
   assert.equal(quote.sevaSubtotal, 399.5); // 387 Jeeva Seva + Rs.12.50 entered Dan/Viksha
-  assert.equal(quote.grandTotal, 3425.5);
+  assert.equal(quote.grandTotal, 2871.5);
 });
 
 test("server quote uses regular catalogue rates for Regular Puja", () => {
@@ -77,9 +82,9 @@ test("server quote uses regular catalogue rates for Regular Puja", () => {
     pranamiAmount: "501",
   }));
   assert.equal(quote.package.amount, 999);
-  assert.equal(quote.arpanSubtotal, 1017);
+  assert.equal(quote.arpanSubtotal, 648);
   assert.equal(quote.sevaSubtotal, 270.5);
-  assert.equal(quote.grandTotal, 2286.5);
+  assert.equal(quote.grandTotal, 1917.5);
 });
 
 test("server rejects Regular category on marked Special Day dates", () => {
@@ -234,10 +239,208 @@ test("server validates the common Gotra, Don't Know, and independent participant
   })) ?? "", /effective Gotra must match/);
 });
 
-test("server rejects repeated offering IDs and negative or malformed Dan/Viksha", () => {
-  assert.match(validateBusinessRules(draft({ additionalArpanIds: ["red-garland", "red-garland"] })) ?? "", /only once/);
+test("server rejects repeated legacy offering IDs and negative or malformed Dan/Viksha", () => {
+  const legacy = {
+    ...draft(),
+    basicArpanQuantity: undefined,
+    additionalArpanQuantities: undefined,
+    basicArpanSelected: false,
+    additionalArpanIds: ["red-garland", "red-garland"],
+  };
+  assert.equal(pujaDraftInputSchema.safeParse(legacy).success, false);
   assert.match(validateBusinessRules(draft({ danVikshaAmount: "-1" })) ?? "", /non-negative/);
   assert.match(validateBusinessRules(draft({ danVikshaAmount: "1.234" })) ?? "", /non-negative/);
+});
+
+test("one complimentary Basic Basket and paid extras calculate for all packages and quantities", () => {
+  const cases = [
+    { packageId: "single", count: 1, packagePrice: 999 },
+    { packageId: "two-persons", count: 2, packagePrice: 1499 },
+    { packageId: "family", count: 3, packagePrice: 1899 },
+    { packageId: "large-family", count: 5, packagePrice: 2399 },
+  ] as const;
+  for (const item of cases) {
+    for (const quantity of [1, 2, 3]) {
+      const participants = Array.from({ length: item.count }, (_, index) => ({
+        name: `Devotee ${index + 1}`,
+        relationship: index === 0 ? "Self" : "Family",
+        gotra: "Bharadwaja",
+        gotraOverride: null,
+        gotraOverrideOther: "",
+      }));
+      const quote = calculateQuote(draft({
+        category: "Regular",
+        pujaDate: findDate(false),
+        packageId: item.packageId,
+        participants,
+        basicArpanQuantity: quantity,
+        pranamiAmount: "",
+        additionalArpanQuantities: {},
+        jeevaSevaSelected: false,
+        danVikshaAmount: "",
+      }));
+      assert.equal(quote.arpanItems[0].quantity, quantity);
+      assert.equal(quote.arpanItems[0].complimentaryQuantity, 1);
+      assert.equal(quote.arpanItems[0].amount, (quantity - 1) * 369);
+      assert.equal(quote.arpanSubtotal, (quantity - 1) * 369);
+      assert.equal(quote.grandTotal, item.packagePrice + (quantity - 1) * 369);
+    }
+  }
+});
+
+test("server multiplies other Arpan quantities and applies the provisional Special rate", () => {
+  const regular = calculateQuote(draft({
+    category: "Regular",
+    pujaDate: findDate(false),
+    basicArpanQuantity: 1,
+    pranamiAmount: "",
+    additionalArpanQuantities: { "red-garland": 3, coconut: 2 },
+    jeevaSevaSelected: false,
+    danVikshaAmount: "",
+  }));
+  assert.deepEqual(regular.arpanItems.map(item => [item.id, item.quantity, item.amount]), [
+    ["basic-arpan", 1, 0],
+    ["red-garland", 3, 441],
+    ["coconut", 2, 294],
+  ]);
+  assert.equal(regular.arpanSubtotal, 735);
+
+  const special = calculateQuote(draft({
+    category: "Special",
+    basicArpanQuantity: 3,
+    pranamiAmount: "",
+    additionalArpanQuantities: {},
+    jeevaSevaSelected: false,
+    danVikshaAmount: "",
+  }));
+  assert.equal(special.arpanItems[0].unitPrice, 554);
+  assert.equal(special.arpanSubtotal, 1108);
+});
+
+test("quantity input rejects zero basket count, fractional, negative, excessive and unknown item quantities", () => {
+  const invalidInputs = [
+    draft({ basicArpanQuantity: 0 }),
+    draft({ basicArpanQuantity: 1.5 }),
+    draft({ basicArpanQuantity: 21 }),
+    draft({ additionalArpanQuantities: { coconut: -1 } }),
+    draft({ additionalArpanQuantities: { coconut: 1.5 } }),
+    draft({ additionalArpanQuantities: { coconut: 21 } }),
+    draft({ additionalArpanQuantities: { mystery: 1 } as never }),
+  ];
+  for (const input of invalidInputs) {
+    assert.equal(pujaDraftInputSchema.safeParse(input).success, false);
+  }
+  assert.match(
+    validateBusinessRules(draft({ basicArpanQuantity: 0 })) ?? "",
+    /quantity must be a whole number/,
+    "business validation rejects a malformed quantity too",
+  );
+  assert.match(
+    validateBusinessRules({ ...draft(), basicArpanQuantity: 0 }) ?? "",
+    /quantity must be a whole number/,
+    "business validation also rejects tampered in-memory data",
+  );
+});
+
+test("quantity data round-trips through saved drafts and legacy checkbox data normalizes safely", () => {
+  const current = draft({
+    basicArpanQuantity: 3,
+    additionalArpanQuantities: { coconut: 2, "red-garland": 1 },
+  });
+  const saved = pujaStoredDraftSchema.safeParse(current);
+  assert.equal(saved.success, true);
+  if (saved.success) {
+    assert.equal(saved.data.basicArpanQuantity, 3);
+    assert.deepEqual(saved.data.additionalArpanQuantities, { coconut: 2, "red-garland": 1 });
+  }
+
+  const legacyBase = {
+    ...draft(),
+    basicArpanQuantity: undefined,
+    additionalArpanQuantities: undefined,
+  };
+  const legacySelected = pujaStoredDraftSchema.safeParse({
+    ...legacyBase,
+    basicArpanSelected: true,
+    additionalArpanIds: ["coconut"],
+  });
+  const legacyUnselected = pujaStoredDraftSchema.safeParse({
+    ...legacyBase,
+    basicArpanSelected: false,
+    additionalArpanIds: [],
+  });
+  assert.equal(legacySelected.success, true);
+  assert.equal(legacyUnselected.success, true);
+  if (legacySelected.success && legacyUnselected.success) {
+    assert.equal(legacySelected.data.basicArpanQuantity, 1);
+    assert.equal(legacyUnselected.data.basicArpanQuantity, 1);
+    const selectedQuote = calculateQuote(legacySelected.data);
+    const unselectedQuote = calculateQuote(legacyUnselected.data);
+    assert.equal(selectedQuote.arpanItems[0].amount, 0);
+    assert.equal(unselectedQuote.arpanItems[0].amount, 0);
+    assert.equal(selectedQuote.arpanSubtotal - unselectedQuote.arpanSubtotal, 221,
+      "the legacy selected Coconut remains one paid Special Day item; the basket is not recharged");
+    assert.deepEqual(legacySelected.data.additionalArpanQuantities, { coconut: 1 });
+  }
+});
+
+test("guest server quote endpoint uses canonical quantities before the authenticated draft routes", async t => {
+  let authenticatedRequests = 0;
+  const requireTestAuth: RequestHandler = (_req, res) => {
+    authenticatedRequests += 1;
+    res.status(401).json({ message: "Sign in required." });
+  };
+  const app = express();
+  app.use(express.json());
+  app.use("/api/puja-drafts", createPujaDraftRouter(requireTestAuth));
+  const server = app.listen(0);
+  await new Promise<void>(resolve => server.once("listening", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const origin = `http://127.0.0.1:${address.port}`;
+  t.after(() => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+
+  const pricingResponse = await fetch(`${origin}/api/puja-drafts/arpan-pricing`);
+  assert.equal(pricingResponse.status, 200);
+  const pricing = await pricingResponse.json() as { basicArpanExtraUnitPrice: number; maxItemQuantity: number; currency: string };
+  assert.equal(pricing.basicArpanExtraUnitPrice, 369);
+  assert.equal(pricing.maxItemQuantity, 20);
+  assert.equal(pricing.currency, "INR");
+
+  const data = draft({
+    category: "Regular",
+    pujaDate: findDate(false),
+    packageId: "family",
+    participants: [
+      { name: "One", relationship: "Self", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+      { name: "Two", relationship: "Spouse", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+      { name: "Three", relationship: "Child", gotra: "Bharadwaja", gotraOverride: null, gotraOverrideOther: "" },
+    ],
+    basicArpanQuantity: 3,
+    pranamiAmount: "",
+    additionalArpanQuantities: { coconut: 2 },
+    jeevaSevaSelected: false,
+    prasadSevaSelected: false,
+    danVikshaAmount: "",
+  });
+  const {
+    idempotencyKey: _key,
+    privacyNoticeAccepted: _privacy,
+    privacyNoticeVersion: _version,
+    requestDeclarationAccepted: _declaration,
+    ...quoteInput
+  } = data;
+  const response = await fetch(`${origin}/api/puja-drafts/quote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", origin },
+    body: JSON.stringify(quoteInput),
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json() as { quote: ReturnType<typeof calculateQuote> };
+  assert.equal(body.quote.arpanItems[0].amount, 738);
+  assert.equal(body.quote.arpanItems[0].quantity, 3);
+  assert.equal(body.quote.arpanSubtotal, 1032);
+  assert.equal(authenticatedRequests, 0, "anonymous preview quote does not invoke draft authentication");
 });
 
 test("Delivered to you drafts validate without collecting an address", () => {

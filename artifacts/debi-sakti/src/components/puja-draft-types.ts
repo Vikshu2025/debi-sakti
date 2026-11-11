@@ -25,6 +25,20 @@ export type PujaDraftParticipant = {
   gotraOverrideOther?: string;
 };
 
+export const PUJA_ARPAN_ITEM_IDS = [
+  "red-garland",
+  "mustard-oil",
+  "black-sesame-urad-oil",
+  "coconut",
+  "fruit-basket",
+  "sweet-prasad",
+  "bhog",
+  "bastra-shari",
+] as const;
+export type PujaArpanItemId = typeof PUJA_ARPAN_ITEM_IDS[number];
+export type PujaArpanQuantities = Partial<Record<PujaArpanItemId, number>>;
+export const MAX_PUJA_ARPAN_ITEM_QUANTITY = 20;
+
 export const NOT_APPLICABLE_RELATIONSHIP = "Not Applicable";
 
 export function relationshipForPujaPackage(
@@ -67,9 +81,10 @@ export type PujaDraftData = {
   participants: PujaDraftParticipant[];
   sankalp: string;
   fulfilment: "delivered" | "temple" | "distressed";
-  basicArpanSelected: boolean;
+  /** One basket is always included. Values above one add paid baskets. */
+  basicArpanQuantity: number;
   pranamiAmount: string;
-  additionalArpanIds: string[];
+  additionalArpanQuantities: PujaArpanQuantities;
   jeevaSevaSelected: boolean;
   prasadSevaSelected: boolean;
   danVikshaAmount: string;
@@ -81,11 +96,24 @@ export type PujaDraftData = {
 
 export type PujaDraftQuote = {
   package: { id: string; name: string; peopleCount: string; amount: number };
-  arpanItems: { id: string; name: string; amount: number }[];
+  arpanItems: {
+    id: string;
+    name: string;
+    quantity: number;
+    unitPrice: number | null;
+    complimentaryQuantity?: number;
+    amount: number;
+  }[];
   arpanSubtotal: number;
-  sevaItems: { id: string; name: string; amount: number }[];
+  sevaItems: { id: string; name: string; quantity: number; unitPrice: number | null; amount: number }[];
   sevaSubtotal: number;
   grandTotal: number;
+  currency: "INR";
+};
+
+export type PujaArpanPricingResponse = {
+  basicArpanExtraUnitPrice: number;
+  maxItemQuantity: number;
   currency: "INR";
 };
 

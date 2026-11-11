@@ -22,7 +22,7 @@ const submitInputSchema = z.object({
   submissionAcknowledged: z.literal(true),
 }).strict();
 
-const PRICING_VERSION = "puja-catalog-2026-11-provisional-v1";
+const PRICING_VERSION = "puja-catalog-2026-11-arpan-quantity-v2";
 const RULES_VERSION = "puja-booking-rules-2026-11-v1";
 const MAX_SUPPORTED_TOTAL = 9_999_999_999.99; // numeric(12,2) storage limit
 const requestLimiter = new Map<string, { count: number; expiresAt: number }>();

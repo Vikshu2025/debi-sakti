@@ -17,7 +17,7 @@ function snapshot(deitySlug = "kali") {
     selectedParticipantCount: 3, participantCountsByOption: { family: 3 },
     commonGotra: "Other", commonGotraOther: "Common test gotra", sankalpText: "Synthetic wish\nSecond line",
     completedPujaOptionId: "family", detailsDialogOptionId: null, dialogStep: "seva",
-    basicArpanSelected: true, pranamiAmount: "501", additionalArpanSelections: { coconut: true },
+    basicArpanQuantity: 2, pranamiAmount: "501", additionalArpanQuantities: { coconut: 2 },
     arpanFulfilment: "delivered",
     jeevaSevaSelected: true, prasadSevaSelected: true, danVikshaAmount: "100",
     requestDeclarationAccepted: true, privacyNoticeAccepted: true, reviewStage: true, savedDraftId: null,
@@ -87,6 +87,49 @@ test("secure guest auth handoff preserves exact state and is browser/owner bound
       },
     })).status, 400);
   });
+});
+
+test("legacy auth handoff basket selection restores as one included basket without an invented paid extra", async t => {
+  const app = express();
+  app.use("/api/puja-auth-handoff", createPujaAuthHandoffRouter(
+    req => req.get("x-test-owner") ?? null, () => secret,
+  ));
+  const server = app.listen(0);
+  await new Promise<void>(resolve => server.once("listening", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const origin = `http://127.0.0.1:${address.port}`;
+  t.after(() => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+
+  const legacy = {
+    ...snapshot(),
+    basicArpanSelected: true,
+    additionalArpanSelections: { coconut: true },
+  } as Record<string, unknown>;
+  delete legacy.basicArpanQuantity;
+  delete legacy.additionalArpanQuantities;
+  const response = await fetch(`${origin}/api/puja-auth-handoff`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      origin,
+    },
+    body: JSON.stringify({ snapshot: legacy }),
+  });
+  assert.equal(response.status, 200);
+  const cookie = response.headers.get("set-cookie")!.split(";")[0];
+  const sealed = await response.json() as { token: string };
+  const restored = await fetch(`${origin}/api/puja-auth-handoff/restore`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", origin, cookie },
+    body: JSON.stringify({ token: sealed.token }),
+  });
+  assert.equal(restored.status, 200);
+  const body = await restored.json() as { snapshot: Record<string, unknown> };
+  assert.equal(body.snapshot.basicArpanQuantity, 1);
+  assert.deepEqual(body.snapshot.additionalArpanQuantities, { coconut: 1 });
+  assert.equal("basicArpanSelected" in body.snapshot, false);
+  assert.equal("additionalArpanSelections" in body.snapshot, false);
 });
 
 test("legacy handoff restore redacts historical address and reseals an address-free snapshot", async t => {

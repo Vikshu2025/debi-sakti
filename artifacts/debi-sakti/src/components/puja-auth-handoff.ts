@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type {
-  PujaDeitySlug, PujaGotraEditorParticipant, PujaGotraOption,
+  PujaArpanQuantities, PujaDeitySlug, PujaGotraEditorParticipant, PujaGotraOption,
 } from "./puja-draft-types";
 
 export type PujaEditorSnapshot = {
@@ -17,9 +17,9 @@ export type PujaEditorSnapshot = {
   completedPujaOptionId: "single" | "two-persons" | "family" | "large-family" | null;
   detailsDialogOptionId: "single" | "two-persons" | "family" | "large-family" | null;
   dialogStep: "details" | "arpan" | "seva";
-  basicArpanSelected: boolean;
+  basicArpanQuantity: number;
   pranamiAmount: string;
-  additionalArpanSelections: Partial<Record<string, boolean>>;
+  additionalArpanQuantities: PujaArpanQuantities;
   arpanFulfilment: "delivered" | "temple" | "distressed" | null;
   jeevaSevaSelected: boolean;
   prasadSevaSelected: boolean;
