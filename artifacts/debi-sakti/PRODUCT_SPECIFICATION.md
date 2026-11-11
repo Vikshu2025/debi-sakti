@@ -143,16 +143,20 @@ The selected option also controls the complimentary Basic Arpan Basket: “Deliv
 
 Profile addresses are optional and are not part of registration. An authenticated user may add, label, list, edit, and delete multiple reusable Profile addresses. Each address belongs to the Clerk account ID of its owner.
 
+**USER-APPROVED — platform-wide Saved Addresses:** Profile provides one shared Saved Addresses facility that a user may reuse across Puja bookings, Samagri purchases, and future marketplace or other physical-delivery services. This shares the address source, not transaction records or access: each service remains logically separate and may use an address only for its own authorized transaction. Address collection is shown only when a transaction requires physical delivery; digital services and fulfilment choices that do not require delivery must not request an address. A Preferred Address may be suggested only in a transaction that requires physical delivery. A suggestion is never a silent selection or confirmation: for every transaction, the user must review and explicitly confirm the address, and may choose another saved address or enter a one-time address. On confirmation, create a separate, protected, transaction-specific address snapshot that is immutable after confirmation. Later Profile edits or deletion must not change an active or historical transaction snapshot. These rules apply across Puja, Samagri, and future physical-delivery services, subject to each service's approved delivery, privacy, retention, and legal gates.
+
 - Users may explicitly mark a saved address as Preferred through Profile management.
-- No address is silently made Preferred or automatically confirmed for a Puja.
+- A Preferred designation is explicit Profile state. It may guide a suggestion only where physical delivery is required; it never selects or confirms an address for any transaction.
 - Profile addresses remain available until the user edits/deletes them or closes the account, subject to applicable legal requirements and an approved account-closure process.
 - Profile addresses must not be automatically included in drafts or shared with Community, merchants, or service providers.
 
-**Current implementation status:** Profile address schema, API, and development UI exist, but the feature is fail-closed and not enabled. A dedicated Profile-address encryption key and development enable flag are absent. Preferred-address marking is a future requirement and is not currently implemented.
+**Current implementation status:** Profile address schema, API, and development UI exist, but the feature is fail-closed and not enabled. A dedicated Profile-address encryption key and development enable flag are absent. Preferred-address marking, cross-service reuse, and transaction-specific address selection/confirmation are approved requirements but are not currently implemented.
 
 ### 4.3 Checkout-only address collection
 
-For a Puja, address collection occurs only at the future Puja checkout/payment stage, and only when the user selected “Delivered to you.” At initial launch, that delivery option is available only when the confirmed destination address is within India. Eligibility depends on the destination, not the devotee's nationality or residence. Overseas devotees may still use Puja services subject to the same booking and administrative-confirmation rules; they must use the temple-arranged Minimum Samagri option where applicable because physical Samagri cannot be shipped overseas at launch. It does not occur while browsing, filling the booking editor, creating or reviewing a draft, saving, resuming, or completing authentication. A separately purchased Samagri order is home-delivery within India only at launch and therefore needs its own confirmed domestic order destination at checkout; there is no temple collection or overseas shipping. Detailed reuse of Profile addresses and its retention policy remain gated and must not be inferred from the Puja flow.
+Address collection is limited to the checkout for a transaction that requires physical delivery. Do not show an address form for digital services or non-delivery fulfilment choices. The shared Profile Saved Addresses facility may be offered for each eligible transaction under §4.2, but its use remains subject to the approvals and implementation gates in this specification.
+
+For a Puja, address collection occurs only at the future Puja checkout/payment stage, and only when the user selected “Delivered to you.” At initial launch, that delivery option is available only when the confirmed destination address is within India. Eligibility depends on the destination, not the devotee's nationality or residence. Overseas devotees may still use Puja services subject to the same booking and administrative-confirmation rules; they must use the temple-arranged Minimum Samagri option where applicable because physical Samagri cannot be shipped overseas at launch. Address collection does not occur while browsing, filling the booking editor, creating or reviewing a draft, saving, resuming, or completing authentication. A separately purchased Samagri order is home-delivery within India only at launch and therefore needs its own confirmed domestic order destination at checkout; there is no temple collection or overseas shipping.
 
 The same “Delivered to you” choice also sends the complimentary Basic Arpan Basket to the devotee's confirmed domestic address, together with other selected items applicable to that same delivery. When it can be consolidated with those items, do not create a separate basket delivery or shipment, or impose a separate basket-specific delivery charge. “Offer at Temple” arranges the basket for an offering at the temple on behalf of the devotee using the existing temple/Pujariji operational arrangement; “Distressed People” allocates it to the distressed people beneficiary arrangement. The basket must not default to home delivery or a Pujariji offering without the devotee's selection.
 
@@ -160,13 +164,13 @@ Domestic delivery eligibility, fees and operational rules must be configured sep
 
 At checkout:
 
-1. If the user has explicitly marked a Preferred address, suggest it. Otherwise, suggest the only saved address when there is exactly one; when there are multiple saved addresses and none is Preferred, let the user choose without silently selecting one. A suggestion or selection is not confirmation.
-2. The user reviews and explicitly confirms an address for the specific booking.
+1. Only for a transaction that requires physical delivery, if the user has explicitly marked a Preferred address, it may be suggested. Otherwise, suggest the only saved address when there is exactly one; when there are multiple saved addresses and none is Preferred, let the user choose without silently selecting one. A suggestion or selection is not confirmation.
+2. The user reviews and explicitly confirms an address for the specific transaction.
 3. If the user has no saved address, show address entry. If multiple saved addresses exist, allow choosing among them. Also allow a one-time address.
-4. Provide “Change address.” A booking-specific change must not update a Profile address automatically.
+4. Provide “Change address.” A transaction-specific change must not update a Profile address automatically.
 5. When entering a new address, provide an explicit optional “Save as my profile address” action. Save to Profile only after the user opts in.
 6. The server resolves a submitted saved-address ID under the authenticated owner. It must not trust client-supplied address fields when an existing saved ID is selected.
-7. Once confirmed, copy the selected address into an independent, encrypted booking-specific snapshot. Later Profile edits or deletion must not alter the snapshot.
+7. Once confirmed, copy the selected address into an independent, protected snapshot for that transaction and treat the confirmed snapshot as immutable. Puja bookings, Samagri purchases, and future marketplace/physical-delivery transactions must not share or overwrite one another's snapshots. Later Profile edits or deletion must not alter an active or historical snapshot.
 8. Validate that the confirmed delivery destination is within India for initial-stage physical delivery. Do not use a user's nationality or residence as a substitute for destination validation. Keep domestic delivery rules and charges separate from any future overseas shipping policy/configuration.
 
 ### 4.4 Retention, encryption, and access
@@ -189,7 +193,7 @@ The development project has a separate Profile-address table and owner-scoped AP
 
 Use the immutable Clerk account ID as the single DEBI SAKTI platform user identity. It is the shared authentication key for Community, Profile, Puja, future marketplace activity, and future services; do not create a second identity registry.
 
-Shared capabilities may include authentication, Profile, saved addresses, permission checks, audit events, and notification preferences. Sharing a capability does not merge the underlying service records or grant one module access to another module’s personal data.
+Shared capabilities may include authentication, Profile, saved addresses, permission checks, audit events, and notification preferences. The Profile Saved Addresses facility is shared for reuse across physical-delivery services, but each transaction requires its own address review and explicit confirmation and retains its own protected snapshot. Sharing a capability does not merge the underlying service records or grant one module access to another module’s personal data.
 
 ### 5.2 Modular capability boundaries
 
@@ -343,7 +347,7 @@ The following risks must be addressed in implementation and launch testing. List
 | Domestic delivery rules are confused with overseas shipping or a destination outside India is accepted at launch | Validate the confirmed destination as within India for launch-stage physical delivery; keep domestic eligibility/fees and any future overseas eligibility/shipping fees in separate policy/configuration domains; do not offer overseas shipping before the required assessment and explicit approval. |
 | International shipping costs or import/serviceability constraints make overseas fulfilment uneconomic or unavailable | Do not ship Samagri overseas at launch or imply international serviceability. Before any later proposal, assess shipping costs, customs/import restrictions, destination serviceability, taxes, delivery partners, pricing, returns/refunds and operational feasibility, then obtain explicit approval. |
 | The complimentary Basic Arpan Basket is charged separately, sent to a default destination, or shipped separately when it can be consolidated | Include one basket at no extra charge per Puja package; follow the devotee's selected Items Delivery / Use Details option; consolidate it with applicable selected items for the same confirmed domestic delivery and do not add a separate basket-specific delivery charge. |
-| Puja/checkout address or Profile-address data is exposed, retained too long, or becomes unreadable | Keep drafts address-free; require explicit booking confirmation; store an independent encrypted snapshot; separate encryption keys; enforce purpose-limited access, audit sensitive access, approve retention/support/privacy policy, and document key backup/rotation/recovery before enabling. |
+| Shared Profile-address data is exposed across services, a transaction snapshot changes with Profile edits, or address data is retained too long or becomes unreadable | Keep drafts address-free; collect addresses only for physical delivery; require explicit per-transaction confirmation; store separate protected transaction snapshots that Profile edits/deletion cannot change; separate encryption keys; enforce purpose-limited access, audit sensitive access, approve retention/support/privacy policy, and document key backup/rotation/recovery before enabling. |
 | Staff can change high-impact settings or view unrelated personal information | Enforce permissions server-side by role, module, record and purpose; keep department permissions least-privileged; audit privileged actions; decide whether high-impact actions require dual control. |
 | Scope is mistaken for a completed or launch-authorized system | Keep booking/payment/address features gated until approvals, integrations, operational workflows and acceptance tests are complete; do not claim availability or payment success based on UI state alone. |
 
@@ -377,7 +381,7 @@ Until each relevant gate is closed, keep its feature disabled and show users onl
 
 The following are product requirements or future scope, but this documentation update does not authorize or implement them:
 
-- Checkout address collection or Profile-to-checkout integration
+- Checkout address collection or Profile-to-checkout integration (approved architecture only; not enabled)
 - Profile Preferred-address controls
 - Puja booking submission, payment, confirmation, or fulfilment
 - Samagri order submission, payment, inventory reservation, or fulfilment
@@ -407,6 +411,7 @@ The following are product requirements or future scope, but this documentation u
 14. One Super Administrator manages staff and permissions; department roles are Puja Booking, Accounts & Payments, Samagri & Inventory, and Delivery. Department staff are least-privileged and cannot alter global settings or staff permissions unless explicitly authorized. Important actions are audited.
 15. Initial rollout operates with admin confirmation and zero domestic Samagri delivery charge; configurable domestic delivery charges follow immediately after launch. Overseas delivery is excluded until a separate future assessment and explicit approval. Hybrid confirmation, owned-product marketplace, third-party merchants and further services follow only in later phases.
 16. Each Puja includes one automatically included complimentary Basic Arpan Basket; quantity one is free and additional baskets use the current configurable unit price. Every fixed-price catalogue Arpan offering has a persisted quantity and server-calculated extended price. Legacy selections normalize conservatively without inventing paid extras. The current server configuration and its administrator update path are documented in §3.3.
+17. One optional Profile Saved Addresses facility is reusable across Puja, Samagri, and future marketplace/other physical-delivery services. Address collection is limited to transactions requiring physical delivery; a Preferred Address may be suggested but is never silently selected or confirmed. The user must review and explicitly confirm an address per transaction, may choose another saved address or enter a one-time address, and each transaction retains a separate protected snapshot unaffected by later Profile edits or deletion. Digital and non-delivery services do not request an address. This approved principle does not activate Profile-address use or checkout collection; existing privacy, consent, retention, encryption, domestic-delivery, and legal gates remain in force.
 
 ### 10.2 RECOMMENDATIONS NOT YET APPROVED
 
