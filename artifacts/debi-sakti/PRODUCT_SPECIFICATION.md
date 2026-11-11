@@ -17,7 +17,7 @@ Status labels used below:
 
 This document is the product reference for the current DEBI SAKTI launch scope and its intended extensions. It distinguishes:
 
-- **Initial public-launch scope** — four-deity Puja booking with online payment and administrative confirmation, plus optional, separately paid Samagri orders with online payment and home delivery. This is approved product scope, not a claim that these capabilities are implemented or launch-ready.
+- **Initial public-launch scope** — four-deity Puja booking with online payment and administrative confirmation, plus optional, separately paid Samagri orders with online payment and domestic delivery within India only. Overseas physical delivery is not available at launch. This is approved product scope, not a claim that these capabilities are implemented or launch-ready.
 - **Current development scope** — the four-deity shared Puja preview and address-free saved-draft experience described below.
 - **Implemented but gated** — code or data structures that exist but are deliberately unavailable for real customer use.
 - **Planned / deferred** — approved direction that requires a later implementation and its own readiness checks.
@@ -86,9 +86,13 @@ The values above describe the current configured interface. They do not establis
 
 ### 3.4 Minimum and additional Samagri
 
-**USER-APPROVED — Minimum Samagri for Puja:** Every Puja booking includes the cost of Minimum Samagri in the Puja booking price. It is not a separate mandatory checkout charge. DEBI SAKTI provides this Samagri for every Puja. If the devotee does not request physical delivery, DEBI SAKTI arranges it at the temple for the priest. If the devotee requests it, the Minimum Samagri may be delivered to the devotee's confirmed address.
+**USER-APPROVED — India-only physical-delivery boundary for the initial stage:** Physical Samagri delivery is available only to a destination address within India. Overseas shipping is not available in the initial stage because international charges may be extremely high and could exceed the amount received for a Puja service. Eligibility is determined by the delivery destination being in India, not by the devotee's nationality or country of residence. Overseas devotees may still use Puja services under the same booking and administrative-confirmation rules; no physical Samagri may be shipped overseas at launch. The temple-arranged Minimum Samagri option remains available where applicable.
 
-**USER-APPROVED — additional/enhanced Samagri:** Optional additional or enhanced Samagri is separately priced, purchased as a separate transaction, and paid online. Initial fulfilment for separately purchased Samagri is home delivery only; there is no temple-collection option. Initial delivery charges are zero. The platform must not make a permanent free-delivery promise: a delivery charge is intended to be introduced immediately after launch, separately calculated, administrator-configurable, and clearly disclosed before payment.
+**USER-APPROVED — Minimum Samagri for Puja:** Every Puja booking includes the cost of Minimum Samagri in the Puja booking price. It is not a separate mandatory checkout charge. DEBI SAKTI provides this Samagri for every Puja. If the devotee does not request physical delivery, DEBI SAKTI arranges it at the temple for the priest. If the devotee requests delivery, the Minimum Samagri may be delivered to the devotee's confirmed domestic Indian address.
+
+**USER-APPROVED — additional/enhanced Samagri:** Optional additional or enhanced Samagri is separately priced, purchased as a separate transaction, and paid online. Initial fulfilment for separately purchased Samagri is home delivery within India only; there is no temple-collection option and no overseas shipping. Initial domestic delivery charges are zero. The platform must not make a permanent free-delivery promise: a domestic delivery charge is intended to be introduced immediately after launch, separately calculated, administrator-configurable, and clearly disclosed before payment.
+
+Domestic delivery fees/rules and any future overseas shipping fees/rules are separate policy and configuration domains. Do not use domestic fee settings as overseas rates, infer international serviceability, or offer overseas delivery at launch.
 
 Samagri included in a Puja booking and separately purchased Samagri must be distinguishable in the catalogue, quote, transaction records, payment status, fulfilment and history. The separately purchased Samagri order must not be represented as part of the Puja booking lifecycle.
 
@@ -109,7 +113,7 @@ The separate general service directory currently includes illustrative/demo entr
 
 ### 3.7 Initial public-launch transaction scope
 
-**USER-APPROVED:** Initial public launch is intended to support both (a) a Puja booking transaction and (b) a separate optional Samagri purchase transaction. Both require online payment. They must have separate records, references, payment states and lifecycles, even when associated with the same devotee or Puja. A Samagri purchase is optional; Minimum Samagri is included in every Puja booking price as described above.
+**USER-APPROVED:** Initial public launch is intended to support both (a) a Puja booking transaction and (b) a separate optional Samagri purchase transaction. Both require online payment. They must have separate records, references, payment states and lifecycles, even when associated with the same devotee or Puja. A Samagri purchase is optional; Minimum Samagri is included in every Puja booking price as described above. Any physical Samagri delivery at launch is domestic to an address within India only; overseas devotees may still use Puja services under the normal booking rules, but overseas shipping is unavailable.
 
 This is a product-scope decision, not permission to enable booking submission or payment now. The current implementation status remains as stated in §3.6 until the privacy, support, retention, payment-provider, operational and acceptance gates in this specification have been closed.
 
@@ -138,7 +142,9 @@ Profile addresses are optional and are not part of registration. An authenticate
 
 ### 4.3 Checkout-only address collection
 
-For a Puja, address collection occurs only at the future Puja checkout/payment stage, and only when the user selected “Delivered to you.” It does not occur while browsing, filling the booking editor, creating or reviewing a draft, saving, resuming, or completing authentication. A separately purchased Samagri order is home-delivery only and therefore needs its own confirmed order destination at its checkout; detailed reuse of Profile addresses and its retention policy remain gated and must not be inferred from the Puja flow.
+For a Puja, address collection occurs only at the future Puja checkout/payment stage, and only when the user selected “Delivered to you.” At initial launch, that delivery option is available only when the confirmed destination address is within India. Eligibility depends on the destination, not the devotee's nationality or residence. Overseas devotees may still use Puja services subject to the same booking and administrative-confirmation rules; they must use the temple-arranged Minimum Samagri option where applicable because physical Samagri cannot be shipped overseas at launch. It does not occur while browsing, filling the booking editor, creating or reviewing a draft, saving, resuming, or completing authentication. A separately purchased Samagri order is home-delivery within India only at launch and therefore needs its own confirmed domestic order destination at checkout; there is no temple collection or overseas shipping. Detailed reuse of Profile addresses and its retention policy remain gated and must not be inferred from the Puja flow.
+
+Domestic delivery eligibility, fees and operational rules must be configured separately from any future overseas shipping eligibility, fees, taxes and rules. Overseas delivery is unavailable at launch and must not be offered or implied by a generic delivery option.
 
 At checkout:
 
@@ -149,6 +155,7 @@ At checkout:
 5. When entering a new address, provide an explicit optional “Save as my profile address” action. Save to Profile only after the user opts in.
 6. The server resolves a submitted saved-address ID under the authenticated owner. It must not trust client-supplied address fields when an existing saved ID is selected.
 7. Once confirmed, copy the selected address into an independent, encrypted booking-specific snapshot. Later Profile edits or deletion must not alter the snapshot.
+8. Validate that the confirmed delivery destination is within India for initial-stage physical delivery. Do not use a user's nationality or residence as a substitute for destination validation. Keep domestic delivery rules and charges separate from any future overseas shipping policy/configuration.
 
 ### 4.4 Retention, encryption, and access
 
@@ -162,7 +169,7 @@ At checkout:
 
 ### 4.5 Current address implementation status
 
-The development project has a separate Profile-address table and owner-scoped API, plus an encrypted booking-address snapshot foundation. Both are gated; checkout does not use Profile addresses, and booking submission/payment remain disabled. The development Profile-address table is additive and currently empty. No production migration or data operation is authorized by this specification.
+The development project has a separate Profile-address table and owner-scoped API, plus an encrypted booking-address snapshot foundation. Both are gated; checkout does not use Profile addresses, and booking submission/payment remain disabled. The development Profile-address table is additive and currently empty. No production migration or data operation is authorized by this specification. These foundations do not enable overseas delivery; launch-stage physical destinations must be in India.
 
 ## 5. Platform identity, modules, and extensibility
 
@@ -215,7 +222,7 @@ Refund initiation and refund completion are distinct states and must both be tra
 
 #### 5.3.3 Separately purchased Samagri transaction
 
-**USER-APPROVED:** An optional Samagri purchase is a separate online-payment transaction with its own unique reference, order record, payment status, inventory/fulfilment state and order history. Initial separately purchased Samagri fulfilment is home delivery only, with zero initial delivery charge. Its delivery address must be confirmed for that order and kept separate from Puja booking address snapshots; exact integration and retention remain gated by the privacy, support, key-management and retention approvals. A future delivery charge must be calculated separately, configurable by an administrator and disclosed before payment; no permanent free-delivery promise is approved.
+**USER-APPROVED:** An optional Samagri purchase is a separate online-payment transaction with its own unique reference, order record, payment status, inventory/fulfilment state and order history. Initial separately purchased Samagri fulfilment is home delivery within India only, with no temple collection or overseas shipping and zero initial domestic delivery charge. The confirmed destination—not the devotee's nationality or residence—determines domestic delivery eligibility. Its delivery address must be confirmed for that order and kept separate from Puja booking address snapshots; exact integration and retention remain gated by the privacy, support, key-management and retention approvals. A domestic delivery charge must be calculated separately, configurable by an administrator and disclosed before payment immediately after the initial launch period; no permanent free-delivery promise is approved. Any future overseas shipping fees, eligibility and operating rules are a separate policy/configuration domain and are not approved or available at launch.
 
 Marketplace-order machinery must not be used to collapse Puja booking and Samagri purchase into one lifecycle. Any later marketplace order model may share appropriate platform capabilities but must retain transaction-specific records and state.
 
@@ -255,8 +262,9 @@ Role names alone are not authorization. Enforce access server-side by owner, rec
 - Viewing booked, pending and remaining capacity.
 - Safely reconciling pending payments before capacity is released or a booking is changed. Existing confirmed bookings remain unaffected by later closure.
 - Recording who changed a setting, when, and the reason. Reopening may be manual or scheduled.
+- Managing domestic delivery eligibility and charges separately from any future overseas shipping policy/configuration. Initial physical Samagri delivery must remain limited to confirmed destinations within India; administrators must not enable overseas shipping without a separate assessment and explicit approval.
 
-The admin dashboard should provide operational views for Puja bookings, calendar/capacity, payments/refunds, Samagri catalogue/inventory/orders, delivery, devotee booking-related coordination, reports and system settings. Keep Puja booking and Samagri order histories separate even when linked to the same devotee.
+The admin dashboard should provide operational views for Puja bookings, calendar/capacity, payments/refunds, Samagri catalogue/inventory/orders, domestic delivery, devotee booking-related coordination, reports and system settings. Keep Puja booking and Samagri order histories separate even when linked to the same devotee. Domestic delivery fees/rules and any future overseas shipping fees/rules must have distinct policy/configuration controls; overseas controls remain unavailable until explicitly approved.
 
 Priority queues:
 
@@ -288,15 +296,15 @@ The role matrix below is the approved functional boundary; exact per-action perm
 
 ### Phase 1 — Initial public launch: Puja and Samagri transactions
 
-**USER-APPROVED target scope:** complete and accept both (a) the shared four-deity Puja booking workflow with online payment followed by administrative confirmation (Option B), and (b) the separate optional Samagri order, online payment and home-delivery workflow. Include the minimum Samagri cost in every Puja booking price. Initially set Samagri delivery charges to zero without promising permanent free delivery. Keep the two transactions separate.
+**USER-APPROVED target scope:** complete and accept both (a) the shared four-deity Puja booking workflow with online payment followed by administrative confirmation (Option B), and (b) the separate optional Samagri order, online payment and home-delivery-within-India workflow. Physical delivery is domestic only at launch, determined by the destination address; overseas shipping is unavailable. Overseas devotees may use Puja services subject to normal booking and administrative-confirmation rules, with temple-arranged Minimum Samagri where applicable. Include the minimum Samagri cost in every Puja booking price. Initially set domestic Samagri delivery charges to zero without promising permanent free delivery. Keep domestic delivery policy separate from any future overseas shipping policy, and keep the Puja and Samagri transactions separate.
 
 **Current development state and gates:** the four-deity preview and address-free saved-draft flow exist; booking submission, payment, confirmation and live fulfilment remain disabled as stated in §3.6. This specification records the approved target, not completion. Before activation, close the privacy notice, consent, support-contact, retention, provider, key-management, availability/capacity, admin-workflow and end-to-end acceptance gates. Checkout address capture and Profile-address use remain disabled until the applicable approvals and dedicated keys are in place.
 
-Operate initial launch with administrative confirmation and zero Samagri delivery charge. Introduce a separately calculated, administrator-configurable delivery charge immediately after launch, with clear disclosure before payment and any required legal/tax review.
+Operate initial launch with administrative confirmation and zero domestic Samagri delivery charge. Introduce a separately calculated, administrator-configurable domestic delivery charge immediately after launch, with clear disclosure before payment and any required legal/tax review. Do not offer overseas physical delivery during this initial stage.
 
 ### Phase 2 — Immediate post-launch operations and refinement
 
-Immediately after the initial zero-delivery-charge launch period, introduce the separately calculated, administrator-configurable delivery charge with clear pre-payment disclosure and any required legal/tax approval. After the initial service has operated smoothly, consider Option C hybrid confirmation for eligible bookings and administrator handling for exceptions. Define measurable operational stability criteria and obtain approval before changing the confirmation model.
+Immediately after the initial zero-domestic-delivery-charge launch period, introduce the separately calculated, administrator-configurable domestic delivery charge with clear pre-payment disclosure and any required legal/tax approval. Keep domestic delivery fees/rules separate from overseas shipping fees/rules. Overseas delivery is not part of this phase unless it has first passed the separate assessment and explicit approval gate in Phase 4. After the initial service has operated smoothly, consider Option C hybrid confirmation for eligible bookings and administrator handling for exceptions. Define measurable operational stability criteria and obtain approval before changing the confirmation model.
 
 ### Phase 3 — DEBI SAKTI-owned devotional products
 
@@ -305,6 +313,8 @@ Once initial Puja and Samagri services are stable, add a marketplace starting wi
 ### Phase 4 — Third-party merchants and further services
 
 Introduce third-party merchants only after legal, financial, settlement, fulfilment and access controls are ready, including merchant onboarding and explicit seller responsibility. Add further devotional services and service providers only with their own approved scope, availability, pricing, provider eligibility, fulfilment, cancellation/refund, privacy and support rules. Keep records separate while associating them with the same customer identity.
+
+**FUTURE / NOT YET APPROVED — overseas physical delivery:** Overseas delivery may be considered only after international shipping costs, customs/import restrictions, destination serviceability, taxes, delivery partners, pricing, returns/refunds and operational feasibility are assessed and the policy is explicitly approved. Keep overseas shipping fees/rules in a separate policy/configuration domain from domestic delivery. Do not invent international rates, imply that service will be available, or enable overseas shipping before that approval. Overseas devotees may continue to use Puja services under the normal booking and administrative-confirmation rules; the initial-stage temple-arranged Minimum Samagri option remains available where applicable, but no physical Samagri is shipped overseas at launch.
 
 ## 7. Risks and safeguards
 
@@ -318,6 +328,8 @@ The following risks must be addressed in implementation and launch testing. List
 | A date cannot be fulfilled after payment, or an alternative is applied without consent | Record each proposal and response; require explicit devotee choice before changing date; disclose and obtain approval for price differences; track cancellation and full-refund initiation/completion. |
 | Samagri inventory changes after order placement | Define reservation and out-of-stock handling before launch; prevent overselling; provide an operational resolution path and track any cancellation/refund independently. |
 | Delivery fees are introduced without clear disclosure or are accidentally treated as permanently zero | Keep zero-charge behavior limited to the initial launch period; configure fee separately; test administrator changes, calculation, tax treatment and pre-payment disclosure before the fee starts. |
+| Domestic delivery rules are confused with overseas shipping or a destination outside India is accepted at launch | Validate the confirmed destination as within India for launch-stage physical delivery; keep domestic eligibility/fees and any future overseas eligibility/shipping fees in separate policy/configuration domains; do not offer overseas shipping before the required assessment and explicit approval. |
+| International shipping costs or import/serviceability constraints make overseas fulfilment uneconomic or unavailable | Do not ship Samagri overseas at launch or imply international serviceability. Before any later proposal, assess shipping costs, customs/import restrictions, destination serviceability, taxes, delivery partners, pricing, returns/refunds and operational feasibility, then obtain explicit approval. |
 | Puja/checkout address or Profile-address data is exposed, retained too long, or becomes unreadable | Keep drafts address-free; require explicit booking confirmation; store an independent encrypted snapshot; separate encryption keys; enforce purpose-limited access, audit sensitive access, approve retention/support/privacy policy, and document key backup/rotation/recovery before enabling. |
 | Staff can change high-impact settings or view unrelated personal information | Enforce permissions server-side by role, module, record and purpose; keep department permissions least-privileged; audit privileged actions; decide whether high-impact actions require dual control. |
 | Scope is mistaken for a completed or launch-authorized system | Keep booking/payment/address features gated until approvals, integrations, operational workflows and acceptance tests are complete; do not claim availability or payment success based on UI state alone. |
@@ -338,12 +350,13 @@ The following remain open or require separate approval before the related capabi
 10. Notification channels, consent, delivery guarantees, and privacy-safe message content.
 11. Samagri inventory reservation, stock changes and handling of an item becoming unavailable after order placement.
 12. Delivery provider/dispatch integration, delivery exceptions and proof-of-delivery requirements.
-13. Delivery-fee start date, rates/configuration permissions, tax treatment and devotee disclosure. The intended timing is immediately after the initial zero-fee launch period; implementation details remain open.
+13. Domestic delivery-fee start date, rates/configuration permissions, tax treatment and devotee disclosure. The intended timing is immediately after the initial zero-domestic-fee launch period; implementation details remain open. Domestic fees/rules must remain separate from any future overseas shipping fees/rules.
 14. Whether additional Samagri may be ordered independently of a Puja booking.
 15. Whether to adopt the recommendation for dual control on high-impact administrative actions and the relevant thresholds.
 16. Exact role/action matrix, including any narrowly authorized exceptions to department restrictions.
 17. Working reservation timing needs end-to-end testing and operational review; the approved 15-minute reservation plus up to 30-minute verification grace is not a gateway guarantee.
 18. Launch acceptance remains pending, including Stage A QA and complete Puja/Samagri payment and admin-operation testing.
+19. Overseas shipping is excluded from initial launch. Any later consideration requires an assessment of international shipping costs, customs/import restrictions, destination serviceability, taxes, delivery partners, pricing, returns/refunds and operational feasibility, followed by explicit approval. Do not invent rates or imply availability before then.
 
 Until each relevant gate is closed, keep its feature disabled and show users only accurate, approved status information. This specification does not approve a retention duration, support address, payment provider, merchant, service provider, availability source, or production deployment.
 
@@ -367,22 +380,22 @@ The following are product requirements or future scope, but this documentation u
 
 1. Initial public launch includes four-deity Puja booking and separate optional Samagri purchase; both require online payment and have independent records, references, statuses and lifecycles.
 2. Minimum Samagri is included in every Puja booking price and supplied by DEBI SAKTI. It is arranged at the temple for the priest unless the devotee requests delivery to a confirmed address.
-3. Additional/enhanced Samagri is optional, separately priced, paid online, and initially fulfilled by home delivery only; no temple collection for those purchases.
-4. Samagri delivery charge is zero initially but is intended to be introduced immediately after launch as a separately calculated, administrator-configurable charge disclosed before payment. Do not promise permanently free delivery.
-5. Initial Puja workflow is Option B: online payment first, then “Payment Successful — Awaiting Administrative Confirmation”; payment success never means Puja confirmation. Option C hybrid confirmation is future-only.
-6. For an unavailable requested date after payment, offer alternative dates before cancellation. Three is the practical default. The devotee must explicitly accept any date change. If all alternatives are declined, cancel and initiate a full refund. Record the interaction and obtain approval before applying any price difference or extra payment.
-7. Payment uncertainty, gateway reconciliation, duplicate-charge handling, server-side verification, unique references and idempotency follow §5.3.2. A distinct Payment Verification Pending state is required.
-8. Working reservation policy is 15 minutes plus up to 30 minutes of verification grace for uncertain gateway outcomes. Do not request a second payment or release capacity until the outcome is reconciled; timing remains subject to testing and operational review.
-9. Booking controls include global, deity-wise and date-wise open/close; administrator-defined capacity; booked/pending/remaining views; safe pending-payment reconciliation; confirmed bookings unaffected by closure; and auditable changes with actor, timestamp and reason.
-10. Admin dashboard operational areas and priority queues are listed in §5.6.
-11. One Super Administrator manages staff and permissions; department roles are Puja Booking, Accounts & Payments, Samagri & Inventory, and Delivery. Department staff are least-privileged and cannot alter global settings or staff permissions unless explicitly authorized. Important actions are audited.
-12. Initial rollout operates with admin confirmation and zero Samagri delivery charge; configurable delivery charges follow immediately after launch. Hybrid confirmation, owned-product marketplace, third-party merchants and further services follow only in later phases.
+3. Initial physical Samagri delivery is domestic within India only, based on the destination address rather than the devotee's nationality or residence. Overseas devotees may use Puja services under normal rules; no physical Samagri is shipped overseas at launch, and temple-arranged Minimum Samagri remains available where applicable.
+4. Additional/enhanced Samagri is optional, separately priced, paid online, and initially fulfilled by home delivery within India only; no temple collection or overseas shipping for those purchases.
+5. Domestic Samagri delivery charge is zero initially but is intended to be introduced immediately after launch as a separately calculated, administrator-configurable charge disclosed before payment. Do not promise permanently free delivery. Domestic delivery rules/fees and any future overseas shipping rules/fees are separate policy/configuration domains.
+6. Initial Puja workflow is Option B: online payment first, then “Payment Successful — Awaiting Administrative Confirmation”; payment success never means Puja confirmation. Option C hybrid confirmation is future-only.
+7. For an unavailable requested date after payment, offer alternative dates before cancellation. Offering up to three alternatives is the user-approved practical default, while operations may offer a different number when appropriate. The devotee must explicitly choose before any date is changed. If all alternatives are declined, cancel and initiate a full refund. Record the interaction and obtain approval before applying any price difference or extra payment.
+8. Payment uncertainty, gateway reconciliation, duplicate-charge handling, server-side verification, unique references and idempotency follow §5.3.2. A distinct Payment Verification Pending state is required.
+9. Working reservation policy is 15 minutes plus up to 30 minutes of verification grace for uncertain gateway outcomes. Do not request a second payment or release capacity until the outcome is reconciled; timing remains subject to testing and operational review.
+10. Booking controls include global, deity-wise and date-wise open/close; administrator-defined capacity; booked/pending/remaining views; safe pending-payment reconciliation; confirmed bookings unaffected by closure; and auditable changes with actor, timestamp and reason.
+11. Admin dashboard operational areas and priority queues are listed in §5.6.
+12. One Super Administrator manages staff and permissions; department roles are Puja Booking, Accounts & Payments, Samagri & Inventory, and Delivery. Department staff are least-privileged and cannot alter global settings or staff permissions unless explicitly authorized. Important actions are audited.
+13. Initial rollout operates with admin confirmation and zero domestic Samagri delivery charge; configurable domestic delivery charges follow immediately after launch. Overseas delivery is excluded until a separate future assessment and explicit approval. Hybrid confirmation, owned-product marketplace, third-party merchants and further services follow only in later phases.
 
 ### 10.2 RECOMMENDATIONS NOT YET APPROVED
 
 1. Use dual-control approval for high-impact actions such as large refunds, payment-setting changes or Super Administrator assignment. Thresholds and adoption are undecided.
-2. Treat three alternative dates as a practical default while permitting operations to offer a different number when appropriate; three is not a hard limit.
-3. Define measurable operational stability criteria before considering the later Option C confirmation model.
+2. Define measurable operational stability criteria before considering the later Option C confirmation model.
 
 ### 10.3 OPEN ITEMS, in priority order
 
