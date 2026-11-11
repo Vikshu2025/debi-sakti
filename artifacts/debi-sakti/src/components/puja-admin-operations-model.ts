@@ -28,14 +28,14 @@ export type SamagriOrderStatus =
   | "preparing"
   | "packing"
   | "ready-for-handover"
-  | "handed-over"
-  | "dispatched"
+  | "handed-to-carrier"
   | "completed"
   | "cancelled";
-export type DeliveryStatus =
-  | "assigned"
+export type ShipmentStatus =
+  | "created"
   | "ready-for-dispatch"
   | "dispatched"
+  | "in-transit"
   | "out-for-delivery"
   | "delivered"
   | "failed-delivery"
@@ -89,6 +89,8 @@ export interface SyntheticSamagriOrder {
   id: string;
   status: SamagriOrderStatus;
   paymentStatus: PaymentStatus;
+  fulfillmentChoice: "Delivered to you" | "Offer at Temple" | "Distressed People";
+  deliveryDestination?: { kind: "domestic-recipient"; label: string };
   createdAt: string;
   items: { inventoryItemId: string; quantity: number }[];
   audit: AuditEntry[];
@@ -103,33 +105,41 @@ export interface SyntheticInventoryItem {
   audit: AuditEntry[];
 }
 
-export interface SyntheticDeliverySourceOrder {
-  id: string;
-  eligibleForDelivery: true;
-  recipientLabel: string;
-  destinationLabel: string;
-}
-
-export interface SyntheticDeliveryStaff {
+export interface SyntheticCourierOperator {
   id: string;
   label: string;
 }
 
-export interface SyntheticDeliveryAttempt {
+export interface SyntheticCourierAttempt {
   id: string;
   attemptedAt: string;
-  outcome: "delivered" | "failed";
+  outcome: "delivered" | "failed" | "returned";
   note: string;
   reason?: string;
   actor: string;
   role: SandboxRole;
 }
 
-export interface SyntheticDelivery {
+export interface SyntheticCourierTrackingUpdate {
   id: string;
-  sourceSyntheticOrderId: string;
-  status: DeliveryStatus;
-  assignedStaffId: string;
+  carrierStatus: string;
+  note: string;
+  recordedAt: string;
+  actor: string;
+  role: SandboxRole;
+  reason: string;
+}
+
+export interface SyntheticCourierShipment {
+  id: string;
+  sourceSamagriOrderId: string;
+  status: ShipmentStatus;
+  assignedOperatorId: string;
+  carrier: "india-post" | "other-courier";
+  carrierName: string;
+  trackingNumber?: string;
+  dispatchDate?: string;
+  dispatchRecordedAt?: string;
   recipientLabel: string;
   destinationLabel: string;
   dispatchTimestamps: { timestamp: string; actor: string; role: SandboxRole; reason: string }[];
@@ -138,8 +148,16 @@ export interface SyntheticDelivery {
   cancelledAt?: string;
   retryScheduledFor?: string;
   retryScheduleHistory: { scheduledFor: string; timestamp: string; actor: string; role: SandboxRole; reason: string; note: string }[];
-  attempts: SyntheticDeliveryAttempt[];
+  trackingUpdates: SyntheticCourierTrackingUpdate[];
+  attempts: SyntheticCourierAttempt[];
   audit: AuditEntry[];
+}
+
+export interface CourierShipmentDetailsInput {
+  carrier: "india-post" | "other-courier";
+  otherCarrierName?: string;
+  trackingNumber?: string;
+  dispatchDate?: string;
 }
 
 export interface AvailabilityState {
@@ -311,6 +329,8 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-101",
     status: "received",
     paymentStatus: "successful",
+    fulfillmentChoice: "Delivered to you",
+    deliveryDestination: { kind: "domestic-recipient", label: "Mock House 101 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-09T09:15:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-01", quantity: 2 }, { inventoryItemId: "SIM-INV-02", quantity: 1 }],
     audit: [],
@@ -319,22 +339,26 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-204",
     status: "preparing",
     paymentStatus: "successful",
+    fulfillmentChoice: "Offer at Temple",
     createdAt: "2026-11-09T11:40:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-03", quantity: 1 }, { inventoryItemId: "SIM-INV-04", quantity: 1 }],
     audit: [],
   },
   {
     id: "SIM-SAM-309",
-    status: "ready-for-handover",
+    status: "handed-to-carrier",
     paymentStatus: "successful",
+    fulfillmentChoice: "Delivered to you",
+    deliveryDestination: { kind: "domestic-recipient", label: "Mock House 309 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-10T07:20:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-02", quantity: 2 }],
     audit: [],
   },
   {
     id: "SIM-SAM-412",
-    status: "dispatched",
+    status: "ready-for-handover",
     paymentStatus: "successful",
+    fulfillmentChoice: "Distressed People",
     createdAt: "2026-11-10T13:05:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-01", quantity: 1 }, { inventoryItemId: "SIM-INV-04", quantity: 2 }],
     audit: [],
@@ -343,8 +367,30 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-518",
     status: "received",
     paymentStatus: "pending",
+    fulfillmentChoice: "Delivered to you",
+    deliveryDestination: { kind: "domestic-recipient", label: "Mock House 518 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-11T08:30:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-03", quantity: 1 }],
+    audit: [],
+  },
+  {
+    id: "SIM-SAM-623",
+    status: "handed-to-carrier",
+    paymentStatus: "successful",
+    fulfillmentChoice: "Distressed People",
+    deliveryDestination: { kind: "domestic-recipient", label: "Mock Beneficiary Destination 623 · Sample City · 000000" },
+    createdAt: "2026-11-11T09:00:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-03", quantity: 1 }],
+    audit: [],
+  },
+  {
+    id: "SIM-SAM-720",
+    status: "ready-for-handover",
+    paymentStatus: "successful",
+    fulfillmentChoice: "Delivered to you",
+    deliveryDestination: { kind: "domestic-recipient", label: "Mock House 720 · Demo Lane · Sample City · 000000" },
+    createdAt: "2026-11-11T09:15:00.000Z",
+    items: [{ inventoryItemId: "SIM-INV-01", quantity: 1 }],
     audit: [],
   },
 ];
@@ -353,79 +399,23 @@ export const SAMAGRI_ORDER_TRANSITIONS: Record<SamagriOrderStatus, SamagriOrderS
   received: ["preparing", "cancelled"],
   preparing: ["packing", "cancelled"],
   packing: ["ready-for-handover", "cancelled"],
-  "ready-for-handover": ["handed-over", "dispatched", "cancelled"],
-  "handed-over": ["completed"],
-  dispatched: ["completed"],
+  "ready-for-handover": ["handed-to-carrier", "completed", "cancelled"],
+  "handed-to-carrier": ["completed"],
   completed: [],
   cancelled: [],
 };
 
-export const DELIVERY_STAFF_FIXTURES: SyntheticDeliveryStaff[] = [
-  { id: "SIM-DELIVERY-STAFF-01", label: "Synthetic delivery staff A" },
-  { id: "SIM-DELIVERY-STAFF-02", label: "Synthetic delivery staff B" },
+export const COURIER_OPERATORS: SyntheticCourierOperator[] = [
+  { id: "SIM-COURIER-OPS-01", label: "Synthetic courier operator A" },
+  { id: "SIM-COURIER-OPS-02", label: "Synthetic courier operator B" },
 ];
 
-export const SYNTHETIC_DELIVERY_SOURCE_ORDERS: SyntheticDeliverySourceOrder[] = [
-  { id: "SIM-ORDER-DEL-101", eligibleForDelivery: true, recipientLabel: "Synthetic recipient A", destinationLabel: "Mock House 101 · Demo Lane · Sample City · 000000" },
-  { id: "SIM-ORDER-DEL-204", eligibleForDelivery: true, recipientLabel: "Synthetic recipient B", destinationLabel: "Mock House 204 · Demo Lane · Sample City · 000000" },
-  { id: "SIM-ORDER-DEL-309", eligibleForDelivery: true, recipientLabel: "Synthetic recipient C", destinationLabel: "Mock House 309 · Demo Lane · Sample City · 000000" },
-  { id: "SIM-ORDER-DEL-412", eligibleForDelivery: true, recipientLabel: "Synthetic recipient D", destinationLabel: "Mock House 412 · Demo Lane · Sample City · 000000" },
-  { id: "SIM-ORDER-DEL-518", eligibleForDelivery: true, recipientLabel: "Synthetic recipient E", destinationLabel: "Mock House 518 · Demo Lane · Sample City · 000000" },
-  { id: "SIM-ORDER-DEL-619", eligibleForDelivery: true, recipientLabel: "Synthetic recipient F", destinationLabel: "Mock House 619 · Demo Lane · Sample City · 000000" },
-  { id: "SIM-ORDER-DEL-720", eligibleForDelivery: true, recipientLabel: "Synthetic recipient G", destinationLabel: "Mock House 720 · Demo Lane · Sample City · 000000" },
-];
-
-function createDeliveryFixture(
-  sourceOrderId: string,
-  status: DeliveryStatus,
-  assignedStaffId: string,
-  extra: Partial<SyntheticDelivery> = {},
-): SyntheticDelivery {
-  const source = SYNTHETIC_DELIVERY_SOURCE_ORDERS.find((order) => order.id === sourceOrderId);
-  if (!source) throw new Error("Delivery fixture source must be synthetic and explicitly eligible");
-  const suffix = sourceOrderId.split("-").at(-1);
-  if (!suffix) throw new Error("Synthetic delivery source ID is malformed");
-  return {
-    id: `SIM-DEL-${suffix}`,
-    sourceSyntheticOrderId: source.id,
-    status,
-    assignedStaffId,
-    recipientLabel: source.recipientLabel,
-    destinationLabel: source.destinationLabel,
-    dispatchTimestamps: [],
-    retryScheduleHistory: [],
-    attempts: [],
-    audit: [],
-    ...extra,
-  };
-}
-
-export const SYNTHETIC_DELIVERY_FIXTURES: SyntheticDelivery[] = [
-  createDeliveryFixture("SIM-ORDER-DEL-101", "assigned", "SIM-DELIVERY-STAFF-01"),
-  createDeliveryFixture("SIM-ORDER-DEL-204", "ready-for-dispatch", "SIM-DELIVERY-STAFF-02"),
-  createDeliveryFixture("SIM-ORDER-DEL-309", "out-for-delivery", "SIM-DELIVERY-STAFF-01", {
-    dispatchTimestamps: [{ timestamp: "2026-11-10T08:05:00.000Z", actor: "Synthetic delivery staff A", role: "Delivery", reason: "Rehearse dispatch" }],
-  }),
-  createDeliveryFixture("SIM-ORDER-DEL-412", "failed-delivery", "SIM-DELIVERY-STAFF-02", {
-    dispatchTimestamps: [{ timestamp: "2026-11-10T09:10:00.000Z", actor: "Synthetic delivery staff B", role: "Delivery", reason: "Rehearse dispatch" }],
-    attempts: [{ id: "SIM-DEL-ATTEMPT-412-1", attemptedAt: "2026-11-10T10:20:00.000Z", outcome: "failed", note: "Mock gate access unavailable", reason: "Synthetic delivery could not be completed", actor: "Synthetic delivery staff B", role: "Delivery" }],
-  }),
-  createDeliveryFixture("SIM-ORDER-DEL-518", "delivered", "SIM-DELIVERY-STAFF-01", {
-    dispatchTimestamps: [{ timestamp: "2026-11-10T07:00:00.000Z", actor: "Synthetic delivery staff A", role: "Delivery", reason: "Rehearse dispatch" }],
-    deliveredAt: "2026-11-10T09:30:00.000Z",
-    attempts: [{ id: "SIM-DEL-ATTEMPT-518-1", attemptedAt: "2026-11-10T09:30:00.000Z", outcome: "delivered", note: "Mock delivery confirmation", actor: "Synthetic delivery staff A", role: "Delivery" }],
-  }),
-  createDeliveryFixture("SIM-ORDER-DEL-619", "returned", "SIM-DELIVERY-STAFF-02", {
-    dispatchTimestamps: [{ timestamp: "2026-11-09T07:20:00.000Z", actor: "Synthetic delivery staff B", role: "Delivery", reason: "Rehearse dispatch" }],
-    returnedAt: "2026-11-10T12:00:00.000Z",
-  }),
-];
-
-export const DELIVERY_STATUS_TRANSITIONS: Record<DeliveryStatus, DeliveryStatus[]> = {
-  assigned: ["ready-for-dispatch", "cancelled"],
+export const COURIER_SHIPMENT_TRANSITIONS: Record<ShipmentStatus, ShipmentStatus[]> = {
+  created: ["ready-for-dispatch", "cancelled"],
   "ready-for-dispatch": ["dispatched", "cancelled"],
-  dispatched: ["out-for-delivery", "returned", "cancelled"],
-  "out-for-delivery": ["delivered", "failed-delivery"],
+  dispatched: ["in-transit", "out-for-delivery", "failed-delivery", "returned"],
+  "in-transit": ["out-for-delivery", "failed-delivery", "returned"],
+  "out-for-delivery": ["delivered", "failed-delivery", "returned"],
   delivered: [],
   "failed-delivery": ["retry-scheduled", "returned", "cancelled"],
   "retry-scheduled": ["ready-for-dispatch", "cancelled"],
@@ -433,138 +423,372 @@ export const DELIVERY_STATUS_TRANSITIONS: Record<DeliveryStatus, DeliveryStatus[
   cancelled: [],
 };
 
-function isTerminalDeliveryStatus(status: DeliveryStatus) {
+function createCourierShipmentFixture(
+  sourceSamagriOrderId: string,
+  status: ShipmentStatus,
+  assignedOperatorId: string,
+  carrier: "india-post" | "other-courier",
+  carrierName: string,
+  trackingNumber: string,
+  dispatchDate: string,
+  extra: Partial<SyntheticCourierShipment> = {},
+): SyntheticCourierShipment {
+  const source = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.find((order) => order.id === sourceSamagriOrderId);
+  if (!source?.deliveryDestination || !isEligibleSamagriCourierFixture(source)) {
+    // Historical simulated shipments can refer to an order already handed to the
+    // carrier; the helper validates the fulfilment/destination/payment invariants.
+    throw new Error("Courier shipment fixture must reference a synthetic domestic-delivery Samagri order");
+  }
+  const suffix = sourceSamagriOrderId.replace(/^SIM-SAM-/, "");
+  return {
+    id: `SIM-SHIP-SAM-${suffix}`,
+    sourceSamagriOrderId,
+    status,
+    assignedOperatorId,
+    carrier,
+    carrierName,
+    trackingNumber,
+    dispatchDate,
+    dispatchRecordedAt: `${dispatchDate}T08:00:00.000Z`,
+    recipientLabel: `Synthetic recipient · ${sourceSamagriOrderId}`,
+    destinationLabel: source.deliveryDestination.label,
+    dispatchTimestamps: [{ timestamp: `${dispatchDate}T08:00:00.000Z`, actor: "Synthetic Samagri operator", role: "Samagri & Inventory", reason: "Seeded synthetic carrier handover" }],
+    retryScheduleHistory: [],
+    trackingUpdates: [],
+    attempts: [],
+    audit: [],
+    ...extra,
+  };
+}
+
+function isEligibleSamagriCourierFixture(order: SyntheticSamagriOrder) {
+  return order.paymentStatus === "successful" &&
+    (order.fulfillmentChoice === "Delivered to you" || order.fulfillmentChoice === "Distressed People");
+}
+
+export const SYNTHETIC_COURIER_SHIPMENT_FIXTURES: SyntheticCourierShipment[] = [
+  createCourierShipmentFixture(
+    "SIM-SAM-309",
+    "out-for-delivery",
+    "SIM-COURIER-OPS-01",
+    "india-post",
+    "India Post",
+    "SIM-TRK-IN-0309",
+    "2026-11-10",
+    {
+      trackingUpdates: [{
+        id: "SIM-TRACKING-SIM-SHIP-SAM-309-1",
+        carrierStatus: "Out for delivery",
+        note: "Mock carrier update for rehearsal.",
+        recordedAt: "2026-11-10T09:00:00.000Z",
+        actor: "Synthetic courier operator A",
+        role: "Delivery",
+        reason: "Seeded synthetic carrier tracking update",
+      }],
+    },
+  ),
+  createCourierShipmentFixture(
+    "SIM-SAM-623",
+    "failed-delivery",
+    "SIM-COURIER-OPS-02",
+    "other-courier",
+    "Sample Courier Co",
+    "SIM-TRK-OT-0623",
+    "2026-11-11",
+    {
+      dispatchTimestamps: [{ timestamp: "2026-11-11T08:00:00.000Z", actor: "Synthetic Samagri operator", role: "Samagri & Inventory", reason: "Seeded synthetic carrier handover" }],
+      attempts: [{
+        id: "SIM-ATTEMPT-SIM-SHIP-SAM-623-1",
+        attemptedAt: "2026-11-11T09:00:00.000Z",
+        outcome: "failed",
+        note: "Mock recipient unavailable during simulated attempt.",
+        reason: "Synthetic delivery could not be completed",
+        actor: "Synthetic courier operator B",
+        role: "Delivery",
+      }],
+    },
+  ),
+];
+
+function isTerminalShipmentStatus(status: ShipmentStatus) {
   return ["delivered", "returned", "cancelled"].includes(status);
 }
 
-function assertDeliveryScope(delivery: SyntheticDelivery, role: SandboxRole, staffId: string) {
-  if (!canPerform(role, "manage-delivery")) throw new Error("Role cannot manage deliveries");
-  if (role === "Delivery" && delivery.assignedStaffId !== staffId) {
-    throw new Error("Delivery staff can update assigned deliveries only");
+function assertShipmentScope(shipment: SyntheticCourierShipment, role: SandboxRole, operatorId: string) {
+  if (!canPerform(role, "manage-delivery")) throw new Error("Role cannot manage courier shipments");
+  if (role === "Delivery" && shipment.assignedOperatorId !== operatorId) {
+    throw new Error("Delivery staff can update assigned courier shipments only");
   }
-  if (role === "Delivery" && !DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === staffId)) {
-    throw new Error("Select a valid synthetic delivery staff identity");
+  if (role === "Delivery" && !COURIER_OPERATORS.some((operator) => operator.id === operatorId)) {
+    throw new Error("Select a valid synthetic courier operator");
   }
 }
 
-export function getSyntheticDeliveriesForRole(
-  deliveries: SyntheticDelivery[],
+export function getSyntheticCourierShipmentsForRole(
+  shipments: SyntheticCourierShipment[],
   role: SandboxRole,
-  staffId: string,
-): SyntheticDelivery[] {
+  operatorId: string,
+): SyntheticCourierShipment[] {
   if (!canPerform(role, "view-delivery")) return [];
-  if (role === "Super Administrator") return deliveries;
-  if (role !== "Delivery" || !DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === staffId)) return [];
-  return deliveries.filter((delivery) => delivery.assignedStaffId === staffId);
+  if (role === "Super Administrator") return shipments;
+  if (role !== "Delivery" || !COURIER_OPERATORS.some((operator) => operator.id === operatorId)) return [];
+  return shipments.filter((shipment) => shipment.assignedOperatorId === operatorId);
 }
 
-export function getAvailableSyntheticDeliverySourceIds(deliveries: SyntheticDelivery[]): string[] {
-  const assignedSources = new Set(deliveries.map((delivery) => delivery.sourceSyntheticOrderId));
-  return SYNTHETIC_DELIVERY_SOURCE_ORDERS
-    .filter((source) => !assignedSources.has(source.id))
-    .map((source) => source.id);
+export function isEligibleSamagriCourierOrder(order: SyntheticSamagriOrder): boolean {
+  if (
+    !order.id.startsWith("SIM-SAM-") ||
+    order.status !== "ready-for-handover" ||
+    order.paymentStatus !== "successful" ||
+    !order.deliveryDestination ||
+    order.deliveryDestination.kind !== "domestic-recipient" ||
+    !order.deliveryDestination.label.startsWith("Mock ")
+  ) return false;
+  // Temple offering must never create a courier shipment. A Distressed People
+  // order qualifies only when a domestic recipient destination is explicitly recorded.
+  return order.fulfillmentChoice !== "Offer at Temple" &&
+    (order.fulfillmentChoice === "Delivered to you" || order.fulfillmentChoice === "Distressed People");
 }
 
-export function createSyntheticDeliveryFromEligibleOrder(
+export function getAvailableSyntheticSamagriOrderIds(
+  orders: SyntheticSamagriOrder[],
+  shipments: SyntheticCourierShipment[],
+): string[] {
+  const alreadyLinked = new Set(shipments.map((shipment) => shipment.sourceSamagriOrderId));
+  return orders.filter((order) => isEligibleSamagriCourierOrder(order) && !alreadyLinked.has(order.id))
+    .map((order) => order.id);
+}
+
+function validateSyntheticTrackingNumber(value?: string) {
+  const trackingNumber = value?.trim() ?? "";
+  if (trackingNumber && !/^SIM-TRK-[A-Z0-9-]{1,40}$/i.test(trackingNumber)) {
+    throw new Error("Use a synthetic tracking number beginning SIM-TRK-; never enter a real consignment number");
+  }
+  return trackingNumber || undefined;
+}
+
+function validateDispatchDate(value?: string) {
+  const dispatchDate = value?.trim() ?? "";
+  if (dispatchDate && !/^\d{4}-\d{2}-\d{2}$/.test(dispatchDate)) {
+    throw new Error("Enter a valid synthetic dispatch date");
+  }
+  if (dispatchDate) {
+    const parsed = new Date(`${dispatchDate}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== dispatchDate) {
+      throw new Error("Enter a valid synthetic dispatch date");
+    }
+  }
+  return dispatchDate || undefined;
+}
+
+function resolveCarrierDetails(input: CourierShipmentDetailsInput) {
+  if (!["india-post", "other-courier"].includes(input.carrier)) throw new Error("Choose India Post or Other Courier");
+  const carrierName = input.carrier === "india-post" ? "India Post" : input.otherCarrierName?.trim();
+  if (!carrierName) throw new Error("Enter the Other Courier carrier name");
+  if (carrierName.length > 80) throw new Error("Carrier name must be 80 characters or fewer");
+  return {
+    carrier: input.carrier,
+    carrierName,
+    trackingNumber: validateSyntheticTrackingNumber(input.trackingNumber),
+    dispatchDate: validateDispatchDate(input.dispatchDate),
+  };
+}
+
+export function createSyntheticCourierShipmentFromSamagriOrder(
   sourceOrderId: string,
-  existing: SyntheticDelivery[],
-  assignedStaffId: string,
+  orders: SyntheticSamagriOrder[],
+  existing: SyntheticCourierShipment[],
+  details: CourierShipmentDetailsInput,
+  assignedOperatorId: string,
   role: SandboxRole,
   actor: string,
   timestamp: string,
   reason: string,
-): SyntheticDelivery {
-  if (!canPerform(role, "assign-delivery")) throw new Error("Only Super Administrator can create or assign deliveries");
+): SyntheticCourierShipment {
+  if (!canPerform(role, "assign-delivery")) throw new Error("Only Super Administrator can create and assign courier shipments");
   const actionReason = requireActionReason(reason);
-  const source = SYNTHETIC_DELIVERY_SOURCE_ORDERS.find((order) => order.id === sourceOrderId);
-  if (!source?.eligibleForDelivery) throw new Error("Delivery can be created only from an explicitly eligible synthetic order");
-  if (existing.some((delivery) => delivery.sourceSyntheticOrderId === sourceOrderId)) {
-    throw new Error("This synthetic order already has a delivery");
+  const source = orders.find((order) => order.id === sourceOrderId);
+  const isKnownSyntheticOrder = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.some((order) => order.id === sourceOrderId);
+  if (!isKnownSyntheticOrder || !source || !isEligibleSamagriCourierOrder(source)) {
+    throw new Error("A courier shipment can be created only from a paid, ready, synthetic Samagri order with an eligible domestic destination");
   }
-  if (!DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === assignedStaffId)) {
-    throw new Error("Choose a valid synthetic delivery staff member");
+  if (existing.some((shipment) => shipment.sourceSamagriOrderId === sourceOrderId)) {
+    throw new Error("This synthetic Samagri order already has a courier shipment");
   }
-  const delivery = createDeliveryFixture(sourceOrderId, "assigned", assignedStaffId);
+  if (!COURIER_OPERATORS.some((operator) => operator.id === assignedOperatorId)) {
+    throw new Error("Choose a valid synthetic courier operator");
+  }
+  const carrierDetails = resolveCarrierDetails(details);
+  const suffix = sourceOrderId.replace(/^SIM-SAM-/, "");
+  const shipment: SyntheticCourierShipment = {
+    id: `SIM-SHIP-SAM-${suffix}`,
+    sourceSamagriOrderId: source.id,
+    status: "created",
+    assignedOperatorId,
+    ...carrierDetails,
+    recipientLabel: `Synthetic recipient · ${source.id}`,
+    destinationLabel: source.deliveryDestination!.label,
+    dispatchTimestamps: [],
+    retryScheduleHistory: [],
+    trackingUpdates: [],
+    attempts: [],
+    audit: [],
+  };
   return {
-    ...delivery,
+    ...shipment,
     audit: appendAudit(
-      delivery.audit,
+      shipment.audit,
       role,
       actor,
       timestamp,
-      "delivery.create-assign",
-      `Created synthetic delivery ${delivery.id} for ${sourceOrderId} and assigned it`,
+      "shipment.create",
+      `Created ${shipment.id} for linked Samagri order ${source.id}; assigned to ${assignedOperatorId}`,
       actionReason,
     ),
   };
 }
 
-export function assignSyntheticDelivery(
-  delivery: SyntheticDelivery,
-  assignedStaffId: string,
+export function assignSyntheticCourierShipment(
+  shipment: SyntheticCourierShipment,
+  assignedOperatorId: string,
   role: SandboxRole,
   actor: string,
   timestamp: string,
   reason: string,
-): SyntheticDelivery {
-  if (!canPerform(role, "assign-delivery")) throw new Error("Only Super Administrator can assign deliveries");
+): SyntheticCourierShipment {
+  if (!canPerform(role, "assign-delivery")) throw new Error("Only Super Administrator can reassign courier shipments");
   const actionReason = requireActionReason(reason);
-  if (isTerminalDeliveryStatus(delivery.status)) throw new Error("Completed, returned, or cancelled delivery cannot be reassigned");
-  if (!DELIVERY_STAFF_FIXTURES.some((staff) => staff.id === assignedStaffId)) {
-    throw new Error("Choose a valid synthetic delivery staff member");
+  if (isTerminalShipmentStatus(shipment.status)) throw new Error("Delivered, returned, or cancelled shipment cannot be reassigned");
+  if (!COURIER_OPERATORS.some((operator) => operator.id === assignedOperatorId)) {
+    throw new Error("Choose a valid synthetic courier operator");
   }
-  if (delivery.assignedStaffId === assignedStaffId) throw new Error("Delivery is already assigned to this staff member");
+  if (shipment.assignedOperatorId === assignedOperatorId) throw new Error("Shipment is already assigned to this operator");
   return {
-    ...delivery,
-    assignedStaffId,
+    ...shipment,
+    assignedOperatorId,
     audit: appendAudit(
-      delivery.audit,
+      shipment.audit,
       role,
       actor,
       timestamp,
-      "delivery.assignment",
-      `Assigned ${delivery.id} to ${assignedStaffId}`,
+      "shipment.assignment",
+      `Assigned ${shipment.id} to courier operator ${assignedOperatorId}`,
       actionReason,
     ),
   };
 }
 
-export function changeSyntheticDeliveryStatus(
-  delivery: SyntheticDelivery,
-  status: DeliveryStatus,
+export function updateSyntheticCourierShipmentDetails(
+  shipment: SyntheticCourierShipment,
+  details: CourierShipmentDetailsInput,
   role: SandboxRole,
-  staffId: string,
+  operatorId: string,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticCourierShipment {
+  assertShipmentScope(shipment, role, operatorId);
+  const actionReason = requireActionReason(reason);
+  if (!["created", "ready-for-dispatch"].includes(shipment.status)) {
+    throw new Error("Carrier, tracking number, and dispatch date cannot be edited after dispatch");
+  }
+  const carrierDetails = resolveCarrierDetails(details);
+  return {
+    ...shipment,
+    ...carrierDetails,
+    audit: appendAudit(
+      shipment.audit,
+      role,
+      actor,
+      timestamp,
+      "shipment.details",
+      `Updated carrier or dispatch details for ${shipment.id}`,
+      actionReason,
+    ),
+  };
+}
+
+export function recordSyntheticCourierTrackingUpdate(
+  shipment: SyntheticCourierShipment,
+  carrierStatus: string,
+  note: string,
+  role: SandboxRole,
+  operatorId: string,
+  actor: string,
+  timestamp: string,
+  reason: string,
+): SyntheticCourierShipment {
+  assertShipmentScope(shipment, role, operatorId);
+  const actionReason = requireActionReason(reason);
+  const statusText = carrierStatus.trim();
+  const updateNote = note.trim();
+  if (!statusText || statusText.length > 80) throw new Error("Enter a carrier status update (80 characters or fewer)");
+  if (!updateNote || updateNote.length > 500) throw new Error("Enter a tracking note (500 characters or fewer)");
+  const update: SyntheticCourierTrackingUpdate = {
+    id: `SIM-TRACKING-${shipment.id}-${shipment.trackingUpdates.length + 1}`,
+    carrierStatus: statusText,
+    note: updateNote,
+    recordedAt: timestamp,
+    actor,
+    role,
+    reason: actionReason,
+  };
+  return {
+    ...shipment,
+    trackingUpdates: [...shipment.trackingUpdates, update],
+    audit: appendAudit(
+      shipment.audit,
+      role,
+      actor,
+      timestamp,
+      "shipment.tracking-update",
+      `Recorded manual carrier update for ${shipment.id}: ${statusText}`,
+      actionReason,
+    ),
+  };
+}
+
+export function changeSyntheticCourierShipmentStatus(
+  shipment: SyntheticCourierShipment,
+  status: ShipmentStatus,
+  role: SandboxRole,
+  operatorId: string,
   actor: string,
   timestamp: string,
   reason: string,
   attemptNote = "",
-): SyntheticDelivery {
-  assertDeliveryScope(delivery, role, staffId);
+): SyntheticCourierShipment {
+  assertShipmentScope(shipment, role, operatorId);
   const actionReason = requireActionReason(reason);
-  if (!DELIVERY_STATUS_TRANSITIONS[delivery.status].includes(status)) {
-    throw new Error(`Delivery cannot move from ${delivery.status} to ${status}`);
+  if (!COURIER_SHIPMENT_TRANSITIONS[shipment.status].includes(status)) {
+    throw new Error(`Shipment cannot move from ${shipment.status} to ${status}`);
   }
   if (status === "retry-scheduled") throw new Error("Use the explicit retry/reschedule action");
   if (
-    delivery.status === "retry-scheduled" &&
+    shipment.status === "retry-scheduled" &&
     status === "ready-for-dispatch" &&
-    (!delivery.retryScheduledFor || new Date(timestamp).getTime() < new Date(delivery.retryScheduledFor).getTime())
+    (!shipment.retryScheduledFor || new Date(timestamp).getTime() < new Date(shipment.retryScheduledFor).getTime())
   ) {
     throw new Error("The scheduled retry time has not arrived");
   }
+  if (status === "dispatched") {
+    if (!shipment.trackingNumber || !shipment.dispatchDate) {
+      throw new Error("Record a synthetic tracking number and dispatch date before marking Handed to carrier / Dispatched");
+    }
+  }
   const note = attemptNote.trim();
-  if ((status === "failed-delivery" || status === "delivered") && !note) {
-    throw new Error("Record a delivery attempt note");
+  if ((status === "failed-delivery" || status === "delivered" || status === "returned") && !note) {
+    throw new Error("Record a delivery attempt or outcome note");
   }
   if (status === "failed-delivery" && !actionReason) {
     throw new Error("A reason is required for failed delivery");
   }
-  const attempt: SyntheticDeliveryAttempt | null =
-    status === "failed-delivery" || status === "delivered"
+  const attempt: SyntheticCourierAttempt | null =
+    status === "failed-delivery" || status === "delivered" || status === "returned"
       ? {
-          id: `SIM-DEL-ATTEMPT-${delivery.id}-${delivery.attempts.length + 1}`,
+          id: `SIM-ATTEMPT-${shipment.id}-${shipment.attempts.length + 1}`,
           attemptedAt: timestamp,
-          outcome: status === "delivered" ? "delivered" : "failed",
+          outcome: status === "delivered" ? "delivered" : status === "returned" ? "returned" : "failed",
           note,
           ...(status === "failed-delivery" ? { reason: actionReason } : {}),
           actor,
@@ -572,45 +796,45 @@ export function changeSyntheticDeliveryStatus(
         }
       : null;
   const dispatchTimestamps = status === "dispatched"
-    ? [...delivery.dispatchTimestamps, { timestamp, actor, role, reason: actionReason }]
-    : delivery.dispatchTimestamps;
+    ? [...shipment.dispatchTimestamps, { timestamp, actor, role, reason: actionReason }]
+    : shipment.dispatchTimestamps;
   return {
-    ...delivery,
+    ...shipment,
     status,
-    ...(status === "dispatched" ? { retryScheduledFor: undefined } : {}),
+    ...(status === "dispatched" ? { dispatchRecordedAt: timestamp, retryScheduledFor: undefined } : {}),
     ...(status === "ready-for-dispatch" ? { retryScheduledFor: undefined } : {}),
     ...(status === "delivered" ? { deliveredAt: timestamp } : {}),
     ...(status === "returned" ? { returnedAt: timestamp } : {}),
     ...(status === "cancelled" ? { cancelledAt: timestamp } : {}),
     dispatchTimestamps,
-    attempts: attempt ? [...delivery.attempts, attempt] : delivery.attempts,
+    attempts: attempt ? [...shipment.attempts, attempt] : shipment.attempts,
     audit: appendAudit(
-      delivery.audit,
+      shipment.audit,
       role,
       actor,
       timestamp,
-      `delivery.status.${status}`,
-      `Delivery status changed from ${delivery.status} to ${status}`,
+      `shipment.status.${status}`,
+      `Shipment ${shipment.id} status changed from ${shipment.status} to ${status}`,
       actionReason,
     ),
   };
 }
 
-export function scheduleSyntheticDeliveryRetry(
-  delivery: SyntheticDelivery,
+export function scheduleSyntheticCourierShipmentRetry(
+  shipment: SyntheticCourierShipment,
   scheduledFor: string,
   role: SandboxRole,
-  staffId: string,
+  operatorId: string,
   actor: string,
   timestamp: string,
   reason: string,
   note: string,
-): SyntheticDelivery {
-  assertDeliveryScope(delivery, role, staffId);
+): SyntheticCourierShipment {
+  assertShipmentScope(shipment, role, operatorId);
   const actionReason = requireActionReason(reason);
   const attemptNote = note.trim();
-  if (!["failed-delivery", "retry-scheduled"].includes(delivery.status)) {
-    throw new Error("Only failed deliveries can be retried or rescheduled");
+  if (!["failed-delivery", "retry-scheduled"].includes(shipment.status)) {
+    throw new Error("Only failed courier shipments can be retried or rescheduled");
   }
   const parsedSchedule = new Date(scheduledFor).getTime();
   const now = new Date(timestamp).getTime();
@@ -618,26 +842,26 @@ export function scheduleSyntheticDeliveryRetry(
     throw new Error("Choose a retry date and time in the future");
   }
   if (
-    delivery.status === "retry-scheduled" &&
-    delivery.retryScheduledFor &&
-    new Date(delivery.retryScheduledFor).getTime() === parsedSchedule
+    shipment.status === "retry-scheduled" &&
+    shipment.retryScheduledFor &&
+    new Date(shipment.retryScheduledFor).getTime() === parsedSchedule
   ) {
     throw new Error("Choose a different retry time to reschedule");
   }
   if (!attemptNote) throw new Error("Add a note for the retry or reschedule");
   const scheduleEntry = { scheduledFor, timestamp, actor, role, reason: actionReason, note: attemptNote };
   return {
-    ...delivery,
+    ...shipment,
     status: "retry-scheduled",
     retryScheduledFor: scheduledFor,
-    retryScheduleHistory: [...delivery.retryScheduleHistory, scheduleEntry],
+    retryScheduleHistory: [...shipment.retryScheduleHistory, scheduleEntry],
     audit: appendAudit(
-      delivery.audit,
+      shipment.audit,
       role,
       actor,
       timestamp,
-      "delivery.retry-scheduled",
-      `${delivery.id} retry scheduled for ${scheduledFor}; selected order and destination retained`,
+      "shipment.retry-scheduled",
+      `${shipment.id} retry scheduled for ${scheduledFor}; linked Samagri order and mock destination retained`,
       actionReason,
     ),
   };
@@ -658,6 +882,7 @@ export function changeSamagriOrderStatus(
   actor: string,
   timestamp: string,
   reason: string,
+  linkedShipment?: SyntheticCourierShipment,
 ): SyntheticSamagriOrder {
   if (!canPerform(role, "manage-samagri")) throw new Error("Role cannot manage Samagri orders");
   const actionReason = requireActionReason(reason);
@@ -667,10 +892,34 @@ export function changeSamagriOrderStatus(
   if (status !== "cancelled" && order.paymentStatus !== "successful") {
     throw new Error("Only a successful synthetic payment can enter or continue fulfilment");
   }
+  if (status === "handed-to-carrier") {
+    if (
+      !linkedShipment ||
+      linkedShipment.sourceSamagriOrderId !== order.id ||
+      !linkedShipment.dispatchRecordedAt ||
+      linkedShipment.dispatchTimestamps.length === 0 ||
+      !["dispatched", "in-transit", "out-for-delivery", "delivered", "failed-delivery", "retry-scheduled", "returned"].includes(linkedShipment.status)
+    ) {
+      throw new Error("Mark Handed to carrier only after the linked courier shipment has been dispatched");
+    }
+  }
+  const needsCourierDelivery = order.fulfillmentChoice === "Delivered to you" ||
+    (order.fulfillmentChoice === "Distressed People" && Boolean(order.deliveryDestination));
+  if (status === "completed" && needsCourierDelivery && linkedShipment?.status !== "delivered") {
+    throw new Error("Complete this domestic-delivery Samagri order only after its linked shipment is delivered");
+  }
   return {
     ...order,
     status,
-    audit: appendAudit(order.audit, role, actor, timestamp, "samagri.order-status", `Order status changed from ${order.status} to ${status}`, actionReason),
+    audit: appendAudit(
+      order.audit,
+      role,
+      actor,
+      timestamp,
+      "samagri.order-status",
+      `Samagri order ${order.id} status changed from ${order.status} to ${status}`,
+      actionReason,
+    ),
   };
 }
 

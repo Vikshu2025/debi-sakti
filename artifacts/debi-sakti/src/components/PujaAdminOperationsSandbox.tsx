@@ -5,13 +5,13 @@ import {
 } from "lucide-react";
 import {
   ACCESS_TEST_STATES, AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug,
-  OPERATIONAL_ROLES, PaymentStatus, SyntheticDelivery, SyntheticSamagriOrder,
+  CourierShipmentDetailsInput, OPERATIONAL_ROLES, PaymentStatus, SyntheticCourierShipment, SyntheticSamagriOrder,
   SandboxRole, SyntheticBooking, SyntheticInventoryItem,
-  DELIVERY_STAFF_FIXTURES, SYNTHETIC_DELIVERY_FIXTURES, SYNTHETIC_FIXTURES,
+  COURIER_OPERATORS, SYNTHETIC_COURIER_SHIPMENT_FIXTURES, SYNTHETIC_FIXTURES,
   SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
-  canPerform, changeSyntheticPayment,
+  canPerform, changeSyntheticPayment, createSyntheticCourierShipmentFromSamagriOrder,
   appendAudit, archiveAuditForReset, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
-  getAvailableSyntheticDeliverySourceIds, getCapacityAvailability, getSyntheticDeliveriesForRole,
+  getAvailableSyntheticSamagriOrderIds, getCapacityAvailability, getSyntheticCourierShipmentsForRole,
   proposeAlternativeDates, respondToAlternativeDate,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
@@ -27,7 +27,7 @@ const roleScopes: Record<SandboxRole, string> = {
   "Puja Booking": "Puja booking operations only, including alternatives and confirmation decisions.",
   "Accounts & Payments": "Financial operations and synthetic payment outcomes only.",
   "Samagri & Inventory": "Samagri and inventory operations only.",
-  Delivery: "Assigned delivery operations only.",
+  Delivery: "Assigned courier/logistics operations only; no payment or personal delivery-agent data.",
   "Super Administrator": "Full authority across every department, staff permissions, capacity and availability; may perform all work personally.",
 };
 const initialAvailability: AvailabilityState = {
@@ -38,12 +38,13 @@ const initialAvailability: AvailabilityState = {
 };
 const nowIso = () => new Date().toISOString();
 const auditActor = (value: string) => value.trim() || "Development operator";
-const cloneSyntheticDeliveries = () => SYNTHETIC_DELIVERY_FIXTURES.map(delivery => ({
-  ...delivery,
-  dispatchTimestamps: delivery.dispatchTimestamps.map(event => ({ ...event })),
-  retryScheduleHistory: delivery.retryScheduleHistory.map(event => ({ ...event })),
-  attempts: delivery.attempts.map(attempt => ({ ...attempt })),
-  audit: delivery.audit.map(entry => ({ ...entry })),
+const cloneSyntheticCourierShipments = () => SYNTHETIC_COURIER_SHIPMENT_FIXTURES.map(shipment => ({
+  ...shipment,
+  dispatchTimestamps: shipment.dispatchTimestamps.map(event => ({ ...event })),
+  retryScheduleHistory: shipment.retryScheduleHistory.map(event => ({ ...event })),
+  trackingUpdates: shipment.trackingUpdates.map(update => ({ ...update })),
+  attempts: shipment.attempts.map(attempt => ({ ...attempt })),
+  audit: shipment.audit.map(entry => ({ ...entry })),
 }));
 
 function StatusPill({ children, tone = "neutral" }: { children: string; tone?: string }) {
@@ -108,9 +109,9 @@ export function PujaAdminOperationsSandbox() {
     SYNTHETIC_INVENTORY_FIXTURES.map(item => ({ ...item, audit: [] })),
   );
   const [selectedSamagriOrderId, setSelectedSamagriOrderId] = useState("SIM-SAM-101");
-  const [deliveries, setDeliveries] = useState<SyntheticDelivery[]>(cloneSyntheticDeliveries);
-  const [selectedDeliveryId, setSelectedDeliveryId] = useState("SIM-DEL-101");
-  const [activeDeliveryStaffId, setActiveDeliveryStaffId] = useState(DELIVERY_STAFF_FIXTURES[0].id);
+  const [shipments, setShipments] = useState<SyntheticCourierShipment[]>(cloneSyntheticCourierShipments);
+  const [selectedShipmentId, setSelectedShipmentId] = useState("SIM-SHIP-SAM-309");
+  const [activeCourierOperatorId, setActiveCourierOperatorId] = useState(COURIER_OPERATORS[0].id);
   const [sandboxAudit, setSandboxAudit] = useState<AuditEntry[]>([]);
   const [availability, setAvailability] = useState<AvailabilityState>(() => ({
     ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {},
@@ -137,18 +138,29 @@ export function PujaAdminOperationsSandbox() {
   const visibleBookings = canViewBookings || canViewPayments ? bookings : [];
   const queues = useMemo(() => classifyQueues(visibleBookings), [visibleBookings]);
   const dates = [...new Set([...bookings.map(item => item.date), ...configuredDates])].sort();
-  const visibleDeliveries = useMemo(
-    () => getSyntheticDeliveriesForRole(deliveries, role, activeDeliveryStaffId),
-    [deliveries, role, activeDeliveryStaffId],
+  const visibleShipments = useMemo(
+    () => getSyntheticCourierShipmentsForRole(shipments, role, activeCourierOperatorId),
+    [shipments, role, activeCourierOperatorId],
   );
-  const availableDeliverySourceIds = role === "Super Administrator"
-    ? getAvailableSyntheticDeliverySourceIds(deliveries)
+  const availableSamagriOrderIds = role === "Super Administrator"
+    ? getAvailableSyntheticSamagriOrderIds(samagriOrders, shipments)
     : [];
+  const courierSourceIds = new Set([
+    ...availableSamagriOrderIds,
+    ...visibleShipments.map(shipment => shipment.sourceSamagriOrderId),
+  ]);
+  const courierOrderSummaries = samagriOrders
+    .filter(order => courierSourceIds.has(order.id))
+    .map(order => ({
+      id: order.id,
+      fulfillmentChoice: order.fulfillmentChoice,
+      deliveryDestination: order.deliveryDestination,
+    }));
   const audit = [...getAuditHistory(bookings), ...sandboxAudit].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
   const scopedAudit = role === "Super Administrator"
     ? audit
     : role === "Delivery"
-      ? audit.filter(entry => visibleDeliveries.some(delivery => entry.detail.includes(delivery.id)))
+      ? audit.filter(entry => visibleShipments.some(shipment => entry.detail.includes(shipment.id)))
       : audit.filter(entry => entry.role === role);
 
   const announce = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 3200); };
@@ -160,13 +172,33 @@ export function PujaAdminOperationsSandbox() {
     ...current,
     { ...entry, id: `SIM-SAMAGRI-AUDIT-${current.length + 1}` },
   ]);
-  const recordDeliveryAudit = (entry: AuditEntry) => setSandboxAudit(current => [
+  const recordCourierAudit = (entry: AuditEntry) => setSandboxAudit(current => [
     ...current,
-    { ...entry, id: `SIM-DELIVERY-AUDIT-${current.length + 1}` },
+    { ...entry, id: `SIM-COURIER-AUDIT-${current.length + 1}` },
   ]);
-  const updateDelivery = (updated: SyntheticDelivery) =>
-    setDeliveries(current => current.map(delivery => delivery.id === updated.id ? updated : delivery));
-  const addDelivery = (created: SyntheticDelivery) => setDeliveries(current => [...current, created]);
+  const updateShipment = (updated: SyntheticCourierShipment) =>
+    setShipments(current => current.map(shipment => shipment.id === updated.id ? updated : shipment));
+  const addShipment = (created: SyntheticCourierShipment) => setShipments(current => [...current, created]);
+  const createCourierShipment = (
+    sourceOrderId: string,
+    details: CourierShipmentDetailsInput,
+    assignedOperatorId: string,
+    reason: string,
+  ) => {
+    const created = createSyntheticCourierShipmentFromSamagriOrder(
+      sourceOrderId,
+      samagriOrders,
+      shipments,
+      details,
+      assignedOperatorId,
+      role,
+      auditActor(actor),
+      nowIso(),
+      reason,
+    );
+    addShipment(created);
+    return created;
+  };
   const readReason = () => {
     const reason = auditReason.trim();
     if (!reason) announce("Add a reason before recording this sensitive action.");
@@ -231,9 +263,9 @@ export function PujaAdminOperationsSandbox() {
     setSamagriOrders(SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, items: order.items.map(item => ({ ...item })), audit: [] })));
     setInventoryItems(SYNTHETIC_INVENTORY_FIXTURES.map(item => ({ ...item, audit: [] })));
     setSelectedSamagriOrderId("SIM-SAM-101");
-    setDeliveries(cloneSyntheticDeliveries());
-    setSelectedDeliveryId("SIM-DEL-101");
-    setActiveDeliveryStaffId(DELIVERY_STAFF_FIXTURES[0].id);
+     setShipments(cloneSyntheticCourierShipments());
+     setSelectedShipmentId("SIM-SHIP-SAM-309");
+     setActiveCourierOperatorId(COURIER_OPERATORS[0].id);
     setAvailability({ ...initialAvailability, deityOpen: {}, dateOpen: {}, capacities: {} });
     setActor("Ops rehearsal");
     setAuditReason("");
@@ -308,7 +340,7 @@ export function PujaAdminOperationsSandbox() {
         <nav className="pujaops-tabs" aria-label="Sandbox sections">
           {(canViewBookings || canViewPayments) && <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")}><Activity size={15}/> Operations queues</button>}
           {canViewSamagri && <button className={activeTab === "samagri" ? "is-active" : ""} onClick={() => setActiveTab("samagri")} data-testid="tab-samagri"><Boxes size={15}/> Samagri & Inventory</button>}
-          {canViewDelivery && <button className={activeTab === "delivery" ? "is-active" : ""} onClick={() => setActiveTab("delivery")} data-testid="tab-delivery"><Truck size={15}/> Delivery</button>}
+         {canViewDelivery && <button className={activeTab === "delivery" ? "is-active" : ""} onClick={() => setActiveTab("delivery")} data-testid="tab-delivery"><Truck size={15}/> Courier shipments</button>}
           {canManage && <button className={activeTab === "availability" ? "is-active" : ""} onClick={() => setActiveTab("availability")}><SlidersHorizontal size={15}/> Capacity & availability</button>}
           {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{scopedAudit.length}</span></button>}
         </nav>
@@ -318,6 +350,7 @@ export function PujaAdminOperationsSandbox() {
           reason={auditReason}
           orders={samagriOrders}
           setOrders={setSamagriOrders}
+          shipments={shipments}
           inventory={inventoryItems}
           setInventory={setInventoryItems}
           selectedOrderId={selectedSamagriOrderId}
@@ -330,16 +363,17 @@ export function PujaAdminOperationsSandbox() {
           role={role}
           actor={auditActor(actor)}
           reason={auditReason}
-          deliveries={visibleDeliveries}
-          availableSourceOrderIds={availableDeliverySourceIds}
-          activeStaffId={activeDeliveryStaffId}
-          setActiveStaffId={setActiveDeliveryStaffId}
-          selectedDeliveryId={selectedDeliveryId}
-          setSelectedDeliveryId={setSelectedDeliveryId}
-          onChangeDelivery={updateDelivery}
-          onCreateDelivery={addDelivery}
+          linkedOrders={courierOrderSummaries}
+          shipments={visibleShipments}
+          availableSamagriOrderIds={availableSamagriOrderIds}
+          activeOperatorId={activeCourierOperatorId}
+          setActiveOperatorId={setActiveCourierOperatorId}
+          selectedShipmentId={selectedShipmentId}
+          setSelectedShipmentId={setSelectedShipmentId}
+          onChangeShipment={updateShipment}
+          onCreateShipment={createCourierShipment}
           onReasonConsumed={() => setAuditReason("")}
-          onAudit={recordDeliveryAudit}
+          onAudit={recordCourierAudit}
           onAnnounce={announce}
         />}
         {activeTab === "queues" && <div className="pujaops-section">

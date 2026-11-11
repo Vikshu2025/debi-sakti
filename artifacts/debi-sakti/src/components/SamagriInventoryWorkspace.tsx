@@ -5,6 +5,7 @@ import {
   SAMAGRI_ORDER_TRANSITIONS,
   SamagriOrderStatus,
   SandboxRole,
+  SyntheticCourierShipment,
   SyntheticInventoryItem,
   SyntheticSamagriOrder,
   adjustInventoryStock,
@@ -19,8 +20,7 @@ const statusLabels: Record<SamagriOrderStatus, string> = {
   preparing: "Preparing",
   packing: "Packing",
   "ready-for-handover": "Ready for handover",
-  "handed-over": "Handed over",
-  dispatched: "Dispatched",
+  "handed-to-carrier": "Handed to carrier",
   completed: "Completed",
   cancelled: "Cancelled",
 };
@@ -30,8 +30,7 @@ const transitionLabels: Record<SamagriOrderStatus, string> = {
   preparing: "Start preparation",
   packing: "Mark packed",
   "ready-for-handover": "Ready for handover",
-  "handed-over": "Mark handed over",
-  dispatched: "Mark dispatched",
+  "handed-to-carrier": "Mark handed to carrier",
   completed: "Complete order",
   cancelled: "Cancel order",
 };
@@ -42,6 +41,7 @@ type Props = {
   reason: string;
   orders: SyntheticSamagriOrder[];
   setOrders: React.Dispatch<React.SetStateAction<SyntheticSamagriOrder[]>>;
+  shipments: SyntheticCourierShipment[];
   inventory: SyntheticInventoryItem[];
   setInventory: React.Dispatch<React.SetStateAction<SyntheticInventoryItem[]>>;
   selectedOrderId: string;
@@ -69,6 +69,7 @@ export function SamagriInventoryWorkspace({
   reason,
   orders,
   setOrders,
+  shipments,
   inventory,
   setInventory,
   selectedOrderId,
@@ -84,6 +85,7 @@ export function SamagriInventoryWorkspace({
   const canManageSamagri = canPerform(role, "manage-samagri");
   const canManageInventory = canPerform(role, "manage-inventory");
   const selectedOrder = orders.find(order => order.id === selectedOrderId) ?? orders[0];
+  const linkedShipment = selectedOrder && shipments.find(shipment => shipment.sourceSamagriOrderId === selectedOrder.id);
   const itemsById = useMemo(() => new Map(inventory.map(item => [item.id, item])), [inventory]);
 
   const actionReason = () => {
@@ -95,7 +97,7 @@ export function SamagriInventoryWorkspace({
     const why = actionReason();
     if (!why || !selectedOrder) return;
     try {
-      const updated = changeSamagriOrderStatus(selectedOrder, status, role, actor, new Date().toISOString(), why);
+      const updated = changeSamagriOrderStatus(selectedOrder, status, role, actor, new Date().toISOString(), why, linkedShipment);
       setOrders(current => current.map(order => order.id === updated.id ? updated : order));
       onAudit(updated.audit.at(-1)!);
       onReasonConsumed();
@@ -147,7 +149,7 @@ export function SamagriInventoryWorkspace({
       <span className="pujaops-muted">Role scope: {role}</span>
     </div>
     <div className="samagri-banner" role="note">
-      Synthetic rehearsal only. Order payment status is displayed separately and is read-only here. Only successful synthetic payment outcomes can enter fulfilment; pending or failed outcomes cannot proceed. Status changes do not reserve or deduct stock, and there is no payment, delivery, or dispatch integration.
+      Synthetic rehearsal only. Order payment status is displayed separately and is read-only here. Only successful synthetic payment outcomes can enter fulfilment; pending or failed outcomes cannot proceed. Status changes do not reserve or deduct stock, and no payment provider, live delivery, carrier API, or dispatch integration is connected.
     </div>
     <nav className="samagri-subtabs" aria-label="Samagri workspace">
       <button type="button" className={section === "orders" ? "is-active" : ""} onClick={() => setSection("orders")} data-testid="tab-samagri-orders"><ClipboardList size={15}/> Order queue</button>
@@ -169,6 +171,9 @@ export function SamagriInventoryWorkspace({
           <div><span>Order / fulfilment status</span><strong>{statusLabels[selectedOrder.status]}</strong></div>
           <div><span>Payment status · separate</span><strong>{selectedOrder.paymentStatus.replaceAll("-", " ")}</strong></div>
         </div>
+        <div className="samagri-detail-meta"><span>Selected fulfilment</span><strong>{selectedOrder.fulfillmentChoice}</strong></div>
+        {selectedOrder.deliveryDestination && <div className="samagri-detail-meta"><span>Mock domestic destination</span><strong>{selectedOrder.deliveryDestination.label}</strong></div>}
+        <div className="samagri-detail-meta"><span>Courier shipment status · separate</span><strong>{linkedShipment ? `${linkedShipment.id} · ${linkedShipment.status.replaceAll("-", " ")}` : "No shipment linked"}</strong></div>
         <div className="samagri-detail-meta"><span>Created</span><strong>{new Date(selectedOrder.createdAt).toLocaleString()}</strong></div>
         <h4>Items</h4>
         <ul className="samagri-line-items">
@@ -179,12 +184,23 @@ export function SamagriInventoryWorkspace({
         </ul>
         <div className="samagri-transition-actions">
           <h4>Next rehearsal status</h4>
-          <div>{SAMAGRI_ORDER_TRANSITIONS[selectedOrder.status].map(status => <button type="button" key={status} disabled={!canManageSamagri || !reason.trim() || (status !== "cancelled" && selectedOrder.paymentStatus !== "successful")} className={`pujaops-button pujaops-button--small ${status === "cancelled" ? "pujaops-button--quiet" : ""}`} onClick={() => saveOrderStatus(status)} data-testid={`samagri-status-${status}`}>
+          <div>{SAMAGRI_ORDER_TRANSITIONS[selectedOrder.status].map(status => {
+            const needsCourierDelivery = selectedOrder.fulfillmentChoice === "Delivered to you" ||
+              (selectedOrder.fulfillmentChoice === "Distressed People" && Boolean(selectedOrder.deliveryDestination));
+            const shipmentWasDispatched = Boolean(
+              linkedShipment?.dispatchRecordedAt &&
+              linkedShipment.dispatchTimestamps.length > 0 &&
+              ["dispatched", "in-transit", "out-for-delivery", "delivered", "failed-delivery", "retry-scheduled", "returned"].includes(linkedShipment.status),
+            );
+            const handoverBlocked = status === "handed-to-carrier" && !shipmentWasDispatched;
+            const completionBlocked = status === "completed" && needsCourierDelivery && linkedShipment?.status !== "delivered";
+            return <button type="button" key={status} disabled={!canManageSamagri || !reason.trim() || (status !== "cancelled" && selectedOrder.paymentStatus !== "successful") || handoverBlocked || completionBlocked} className={`pujaops-button pujaops-button--small ${status === "cancelled" ? "pujaops-button--quiet" : ""}`} onClick={() => saveOrderStatus(status)} data-testid={`samagri-status-${status}`}>
             {status === "cancelled" ? <X size={13}/> : <Check size={13}/>} {transitionLabels[status]}
-          </button>)}</div>
+          </button>;
+          })}</div>
           {!SAMAGRI_ORDER_TRANSITIONS[selectedOrder.status].length && <p className="samagri-muted">This synthetic order is at a terminal status.</p>}
         </div>
-        <p className="samagri-readonly-note">“Dispatched” is only a synthetic Samagri order status. It does not create or update a record in the separate Delivery sandbox, and no carrier or tracking integration is connected.</p>
+        <p className="samagri-readonly-note">Internal preparation and packing happen here. The handover label is “Handed to carrier” and is recorded only after the linked synthetic courier shipment is dispatched. Order, payment, and courier shipment statuses remain separate; no carrier API is connected.</p>
         <details className="samagri-audit-details">
           <summary>Order audit history <span>{selectedOrder.audit.length}</span></summary>
           <AuditRows entries={selectedOrder.audit}/>

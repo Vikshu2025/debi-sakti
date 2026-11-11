@@ -203,13 +203,25 @@
 .samagri-adjust-control > div { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
 .samagri-footer-note { margin:15px 0 0; }
 .delivery-banner { margin-bottom:15px; padding:11px 13px; border:1px solid #e6d1c2; background:#f5ece4; color:#705b57; font-size:.69rem; line-height:1.55; }
+.delivery-eligibility-note { margin:-6px 0 14px; padding:10px 12px; border-left:3px solid #8d2450; background:#faf5ec; color:#705b57; font-size:.66rem; line-height:1.55; }
 .delivery-staff-switch { display:grid; gap:6px; max-width:420px; margin-bottom:14px; color:#6b5658; font-size:.68rem; font-weight:800; }
-.delivery-staff-switch select,.delivery-create-panel select,.delivery-assignment select { min-height:36px; padding:7px 9px; border:1px solid #dfd2c5; background:#fffdf9; color:#42323a; font:inherit; }
+.delivery-staff-switch select,.delivery-create-panel select,.delivery-create-panel input,.delivery-assignment select,.shipment-details-form select,.shipment-details-form input,.shipment-tracking-form input,.shipment-tracking-form textarea { min-height:36px; padding:7px 9px; border:1px solid #dfd2c5; background:#fffdf9; color:#42323a; font:inherit; }
 .delivery-staff-switch small,.delivery-create-panel small { color:#8b7d7d; font-size:.62rem; font-weight:500; line-height:1.45; }
-.delivery-create-panel { display:grid; grid-template-columns:1.4fr 1fr 1fr auto; align-items:end; gap:10px; margin-bottom:15px; padding:14px; border:1px solid #e8decf; background:#fbf7ef; }
+.delivery-create-panel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:10px; margin-bottom:15px; padding:14px; border:1px solid #e8decf; background:#fbf7ef; }
+.delivery-create-panel > div:first-child,.delivery-create-source,.delivery-create-panel > button { grid-column:1 / -1; }
 .delivery-create-panel h3 { margin:3px 0 5px; color:#523443; font:600 1.1rem var(--app-font-serif, Lora, Georgia, serif); }
 .delivery-create-panel p { margin:0; color:#847477; font-size:.65rem; line-height:1.45; }
-.delivery-create-panel label,.delivery-assignment__controls label { display:grid; gap:5px; color:#746267; font-size:.63rem; font-weight:800; }
+.delivery-create-panel label,.delivery-assignment__controls label,.shipment-details-form label,.shipment-tracking-form label { display:grid; gap:5px; min-width:0; color:#746267; font-size:.63rem; font-weight:800; }
+.delivery-create-source,.delivery-source-facts { display:grid; gap:4px; padding:8px 10px; border:1px solid #eee5dc; background:#fffdf9; color:#6f5a5b; font-size:.63rem; line-height:1.45; overflow-wrap:anywhere; }
+.delivery-create-source strong,.delivery-source-facts strong { color:#503746; }
+.delivery-source-facts { grid-template-columns:1fr 1fr; margin:8px 0; }
+.delivery-source-facts span { color:#8d7c7c; font-size:.6rem; }
+.shipment-details-form,.shipment-tracking-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:12px; padding:11px; border:1px solid #e8decf; background:#fbf7ef; }
+.shipment-details-form h4,.shipment-tracking-form h4,.shipment-details-form small { grid-column:1 / -1; }
+.shipment-details-form h4,.shipment-tracking-form h4 { margin:0; color:#5a3444; font-size:.72rem; }
+.shipment-details-form small { color:#817475; font-size:.6rem; line-height:1.45; }
+.shipment-tracking-form textarea { min-height:62px; resize:vertical; }
+.shipment-details-form > button,.shipment-tracking-form > button { justify-self:start; align-self:end; }
 .delivery-layout { display:grid; grid-template-columns:minmax(245px,.8fr) minmax(0,1.2fr); gap:12px; align-items:start; }
 .delivery-queue,.delivery-detail,.delivery-create-panel { min-width:0; }
 .delivery-queue,.delivery-detail { padding:13px; border:1px solid #e8decf; background:#fffdf9; }
@@ -222,6 +234,7 @@
 .delivery-status--delivered { border-color:#c9d6be; background:#e8eee3; color:#526d49; }
 .delivery-status--failed-delivery,.delivery-status--returned,.delivery-status--cancelled { border-color:#e3c8be; background:#f3e5e2; color:#78344b; }
 .delivery-status--out-for-delivery,.delivery-status--dispatched { border-color:#d4d8e5; background:#eaedf5; color:#4b5976; }
+.delivery-status--created,.delivery-status--ready-for-dispatch,.delivery-status--in-transit,.delivery-status--retry-scheduled { border-color:#d4d8e5; background:#eaedf5; color:#4b5976; }
 .delivery-facts { display:grid; grid-template-columns:1fr 1fr; margin:11px 0; border:1px solid #eee5dc; background:#faf6ee; }
 .delivery-facts > div { min-width:0; padding:9px; }
 .delivery-facts > div + div { border-left:1px solid #eee5dc; }
@@ -291,6 +304,7 @@
   .delivery-layout { grid-template-columns:1fr; }
   .delivery-create-panel { grid-template-columns:1fr 1fr; }
   .delivery-create-panel > div:first-child { grid-column:1 / -1; }
+  .shipment-details-form,.shipment-tracking-form { grid-template-columns:1fr 1fr; }
 }
 @media (max-width: 460px) {
   .pujaops-shell { width:calc(100% - 24px); }
@@ -317,10 +331,13 @@
   .samagri-subtabs button { padding:11px 9px; font-size:.64rem; }
   .delivery-create-panel { grid-template-columns:1fr; }
   .delivery-create-panel > div:first-child { grid-column:auto; }
+  .delivery-create-panel > button,.delivery-create-source { grid-column:auto; }
   .delivery-create-panel > button { width:100%; }
   .delivery-facts { grid-template-columns:1fr; }
   .delivery-facts > div + div { border-left:0; border-top:1px solid #eee5dc; }
   .delivery-timestamps { grid-template-columns:1fr; }
+  .delivery-source-facts,.shipment-details-form,.shipment-tracking-form { grid-template-columns:1fr; }
+  .shipment-details-form h4,.shipment-tracking-form h4,.shipment-details-form small { grid-column:auto; }
   .delivery-queue-row { flex-direction:column; }
   .delivery-assignment__controls { grid-template-columns:1fr; }
   .delivery-assignment__controls label { grid-column:auto; }
