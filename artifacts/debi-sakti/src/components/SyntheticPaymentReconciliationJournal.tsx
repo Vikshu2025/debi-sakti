@@ -132,7 +132,7 @@ export function SyntheticPaymentReconciliationJournal({
     <div className="pujaops-warning payment-journal__warning" role="note">
       <div>
         <strong>Simulation only — no gateway verification</strong>
-        <p>These fixture events do not prove payment, initiate a refund, or contact a provider. Journal and audit entries are not persisted and clear when the page reloads. Samagri payment events are a later, separate source extension.</p>
+        <p>These fixture events do not prove payment, initiate a refund, or contact a provider. Journal and audit entries are not persisted and clear when the page reloads. Puja and Samagri payment journals are separate workflows, each with its own source records and references.</p>
       </div>
     </div>
 

@@ -865,6 +865,8 @@ describe("puja operations sandbox model", () => {
       assert.match(markup, /SIM-PAY-KALI-104/);
       assert.match(markup, /Synthetic journal audit reason/);
       assert.match(markup, /no gateway verification/i);
+      assert.match(markup, /Puja and Samagri payment journals are separate workflows, each with its own source records and references/i);
+      assert.doesNotMatch(markup, /Samagri payment events are a later, separate source extension/i);
     }
     for (const role of ["Puja Booking", "Samagri & Inventory", "Delivery", "Guest", "Unauthorized role"] as const) {
       const markup = renderToStaticMarkup(createElement(SyntheticPaymentReconciliationJournal, { ...baseProps, role }));
