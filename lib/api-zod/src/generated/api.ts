@@ -1366,7 +1366,7 @@ export const CreateCommunityApplicationBody = zod.object({
   "category": zod.enum(['deity', 'temple', 'organization', 'festival', 'interest']),
   "topics": zod.array(zod.string().min(1).max(createCommunityApplicationBodyTopicsItemMax)).max(createCommunityApplicationBodyTopicsMax),
   "guidelines": zod.array(zod.string().min(1).max(createCommunityApplicationBodyGuidelinesItemMax)).min(1).max(createCommunityApplicationBodyGuidelinesMax),
-  "visibility": zod.enum(['public']),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval'])
 })
 
@@ -1517,7 +1517,7 @@ export const UpdateOwnedCommunityBody = zod.object({
   "description": zod.string().min(1).max(updateOwnedCommunityBodyDescriptionMax),
   "topics": zod.array(zod.string().min(1).max(updateOwnedCommunityBodyTopicsItemMax)).max(updateOwnedCommunityBodyTopicsMax),
   "guidelines": zod.array(zod.string().min(1).max(updateOwnedCommunityBodyGuidelinesItemMax)).min(1).max(updateOwnedCommunityBodyGuidelinesMax),
-  "visibility": zod.enum(['public']),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval'])
 })
 

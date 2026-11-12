@@ -11,4 +11,6 @@ export type CommunityInputVisibility = typeof CommunityInputVisibility[keyof typ
 
 export const CommunityInputVisibility = {
   public: 'public',
+  unlisted: 'unlisted',
+  private: 'private',
 } as const;

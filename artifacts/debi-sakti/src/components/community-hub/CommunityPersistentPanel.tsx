@@ -34,6 +34,19 @@ type MyCommunities = {
   joinRequests: CommunitySummary[];
 };
 
+type CommunityJoinRequest = {
+  id: string;
+  profileId: string | null;
+  displayName: string;
+  status: "pending" | "approved" | "declined" | "cancelled";
+  createdAt: string;
+};
+
+type CommunityJoinQueue = {
+  community: CommunitySummary;
+  requests: CommunityJoinRequest[];
+};
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
@@ -49,7 +62,9 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     const message = body && typeof body === "object" && "message" in body
       ? String((body as { message?: unknown }).message ?? "")
       : "";
-    throw new Error(message || "Community service is temporarily unavailable.");
+    const error = new Error(message || "Community service is temporarily unavailable.") as Error & { status: number };
+    error.status = response.status;
+    throw error;
   }
   return body as T;
 }
@@ -58,6 +73,9 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
   const [communities, setCommunities] = useState<CommunitySummary[]>([]);
   const [mine, setMine] = useState<MyCommunities | null>(null);
   const [profile, setProfile] = useState<CommunityProfile | null>(null);
+  const [joinQueues, setJoinQueues] = useState<CommunityJoinQueue[]>([]);
+  const [joinCommunityId, setJoinCommunityId] = useState("");
+  const [joinReasons, setJoinReasons] = useState<Record<string, string>>({});
   const [profileForm, setProfileForm] = useState({ displayName: "", bio: "", visibility: "private" as "public" | "private" });
   const [application, setApplication] = useState({
     name: "",
@@ -89,6 +107,23 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         ]);
         setProfile(profileResult.profile);
         setMine(ownResult);
+        const managedCommunities = [...new Map(
+          [...ownResult.owned, ...ownResult.memberships].map(community => [community.id, community]),
+        ).values()];
+        const queues = await Promise.all(managedCommunities.map(async community => {
+          try {
+            const result = await requestJson<{ requests: CommunityJoinRequest[] }>(
+              `/api/community/communities/${encodeURIComponent(community.id)}/join-requests`,
+              { signal },
+            );
+            return result.requests.length ? { community, requests: result.requests } : null;
+          } catch (queueError) {
+            if (queueError && typeof queueError === "object" && "status" in queueError
+              && Number((queueError as { status?: unknown }).status) === 403) return null;
+            throw queueError;
+          }
+        }));
+        if (!signal.aborted) setJoinQueues(queues.filter((queue): queue is CommunityJoinQueue => !!queue));
         if (profileResult.profile) {
           setProfileForm({
             displayName: profileResult.profile.displayName,
@@ -99,6 +134,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       } else {
         setProfile(null);
         setMine(null);
+        setJoinQueues([]);
       }
     } catch (loadError) {
       if (!signal.aborted) setError(loadError instanceof Error ? loadError.message : "Community data could not be loaded.");
@@ -179,6 +215,67 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       reload();
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : "That Community action could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const joinById = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const id = joinCommunityId.trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      setError("Enter the Community ID shared by its owner.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await requestJson<{ result: string }>(
+        `/api/community/communities/${encodeURIComponent(id)}/join`,
+        { method: "POST", body: "{}" },
+      );
+      setNotice(result.result === "joined"
+        ? "You joined the community. Its private feed is now available in your account."
+        : result.result === "already_joined"
+          ? "You are already a member of this community."
+          : "Your join request was sent. Private content remains hidden until approval.");
+      setJoinCommunityId("");
+      reload();
+    } catch (joinError) {
+      setError(joinError instanceof Error ? joinError.message : "The community could not be joined.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const decideJoinRequest = async (
+    queue: CommunityJoinQueue,
+    request: CommunityJoinRequest,
+    decision: "approved" | "declined",
+  ) => {
+    const reason = joinReasons[request.id]?.trim() ?? "";
+    if (reason.length < 3) {
+      setError("Enter a brief reason of at least three characters before deciding.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await requestJson(
+        `/api/community/communities/${encodeURIComponent(queue.community.id)}/join-requests/${encodeURIComponent(request.id)}`,
+        { method: "PATCH", body: JSON.stringify({ decision, reason }) },
+      );
+      setNotice(decision === "approved" ? "Membership approved." : "Join request declined.");
+      setJoinReasons(current => {
+        const next = { ...current };
+        delete next[request.id];
+        return next;
+      });
+      reload();
+    } catch (decisionError) {
+      setError(decisionError instanceof Error ? decisionError.message : "The join request could not be updated.");
     } finally {
       setBusy(false);
     }
@@ -282,8 +379,11 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
               <label>Who can discover it?
                 <select value={application.visibility} onChange={event => setApplication(current => ({ ...current, visibility: event.target.value as CommunitySummary["visibility"] }))}>
                   <option value="public">Public after approval</option>
+                  <option value="unlisted">Unlisted — not shown in public discovery</option>
+                  <option value="private">Private — member-only content</option>
                 </select>
               </label>
+              <small>Unlisted and private communities do not appear in public discovery. Their posts and comments remain limited to members and community managers.</small>
               <label>Joining
                 <select value={application.joinPolicy} onChange={event => setApplication(current => ({ ...current, joinPolicy: event.target.value as CommunitySummary["joinPolicy"] }))}>
                   <option value="open">Open membership</option>
@@ -294,13 +394,43 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
             </form>
           </section>
         </div>
+        <form className="community-live__join-by-id" onSubmit={event => void joinById(event)}>
+          <label>Join or request access using a Community ID
+            <input value={joinCommunityId} onChange={event => setJoinCommunityId(event.target.value)} placeholder="Community UUID shared by its owner" autoComplete="off" />
+          </label>
+          <button type="submit" className="community-live__button community-live__button--primary" disabled={busy || !joinCommunityId.trim()}>Continue</button>
+        </form>
       )}
 
-      {mine && (mine.owned.length > 0 || mine.joinRequests.length > 0) && (
+      {mine && (mine.owned.length > 0 || mine.memberships.length > 0 || mine.joinRequests.length > 0 || joinQueues.length > 0) && (
         <section className="community-live__mine" aria-labelledby="community-live-mine">
           <h3 id="community-live-mine">Your Community activity</h3>
-          {mine.owned.map(item => <p key={`owned-${item.id}`}><strong>{item.name}</strong> · Application: {item.approvalStatus.replace("_", " ")} · Verification: {item.verificationStatus.replace("_", " ")}</p>)}
+          {mine.owned.map(item => <p key={`owned-${item.id}`}><strong>{item.name}</strong> · Application: {item.approvalStatus.replace("_", " ")} · Visibility: {item.visibility}{item.visibility !== "public" ? ` · Community ID: ${item.id}` : ""}</p>)}
+          {mine.memberships.map(item => <p key={`member-${item.id}`}><strong>{item.name}</strong> · Member · {item.visibility !== "public" ? `Community ID: ${item.id}` : "Public community"}</p>)}
           {mine.joinRequests.map(item => <p key={`request-${item.id}`}><strong>{item.name}</strong> · Membership request pending</p>)}
+          {joinQueues.map(queue => (
+            <section className="community-live__join-queue" key={queue.community.id} aria-label={`Join requests for ${queue.community.name}`}>
+              <h4>Join requests · {queue.community.name}</h4>
+              {queue.requests.map(request => (
+                <article key={request.id} className="community-live__join-request">
+                  <p><strong>{request.displayName}</strong> · Requested {new Date(request.createdAt).toLocaleDateString()}</p>
+                  <label>Decision reason
+                    <input
+                      value={joinReasons[request.id] ?? ""}
+                      minLength={3}
+                      maxLength={500}
+                      onChange={event => setJoinReasons(current => ({ ...current, [request.id]: event.target.value }))}
+                      placeholder="Briefly explain the decision"
+                    />
+                  </label>
+                  <div className="community-live__actions">
+                    <button type="button" className="community-live__button community-live__button--primary" disabled={busy} onClick={() => void decideJoinRequest(queue, request, "approved")}>Approve</button>
+                    <button type="button" className="community-live__button" disabled={busy} onClick={() => void decideJoinRequest(queue, request, "declined")}>Decline</button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          ))}
         </section>
       )}
     </section>

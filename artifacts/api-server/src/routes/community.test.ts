@@ -7,7 +7,6 @@ import express, { type RequestHandler } from "express";
 import { test } from "node:test";
 import { and, eq, inArray } from "drizzle-orm";
 import {
-  communityMemberships,
   communityModerationActions,
   communityPlatformAdmins,
   communityProfiles,
@@ -61,10 +60,12 @@ test("Community backend persistence, approval, owner isolation, and moderation",
 }, async t => {
   const ownerId = `community-test-owner-${randomUUID()}`;
   const memberId = `community-test-member-${randomUUID()}`;
+  const privateMemberId = `community-test-private-member-${randomUUID()}`;
+  const privateRequesterId = `community-test-private-requester-${randomUUID()}`;
   const adminId = `community-test-admin-${randomUUID()}`;
   const communityIds = new Set<string>();
   const profileIds = new Set<string>();
-  const auditActorIds = [ownerId, memberId, adminId];
+  const auditActorIds = [ownerId, memberId, privateMemberId, privateRequesterId, adminId];
   let createdPostId = "";
   let createdCommentId = "";
 
@@ -129,6 +130,11 @@ test("Community backend persistence, approval, owner isolation, and moderation",
     });
     assert.equal(memberProfile.status, 200);
     profileIds.add(memberProfile.body.profile.id);
+    const privateMemberProfile = await request(privateMemberId, "PUT", "/profile", {
+      displayName: "Synthetic Private Member", bio: "", visibility: "private",
+    });
+    assert.equal(privateMemberProfile.status, 200);
+    profileIds.add(privateMemberProfile.body.profile.id);
 
     let createdCommunityId = "";
     await t.test("community creation is persistent but remains pending and undiscoverable", async () => {
@@ -307,7 +313,7 @@ test("Community backend persistence, approval, owner isolation, and moderation",
       const deletedFeed = await request(null, "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
       assert.equal(deletedFeed.body.posts.some((post: { id: string }) => post.id === deleteId), false);
 
-      const [privateCommunity] = await db.insert(communities).values({
+      const privateApplication = await request(ownerId, "POST", "/communities", {
         name: `Synthetic Private Group ${randomUUID().slice(0, 8)}`,
         description: "Synthetic private group for feed access tests.",
         communityType: "group",
@@ -316,27 +322,100 @@ test("Community backend persistence, approval, owner isolation, and moderation",
         guidelines: ["Be respectful."],
         visibility: "private",
         joinPolicy: "approval",
+      });
+      assert.equal(privateApplication.status, 201, JSON.stringify(privateApplication.body));
+      assert.equal(privateApplication.body.community.approvalStatus, "pending");
+      const privateCommunityId = privateApplication.body.community.id as string;
+      communityIds.add(privateCommunityId);
+      const privateApproved = await request(adminId, "PATCH", `/admin/communities/${privateCommunityId}`, {
         approvalStatus: "approved",
         verificationStatus: "not_required",
-        ownerUserId: ownerId,
-      }).returning({ id: communities.id });
-      const privateCommunityId = privateCommunity.id;
-      communityIds.add(privateCommunityId);
-      await db.insert(communityMemberships).values([
-        { communityId: privateCommunityId, userId: ownerId },
-        { communityId: privateCommunityId, userId: memberId },
-      ]);
+        reason: "Synthetic private-community approval test.",
+      });
+      assert.equal(privateApproved.status, 200);
+      const publicCommunities = await request(null, "GET", "/communities");
+      assert.equal(publicCommunities.body.communities.some((community: { id: string }) => community.id === privateCommunityId), false);
+
       const privatePost = await request(ownerId, "POST", `/communities/${privateCommunityId}/posts`, {
         body: "Private synthetic member-only post.",
       });
       assert.equal(privatePost.status, 201);
       const privatePostId = privatePost.body.post.id as string;
       assert.equal((await request(null, "GET", `/posts?communityId=${privateCommunityId}`)).status, 404);
-      const nonmemberPrivateFeed = await request("community-test-outsider", "GET", "/posts?limit=20");
+      const outsiderId = "community-test-outsider";
+      const nonmemberPrivateFeed = await request(outsiderId, "GET", "/posts?limit=20");
       assert.equal(nonmemberPrivateFeed.body.posts.some((post: { id: string }) => post.id === privatePostId), false);
-      const memberPrivateFeed = await request(memberId, "GET", `/posts?communityId=${privateCommunityId}&limit=20`);
+      assert.equal((await request(outsiderId, "POST", `/communities/${privateCommunityId}/posts`, { body: "Non-member post." })).status, 403);
+      assert.equal((await request(outsiderId, "POST", `/posts/${privatePostId}/comments`, { body: "Non-member comment." })).status, 404);
+      assert.equal((await request(outsiderId, "PUT", `/posts/${privatePostId}/reaction`)).status, 404);
+
+      const firstRequest = await request(privateMemberId, "POST", `/communities/${privateCommunityId}/join`, {});
+      assert.equal(firstRequest.status, 200);
+      assert.equal(firstRequest.body.result, "request_pending");
+      assert.equal((await request(privateMemberId, "GET", `/posts?communityId=${privateCommunityId}`)).status, 404);
+      const ownerQueue = await request(ownerId, "GET", `/communities/${privateCommunityId}/join-requests`);
+      assert.equal(ownerQueue.status, 200);
+      assert.equal(ownerQueue.body.requests.length, 1);
+      assert.equal(ownerQueue.body.requests[0].displayName, "Community member");
+      const ownerDecision = await request(ownerId, "PATCH", `/communities/${privateCommunityId}/join-requests/${ownerQueue.body.requests[0].id}`, {
+        decision: "approved",
+        reason: "Synthetic private membership approval.",
+      });
+      assert.equal(ownerDecision.status, 200);
+      const memberPrivateFeed = await request(privateMemberId, "GET", `/posts?communityId=${privateCommunityId}&limit=20`);
       assert.equal(memberPrivateFeed.status, 200);
       assert.ok(memberPrivateFeed.body.posts.some((post: { id: string }) => post.id === privatePostId));
+      assert.equal(memberPrivateFeed.body.posts.find((post: { id: string }) => post.id === privatePostId).viewerCanInteract, true);
+      assert.equal((await request(privateMemberId, "POST", `/posts/${privatePostId}/comments`, { body: "Synthetic private comment." })).status, 201);
+      assert.equal((await request(privateMemberId, "PUT", `/posts/${privatePostId}/reaction`)).status, 204);
+
+      const appointModerator = await request(ownerId, "POST", `/communities/${privateCommunityId}/moderators`, {
+        profileId: privateMemberProfile.body.profile.id,
+        reason: "Synthetic private moderator appointment.",
+      });
+      assert.equal(appointModerator.status, 204);
+      const secondRequest = await request(privateRequesterId, "POST", `/communities/${privateCommunityId}/join`, {});
+      assert.equal(secondRequest.status, 200);
+      assert.equal(secondRequest.body.result, "request_pending");
+      const moderatorQueue = await request(privateMemberId, "GET", `/communities/${privateCommunityId}/join-requests`);
+      assert.equal(moderatorQueue.status, 200);
+      assert.equal(moderatorQueue.body.requests.length, 1);
+      const moderatorDecision = await request(privateMemberId, "PATCH", `/communities/${privateCommunityId}/join-requests/${moderatorQueue.body.requests[0].id}`, {
+        decision: "approved",
+        reason: "Synthetic moderator-approved join request.",
+      });
+      assert.equal(moderatorDecision.status, 200);
+      assert.equal((await request(privateRequesterId, "GET", `/posts?communityId=${privateCommunityId}&limit=20`)).status, 200);
+
+      const unlistedApplication = await request(ownerId, "POST", "/communities", {
+        name: `Synthetic Unlisted Group ${randomUUID().slice(0, 8)}`,
+        description: "Synthetic unlisted community for access testing.",
+        communityType: "group",
+        category: "interest",
+        topics: ["Synthetic"],
+        guidelines: ["Be respectful."],
+        visibility: "unlisted",
+        joinPolicy: "open",
+      });
+      assert.equal(unlistedApplication.status, 201, JSON.stringify(unlistedApplication.body));
+      const unlistedCommunityId = unlistedApplication.body.community.id as string;
+      communityIds.add(unlistedCommunityId);
+      assert.equal(unlistedApplication.body.community.approvalStatus, "pending");
+      assert.equal((await request(adminId, "PATCH", `/admin/communities/${unlistedCommunityId}`, {
+        approvalStatus: "approved",
+        verificationStatus: "not_required",
+        reason: "Synthetic unlisted-community approval test.",
+      })).status, 200);
+      const unlistedPost = await request(ownerId, "POST", `/communities/${unlistedCommunityId}/posts`, {
+        body: "Unlisted content remains membership-gated.",
+      });
+      assert.equal(unlistedPost.status, 201);
+      const unlistedPostId = unlistedPost.body.post.id as string;
+      assert.equal((await request(null, "GET", "/communities")).body.communities.some((community: { id: string }) => community.id === unlistedCommunityId), false);
+      assert.equal((await request(null, "GET", `/posts?communityId=${unlistedCommunityId}`)).status, 404);
+      assert.equal((await request(privateRequesterId, "POST", `/communities/${unlistedCommunityId}/join`, {})).body.result, "joined");
+      const unlistedMemberFeed = await request(privateRequesterId, "GET", `/posts?communityId=${unlistedCommunityId}&limit=20`);
+      assert.ok(unlistedMemberFeed.body.posts.some((post: { id: string }) => post.id === unlistedPostId));
 
       assert.equal((await request(null, "POST", `/posts/${createdPostId}/comments`, { body: "Guest comment." })).status, 401);
     });

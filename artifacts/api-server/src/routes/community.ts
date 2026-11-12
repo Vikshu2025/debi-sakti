@@ -602,7 +602,7 @@ export function createCommunityRouter(options: {
       return;
     }
     const community = await communityRow(parsed.data.communityId);
-    if (!community || !isCommunityPubliclyVisible(community)) {
+    if (!community || !isCommunityApprovedForContent(community)) {
       res.status(404).json({ message: "Community not found." });
       return;
     }

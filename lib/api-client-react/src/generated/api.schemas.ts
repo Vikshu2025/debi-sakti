@@ -71,6 +71,8 @@ export type CommunityInputVisibility = typeof CommunityInputVisibility[keyof typ
 
 export const CommunityInputVisibility = {
   public: 'public',
+  unlisted: 'unlisted',
+  private: 'private',
 } as const;
 
 export type CommunityInputJoinPolicy = typeof CommunityInputJoinPolicy[keyof typeof CommunityInputJoinPolicy];
@@ -259,6 +261,8 @@ export type CommunityUpdateInputVisibility = typeof CommunityUpdateInputVisibili
 
 export const CommunityUpdateInputVisibility = {
   public: 'public',
+  unlisted: 'unlisted',
+  private: 'private',
 } as const;
 
 export type CommunityUpdateInputJoinPolicy = typeof CommunityUpdateInputJoinPolicy[keyof typeof CommunityUpdateInputJoinPolicy];
