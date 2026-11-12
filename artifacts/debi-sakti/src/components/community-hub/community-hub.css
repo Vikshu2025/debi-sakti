@@ -496,3 +496,150 @@
   .community-live__head { align-items: flex-start; flex-direction: column; }
   .community-live__forms { grid-template-columns: 1fr; }
 }
+
+.community-feed-live {
+  display: grid;
+  gap: 18px;
+}
+.community-feed-live__composer form,
+.community-feed-live__edit-form,
+.community-feed-live__report-form,
+.community-feed-live__report-card form {
+  display: grid;
+  gap: 11px;
+}
+.community-feed-live__composer textarea,
+.community-feed-live__composer input,
+.community-feed-live__composer select,
+.community-feed-live__edit-form textarea,
+.community-feed-live__edit-form input,
+.community-feed-live__comment-form input,
+.community-feed-live__report-form textarea,
+.community-feed-live__report-form select,
+.community-feed-live__report-card input,
+.community-feed-live__report-card select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid rgba(108, 72, 46, .3);
+  border-radius: 9px;
+  background: white;
+  color: #34251c;
+  font: inherit;
+}
+.community-feed-live__composer textarea,
+.community-feed-live__edit-form textarea,
+.community-feed-live__report-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.community-feed-live__list { display: grid; gap: 14px; }
+.community-feed-live__post { gap: 14px; }
+.community-feed-live__post-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.community-feed-live__post-head h3 { margin: 8px 0 2px; color: #432a1b; }
+.community-feed-live__post-head small,
+.community-feed-live__hint { color: #756457; }
+.community-feed-live__body {
+  margin: 0;
+  color: #4a3c33;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.community-feed-live__external {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid rgba(108, 72, 46, .18);
+  border-radius: 10px;
+  background: rgba(240, 226, 209, .45);
+  color: #59351f;
+  overflow-wrap: anywhere;
+}
+.community-feed-live__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(108, 72, 46, .12);
+  color: #756457;
+  font-size: .88rem;
+}
+.community-feed-live__comments {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(108, 72, 46, .15);
+}
+.community-feed-live__comment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(240, 226, 209, .38);
+}
+.community-feed-live__comment p { margin: 4px 0 0; color: #4a3c33; overflow-wrap: anywhere; white-space: pre-wrap; }
+.community-feed-live__comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.community-feed-live__report-form,
+.community-feed-live__report-card {
+  padding: 12px;
+  border: 1px solid rgba(108, 72, 46, .16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .72);
+}
+.community-feed-live__report-card > p { margin: 4px 0 10px; color: #5d5047; overflow-wrap: anywhere; }
+.community-feed-live__moderation {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(108, 72, 46, .18);
+}
+.community-feed-live__moderation > p { margin: 0; color: #68584b; line-height: 1.55; }
+.community-feed-live__filter {
+  display: grid;
+  gap: 6px;
+  max-width: 560px;
+  color: #594638;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.community-feed-live__filter select {
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid rgba(108, 72, 46, .3);
+  border-radius: 9px;
+  background: white;
+  color: #34251c;
+  font: inherit;
+}
+.community-feed-live__photo-demo {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px dashed rgba(108, 72, 46, .35);
+  border-radius: 10px;
+  color: #594638;
+}
+.community-feed-live__photo-demo summary { display: flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 650; }
+.community-feed-live__photo-demo small { color: #756457; line-height: 1.45; }
+.community-feed-live__photo { max-width: min(100%, 420px); max-height: 360px; border-radius: 10px; object-fit: contain; }
+@media (max-width: 640px) {
+  .community-feed-live__post-head { flex-direction: column; }
+  .community-feed-live__comment-form { grid-template-columns: 1fr; }
+}

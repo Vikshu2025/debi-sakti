@@ -105,7 +105,7 @@ export const communityPosts = pgTable("community_posts", {
 }, table => [
   index("community_posts_community_created_idx").on(table.communityId, table.status, table.createdAt),
   index("community_posts_author_created_idx").on(table.authorUserId, table.createdAt),
-  check("community_posts_status_check", sql`${table.status} in ('published', 'hidden', 'removed')`),
+  check("community_posts_status_check", sql`${table.status} in ('published', 'hidden', 'removed', 'deleted')`),
 ]);
 
 export const communityComments = pgTable("community_comments", {

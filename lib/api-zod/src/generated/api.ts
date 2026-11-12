@@ -1760,23 +1760,43 @@ export const ReviewCommunityApplicationResponse = zod.object({
 
 
 /**
- * @summary List posts visible in approved public communities
+ * @summary List posts visible to the public visitor or signed-in member
  */
+export const listCommunityPostsQueryLimitDefault = 20;
+export const listCommunityPostsQueryLimitMax = 50;
+
+
+
 export const ListCommunityPostsQueryParams = zod.object({
-  "communityId": zod.coerce.string().uuid().optional()
+  "communityId": zod.coerce.string().uuid().optional(),
+  "limit": zod.coerce.number().int().min(1).max(listCommunityPostsQueryLimitMax).default(listCommunityPostsQueryLimitDefault),
+  "cursor": zod.coerce.string().uuid().optional()
 })
+
+export const listCommunityPostsResponsePostsItemReactionCountMin = 0;
+
+export const listCommunityPostsResponsePostsItemCommentCountMin = 0;
+
+
 
 export const ListCommunityPostsResponse = zod.object({
   "posts": zod.array(zod.object({
   "id": zod.string().uuid(),
   "communityId": zod.string().uuid(),
+  "communityName": zod.string(),
   "authorProfileId": zod.string().uuid().nullable(),
   "authorDisplayName": zod.string(),
   "body": zod.string(),
   "externalUrl": zod.string().nullable(),
   "createdAt": zod.coerce.date(),
-  "updatedAt": zod.coerce.date()
-}))
+  "updatedAt": zod.coerce.date(),
+  "reactionCount": zod.number().int().min(listCommunityPostsResponsePostsItemReactionCountMin),
+  "commentCount": zod.number().int().min(listCommunityPostsResponsePostsItemCommentCountMin),
+  "viewerHasReacted": zod.boolean(),
+  "viewerIsAuthor": zod.boolean(),
+  "viewerCanInteract": zod.boolean()
+})),
+  "nextCursor": zod.string().uuid().nullable()
 })
 
 
@@ -1798,17 +1818,56 @@ export const CreateCommunityPostBody = zod.object({
   "externalUrl": zod.string().url().max(createCommunityPostBodyExternalUrlMax).nullish()
 })
 
+export const createCommunityPostResponsePostReactionCountMin = 0;
+
+export const createCommunityPostResponsePostCommentCountMin = 0;
+
+
+
 export const CreateCommunityPostResponse = zod.object({
   "post": zod.object({
   "id": zod.string().uuid(),
   "communityId": zod.string().uuid(),
+  "communityName": zod.string(),
   "authorProfileId": zod.string().uuid().nullable(),
   "authorDisplayName": zod.string(),
   "body": zod.string(),
   "externalUrl": zod.string().nullable(),
   "createdAt": zod.coerce.date(),
-  "updatedAt": zod.coerce.date()
+  "updatedAt": zod.coerce.date(),
+  "reactionCount": zod.number().int().min(createCommunityPostResponsePostReactionCountMin),
+  "commentCount": zod.number().int().min(createCommunityPostResponsePostCommentCountMin),
+  "viewerHasReacted": zod.boolean(),
+  "viewerIsAuthor": zod.boolean(),
+  "viewerCanInteract": zod.boolean()
 })
+})
+
+
+/**
+ * @summary List visible comments for a readable published post
+ */
+export const listCommunityPostCommentsQueryLimitDefault = 20;
+export const listCommunityPostCommentsQueryLimitMax = 50;
+
+
+
+export const ListCommunityPostCommentsQueryParams = zod.object({
+  "postId": zod.coerce.string().uuid(),
+  "limit": zod.coerce.number().int().min(1).max(listCommunityPostCommentsQueryLimitMax).default(listCommunityPostCommentsQueryLimitDefault),
+  "cursor": zod.coerce.string().uuid().optional()
+})
+
+export const ListCommunityPostCommentsResponse = zod.object({
+  "comments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "postId": zod.string().uuid(),
+  "authorProfileId": zod.string().uuid().nullable(),
+  "authorDisplayName": zod.string(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "nextCursor": zod.string().uuid().nullable()
 })
 
 
@@ -1837,6 +1896,60 @@ export const CreateCommunityCommentResponse = zod.object({
   "createdAt": zod.coerce.date()
 })
 })
+
+
+/**
+ * @summary Edit the signed-in author's published post
+ */
+export const UpdateCommunityPostParams = zod.object({
+  "postId": zod.coerce.string().uuid()
+})
+
+export const updateCommunityPostBodyBodyMax = 1200;
+
+export const updateCommunityPostBodyExternalUrlMax = 2000;
+
+
+
+export const UpdateCommunityPostBody = zod.object({
+  "body": zod.string().max(updateCommunityPostBodyBodyMax).optional(),
+  "externalUrl": zod.string().url().max(updateCommunityPostBodyExternalUrlMax).nullish()
+})
+
+export const updateCommunityPostResponsePostReactionCountMin = 0;
+
+export const updateCommunityPostResponsePostCommentCountMin = 0;
+
+
+
+export const UpdateCommunityPostResponse = zod.object({
+  "post": zod.object({
+  "id": zod.string().uuid(),
+  "communityId": zod.string().uuid(),
+  "communityName": zod.string(),
+  "authorProfileId": zod.string().uuid().nullable(),
+  "authorDisplayName": zod.string(),
+  "body": zod.string(),
+  "externalUrl": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "reactionCount": zod.number().int().min(updateCommunityPostResponsePostReactionCountMin),
+  "commentCount": zod.number().int().min(updateCommunityPostResponsePostCommentCountMin),
+  "viewerHasReacted": zod.boolean(),
+  "viewerIsAuthor": zod.boolean(),
+  "viewerCanInteract": zod.boolean()
+})
+})
+
+
+/**
+ * @summary Delete the signed-in author's published post
+ */
+export const DeleteCommunityPostParams = zod.object({
+  "postId": zod.coerce.string().uuid()
+})
+
+export const DeleteCommunityPostResponse = zod.void()
 
 
 /**

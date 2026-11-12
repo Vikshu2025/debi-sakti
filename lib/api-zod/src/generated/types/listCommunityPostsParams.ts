@@ -8,4 +8,10 @@
 
 export type ListCommunityPostsParams = {
 communityId?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+cursor?: string;
 };

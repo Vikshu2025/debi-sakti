@@ -5,11 +5,13 @@ import { once } from "node:events";
 import path from "node:path";
 import express, { type RequestHandler } from "express";
 import { test } from "node:test";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
+  communityMemberships,
   communityModerationActions,
   communityPlatformAdmins,
   communityProfiles,
+  communityReactions,
   communities,
   db,
 } from "@workspace/db";
@@ -64,9 +66,14 @@ test("Community backend persistence, approval, owner isolation, and moderation",
   const profileIds = new Set<string>();
   const auditActorIds = [ownerId, memberId, adminId];
   let createdPostId = "";
+  let createdCommentId = "";
 
   const app = express();
   app.use(express.json({ limit: "32kb" }));
+  app.use("/api/community", (req, res, next) => {
+    res.locals.platformUserId = req.get("x-test-user") ?? null;
+    next();
+  });
   app.use("/api/community", createCommunityRouter({
     authenticate: testAuthentication,
     verifiedEmailLookup: async userId => userId !== "community-test-unverified",
@@ -80,7 +87,7 @@ test("Community backend persistence, approval, owner isolation, and moderation",
 
   const request = async (
     userId: string | null,
-    method: "GET" | "POST" | "PUT" | "PATCH",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
     body?: unknown,
   ): Promise<ApiResult> => {
@@ -216,6 +223,124 @@ test("Community backend persistence, approval, owner isolation, and moderation",
       assert.equal(memberCannotAppoint.status, 403);
     });
 
+    await t.test("persistent feed enforces public/member visibility, ownership, comments, reactions, and blocking", async () => {
+      assert.ok(createdPostId);
+      const guestFeed = await request(null, "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
+      assert.equal(guestFeed.status, 200);
+      const publicPost = guestFeed.body.posts.find((post: { id: string }) => post.id === createdPostId);
+      assert.ok(publicPost);
+      assert.equal(publicPost.authorDisplayName, "Community member");
+      assert.equal("authorUserId" in publicPost, false);
+      assert.equal(publicPost.viewerCanInteract, false);
+      assert.equal(publicPost.viewerIsAuthor, false);
+
+      const outsiderFeed = await request("community-test-outsider", "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
+      assert.equal(outsiderFeed.status, 200);
+      const outsiderView = outsiderFeed.body.posts.find((post: { id: string }) => post.id === createdPostId);
+      assert.equal(outsiderView.viewerCanInteract, false);
+      const outsiderComment = await request("community-test-outsider", "POST", `/posts/${createdPostId}/comments`, { body: "Not a member." });
+      assert.equal(outsiderComment.status, 403, JSON.stringify(outsiderComment.body));
+      assert.equal((await request("community-test-outsider", "PUT", `/posts/${createdPostId}/reaction`)).status, 403);
+
+      const tamperedOwner = await request(memberId, "POST", `/communities/${createdCommunityId}/posts`, {
+        body: "Should reject client ownership fields.",
+        authorUserId: ownerId,
+      });
+      assert.equal(tamperedOwner.status, 400);
+
+      const reactFirst = await request(memberId, "PUT", `/posts/${createdPostId}/reaction`);
+      const reactReplay = await request(memberId, "PUT", `/posts/${createdPostId}/reaction`);
+      assert.equal(reactFirst.status, 204);
+      assert.equal(reactReplay.status, 204);
+      const reactionRows = await db.select().from(communityReactions)
+        .where(and(eq(communityReactions.postId, createdPostId), eq(communityReactions.userId, memberId)));
+      assert.equal(reactionRows.length, 1);
+
+      const comment = await request(memberId, "POST", `/posts/${createdPostId}/comments`, {
+        body: "A persistent synthetic comment.",
+      });
+      assert.equal(comment.status, 201);
+      const commentId = comment.body.comment.id as string;
+      createdCommentId = commentId;
+      const commentList = await request(null, "GET", `/comments?postId=${createdPostId}&limit=20`);
+      assert.equal(commentList.status, 200);
+      assert.ok(commentList.body.comments.some((entry: { id: string }) => entry.id === commentId));
+
+      const ownerCannotEdit = await request(ownerId, "PATCH", `/posts/${createdPostId}`, {
+        body: "Attempted edit by a different member.",
+      });
+      assert.equal(ownerCannotEdit.status, 403);
+      const invalidUrl = await request(memberId, "PATCH", `/posts/${createdPostId}`, {
+        externalUrl: "https://user:pass@example.invalid/private",
+      });
+      assert.equal(invalidUrl.status, 400);
+      const edited = await request(memberId, "PATCH", `/posts/${createdPostId}`, {
+        body: "Edited synthetic member post.",
+        externalUrl: "https://example.invalid/updated",
+      });
+      assert.equal(edited.status, 200);
+      assert.equal(edited.body.post.body, "Edited synthetic member post.");
+      assert.equal(edited.body.post.externalUrl, "https://example.invalid/updated");
+      assert.equal(edited.body.post.viewerIsAuthor, true);
+
+      const ownerPost = await request(ownerId, "POST", `/communities/${createdCommunityId}/posts`, {
+        body: "Synthetic post used to verify block filtering.",
+        externalUrl: null,
+      });
+      assert.equal(ownerPost.status, 201);
+      const ownerPostId = ownerPost.body.post.id as string;
+      const block = await request(memberId, "POST", `/blocks/${ownerProfile.body.profile.id}`, {});
+      assert.equal(block.status, 204);
+      const memberFeedAfterBlock = await request(memberId, "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
+      assert.equal(memberFeedAfterBlock.body.posts.some((post: { id: string }) => post.id === ownerPostId), false);
+      const guestFeedAfterBlock = await request(null, "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
+      assert.equal(guestFeedAfterBlock.body.posts.some((post: { id: string }) => post.id === ownerPostId), true);
+      assert.equal((await request(memberId, "PUT", `/posts/${ownerPostId}/reaction`)).status, 403);
+
+      const deleteCandidate = await request(memberId, "POST", `/communities/${createdCommunityId}/posts`, {
+        body: "Synthetic post deletion test.",
+      });
+      assert.equal(deleteCandidate.status, 201);
+      const deleteId = deleteCandidate.body.post.id as string;
+      assert.equal((await request(ownerId, "DELETE", `/posts/${deleteId}`)).status, 403);
+      assert.equal((await request(memberId, "DELETE", `/posts/${deleteId}`)).status, 204);
+      const deletedFeed = await request(null, "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
+      assert.equal(deletedFeed.body.posts.some((post: { id: string }) => post.id === deleteId), false);
+
+      const [privateCommunity] = await db.insert(communities).values({
+        name: `Synthetic Private Group ${randomUUID().slice(0, 8)}`,
+        description: "Synthetic private group for feed access tests.",
+        communityType: "group",
+        category: "interest",
+        topics: ["Synthetic"],
+        guidelines: ["Be respectful."],
+        visibility: "private",
+        joinPolicy: "approval",
+        approvalStatus: "approved",
+        verificationStatus: "not_required",
+        ownerUserId: ownerId,
+      }).returning({ id: communities.id });
+      const privateCommunityId = privateCommunity.id;
+      communityIds.add(privateCommunityId);
+      await db.insert(communityMemberships).values([
+        { communityId: privateCommunityId, userId: ownerId },
+        { communityId: privateCommunityId, userId: memberId },
+      ]);
+      const privatePost = await request(ownerId, "POST", `/communities/${privateCommunityId}/posts`, {
+        body: "Private synthetic member-only post.",
+      });
+      assert.equal(privatePost.status, 201);
+      const privatePostId = privatePost.body.post.id as string;
+      assert.equal((await request(null, "GET", `/posts?communityId=${privateCommunityId}`)).status, 404);
+      const nonmemberPrivateFeed = await request("community-test-outsider", "GET", "/posts?limit=20");
+      assert.equal(nonmemberPrivateFeed.body.posts.some((post: { id: string }) => post.id === privatePostId), false);
+      const memberPrivateFeed = await request(memberId, "GET", `/posts?communityId=${privateCommunityId}&limit=20`);
+      assert.equal(memberPrivateFeed.status, 200);
+      assert.ok(memberPrivateFeed.body.posts.some((post: { id: string }) => post.id === privatePostId));
+
+      assert.equal((await request(null, "POST", `/posts/${createdPostId}/comments`, { body: "Guest comment." })).status, 401);
+    });
+
     await t.test("moderation actions are scoped, auditable, and not user-editable", async () => {
       assert.ok(createdPostId);
       const report = await request(memberId, "POST", "/reports", {
@@ -227,12 +352,30 @@ test("Community backend persistence, approval, owner isolation, and moderation",
       assert.equal(report.status, 201);
       const outsiderReports = await request("community-test-outsider", "GET", "/reports");
       assert.equal(outsiderReports.status, 403);
+      assert.ok(createdCommentId);
+      const commentReport = await request(memberId, "POST", "/reports", {
+        targetType: "comment",
+        targetId: createdCommentId,
+        reason: "harassment",
+        details: "Synthetic comment moderation report.",
+      });
+      assert.equal(commentReport.status, 201);
+      const commentActed = await request(ownerId, "PATCH", `/reports/${commentReport.body.report.id}`, {
+        status: "resolved",
+        action: "remove_content",
+        reason: "Synthetic comment was removed after review.",
+      });
+      assert.equal(commentActed.status, 200);
+      const commentsAfterModeration = await request(null, "GET", `/comments?postId=${createdPostId}`);
+      assert.equal(commentsAfterModeration.body.comments.some((entry: { id: string }) => entry.id === createdCommentId), false);
       const acted = await request(ownerId, "PATCH", `/reports/${report.body.report.id}`, {
         status: "resolved",
         action: "hide_content",
         reason: "Synthetic report reviewed and hidden.",
       });
       assert.equal(acted.status, 200);
+      const hiddenFeed = await request(null, "GET", `/posts?communityId=${createdCommunityId}&limit=20`);
+      assert.equal(hiddenFeed.body.posts.some((post: { id: string }) => post.id === createdPostId), false);
       const profileId = memberProfile.body.profile.id as string;
       const appoint = await request(ownerId, "POST", `/communities/${createdCommunityId}/moderators`, {
         profileId,

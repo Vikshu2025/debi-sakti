@@ -989,14 +989,20 @@ paths:
     get:
       operationId: listCommunityPosts
       tags: [community]
-      summary: List posts visible in approved public communities
+      summary: List posts visible to the public visitor or signed-in member
       parameters:
         - name: communityId
           in: query
           schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Publicly visible posts
+          description: Paginated posts visible under community privacy and membership rules
           content:
             application/json:
               schema:
@@ -1033,6 +1039,31 @@ paths:
           description: Verified email and active membership required
         "404":
           description: Community not found or unavailable
+  /community/comments:
+    get:
+      operationId: listCommunityPostComments
+      tags: [community]
+      summary: List visible comments for a readable published post
+      parameters:
+        - name: postId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Paginated comments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityCommentList"
+        "404":
+          description: Post not found or unavailable
   /community/posts/{postId}/comments:
     post:
       operationId: createCommunityComment
@@ -1061,6 +1092,57 @@ paths:
           description: Sign in required
         "403":
           description: Verified email and active membership required
+        "404":
+          description: Post not found or unavailable
+  /community/posts/{postId}:
+    patch:
+      operationId: updateCommunityPost
+      tags: [community]
+      summary: Edit the signed-in author's published post
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostUpdate"
+      responses:
+        "200":
+          description: Updated post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPostResponse"
+        "400":
+          description: Invalid post update
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the post author may edit it
+        "404":
+          description: Post not found or unavailable
+    delete:
+      operationId: deleteCommunityPost
+      tags: [community]
+      summary: Delete the signed-in author's published post
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Post deleted
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the post author may delete it
         "404":
           description: Post not found or unavailable
   /community/posts/{postId}/reaction:
@@ -1427,16 +1509,22 @@ components:
         externalUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
     CommunityPost:
       type: object
-      required: [id, communityId, authorProfileId, authorDisplayName, body, externalUrl, createdAt, updatedAt]
+      required: [id, communityId, communityName, authorProfileId, authorDisplayName, body, externalUrl, createdAt, updatedAt, reactionCount, commentCount, viewerHasReacted, viewerIsAuthor, viewerCanInteract]
       properties:
         id: { type: string, format: uuid }
         communityId: { type: string, format: uuid }
+        communityName: { type: string }
         authorProfileId: { type: ["string", "null"], format: uuid }
         authorDisplayName: { type: string }
         body: { type: string }
         externalUrl: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+        reactionCount: { type: integer, minimum: 0 }
+        commentCount: { type: integer, minimum: 0 }
+        viewerHasReacted: { type: boolean }
+        viewerIsAuthor: { type: boolean }
+        viewerCanInteract: { type: boolean }
     CommunityPostResponse:
       type: object
       required: [post]
@@ -1444,11 +1532,19 @@ components:
         post: { $ref: "#/components/schemas/CommunityPost" }
     CommunityPostList:
       type: object
-      required: [posts]
+      required: [posts, nextCursor]
       properties:
         posts:
           type: array
           items: { $ref: "#/components/schemas/CommunityPost" }
+        nextCursor: { type: ["string", "null"], format: uuid }
+    CommunityPostUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        body: { type: string, maxLength: 1200 }
+        externalUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
     CommunityCommentInput:
       type: object
       additionalProperties: false
@@ -1470,6 +1566,14 @@ components:
       required: [comment]
       properties:
         comment: { $ref: "#/components/schemas/CommunityComment" }
+    CommunityCommentList:
+      type: object
+      required: [comments, nextCursor]
+      properties:
+        comments:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityComment" }
+        nextCursor: { type: ["string", "null"], format: uuid }
     CommunityReportInput:
       type: object
       additionalProperties: false

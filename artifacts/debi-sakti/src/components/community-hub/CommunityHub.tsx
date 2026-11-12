@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { ThemePanelBannerImage } from '../ThemePanelBannerImage';
 import CommunityPersistentPanel from './CommunityPersistentPanel';
+import CommunityPersistentFeed from './CommunityPersistentFeed';
 import './community-hub.css';
 
 export type SocialPlatform = 'Instagram' | 'YouTube' | 'Facebook' | 'Telegram' | 'WhatsApp';
@@ -665,8 +666,8 @@ export default function CommunityHub({ platformUserId }: { platformUserId: strin
       <div className="community-hub__wrap">
         <header className="community-hub__intro community-hub__intro--notice-only">
           <aside className="community-hub__prototype" aria-label="Prototype data notice">
-            <strong>Interactive prototype</strong>
-            All profiles, posts, groups, roles, requests and counts are illustrative. Changes stay in this browser session and reset on refresh or navigation.
+            <strong>Some sections remain prototypes</strong>
+            The approved-community directory, account profile and Community Feed use persistent server records. Older sample discussions, role previews and local photo demos are session-only and are not shared.
           </aside>
         </header>
 
@@ -704,7 +705,7 @@ export default function CommunityHub({ platformUserId }: { platformUserId: strin
               </button>
               <button type="button" className="community-hub__landing-card" onClick={() => { setActiveDiscussion(null); setTab('feed'); }}>
                 <span className="community-hub__landing-icon"><MessageCircle size={20} /></span>
-                <span><strong>Community Feed</strong><small>Read the illustrative sample stream and its session-only controls.</small></span>
+                <span><strong>Community Feed</strong><small>Read published posts from approved communities you can access.</small></span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </button>
             </div>
@@ -810,6 +811,8 @@ export default function CommunityHub({ platformUserId }: { platformUserId: strin
               <button type="button" className="community-hub__button community-hub__button--primary" onClick={() => { setTab('feed'); setNotice('Profile changes remain in this session preview only.'); }}>Done</button>
             </div>
           </section>
+        ) : tab === 'feed' && !activeDiscussion ? (
+          <CommunityPersistentFeed signedIn={Boolean(platformUserId)} />
         ) : tab === 'community' ? (
           <section className="community-hub__detail-page" aria-labelledby="community-detail-title">
             <div className="community-hub__community-return">

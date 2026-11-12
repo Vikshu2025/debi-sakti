@@ -9,4 +9,6 @@ import type { CommunityPost } from './communityPost';
 
 export interface CommunityPostList {
   posts: CommunityPost[];
+  /** @nullable */
+  nextCursor: string | null;
 }

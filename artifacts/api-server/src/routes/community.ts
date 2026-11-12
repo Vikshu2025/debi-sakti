@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 import { Router, type Request, type RequestHandler } from "express";
-import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import {
   CreateCommunityApplicationResponse,
   CreateCommunityCommentResponse,
@@ -13,6 +14,7 @@ import {
   ListCommunityApplicationsResponse,
   ListCommunityJoinRequestsResponse,
   ListCommunityPostsResponse,
+  ListCommunityPostCommentsResponse,
   ListCommunityReportsResponse,
   ListPublicCommunitiesResponse,
   ReportCommunityContentResponse,
@@ -30,9 +32,14 @@ import {
   CreateCommunityApplicationBody,
   CreateCommunityCommentBody,
   CreateCommunityPostBody,
+  UpdateCommunityPostBody,
+  UpdateCommunityPostParams,
+  UpdateCommunityPostResponse,
+  DeleteCommunityPostParams,
   GetPublicCommunityProfileParams,
   ListCommunityJoinRequestsParams,
   ListCommunityPostsQueryParams,
+  ListCommunityPostCommentsQueryParams,
   AppointCommunityModeratorBody,
   AppointCommunityModeratorParams,
   RemoveCommunityModeratorParams,
@@ -89,8 +96,11 @@ export type CommunityAccessRecord = {
 };
 
 export function isCommunityPubliclyVisible(community: CommunityAccessRecord) {
+  return isCommunityApprovedForContent(community) && community.visibility === "public";
+}
+
+function isCommunityApprovedForContent(community: CommunityAccessRecord) {
   return community.approvalStatus === "approved"
-    && community.visibility === "public"
     && ((community.communityType !== "organization" && community.communityType !== "temple")
       || community.verificationStatus === "verified");
 }
@@ -197,18 +207,44 @@ async function communitySummary(row: typeof communities.$inferSelect) {
   };
 }
 
-async function publicPost(post: typeof communityPosts.$inferSelect) {
-  const [author] = await db.select().from(communityProfiles)
-    .where(eq(communityProfiles.userId, post.authorUserId)).limit(1);
+async function postForViewer(
+  post: typeof communityPosts.$inferSelect,
+  community: typeof communities.$inferSelect,
+  viewerId: string | null,
+) {
+  const [author, reactionCountRows, commentCountRows, viewerReactionRows, membershipRows] = await Promise.all([
+    db.select().from(communityProfiles).where(eq(communityProfiles.userId, post.authorUserId)).limit(1),
+    db.select({ count: sql<number>`count(*)::int` }).from(communityReactions)
+      .where(eq(communityReactions.postId, post.id)),
+    db.select({ count: sql<number>`count(*)::int` }).from(communityComments)
+      .where(and(eq(communityComments.postId, post.id), eq(communityComments.status, "published"))),
+    viewerId
+      ? db.select({ id: communityReactions.id }).from(communityReactions)
+        .where(and(eq(communityReactions.postId, post.id), eq(communityReactions.userId, viewerId))).limit(1)
+      : Promise.resolve([]),
+    viewerId && community.ownerUserId !== viewerId
+      ? db.select({ id: communityMemberships.id }).from(communityMemberships)
+        .where(and(
+          eq(communityMemberships.communityId, community.id),
+          eq(communityMemberships.userId, viewerId),
+        )).limit(1)
+      : Promise.resolve([]),
+  ]);
   return {
     id: post.id,
     communityId: post.communityId,
-    authorProfileId: author?.visibility === "public" ? author.id : null,
-    authorDisplayName: author?.visibility === "public" ? author.displayName : "Community member",
+    communityName: community.name,
+    authorProfileId: author[0]?.visibility === "public" ? author[0].id : null,
+    authorDisplayName: author[0]?.visibility === "public" ? author[0].displayName : "Community member",
     body: post.body,
     externalUrl: post.externalUrl,
     createdAt: post.createdAt.toISOString(),
     updatedAt: post.updatedAt.toISOString(),
+    reactionCount: Number(reactionCountRows[0]?.count ?? 0),
+    commentCount: Number(commentCountRows[0]?.count ?? 0),
+    viewerHasReacted: viewerReactionRows.length > 0,
+    viewerIsAuthor: viewerId === post.authorUserId,
+    viewerCanInteract: !!viewerId && (community.ownerUserId === viewerId || membershipRows.length > 0),
   };
 }
 
@@ -229,6 +265,39 @@ function authUser(req: Request) {
   return String(req.res?.locals.platformUserId ?? getPlatformUserId(req) ?? "");
 }
 
+function viewerUserId(req: Request): string | null {
+  if (req.res?.locals && Object.prototype.hasOwnProperty.call(req.res.locals, "platformUserId")) {
+    const userId = req.res.locals.platformUserId;
+    return typeof userId === "string" && userId.length > 0 ? userId : null;
+  }
+  try {
+    return getPlatformUserId(req);
+  } catch {
+    return null;
+  }
+}
+
+async function canReadCommunity(userId: string | null, community: typeof communities.$inferSelect) {
+  if (!isCommunityApprovedForContent(community)) return false;
+  if (community.visibility === "public") return true;
+  if (!userId) return false;
+  if (community.ownerUserId === userId) return true;
+  const [membership] = await db.select({ id: communityMemberships.id }).from(communityMemberships)
+    .where(and(
+      eq(communityMemberships.communityId, community.id),
+      eq(communityMemberships.userId, userId),
+    )).limit(1);
+  return !!membership;
+}
+
+async function isBlockedBetween(firstUserId: string, secondUserId: string) {
+  const [blocked] = await db.select({ id: communityBlocks.id }).from(communityBlocks).where(or(
+    and(eq(communityBlocks.blockerUserId, firstUserId), eq(communityBlocks.blockedUserId, secondUserId)),
+    and(eq(communityBlocks.blockerUserId, secondUserId), eq(communityBlocks.blockedUserId, firstUserId)),
+  )).limit(1);
+  return !!blocked;
+}
+
 function safeCommunitySlugText(value: string) {
   // Avoid obvious contact details in public profile/community copy. This is a
   // basic safeguard, not a substitute for moderation or user reporting.
@@ -241,7 +310,11 @@ function safeExternalUrl(value: string | null | undefined) {
   if (!value) return null;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password) return null;
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    if (url.protocol !== "https:" || url.username || url.password
+      || !host.includes(".") || host === "localhost"
+      || host.endsWith(".localhost") || host.endsWith(".local")
+      || isIP(host)) return null;
     return url.toString();
   } catch {
     return null;
@@ -263,8 +336,10 @@ const verifiedAccount: RequestHandler[] = [
   requireVerifiedPlatformEmail(),
   (req, res, next) => {
     res.set("Cache-Control", "no-store");
+    const hasBody = Number(req.get("content-length") ?? 0) > 0 || !!req.get("transfer-encoding");
+    const mutatingMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
     if (req.get("sec-fetch-site") === "cross-site"
-      || (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !req.is("application/json"))) {
+      || (mutatingMethod && hasBody && !req.is("application/json"))) {
       res.status(400).json({ message: "Please use the signed-in DEBI SAKTI Community page." });
       return;
     }
@@ -839,13 +914,64 @@ export function createCommunityRouter(options: {
       res.status(400).json({ message: "Invalid post query." });
       return;
     }
-    const conditions = [eq(communityPosts.status, "published")];
-    if (query.data.communityId) conditions.push(eq(communityPosts.communityId, query.data.communityId));
+    const viewerId = viewerUserId(req);
+    const conditions = [
+      eq(communityPosts.status, "published"),
+      eq(communities.approvalStatus, "approved"),
+    ];
+    if (query.data.communityId) {
+      const selectedCommunity = await communityRow(query.data.communityId);
+      if (!selectedCommunity || !(await canReadCommunity(viewerId, selectedCommunity))) {
+        res.status(404).json({ message: "Community not found or unavailable." });
+        return;
+      }
+      conditions.push(eq(communityPosts.communityId, query.data.communityId));
+    } else {
+      let accessibleCommunityIds: string[] = [];
+      if (viewerId) {
+        const [memberships, owned] = await Promise.all([
+          db.select({ communityId: communityMemberships.communityId }).from(communityMemberships)
+            .where(eq(communityMemberships.userId, viewerId)),
+          db.select({ communityId: communities.id }).from(communities)
+            .where(eq(communities.ownerUserId, viewerId)),
+        ]);
+        accessibleCommunityIds = [...new Set([
+          ...memberships.map(row => row.communityId),
+          ...owned.map(row => row.communityId),
+        ])];
+      }
+      const visibilityCondition = accessibleCommunityIds.length
+        ? or(eq(communities.visibility, "public"), inArray(communities.id, accessibleCommunityIds))
+        : eq(communities.visibility, "public");
+      conditions.push(visibilityCondition!);
+    }
+    if (query.data.cursor) {
+      const [anchor] = await db.select().from(communityPosts)
+        .where(eq(communityPosts.id, query.data.cursor)).limit(1);
+      if (!anchor || anchor.status !== "published"
+        || (query.data.communityId && anchor.communityId !== query.data.communityId)) {
+        res.status(400).json({ message: "Invalid feed cursor." });
+        return;
+      }
+      const [anchorCommunity] = await db.select().from(communities)
+        .where(eq(communities.id, anchor.communityId)).limit(1);
+      if (!anchorCommunity || !(await canReadCommunity(viewerId, anchorCommunity))) {
+        res.status(400).json({ message: "Invalid feed cursor." });
+        return;
+      }
+      conditions.push(or(
+        lt(communityPosts.createdAt, anchor.createdAt),
+        and(eq(communityPosts.createdAt, anchor.createdAt), lt(communityPosts.id, anchor.id)),
+      )!);
+    }
     const rows = await db.select({ post: communityPosts, community: communities })
       .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
-      .where(and(...conditions, eq(communities.approvalStatus, "approved"), eq(communities.visibility, "public")))
-      .orderBy(desc(communityPosts.createdAt)).limit(100);
-    const viewerId = getPlatformUserId(req);
+      .where(and(...conditions))
+      .orderBy(desc(communityPosts.createdAt), desc(communityPosts.id))
+      .limit(query.data.limit + 1);
+    const hasMore = rows.length > query.data.limit;
+    const pageRows = rows.slice(0, query.data.limit)
+      .filter(row => isCommunityApprovedForContent(row.community));
     const blockRows = viewerId ? await db.select({
       blockerUserId: communityBlocks.blockerUserId,
       blockedUserId: communityBlocks.blockedUserId,
@@ -853,16 +979,24 @@ export function createCommunityRouter(options: {
       eq(communityBlocks.blockerUserId, viewerId),
       eq(communityBlocks.blockedUserId, viewerId),
     )) : [];
-    const hiddenIds = new Set(blockRows.flatMap(row => [row.blockerUserId, row.blockedUserId]));
-    const visible = rows.filter(row => isCommunityPubliclyVisible(row.community)
-      && (!viewerId || !hiddenIds.has(row.post.authorUserId)));
-    res.json(ListCommunityPostsResponse.parse({ posts: await Promise.all(visible.map(row => publicPost(row.post))) }));
+    const hiddenIds = new Set(blockRows.map(row =>
+      row.blockerUserId === viewerId ? row.blockedUserId : row.blockerUserId,
+    ));
+    const visible = pageRows.filter(row => !viewerId || !hiddenIds.has(row.post.authorUserId));
+    const nextCursor = hasMore ? rows[query.data.limit - 1]!.post.id : null;
+    res.json(ListCommunityPostsResponse.parse({
+      posts: await Promise.all(visible.map(row => postForViewer(row.post, row.community, viewerId))),
+      nextCursor,
+    }));
   });
 
   router.post("/communities/:communityId/posts", ...verified, async (req, res): Promise<void> => {
     const params = CreateCommunityPostParams.safeParse(req.params);
     const body = CreateCommunityPostBody.safeParse(req.body);
-    if (!params.success || !body.success) {
+    const unexpectedKeys = req.body && typeof req.body === "object"
+      ? Object.keys(req.body).some(key => !["body", "externalUrl"].includes(key))
+      : false;
+    if (!params.success || !body.success || unexpectedKeys) {
       res.status(400).json({ message: "Invalid post." });
       return;
     }
@@ -874,7 +1008,7 @@ export function createCommunityRouter(options: {
       return;
     }
     const community = await communityRow(params.data.communityId);
-    if (!community || !isCommunityPubliclyVisible(community)) {
+    if (!community || !isCommunityApprovedForContent(community)) {
       res.status(404).json({ message: "Community not found or unavailable." });
       return;
     }
@@ -884,7 +1018,7 @@ export function createCommunityRouter(options: {
         eq(communityMemberships.communityId, community.id),
         eq(communityMemberships.userId, userId),
       )).limit(1);
-    if (!member) {
+    if (!member && community.ownerUserId !== userId) {
       res.status(403).json({ message: "Join this approved community before posting." });
       return;
     }
@@ -894,7 +1028,151 @@ export function createCommunityRouter(options: {
       body: text,
       externalUrl,
     }).returning();
-    res.status(201).json(CreateCommunityPostResponse.parse({ post: await publicPost(post) }));
+    res.status(201).json(CreateCommunityPostResponse.parse({
+      post: await postForViewer(post, community, userId),
+    }));
+  });
+
+  router.patch("/posts/:postId", ...verified, async (req, res): Promise<void> => {
+    const params = UpdateCommunityPostParams.safeParse(req.params);
+    const body = UpdateCommunityPostBody.safeParse(req.body);
+    const unexpectedKeys = req.body && typeof req.body === "object"
+      ? Object.keys(req.body).some(key => !["body", "externalUrl"].includes(key))
+      : false;
+    if (!params.success || !body.success || unexpectedKeys || Object.keys(body.data).length === 0) {
+      res.status(400).json({ message: "Provide valid post text or a safe external link to update." });
+      return;
+    }
+    const [record] = await db.select({ post: communityPosts, community: communities })
+      .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
+      .where(and(eq(communityPosts.id, params.data.postId), eq(communityPosts.status, "published")))
+      .limit(1);
+    const userId = authUser(req);
+    if (!record || !(await canReadCommunity(userId, record.community))) {
+      res.status(404).json({ message: "Post not found or unavailable." });
+      return;
+    }
+    if (record.post.authorUserId !== userId) {
+      res.status(403).json({ message: "Only the author can edit this post." });
+      return;
+    }
+    const text = body.data.body === undefined ? record.post.body : body.data.body.trim();
+    const hasExternalUrl = Object.prototype.hasOwnProperty.call(body.data, "externalUrl");
+    const externalUrl = hasExternalUrl ? safeExternalUrl(body.data.externalUrl) : record.post.externalUrl;
+    if ((body.data.externalUrl && !externalUrl) || (!text && !externalUrl) || !safeCommunitySlugText(text)) {
+      res.status(400).json({ message: "Add post text or a safe HTTPS link; avoid phone, email, and private contact details." });
+      return;
+    }
+    const [updated] = await db.update(communityPosts).set({
+      body: text,
+      externalUrl,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(communityPosts.id, record.post.id),
+      eq(communityPosts.authorUserId, userId),
+      eq(communityPosts.status, "published"),
+    )).returning();
+    if (!updated) {
+      res.status(404).json({ message: "Post not found or unavailable." });
+      return;
+    }
+    res.json(UpdateCommunityPostResponse.parse({
+      post: await postForViewer(updated, record.community, userId),
+    }));
+  });
+
+  router.delete("/posts/:postId", ...verified, async (req, res): Promise<void> => {
+    const params = DeleteCommunityPostParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(404).json({ message: "Post not found." });
+      return;
+    }
+    const [record] = await db.select({ post: communityPosts, community: communities })
+      .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
+      .where(and(eq(communityPosts.id, params.data.postId), eq(communityPosts.status, "published")))
+      .limit(1);
+    const userId = authUser(req);
+    if (!record || !(await canReadCommunity(userId, record.community))) {
+      res.status(404).json({ message: "Post not found or unavailable." });
+      return;
+    }
+    if (record.post.authorUserId !== userId) {
+      res.status(403).json({ message: "Only the author can delete this post." });
+      return;
+    }
+    await db.update(communityPosts).set({
+      status: "deleted",
+      body: "",
+      externalUrl: null,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(communityPosts.id, record.post.id),
+      eq(communityPosts.authorUserId, userId),
+      eq(communityPosts.status, "published"),
+    ));
+    res.sendStatus(204);
+  });
+
+  router.get("/comments", async (req, res): Promise<void> => {
+    const query = ListCommunityPostCommentsQueryParams.safeParse(req.query);
+    if (!query.success) {
+      res.status(400).json({ message: "Invalid comment query." });
+      return;
+    }
+    const [postRecord] = await db.select({ post: communityPosts, community: communities })
+      .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
+      .where(and(
+        eq(communityPosts.id, query.data.postId),
+        eq(communityPosts.status, "published"),
+      )).limit(1);
+    const viewerId = viewerUserId(req);
+    if (!postRecord || !(await canReadCommunity(viewerId, postRecord.community))) {
+      res.status(404).json({ message: "Post not found or unavailable." });
+      return;
+    }
+    const conditions = [
+      eq(communityComments.postId, postRecord.post.id),
+      eq(communityComments.status, "published"),
+    ];
+    if (query.data.cursor) {
+      const [anchor] = await db.select().from(communityComments)
+        .where(and(
+          eq(communityComments.id, query.data.cursor),
+          eq(communityComments.postId, postRecord.post.id),
+          eq(communityComments.status, "published"),
+        )).limit(1);
+      if (!anchor) {
+        res.status(400).json({ message: "Invalid comment cursor." });
+        return;
+      }
+      conditions.push(or(
+        lt(communityComments.createdAt, anchor.createdAt),
+        and(eq(communityComments.createdAt, anchor.createdAt), lt(communityComments.id, anchor.id)),
+      )!);
+    }
+    const rows = await db.select().from(communityComments)
+      .where(and(...conditions))
+      .orderBy(desc(communityComments.createdAt), desc(communityComments.id))
+      .limit(query.data.limit + 1);
+    const hasMore = rows.length > query.data.limit;
+    const page = rows.slice(0, query.data.limit);
+    const blockRows = viewerId ? await db.select({
+      blockerUserId: communityBlocks.blockerUserId,
+      blockedUserId: communityBlocks.blockedUserId,
+    }).from(communityBlocks).where(or(
+      eq(communityBlocks.blockerUserId, viewerId),
+      eq(communityBlocks.blockedUserId, viewerId),
+    )) : [];
+    const hiddenIds = new Set(blockRows.map(row =>
+      row.blockerUserId === viewerId ? row.blockedUserId : row.blockerUserId,
+    ));
+    const visible = page.filter(comment => !viewerId || (
+      !hiddenIds.has(comment.authorUserId) && !hiddenIds.has(postRecord.post.authorUserId)
+    ));
+    res.json(ListCommunityPostCommentsResponse.parse({
+      comments: await Promise.all(visible.map(publicComment)),
+      nextCursor: hasMore ? page[page.length - 1]?.id ?? null : null,
+    }));
   });
 
   router.post("/posts/:postId/comments", ...verified, async (req, res): Promise<void> => {
@@ -908,22 +1186,31 @@ export function createCommunityRouter(options: {
       .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
       .where(and(eq(communityPosts.id, params.data.postId), eq(communityPosts.status, "published")))
       .limit(1);
-    if (!post || !isCommunityPubliclyVisible(post.community)) {
+    const userId = authUser(req);
+    if (!post || !(await canReadCommunity(userId, post.community))) {
       res.status(404).json({ message: "Post not found or unavailable." });
       return;
     }
-    const userId = authUser(req);
     const [member] = await db.select({ id: communityMemberships.id }).from(communityMemberships)
       .where(and(
         eq(communityMemberships.communityId, post.community.id),
         eq(communityMemberships.userId, userId),
       )).limit(1);
-    if (!member) {
+    if (!member && post.community.ownerUserId !== userId) {
       res.status(403).json({ message: "Join this community before commenting." });
       return;
     }
+    if (await isBlockedBetween(userId, post.post.authorUserId)) {
+      res.status(403).json({ message: "This Community interaction is unavailable." });
+      return;
+    }
+    const text = body.data.body.trim();
+    if (!text || !safeCommunitySlugText(text)) {
+      res.status(400).json({ message: "Comment text is required. Avoid phone, email, and private contact details." });
+      return;
+    }
     const [comment] = await db.insert(communityComments).values({
-      postId: post.post.id, authorUserId: userId, body: body.data.body.trim(),
+      postId: post.post.id, authorUserId: userId, body: text,
     }).returning();
     res.status(201).json(CreateCommunityCommentResponse.parse({ comment: await publicComment(comment) }));
   });
@@ -938,18 +1225,22 @@ export function createCommunityRouter(options: {
       .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
       .where(and(eq(communityPosts.id, params.data.postId), eq(communityPosts.status, "published")))
       .limit(1);
-    if (!post || !isCommunityPubliclyVisible(post.community)) {
+    const userId = authUser(req);
+    if (!post || !(await canReadCommunity(userId, post.community))) {
       res.status(404).json({ message: "Post not found." });
       return;
     }
-    const userId = authUser(req);
     const [member] = await db.select({ id: communityMemberships.id }).from(communityMemberships)
       .where(and(
         eq(communityMemberships.communityId, post.community.id),
         eq(communityMemberships.userId, userId),
       )).limit(1);
-    if (!member) {
+    if (!member && post.community.ownerUserId !== userId) {
       res.status(403).json({ message: "Join this community before reacting." });
+      return;
+    }
+    if (await isBlockedBetween(userId, post.post.authorUserId)) {
+      res.status(403).json({ message: "This Community interaction is unavailable." });
       return;
     }
     await db.insert(communityReactions).values({ postId: post.post.id, userId })
@@ -963,9 +1254,33 @@ export function createCommunityRouter(options: {
       res.status(404).json({ message: "Post not found." });
       return;
     }
+    const [post] = await db.select({ post: communityPosts, community: communities })
+      .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
+      .where(and(
+        eq(communityPosts.id, params.data.postId),
+        eq(communityPosts.status, "published"),
+      )).limit(1);
+    const userId = authUser(req);
+    if (!post || !(await canReadCommunity(userId, post.community))) {
+      res.status(404).json({ message: "Post not found or unavailable." });
+      return;
+    }
+    const [member] = await db.select({ id: communityMemberships.id }).from(communityMemberships)
+      .where(and(
+        eq(communityMemberships.communityId, post.community.id),
+        eq(communityMemberships.userId, userId),
+      )).limit(1);
+    if (!member && post.community.ownerUserId !== userId) {
+      res.status(403).json({ message: "Join this community before changing a reaction." });
+      return;
+    }
+    if (await isBlockedBetween(userId, post.post.authorUserId)) {
+      res.status(403).json({ message: "This Community interaction is unavailable." });
+      return;
+    }
     await db.delete(communityReactions).where(and(
       eq(communityReactions.postId, params.data.postId),
-      eq(communityReactions.userId, authUser(req)),
+      eq(communityReactions.userId, userId),
     ));
     res.sendStatus(204);
   });
@@ -977,6 +1292,7 @@ export function createCommunityRouter(options: {
       return;
     }
     const targetId = body.data.targetId;
+    const reporterId = authUser(req);
     let communityId: string | null = null;
     if (body.data.targetType === "community") {
       const target = await communityRow(targetId);
@@ -994,8 +1310,8 @@ export function createCommunityRouter(options: {
     } else if (body.data.targetType === "post") {
       const [target] = await db.select({ post: communityPosts, community: communities })
         .from(communityPosts).innerJoin(communities, eq(communityPosts.communityId, communities.id))
-        .where(eq(communityPosts.id, targetId)).limit(1);
-      if (!target || !isCommunityPubliclyVisible(target.community)) {
+        .where(and(eq(communityPosts.id, targetId), eq(communityPosts.status, "published"))).limit(1);
+      if (!target || !(await canReadCommunity(reporterId, target.community))) {
         res.status(404).json({ message: "Report target not found." });
         return;
       }
@@ -1005,15 +1321,19 @@ export function createCommunityRouter(options: {
         .from(communityComments)
         .innerJoin(communityPosts, eq(communityComments.postId, communityPosts.id))
         .innerJoin(communities, eq(communityPosts.communityId, communities.id))
-        .where(eq(communityComments.id, targetId)).limit(1);
-      if (!target || !isCommunityPubliclyVisible(target.community)) {
+        .where(and(
+          eq(communityComments.id, targetId),
+          eq(communityComments.status, "published"),
+          eq(communityPosts.status, "published"),
+        )).limit(1);
+      if (!target || !(await canReadCommunity(reporterId, target.community))) {
         res.status(404).json({ message: "Report target not found." });
         return;
       }
       communityId = target.community.id;
     }
     const [report] = await db.insert(communityReports).values({
-      reporterUserId: authUser(req),
+      reporterUserId: reporterId,
       communityId,
       targetType: body.data.targetType,
       targetId,

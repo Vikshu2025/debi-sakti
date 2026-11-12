@@ -370,6 +370,7 @@ export interface CommunityPostInput {
 export interface CommunityPost {
   id: string;
   communityId: string;
+  communityName: string;
   /** @nullable */
   authorProfileId: string | null;
   authorDisplayName: string;
@@ -378,6 +379,13 @@ export interface CommunityPost {
   externalUrl: string | null;
   createdAt: string;
   updatedAt: string;
+  /** @minimum 0 */
+  reactionCount: number;
+  /** @minimum 0 */
+  commentCount: number;
+  viewerHasReacted: boolean;
+  viewerIsAuthor: boolean;
+  viewerCanInteract: boolean;
 }
 
 export interface CommunityPostResponse {
@@ -386,6 +394,18 @@ export interface CommunityPostResponse {
 
 export interface CommunityPostList {
   posts: CommunityPost[];
+  /** @nullable */
+  nextCursor: string | null;
+}
+
+export interface CommunityPostUpdate {
+  /** @maxLength 1200 */
+  body?: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  externalUrl?: string | null;
 }
 
 export interface CommunityCommentInput {
@@ -408,6 +428,12 @@ export interface CommunityComment {
 
 export interface CommunityCommentResponse {
   comment: CommunityComment;
+}
+
+export interface CommunityCommentList {
+  comments: CommunityComment[];
+  /** @nullable */
+  nextCursor: string | null;
 }
 
 export type CommunityReportInputTargetType = typeof CommunityReportInputTargetType[keyof typeof CommunityReportInputTargetType];
@@ -1031,5 +1057,21 @@ export const ListPublicCommunitiesCategory = {
 
 export type ListCommunityPostsParams = {
 communityId?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+cursor?: string;
+};
+
+export type ListCommunityPostCommentsParams = {
+postId: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+cursor?: string;
 };
 

@@ -9,6 +9,7 @@
 export interface CommunityPost {
   id: string;
   communityId: string;
+  communityName: string;
   /** @nullable */
   authorProfileId: string | null;
   authorDisplayName: string;
@@ -17,4 +18,11 @@ export interface CommunityPost {
   externalUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
+  /** @minimum 0 */
+  reactionCount: number;
+  /** @minimum 0 */
+  commentCount: number;
+  viewerHasReacted: boolean;
+  viewerIsAuthor: boolean;
+  viewerCanInteract: boolean;
 }
