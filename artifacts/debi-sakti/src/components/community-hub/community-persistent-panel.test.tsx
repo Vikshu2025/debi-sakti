@@ -18,6 +18,7 @@ test("signed-in Community panel exposes profile and application controls without
   const html = renderToStaticMarkup(createElement(CommunityPersistentPanel, { signedIn: true }));
   assert.match(html, /My Community profile/);
   assert.match(html, /Apply to create a community/);
+  assert.match(html, /Join or request access using a Community ID/);
   assert.match(html, /Applications are private until approved/);
   assert.doesNotMatch(html, /ownerUserId|Clerk ID|user ID/i);
 });

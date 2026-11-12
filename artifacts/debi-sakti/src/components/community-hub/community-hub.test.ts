@@ -9,7 +9,7 @@ import { PlatformUserIdContext } from '../clerk-ui-context';
 import { checkedExternalUrl, filterCommunityGroups, type CommunityGroup } from './CommunityHub';
 import { assetManifest } from '../../asset-provenance';
 
-test('Community hub opens with the exact supplied banner and prototype notice', () => {
+test('Community hub keeps its supplied banner and clearly separates persistent from prototype areas', () => {
   const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));
   const bannerPosition = html.indexOf('class="community-hub__banner"');
   const navigationPosition = html.indexOf('aria-label="Community sections"');
@@ -21,7 +21,10 @@ test('Community hub opens with the exact supplied banner and prototype notice', 
   assert.match(html, /src="\/visuals\/community-banner-user\.jpg"/);
   assert.match(html, /src="\/visuals\/community-banner-title-panel-theme-overlay\.webp"/);
   assert.match(html, /alt="User-supplied Community banner artwork\."/);
-  assert.match(html, /Interactive prototype/);
+  assert.match(html, /Some sections remain prototypes/);
+  assert.match(html, /approved-community directory, account profile and Community Feed use persistent server records/);
+  assert.match(html, /Approved communities/);
+  assert.match(html, /Server-backed/);
   assert.match(html, /Find your place to connect/);
   assert.match(html, /Discover Communities/);
   assert.match(html, /My Communities/);
@@ -57,12 +60,14 @@ test('Community and Profile use the same Clerk subject as the DEBI SAKTI platfor
   assert.match(source, /memberIds: Array\.from\(new Set/);
 });
 
-test('community hub visibly marks all seeded content and actions as illustrative/session-only', () => {
+test('community hub visibly distinguishes session-only examples from persistent Community features', () => {
   const html = renderToStaticMarkup(createElement(InformationPage, { path: '/community' }));
 
-  assert.match(html, /Interactive prototype/);
+  assert.match(html, /Some sections remain prototypes/);
+  assert.match(html, /Older sample discussions, role previews and local photo demos are session-only/);
   const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');
-  assert.match(source, /Changes stay in this browser session and reset on refresh or navigation/);
+  assert.match(source, /Community created in this browser session only\. It is not shared, published, or backed by an account/);
+  assert.match(source, /Your post is visible only in this session\. It has not been uploaded or shared/);
   assert.match(source, /Illustrative sample/);
   assert.match(source, /Demo moderator tools/);
   assert.match(source, /Not authorized/);

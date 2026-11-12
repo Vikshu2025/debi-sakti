@@ -322,6 +322,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
           <a href="sign-in" className="community-live__button community-live__button--primary">Sign in</a>
         </div>
       ) : (
+        <>
         <div className="community-live__forms">
           <section className="community-live__form-card" aria-labelledby="community-live-profile">
             <h3 id="community-live-profile">My Community profile</h3>
@@ -400,6 +401,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
           </label>
           <button type="submit" className="community-live__button community-live__button--primary" disabled={busy || !joinCommunityId.trim()}>Continue</button>
         </form>
+        </>
       )}
 
       {mine && (mine.owned.length > 0 || mine.memberships.length > 0 || mine.joinRequests.length > 0 || joinQueues.length > 0) && (
