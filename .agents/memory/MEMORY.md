@@ -10,3 +10,4 @@
 - [Community scope](community-scope.md) — Community is a connection hub, not a full social network; social links are plain URLs and private messaging, fundraising and commerce are out of scope.
 - [Platform identity and verification](platform-identity.md) — Clerk subject is the shared account key; verified email gates account actions while guests can browse and review.
 - [Drizzle check constraints](drizzle-check-constraints.md) — verify PostgreSQL CHECK expressions directly; Drizzle push may report no changes for expression-only edits.
+- [Synthetic payment-journal scope](synthetic-payment-journal-scope.md) — the initial admin journal is Puja-fixture-only and simulated; Samagri events are a separate later extension.

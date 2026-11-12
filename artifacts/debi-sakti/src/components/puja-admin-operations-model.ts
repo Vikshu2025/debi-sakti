@@ -15,6 +15,8 @@ export type PaymentStatus =
   | "verification-pending"
   | "failed"
   | "refunded";
+export type SyntheticPaymentEventStatus = Exclude<PaymentStatus, "not-started">;
+export type SyntheticPaymentEventType = "payment-outcome" | "refund-outcome";
 export type BookingStatus =
   | "awaiting-payment"
   | "payment-verification-pending"
@@ -84,6 +86,44 @@ export interface SyntheticBooking {
   alternativeDates: string[];
   audit: AuditEntry[];
 }
+
+export interface SyntheticPaymentSourceFixture {
+  sourceType: "puja-booking";
+  sourceOrderReference: string;
+  paymentReference: string;
+  amountMinor: number;
+  currency: "INR";
+}
+
+export interface SyntheticPaymentJournalEvent {
+  eventId: string;
+  sourceType: "puja-booking";
+  sourceOrderReference: string;
+  paymentReference: string;
+  eventType: SyntheticPaymentEventType;
+  paymentStatus: SyntheticPaymentEventStatus;
+  amountMinor: number;
+  currency: "INR";
+  eventTimestamp: string;
+  recordedTimestamp: string;
+  actor: string;
+  role: SandboxRole;
+  reason: string;
+  notes?: string;
+}
+
+export interface SyntheticPaymentJournalInput {
+  eventId: string;
+  sourceOrderReference: string;
+  paymentStatus: SyntheticPaymentEventStatus;
+  eventTimestamp: string;
+  notes?: string;
+}
+
+export type SyntheticPaymentJournalResult =
+  | { kind: "recorded"; event: SyntheticPaymentJournalEvent; booking: SyntheticBooking; events: SyntheticPaymentJournalEvent[] }
+  | { kind: "duplicate"; event: SyntheticPaymentJournalEvent; booking: SyntheticBooking; events: SyntheticPaymentJournalEvent[] }
+  | { kind: "conflict"; event: SyntheticPaymentJournalEvent; booking: SyntheticBooking; events: SyntheticPaymentJournalEvent[] };
 
 export interface SyntheticSamagriOrder {
   id: string;
@@ -316,6 +356,15 @@ export function createSyntheticFixtures(now: Date = new Date()): SyntheticBookin
 }
 
 export const SYNTHETIC_FIXTURES: SyntheticBooking[] = createSyntheticFixtures();
+
+// Illustrative source-owned values for the development journal only; never user-entered or live prices.
+export const SYNTHETIC_PAYMENT_SOURCE_FIXTURES: SyntheticPaymentSourceFixture[] = [
+  { sourceType: "puja-booking", sourceOrderReference: "SIM-KALI-104", paymentReference: "SIM-PAY-KALI-104", amountMinor: 10_100, currency: "INR" },
+  { sourceType: "puja-booking", sourceOrderReference: "SIM-TARA-208", paymentReference: "SIM-PAY-TARA-208", amountMinor: 20_800, currency: "INR" },
+  { sourceType: "puja-booking", sourceOrderReference: "SIM-BHAV-311", paymentReference: "SIM-PAY-BHAV-311", amountMinor: 31_100, currency: "INR" },
+  { sourceType: "puja-booking", sourceOrderReference: "SIM-ADYA-407", paymentReference: "SIM-PAY-ADYA-407", amountMinor: 40_700, currency: "INR" },
+  { sourceType: "puja-booking", sourceOrderReference: "SIM-KALI-512", paymentReference: "SIM-PAY-KALI-512", amountMinor: 51_200, currency: "INR" },
+];
 
 export const SYNTHETIC_INVENTORY_FIXTURES: SyntheticInventoryItem[] = [
   { id: "SIM-INV-01", name: "Incense sticks", unit: "pack", stockOnHand: 24, lowStockThreshold: 8, audit: [] },
@@ -1189,6 +1238,124 @@ export function changeSyntheticPayment(
     bookingStatus,
     audit: appendAudit(booking.audit, role, actor, timestamp, "payment.synthetic-status-change", `Payment status changed to ${paymentStatus}`, actionReason),
   };
+}
+
+function isValidTimestamp(value: string): boolean {
+  return value.trim() !== "" && Number.isFinite(new Date(value).getTime());
+}
+
+function samePaymentEventPayload(
+  existing: SyntheticPaymentJournalEvent,
+  candidate: SyntheticPaymentJournalEvent,
+): boolean {
+  return existing.eventId === candidate.eventId &&
+    existing.sourceType === candidate.sourceType &&
+    existing.sourceOrderReference === candidate.sourceOrderReference &&
+    existing.paymentReference === candidate.paymentReference &&
+    existing.eventType === candidate.eventType &&
+    existing.paymentStatus === candidate.paymentStatus &&
+    existing.amountMinor === candidate.amountMinor &&
+    existing.currency === candidate.currency &&
+    existing.eventTimestamp === candidate.eventTimestamp &&
+    existing.notes === candidate.notes;
+}
+
+export function recordSyntheticPaymentJournalEvent(
+  bookings: SyntheticBooking[],
+  events: SyntheticPaymentJournalEvent[],
+  input: SyntheticPaymentJournalInput,
+  role: SandboxRole,
+  actor: string,
+  recordedTimestamp: string,
+  reason: string,
+): SyntheticPaymentJournalResult {
+  if (!canPerform(role, "change-payment")) {
+    throw new Error("Role cannot record synthetic payment events");
+  }
+  const actionReason = requireActionReason(reason);
+  const cleanActor = actor.trim();
+  if (!cleanActor) throw new Error("A simulated actor label is required");
+  if (!/^SIM-PAY-EVT-[A-Za-z0-9][A-Za-z0-9-]{0,35}$/.test(input.eventId)) {
+    throw new Error("Use a synthetic event ID beginning SIM-PAY-EVT-");
+  }
+  if (!["pending", "verification-pending", "successful", "failed", "refunded"].includes(input.paymentStatus)) {
+    throw new Error("Unsupported synthetic payment outcome");
+  }
+  if (!isValidTimestamp(input.eventTimestamp) || !isValidTimestamp(recordedTimestamp)) {
+    throw new Error("Event and recorded timestamps must be valid");
+  }
+  const source = SYNTHETIC_PAYMENT_SOURCE_FIXTURES.find(
+    item => item.sourceOrderReference === input.sourceOrderReference,
+  );
+  if (!source) throw new Error("Choose an existing synthetic Puja payment fixture");
+  const booking = bookings.find(item => item.id === source.sourceOrderReference);
+  if (!booking) throw new Error("The synthetic Puja source record is unavailable");
+
+  const candidate: SyntheticPaymentJournalEvent = {
+    eventId: input.eventId.trim(),
+    sourceType: source.sourceType,
+    sourceOrderReference: source.sourceOrderReference,
+    paymentReference: source.paymentReference,
+    eventType: input.paymentStatus === "refunded" ? "refund-outcome" : "payment-outcome",
+    paymentStatus: input.paymentStatus,
+    amountMinor: source.amountMinor,
+    currency: source.currency,
+    eventTimestamp: new Date(input.eventTimestamp).toISOString(),
+    recordedTimestamp: new Date(recordedTimestamp).toISOString(),
+    actor: cleanActor,
+    role,
+    reason: actionReason,
+    notes: input.notes?.trim() || undefined,
+  };
+
+  const existing = events.find(event => event.eventId === candidate.eventId);
+  if (existing) {
+    return {
+      kind: samePaymentEventPayload(existing, candidate) ? "duplicate" : "conflict",
+      event: existing,
+      booking,
+      events,
+    };
+  }
+
+  const updatedBooking = changeSyntheticPayment(
+    booking,
+    candidate.paymentStatus,
+    role,
+    cleanActor,
+    candidate.recordedTimestamp,
+    actionReason,
+  );
+  return {
+    kind: "recorded",
+    event: candidate,
+    booking: updatedBooking,
+    events: [...events, candidate],
+  };
+}
+
+export interface SyntheticPaymentJournalFilters {
+  sourceType: "all" | "puja-booking";
+  paymentStatus: "all" | SyntheticPaymentEventStatus;
+  eventType: "all" | SyntheticPaymentEventType;
+  reference: string;
+}
+
+export function filterSyntheticPaymentJournal(
+  events: SyntheticPaymentJournalEvent[],
+  filters: SyntheticPaymentJournalFilters,
+): SyntheticPaymentJournalEvent[] {
+  const reference = filters.reference.trim().toLowerCase();
+  return events.filter(event =>
+    (filters.sourceType === "all" || event.sourceType === filters.sourceType) &&
+    (filters.paymentStatus === "all" || event.paymentStatus === filters.paymentStatus) &&
+    (filters.eventType === "all" || event.eventType === filters.eventType) &&
+    (!reference || [
+      event.eventId,
+      event.sourceOrderReference,
+      event.paymentReference,
+    ].some(value => value.toLowerCase().includes(reference))),
+  );
 }
 
 export function setGlobalAvailability(

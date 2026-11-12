@@ -6,22 +6,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   ACCESS_TEST_STATES, AvailabilityState, DEITY_SLUGS, OPERATIONAL_ROLES, ROLE_PERMISSIONS,
   SANDBOX_ACTIONS, SYNTHETIC_COURIER_SHIPMENT_FIXTURES,
-  SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES,
+  SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_PAYMENT_SOURCE_FIXTURES,
   SYNTHETIC_SAMAGRI_ORDER_FIXTURES, SyntheticBooking, SyntheticCourierShipment,
   SyntheticInventoryItem, SyntheticSamagriOrder,
   COURIER_OPERATORS, COURIER_SHIPMENT_TRANSITIONS,
   appendAudit, archiveAuditForReset, adjustInventoryStock, assignSyntheticCourierShipment,
   canPerform, changeSamagriOrderStatus, changeSyntheticCourierShipmentStatus, changeSyntheticPayment,
   classifyQueues, confirmBooking, countCapacity, createSyntheticCourierShipmentFromSamagriOrder, declineBooking,
-  capacityKey, createSyntheticFixtures, getAuditHistory, getCapacityAvailability,
+  capacityKey, createSyntheticFixtures, filterSyntheticPaymentJournal, getAuditHistory, getCapacityAvailability,
   getAvailableSyntheticSamagriOrderIds, getSyntheticCourierShipmentsForRole, isEligibleSamagriCourierOrder, isLowStock,
   proposeAlternativeDates, recordSyntheticCourierTrackingUpdate, respondToAlternativeDate, scheduleSyntheticCourierShipmentRetry, setInventoryLowStockThreshold,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
-  updateSyntheticCourierShipmentDetails,
+  recordSyntheticPaymentJournalEvent, updateSyntheticCourierShipmentDetails,
 } from "./puja-admin-operations-model";
 import { PujaAdminOperationsSandbox } from "./PujaAdminOperationsSandbox";
 import { DeliveryAdminWorkspace } from "./DeliveryAdminWorkspace";
 import { SamagriInventoryWorkspace } from "./SamagriInventoryWorkspace";
+import { SyntheticPaymentReconciliationJournal } from "./SyntheticPaymentReconciliationJournal";
 
 const paid = (): SyntheticBooking => ({ ...SYNTHETIC_FIXTURES[0], audit: [] });
 const unconfigured: AvailabilityState = { globalOpen: true, deityOpen: {}, dateOpen: {}, capacities: {} };
@@ -672,6 +673,204 @@ describe("puja operations sandbox model", () => {
     assert.throws(() => changeSyntheticPayment(booking, "failed", "Accounts & Payments", "Ops", timestamp, " "));
   });
 
+  it("records source-owned fixture metadata and moves only successful eligible requests to confirmation review", () => {
+    const source = SYNTHETIC_PAYMENT_SOURCE_FIXTURES.find(item => item.sourceOrderReference === "SIM-BHAV-311")!;
+    const bookings = SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] }));
+    const pending = recordSyntheticPaymentJournalEvent(
+      bookings,
+      [],
+      {
+        eventId: "SIM-PAY-EVT-101",
+        sourceOrderReference: source.sourceOrderReference,
+        paymentStatus: "verification-pending",
+        eventTimestamp: timestamp,
+        notes: "Synthetic uncertain outcome",
+      },
+      "Accounts & Payments",
+      "Synthetic finance operator",
+      "2026-01-02T03:05:00.000Z",
+      "Record synthetic verification hold",
+    );
+    assert.equal(pending.kind, "recorded");
+    assert.equal(pending.event.sourceType, "puja-booking");
+    assert.equal(pending.event.paymentReference, source.paymentReference);
+    assert.equal(pending.event.amountMinor, source.amountMinor);
+    assert.equal(pending.event.currency, source.currency);
+    assert.equal(pending.event.eventType, "payment-outcome");
+    assert.equal(pending.event.actor, "Synthetic finance operator");
+    assert.equal(pending.event.role, "Accounts & Payments");
+    assert.equal(pending.event.reason, "Record synthetic verification hold");
+    assert.equal(pending.event.eventTimestamp, timestamp);
+    assert.equal(pending.event.recordedTimestamp, "2026-01-02T03:05:00.000Z");
+    assert.equal(pending.booking.paymentStatus, "verification-pending");
+    assert.equal(pending.booking.bookingStatus, "payment-verification-pending");
+
+    const successful = recordSyntheticPaymentJournalEvent(
+      bookings.map(item => item.id === pending.booking.id ? pending.booking : item),
+      pending.events,
+      {
+        eventId: "SIM-PAY-EVT-102",
+        sourceOrderReference: source.sourceOrderReference,
+        paymentStatus: "successful",
+        eventTimestamp: "2026-01-02T03:06:00.000Z",
+      },
+      "Accounts & Payments",
+      "Synthetic finance operator",
+      "2026-01-02T03:07:00.000Z",
+      "Record synthetic success outcome",
+    );
+    assert.equal(successful.kind, "recorded");
+    assert.equal(successful.booking.paymentStatus, "successful");
+    assert.equal(successful.booking.bookingStatus, "awaiting-confirmation");
+    assert.notEqual(successful.booking.bookingStatus, "confirmed");
+    assert.deepEqual(classifyQueues([successful.booking]).confirmation, [successful.booking]);
+  });
+
+  it("ignores exact event replays and rejects conflicting reuse without applying another payment outcome", () => {
+    const sourceOrderReference = "SIM-TARA-208";
+    const input = {
+      eventId: "SIM-PAY-EVT-201",
+      sourceOrderReference,
+      paymentStatus: "successful" as const,
+      eventTimestamp: timestamp,
+      notes: "Synthetic payment outcome",
+    };
+    const first = recordSyntheticPaymentJournalEvent(
+      SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })),
+      [],
+      input,
+      "Accounts & Payments",
+      "Finance actor A",
+      "2026-01-02T03:05:00.000Z",
+      "First recording",
+    );
+    assert.equal(first.kind, "recorded");
+    assert.equal(first.events.length, 1);
+    const replay = recordSyntheticPaymentJournalEvent(
+      SYNTHETIC_FIXTURES.map(item => item.id === first.booking.id ? first.booking : { ...item, audit: [] }),
+      first.events,
+      input,
+      "Accounts & Payments",
+      "Finance actor B",
+      "2026-01-02T03:08:00.000Z",
+      "Replay attempt",
+    );
+    assert.equal(replay.kind, "duplicate");
+    assert.equal(replay.events.length, 1);
+    assert.equal(replay.booking.paymentStatus, "successful");
+    assert.equal(replay.booking.bookingStatus, "awaiting-confirmation");
+    assert.equal(replay.booking.audit.length, first.booking.audit.length);
+    assert.equal(replay.event.recordedTimestamp, first.event.recordedTimestamp);
+
+    const conflict = recordSyntheticPaymentJournalEvent(
+      SYNTHETIC_FIXTURES.map(item => item.id === first.booking.id ? first.booking : { ...item, audit: [] }),
+      first.events,
+      { ...input, paymentStatus: "failed" },
+      "Accounts & Payments",
+      "Finance actor B",
+      "2026-01-02T03:09:00.000Z",
+      "Conflicting replay",
+    );
+    assert.equal(conflict.kind, "conflict");
+    assert.equal(conflict.events.length, 1);
+    assert.equal(conflict.booking.paymentStatus, "successful");
+    assert.equal(conflict.booking.bookingStatus, "awaiting-confirmation");
+  });
+
+  it("restricts journal writing to financial roles and filters by source, status, event type and reference", () => {
+    const firstInput = {
+      eventId: "SIM-PAY-EVT-301",
+      sourceOrderReference: "SIM-KALI-104",
+      paymentStatus: "pending" as const,
+      eventTimestamp: timestamp,
+    };
+    for (const role of ["Guest", "Unauthorized role", "Puja Booking", "Samagri & Inventory", "Delivery"] as const) {
+      assert.throws(() => recordSyntheticPaymentJournalEvent(
+        SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })),
+        [],
+        firstInput,
+        role,
+        "Synthetic actor",
+        timestamp,
+        "Must not write finance events",
+      ));
+    }
+
+    const sourceRef = "SIM-KALI-104";
+    let bookings = SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] }));
+    let events: ReturnType<typeof recordSyntheticPaymentJournalEvent>["events"] = [];
+    for (const [index, status] of (["pending", "successful", "refunded"] as const).entries()) {
+      const result = recordSyntheticPaymentJournalEvent(
+        bookings,
+        events,
+        {
+          eventId: `SIM-PAY-EVT-30${index + 2}`,
+          sourceOrderReference: sourceRef,
+          paymentStatus: status,
+          eventTimestamp: `2026-01-02T03:0${index + 1}:00.000Z`,
+        },
+        "Super Administrator",
+        "Synthetic administrator",
+        `2026-01-02T03:1${index}:00.000Z`,
+        "Filter fixture events",
+      );
+      assert.equal(result.kind, "recorded");
+      bookings = bookings.map(item => item.id === result.booking.id ? result.booking : item);
+      events = result.events;
+    }
+    const refund = filterSyntheticPaymentJournal(events, {
+      sourceType: "puja-booking",
+      paymentStatus: "refunded",
+      eventType: "refund-outcome",
+      reference: "sim-pay-kali-104",
+    });
+    assert.equal(refund.length, 1);
+    assert.equal(refund[0].eventId, "SIM-PAY-EVT-304");
+    assert.equal(filterSyntheticPaymentJournal(events, {
+      sourceType: "all", paymentStatus: "all", eventType: "payment-outcome", reference: "SIM-PAY-EVT-30",
+    }).length, 2);
+  });
+
+  it("renders journal details for Accounts & Payments and Super Administrator, but not other roles", () => {
+    const recorded = recordSyntheticPaymentJournalEvent(
+      SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })),
+      [],
+      {
+        eventId: "SIM-PAY-EVT-401",
+        sourceOrderReference: "SIM-KALI-104",
+        paymentStatus: "failed",
+        eventTimestamp: timestamp,
+        notes: "Synthetic decline note",
+      },
+      "Accounts & Payments",
+      "Synthetic finance actor",
+      "2026-01-02T03:05:00.000Z",
+      "Synthetic journal audit reason",
+    );
+    assert.equal(recorded.kind, "recorded");
+    const baseProps = {
+      actor: "Synthetic finance actor",
+      reason: "Synthetic journal audit reason",
+      sourceFixtures: SYNTHETIC_PAYMENT_SOURCE_FIXTURES,
+      events: [recorded.event],
+      initialSourceOrderReference: "SIM-KALI-104",
+      onRecord: () => null,
+    };
+    for (const role of ["Accounts & Payments", "Super Administrator"] as const) {
+      const markup = renderToStaticMarkup(createElement(SyntheticPaymentReconciliationJournal, { ...baseProps, role }));
+      assert.match(markup, /Payment Reconciliation Journal/);
+      assert.match(markup, /SIM-PAY-EVT-401/);
+      assert.match(markup, /SIM-PAY-KALI-104/);
+      assert.match(markup, /Synthetic journal audit reason/);
+      assert.match(markup, /no gateway verification/i);
+    }
+    for (const role of ["Puja Booking", "Samagri & Inventory", "Delivery", "Guest", "Unauthorized role"] as const) {
+      const markup = renderToStaticMarkup(createElement(SyntheticPaymentReconciliationJournal, { ...baseProps, role }));
+      assert.match(markup, /FINANCIAL JOURNAL RESTRICTED/);
+      assert.doesNotMatch(markup, /SIM-PAY-EVT-401|Synthetic journal audit reason/);
+    }
+  });
+
   it("contains no persistence, API, payment-provider, booking submission, address or event-registration calls", async () => {
     const fs = await import("node:fs");
     const source = fs.readFileSync(new URL("./PujaAdminOperationsSandbox.tsx", import.meta.url), "utf8");
@@ -694,6 +893,12 @@ describe("puja operations sandbox model", () => {
     assert.doesNotMatch(deliverySource, /deleteAudit|removeAudit|clearAudit|onEditAudit/i);
      assert.match(deliverySource, /Only shipments assigned to this synthetic logistics identity are shown/);
      assert.match(deliverySource, /Only shipments assigned to this synthetic logistics identity are shown/);
+    const journalSource = fs.readFileSync(new URL("./SyntheticPaymentReconciliationJournal.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(journalSource, /\b(fetch\s*\(|localStorage|sessionStorage|initiatePayment|paymentApi|bookingApi)\b/i);
+    assert.match(journalSource, /Simulation only — no gateway verification/);
+    assert.match(journalSource, /Payment reference · fixture/);
+    assert.match(journalSource, /Fixture amount · not a live quote/);
+    assert.doesNotMatch(source, /setPaymentJournalEvents\(\s*\[\s*\]/);
   });
 
   it("defaults to guest denial without rendering synthetic booking identifiers", () => {

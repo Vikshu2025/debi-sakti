@@ -5,18 +5,21 @@ import {
 } from "lucide-react";
 import {
   ACCESS_TEST_STATES, AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug,
-  CourierShipmentDetailsInput, OPERATIONAL_ROLES, PaymentStatus, SyntheticCourierShipment, SyntheticSamagriOrder,
+  CourierShipmentDetailsInput, OPERATIONAL_ROLES, SyntheticCourierShipment, SyntheticSamagriOrder,
+  SyntheticPaymentJournalEvent, SyntheticPaymentJournalInput,
   SandboxRole, SyntheticBooking, SyntheticInventoryItem,
   COURIER_OPERATORS, SYNTHETIC_COURIER_SHIPMENT_FIXTURES, SYNTHETIC_FIXTURES,
-  SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
-  canPerform, changeSyntheticPayment, createSyntheticCourierShipmentFromSamagriOrder,
+  SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_PAYMENT_SOURCE_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
+  canPerform, createSyntheticCourierShipmentFromSamagriOrder,
   appendAudit, archiveAuditForReset, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
   getAvailableSyntheticSamagriOrderIds, getCapacityAvailability, getSyntheticCourierShipmentsForRole,
+  recordSyntheticPaymentJournalEvent,
   proposeAlternativeDates, respondToAlternativeDate,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
 import SamagriInventoryWorkspace from "./SamagriInventoryWorkspace";
 import DeliveryAdminWorkspace from "./DeliveryAdminWorkspace";
+import { SyntheticPaymentReconciliationJournal } from "./SyntheticPaymentReconciliationJournal";
 
 const deityNames: Record<DeitySlug, string> = {
   kali: "Maa Kali", tara: "Maa Tara", bhavatarini: "Maa Bhabatarini", adya: "Maa Adya",
@@ -52,7 +55,7 @@ function StatusPill({ children, tone = "neutral" }: { children: string; tone?: s
 }
 
 function SyntheticCard({
-  booking, showPayments, canOperate, canPay, hasReason, onAction, onPayment, onAlternatives,
+  booking, showPayments, canOperate, canPay, hasReason, onAction, onOpenPaymentJournal, onAlternatives,
 }: {
   booking: SyntheticBooking;
   showPayments: boolean;
@@ -60,7 +63,7 @@ function SyntheticCard({
   canPay: boolean;
   hasReason: boolean;
   onAction: (id: string, action: "confirm" | "decline") => void;
-  onPayment: (id: string, status: PaymentStatus) => void;
+  onOpenPaymentJournal: (id: string) => void;
   onAlternatives: (booking: SyntheticBooking) => void;
 }) {
   const ready = booking.paymentStatus === "successful" && booking.bookingStatus === "awaiting-confirmation";
@@ -85,12 +88,12 @@ function SyntheticCard({
       </div>
       <small>Devotee response is simulated locally; no message is sent.</small>
     </div>}
-    {showPayments && canPay && <label className="pujaops-payment-control">Set synthetic payment outcome
-      <select disabled={!hasReason} value={booking.paymentStatus} onChange={event => onPayment(booking.id, event.target.value as PaymentStatus)} data-testid={`payment-${booking.id}`}>
-        {(["not-started", "pending", "verification-pending", "successful", "failed", "refunded"] as PaymentStatus[]).map(status =>
-          <option key={status} value={status}>{status.replaceAll("-", " ")}</option>)}
-      </select>
-    </label>}
+    {showPayments && canPay && <div className="pujaops-payment-control">
+      <span>Record outcome through the append-only synthetic journal.</span>
+      <button type="button" className="pujaops-button pujaops-button--small pujaops-button--quiet" onClick={() => onOpenPaymentJournal(booking.id)} data-testid={`button-record-payment-${booking.id}`}>
+        Record payment event
+      </button>
+    </div>}
     {canOperate && <div className="pujaops-inline-actions">
       <button className="pujaops-button pujaops-button--small" disabled={!ready || !hasReason} onClick={() => onAction(booking.id, "confirm")}><Check size={14}/> Confirm</button>
       <button className="pujaops-button pujaops-button--small pujaops-button--quiet" disabled={!ready || !hasReason} onClick={() => onAction(booking.id, "decline")}><X size={14}/> Decline</button>
@@ -102,6 +105,10 @@ function SyntheticCard({
 export function PujaAdminOperationsSandbox() {
   const [role, setRole] = useState<SandboxRole>("Guest");
   const [bookings, setBookings] = useState<SyntheticBooking[]>(() => SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })));
+  const [paymentJournalEvents, setPaymentJournalEvents] = useState<SyntheticPaymentJournalEvent[]>([]);
+  const [journalSourceOrderReference, setJournalSourceOrderReference] = useState(
+    SYNTHETIC_PAYMENT_SOURCE_FIXTURES[0]?.sourceOrderReference ?? "",
+  );
   const [samagriOrders, setSamagriOrders] = useState<SyntheticSamagriOrder[]>(() =>
     SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, items: order.items.map(item => ({ ...item })), audit: [] })),
   );
@@ -124,7 +131,7 @@ export function PujaAdminOperationsSandbox() {
   const [capacityInputs, setCapacityInputs] = useState<Record<string, string>>({});
   const [alternativeInputs, setAlternativeInputs] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
-  const [activeTab, setActiveTab] = useState<"queues" | "samagri" | "delivery" | "availability" | "audit">("queues");
+  const [activeTab, setActiveTab] = useState<"queues" | "payment-journal" | "samagri" | "delivery" | "availability" | "audit">("queues");
   const canViewBookings = canPerform(role, "view-bookings");
   const canViewPayments = canPerform(role, "view-payments");
   const canViewSamagri = canPerform(role, "view-samagri");
@@ -215,17 +222,6 @@ export function PujaAdminOperationsSandbox() {
       announce(kind === "confirm" ? "Synthetic request confirmed." : "Synthetic request declined.");
     } catch (error) { announce(error instanceof Error ? error.message : "Action unavailable."); }
   };
-  const changePayment = (id: string, status: PaymentStatus) => {
-    const reason = readReason();
-    if (!reason) return;
-    try {
-      updateRecord(id, item => changeSyntheticPayment(item, status, role, auditActor(actor), nowIso(), reason));
-      setAuditReason("");
-      announce(status === "successful"
-        ? "Synthetic payment reconciled successfully; only an awaiting-confirmation request entered the Puja queue."
-        : "Synthetic payment outcome updated; no booking was confirmed.");
-    } catch (error) { announce(error instanceof Error ? error.message : "Action unavailable."); }
-  };
   const propose = (booking: SyntheticBooking) => {
     const reason = readReason();
     if (!reason) return;
@@ -248,6 +244,60 @@ export function PujaAdminOperationsSandbox() {
         ? "Synthetic request marked cancelled. No refund was initiated or claimed."
         : `Synthetic devotee accepted ${response}; original date updated.`);
     } catch (error) { announce(error instanceof Error ? error.message : "Response unavailable."); }
+  };
+  const openPaymentJournal = (sourceOrderReference: string) => {
+    setJournalSourceOrderReference(sourceOrderReference);
+    setActiveTab("payment-journal");
+  };
+  const recordPaymentEvent = (input: SyntheticPaymentJournalInput) => {
+    const reason = readReason();
+    if (!reason) return null;
+    try {
+      const recordedTimestamp = nowIso();
+      const result = recordSyntheticPaymentJournalEvent(
+        bookings,
+        paymentJournalEvents,
+        input,
+        role,
+        auditActor(actor),
+        recordedTimestamp,
+        reason,
+      );
+      if (result.kind === "recorded") {
+        updateRecord(result.booking.id, () => result.booking);
+        setPaymentJournalEvents(result.events);
+        recordAdminAction(
+          "payment.journal-event-recorded",
+          `${result.event.eventId} recorded ${result.event.paymentStatus} for ${result.event.sourceOrderReference}`,
+          reason,
+        );
+        announce(
+          result.event.paymentStatus === "successful" &&
+            result.booking.bookingStatus === "awaiting-confirmation"
+            ? "Synthetic event recorded; the request is now awaiting administrative confirmation. It is not confirmed."
+            : "Synthetic payment event recorded. No provider was contacted.",
+        );
+      } else if (result.kind === "duplicate") {
+        recordAdminAction(
+          "payment.journal-replay-ignored",
+          `Duplicate event ${result.event.eventId} was ignored; no second outcome was applied`,
+          reason,
+        );
+        announce("Duplicate/replayed event ignored. The journal and payment outcome were not changed.");
+      } else {
+        recordAdminAction(
+          "payment.journal-event-conflict",
+          `Event ID ${result.event.eventId} was reused with a different payload and rejected`,
+          reason,
+        );
+        announce("Event ID conflict. No journal entry or payment change was made.");
+      }
+      setAuditReason("");
+      return result;
+    } catch (error) {
+      announce(error instanceof Error ? error.message : "Synthetic payment event unavailable.");
+      return null;
+    }
   };
   const reset = () => {
     setSandboxAudit(current => archiveAuditForReset(
@@ -275,7 +325,7 @@ export function PujaAdminOperationsSandbox() {
     setCapacityInputs({});
     setAlternativeInputs({});
     setAuditReason("");
-    announce("Sandbox reset in memory.");
+      announce("Fixture state reset in memory. Journal and audit history remain for this session.");
   };
   const applyAvailabilityChange = (
     actionName: string,
@@ -320,7 +370,7 @@ export function PujaAdminOperationsSandbox() {
           </select><ChevronDown size={15}/></div>
         </div>
         <div className="pujaops-actor"><label htmlFor="sandbox-actor">Simulated audit actor label</label><input id="sandbox-actor" value={actor} onChange={event => setActor(event.target.value)} maxLength={32} data-testid="input-sandbox-actor"/><small>Typed test label only; not an authenticated identity.</small></div>
-        <div className="pujaops-reason"><label htmlFor="sandbox-reason">Reason for next sensitive action</label><input id="sandbox-reason" value={auditReason} onChange={event => setAuditReason(event.target.value)} maxLength={180} placeholder="Required for staff actions and configuration changes" data-testid="input-audit-reason"/><small>Reset keeps the audit trail; it only resets synthetic fixture state.</small></div>
+        <div className="pujaops-reason"><label htmlFor="sandbox-reason">Reason for next sensitive action</label><input id="sandbox-reason" value={auditReason} onChange={event => setAuditReason(event.target.value)} maxLength={180} placeholder="Required for staff actions and configuration changes" data-testid="input-audit-reason"/><small>Reset keeps journal and audit history; it only resets synthetic fixture state.</small></div>
         <button type="button" className="pujaops-button pujaops-button--reset" onClick={reset} data-testid="button-reset"><RotateCcw size={15}/> Reset rehearsal</button>
       </section>
 
@@ -338,11 +388,12 @@ export function PujaAdminOperationsSandbox() {
         <h2>Nothing to rehearse here.</h2><p>Choose a development role above to review synthetic operations. This role selector grants no production access.</p>
       </section> : <>
         <nav className="pujaops-tabs" aria-label="Sandbox sections">
-          {(canViewBookings || canViewPayments) && <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")}><Activity size={15}/> Operations queues</button>}
+          {(canViewBookings || canViewPayments) && <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")} data-testid="tab-queues"><Activity size={15}/> Operations queues</button>}
+          {canViewPayments && <button className={activeTab === "payment-journal" ? "is-active" : ""} onClick={() => setActiveTab("payment-journal")} data-testid="tab-payment-journal"><Clock3 size={15}/> Payment journal <span>{paymentJournalEvents.length}</span></button>}
           {canViewSamagri && <button className={activeTab === "samagri" ? "is-active" : ""} onClick={() => setActiveTab("samagri")} data-testid="tab-samagri"><Boxes size={15}/> Samagri & Inventory</button>}
          {canViewDelivery && <button className={activeTab === "delivery" ? "is-active" : ""} onClick={() => setActiveTab("delivery")} data-testid="tab-delivery"><Truck size={15}/> Courier shipments</button>}
           {canManage && <button className={activeTab === "availability" ? "is-active" : ""} onClick={() => setActiveTab("availability")}><SlidersHorizontal size={15}/> Capacity & availability</button>}
-          {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")}><Clock3 size={15}/> Audit trail <span>{scopedAudit.length}</span></button>}
+          {canViewAudit && <button className={activeTab === "audit" ? "is-active" : ""} onClick={() => setActiveTab("audit")} data-testid="tab-audit"><Clock3 size={15}/> Audit trail <span>{scopedAudit.length}</span></button>}
         </nav>
         {activeTab === "samagri" && canViewSamagri && <SamagriInventoryWorkspace
           role={role}
@@ -382,7 +433,7 @@ export function PujaAdminOperationsSandbox() {
             <div className="pujaops-queue-heading"><span>01</span><div><h3>Confirmation queue</h3><p>Successful synthetic payment outcome + awaiting administrative confirmation only.</p></div><b>{queues.confirmation.length.toString().padStart(2, "0")}</b></div>
             <div className="pujaops-record-grid">
               {queues.confirmation.length ? queues.confirmation.map(booking => <div key={booking.id}>
-                <SyntheticCard booking={booking} showPayments={canViewPayments} canOperate={canOperate} canPay={canPay} hasReason={hasReason} onAction={action} onPayment={changePayment} onAlternatives={item => {
+                <SyntheticCard booking={booking} showPayments={canViewPayments} canOperate={canOperate} canPay={canPay} hasReason={hasReason} onAction={action} onOpenPaymentJournal={openPaymentJournal} onAlternatives={item => {
                   if (item.bookingStatus === "cancelled" || item.date !== booking.date) respond(item);
                   else if (item.bookingStatus === "alternatives-offered") respond(item);
                   else {
@@ -402,16 +453,26 @@ export function PujaAdminOperationsSandbox() {
           </>}
           {(canViewBookings || canViewPayments) && <div className="pujaops-queue-heading pujaops-queue-heading--separate"><span>02</span><div><h3>{canViewBookings ? "Not ready for confirmation" : "Payment outcomes"}</h3><p>{canViewBookings ? "Unpaid, pending and verification-pending outcomes stay separate and cannot be confirmed." : "Only synthetic outcomes can be adjusted; this role cannot confirm or decline puja."}</p></div><b>{canViewBookings ? queues.notReady.length.toString().padStart(2, "0") : visibleBookings.length.toString().padStart(2, "0")}</b></div>}
           <div className="pujaops-record-grid">
-             {(canViewBookings ? queues.notReady : visibleBookings).map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} hasReason={hasReason} onAction={action} onPayment={changePayment} onAlternatives={respond}/>)}
+              {(canViewBookings ? queues.notReady : visibleBookings).map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} hasReason={hasReason} onAction={action} onOpenPaymentJournal={openPaymentJournal} onAlternatives={respond}/>)}
           </div>
           {canViewBookings && <p className="pujaops-footnote"><ShieldCheck size={14}/> Confirmation guard blocks every unpaid, pending, failed, refunded or verification-pending outcome.</p>}
            {canViewBookings && queues.resolved.length > 0 && <>
              <div className="pujaops-queue-heading pujaops-queue-heading--separate"><span>03</span><div><h3>Resolved synthetic records</h3><p>Read-only booking outcomes; payment status remains separately visible.</p></div><b>{queues.resolved.length.toString().padStart(2, "0")}</b></div>
              <div className="pujaops-record-grid">
-               {queues.resolved.map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} hasReason={hasReason} onAction={action} onPayment={changePayment} onAlternatives={respond}/>)}
+                {queues.resolved.map(booking => <SyntheticCard key={booking.id} booking={booking} showPayments={canViewPayments} canOperate={false} canPay={canPay} hasReason={hasReason} onAction={action} onOpenPaymentJournal={openPaymentJournal} onAlternatives={respond}/>)}
              </div>
            </>}
         </div>}
+
+        {activeTab === "payment-journal" && canViewPayments && <SyntheticPaymentReconciliationJournal
+          role={role}
+          actor={auditActor(actor)}
+          reason={auditReason}
+          sourceFixtures={SYNTHETIC_PAYMENT_SOURCE_FIXTURES}
+          events={paymentJournalEvents}
+          initialSourceOrderReference={journalSourceOrderReference}
+          onRecord={recordPaymentEvent}
+        />}
 
         {activeTab === "availability" && <div className="pujaops-section">
           <div className="pujaops-section-heading"><div><span className="pujaops-micro">ADMIN CONFIGURATION</span><h2>Capacity, never a promise.</h2></div><StatusPill tone={canManage ? "ready" : "neutral"}>{canManage ? "Editable by this assumed role" : "View only"}</StatusPill></div>
