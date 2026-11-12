@@ -1,10 +1,10 @@
 ---
 name: Synthetic payment-journal scope
-description: Approved boundaries for the initial development-only payment reconciliation journal.
+description: Boundaries for separate development-only Puja and Samagri payment reconciliation journals.
 ---
 
-The first Payment Reconciliation Journal milestone is synthetic, in-memory, and scoped to existing Puja booking fixtures. Samagri payments are a separate future source extension. Journal outcomes are rehearsal records, not gateway verification. Real refunds, settlements, payment-provider integration, persistent financial records, and production authorization are outside this milestone.
+The Puja and Samagri Payment Reconciliation Journals are separate, synthetic, in-memory rehearsal modules with distinct source fixtures, references, and status updates. The Puja journal changes only Puja payment/eligible confirmation state; the Samagri journal changes only Samagri payment status and never advances fulfilment, inventory, or shipments. Neither journal verifies a gateway. Real refunds, settlements, payment-provider integration, persistent financial records, and production authorization are outside these development rehearsals.
 
-**Why:** The owner asked to exercise journal creation, replay protection, and confirmation gating without connecting real payment systems or conflating Puja and Samagri transaction lifecycles.
+**Why:** The owner wants payment and service lifecycles rehearsed without real payment systems, while keeping Puja booking and Samagri order records and state machines distinct.
 
-**How to apply:** Keep future changes fixture-only until separately approved. Add Samagri under its own source type and order/payment status boundaries; do not infer gateway success or refund completion from journal statuses.
+**How to apply:** Keep these modules fixture-only until separately approved. Preserve source separation and payment/order/fulfilment independence; never infer gateway success or refund completion from a synthetic journal status.

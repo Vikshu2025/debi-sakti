@@ -7,19 +7,21 @@ import {
   ACCESS_TEST_STATES, AvailabilityState, AuditEntry, DEITY_SLUGS, DeitySlug,
   CourierShipmentDetailsInput, OPERATIONAL_ROLES, SyntheticCourierShipment, SyntheticSamagriOrder,
   SyntheticPaymentJournalEvent, SyntheticPaymentJournalInput,
+  SyntheticSamagriPaymentJournalEvent, SyntheticSamagriPaymentJournalInput,
   SandboxRole, SyntheticBooking, SyntheticInventoryItem,
   COURIER_OPERATORS, SYNTHETIC_COURIER_SHIPMENT_FIXTURES, SYNTHETIC_FIXTURES,
   SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_PAYMENT_SOURCE_FIXTURES, SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
   canPerform, createSyntheticCourierShipmentFromSamagriOrder,
   appendAudit, archiveAuditForReset, capacityKey, classifyQueues, confirmBooking, countCapacity, declineBooking, getAuditHistory,
   getAvailableSyntheticSamagriOrderIds, getCapacityAvailability, getSyntheticCourierShipmentsForRole,
-  recordSyntheticPaymentJournalEvent,
+  recordSyntheticPaymentJournalEvent, recordSyntheticSamagriPaymentJournalEvent,
   proposeAlternativeDates, respondToAlternativeDate,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
 } from "./puja-admin-operations-model";
 import SamagriInventoryWorkspace from "./SamagriInventoryWorkspace";
 import DeliveryAdminWorkspace from "./DeliveryAdminWorkspace";
 import { SyntheticPaymentReconciliationJournal } from "./SyntheticPaymentReconciliationJournal";
+import { SyntheticSamagriPaymentReconciliationJournal } from "./SyntheticSamagriPaymentReconciliationJournal";
 
 const deityNames: Record<DeitySlug, string> = {
   kali: "Maa Kali", tara: "Maa Tara", bhavatarini: "Maa Bhabatarini", adya: "Maa Adya",
@@ -106,6 +108,7 @@ export function PujaAdminOperationsSandbox() {
   const [role, setRole] = useState<SandboxRole>("Guest");
   const [bookings, setBookings] = useState<SyntheticBooking[]>(() => SYNTHETIC_FIXTURES.map(item => ({ ...item, audit: [] })));
   const [paymentJournalEvents, setPaymentJournalEvents] = useState<SyntheticPaymentJournalEvent[]>([]);
+  const [samagriPaymentJournalEvents, setSamagriPaymentJournalEvents] = useState<SyntheticSamagriPaymentJournalEvent[]>([]);
   const [journalSourceOrderReference, setJournalSourceOrderReference] = useState(
     SYNTHETIC_PAYMENT_SOURCE_FIXTURES[0]?.sourceOrderReference ?? "",
   );
@@ -131,7 +134,7 @@ export function PujaAdminOperationsSandbox() {
   const [capacityInputs, setCapacityInputs] = useState<Record<string, string>>({});
   const [alternativeInputs, setAlternativeInputs] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
-  const [activeTab, setActiveTab] = useState<"queues" | "payment-journal" | "samagri" | "delivery" | "availability" | "audit">("queues");
+  const [activeTab, setActiveTab] = useState<"queues" | "payment-journal" | "samagri-payment-journal" | "samagri" | "delivery" | "availability" | "audit">("queues");
   const canViewBookings = canPerform(role, "view-bookings");
   const canViewPayments = canPerform(role, "view-payments");
   const canViewSamagri = canPerform(role, "view-samagri");
@@ -299,6 +302,53 @@ export function PujaAdminOperationsSandbox() {
       return null;
     }
   };
+  const recordSamagriPaymentEvent = (input: SyntheticSamagriPaymentJournalInput) => {
+    const reason = readReason();
+    if (!reason) return null;
+    try {
+      const recordedTimestamp = nowIso();
+      const result = recordSyntheticSamagriPaymentJournalEvent(
+        samagriOrders,
+        samagriPaymentJournalEvents,
+        input,
+        role,
+        auditActor(actor),
+        recordedTimestamp,
+        reason,
+      );
+      if (result.kind === "recorded") {
+        setSamagriOrders(current => current.map(order =>
+          order.id === result.order.id ? result.order : order,
+        ));
+        setSamagriPaymentJournalEvents(result.events);
+        recordAdminAction(
+          "samagri.payment-journal-event-recorded",
+          `${result.event.eventId} recorded ${result.event.paymentStatus} for ${result.event.sourceOrderReference}; only payment status changed`,
+          reason,
+        );
+        announce("Synthetic Samagri payment outcome recorded. Order, inventory, shipment, and fulfilment states were not changed.");
+      } else if (result.kind === "duplicate") {
+        recordAdminAction(
+          "samagri.payment-journal-replay-ignored",
+          `Duplicate event ${result.event.eventId} was ignored; no second outcome was applied`,
+          reason,
+        );
+        announce("Duplicate/replayed Samagri payment event ignored. The payment outcome was not applied again.");
+      } else {
+        recordAdminAction(
+          "samagri.payment-journal-event-conflict",
+          `Event ID ${result.event.eventId} was reused with a different payload and rejected`,
+          reason,
+        );
+        announce("Samagri event ID conflict. No journal entry or payment change was made.");
+      }
+      setAuditReason("");
+      return result;
+    } catch (error) {
+      announce(error instanceof Error ? error.message : "Synthetic Samagri payment event unavailable.");
+      return null;
+    }
+  };
   const reset = () => {
     setSandboxAudit(current => archiveAuditForReset(
       current,
@@ -325,7 +375,7 @@ export function PujaAdminOperationsSandbox() {
     setCapacityInputs({});
     setAlternativeInputs({});
     setAuditReason("");
-      announce("Fixture state reset in memory. Journal and audit history remain for this session.");
+       announce("Fixture state reset in memory. Both payment journals and audit history remain for this session.");
   };
   const applyAvailabilityChange = (
     actionName: string,
@@ -390,6 +440,7 @@ export function PujaAdminOperationsSandbox() {
         <nav className="pujaops-tabs" aria-label="Sandbox sections">
           {(canViewBookings || canViewPayments) && <button className={activeTab === "queues" ? "is-active" : ""} onClick={() => setActiveTab("queues")} data-testid="tab-queues"><Activity size={15}/> Operations queues</button>}
           {canViewPayments && <button className={activeTab === "payment-journal" ? "is-active" : ""} onClick={() => setActiveTab("payment-journal")} data-testid="tab-payment-journal"><Clock3 size={15}/> Payment journal <span>{paymentJournalEvents.length}</span></button>}
+          {canViewPayments && <button className={activeTab === "samagri-payment-journal" ? "is-active" : ""} onClick={() => setActiveTab("samagri-payment-journal")} data-testid="tab-samagri-payment-journal"><Clock3 size={15}/> Samagri payment journal <span>{samagriPaymentJournalEvents.length}</span></button>}
           {canViewSamagri && <button className={activeTab === "samagri" ? "is-active" : ""} onClick={() => setActiveTab("samagri")} data-testid="tab-samagri"><Boxes size={15}/> Samagri & Inventory</button>}
          {canViewDelivery && <button className={activeTab === "delivery" ? "is-active" : ""} onClick={() => setActiveTab("delivery")} data-testid="tab-delivery"><Truck size={15}/> Courier shipments</button>}
           {canManage && <button className={activeTab === "availability" ? "is-active" : ""} onClick={() => setActiveTab("availability")}><SlidersHorizontal size={15}/> Capacity & availability</button>}
@@ -472,6 +523,16 @@ export function PujaAdminOperationsSandbox() {
           events={paymentJournalEvents}
           initialSourceOrderReference={journalSourceOrderReference}
           onRecord={recordPaymentEvent}
+        />}
+
+        {activeTab === "samagri-payment-journal" && canViewPayments && <SyntheticSamagriPaymentReconciliationJournal
+          role={role}
+          actor={auditActor(actor)}
+          reason={auditReason}
+          orders={samagriOrders}
+          events={samagriPaymentJournalEvents}
+          initialSourceOrderReference={SYNTHETIC_SAMAGRI_ORDER_FIXTURES[0]?.id ?? ""}
+          onRecord={recordSamagriPaymentEvent}
         />}
 
         {activeTab === "availability" && <div className="pujaops-section">

@@ -8,21 +8,23 @@ import {
   SANDBOX_ACTIONS, SYNTHETIC_COURIER_SHIPMENT_FIXTURES,
   SYNTHETIC_FIXTURES, SYNTHETIC_INVENTORY_FIXTURES, SYNTHETIC_PAYMENT_SOURCE_FIXTURES,
   SYNTHETIC_SAMAGRI_ORDER_FIXTURES, SyntheticBooking, SyntheticCourierShipment,
+  SyntheticSamagriPaymentJournalEvent,
   SyntheticInventoryItem, SyntheticSamagriOrder,
   COURIER_OPERATORS, COURIER_SHIPMENT_TRANSITIONS,
   appendAudit, archiveAuditForReset, adjustInventoryStock, assignSyntheticCourierShipment,
   canPerform, changeSamagriOrderStatus, changeSyntheticCourierShipmentStatus, changeSyntheticPayment,
   classifyQueues, confirmBooking, countCapacity, createSyntheticCourierShipmentFromSamagriOrder, declineBooking,
-  capacityKey, createSyntheticFixtures, filterSyntheticPaymentJournal, getAuditHistory, getCapacityAvailability,
+  capacityKey, createSyntheticFixtures, filterSyntheticPaymentJournal, filterSyntheticSamagriPaymentJournal, getAuditHistory, getCapacityAvailability,
   getAvailableSyntheticSamagriOrderIds, getSyntheticCourierShipmentsForRole, isEligibleSamagriCourierOrder, isLowStock,
   proposeAlternativeDates, recordSyntheticCourierTrackingUpdate, respondToAlternativeDate, scheduleSyntheticCourierShipmentRetry, setInventoryLowStockThreshold,
   setDateAvailability, setDateCapacity, setDeityAvailability, setGlobalAvailability,
-  recordSyntheticPaymentJournalEvent, updateSyntheticCourierShipmentDetails,
+  recordSyntheticPaymentJournalEvent, recordSyntheticSamagriPaymentJournalEvent, updateSyntheticCourierShipmentDetails,
 } from "./puja-admin-operations-model";
 import { PujaAdminOperationsSandbox } from "./PujaAdminOperationsSandbox";
 import { DeliveryAdminWorkspace } from "./DeliveryAdminWorkspace";
 import { SamagriInventoryWorkspace } from "./SamagriInventoryWorkspace";
 import { SyntheticPaymentReconciliationJournal } from "./SyntheticPaymentReconciliationJournal";
+import { SyntheticSamagriPaymentReconciliationJournal } from "./SyntheticSamagriPaymentReconciliationJournal";
 
 const paid = (): SyntheticBooking => ({ ...SYNTHETIC_FIXTURES[0], audit: [] });
 const unconfigured: AvailabilityState = { globalOpen: true, deityOpen: {}, dateOpen: {}, capacities: {} };
@@ -871,6 +873,234 @@ describe("puja operations sandbox model", () => {
     }
   });
 
+  it("records separate Samagri fixture outcomes with fixture-owned references and amounts", () => {
+    const fixtureOrder = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.find(order => order.id === "SIM-SAM-518")!;
+    assert.ok(SYNTHETIC_SAMAGRI_ORDER_FIXTURES.every(order =>
+      order.id.startsWith("SIM-SAM-") &&
+      order.paymentReference === `SIM-PAY-${order.id.slice(4)}` &&
+      Number.isSafeInteger(order.paymentAmountMinor) &&
+      order.paymentCurrency === "INR",
+    ));
+    let orders = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({
+      ...order, items: order.items.map(item => ({ ...item })), audit: [],
+    }));
+    let events: SyntheticSamagriPaymentJournalEvent[] = [];
+    const startingOrderStatus = fixtureOrder.status;
+    const statuses = ["pending", "verification-pending", "successful", "failed", "refunded"] as const;
+    for (const [index, paymentStatus] of statuses.entries()) {
+      const result = recordSyntheticSamagriPaymentJournalEvent(
+        orders,
+        events,
+        {
+          eventId: `SIM-SAM-PAY-EVT-${String(index + 1).padStart(3, "0")}`,
+          sourceOrderReference: fixtureOrder.id,
+          paymentStatus,
+          eventTimestamp: `2026-01-02T03:0${index}:00.000Z`,
+          notes: `Synthetic ${paymentStatus}`,
+          // Forged extras must not become the recorded fixture values.
+          paymentReference: "FORGED-REFERENCE",
+          amountMinor: 1,
+          currency: "USD",
+        } as never,
+        "Accounts & Payments",
+        "Synthetic finance operator",
+        `2026-01-02T03:1${index}:00.000Z`,
+        `Reason for ${paymentStatus}`,
+      );
+      assert.equal(result.kind, "recorded");
+      assert.equal(result.event.sourceType, "samagri-order");
+      assert.equal(result.event.sourceOrderReference, fixtureOrder.id);
+      assert.equal(result.event.paymentReference, fixtureOrder.paymentReference);
+      assert.equal(result.event.amountMinor, fixtureOrder.paymentAmountMinor);
+      assert.equal(result.event.currency, fixtureOrder.paymentCurrency);
+      assert.equal(result.event.eventType, paymentStatus === "refunded" ? "refund-outcome" : "payment-outcome");
+      assert.equal(result.event.paymentStatus, paymentStatus);
+      assert.equal(result.event.actor, "Synthetic finance operator");
+      assert.equal(result.event.role, "Accounts & Payments");
+      assert.equal(result.event.reason, `Reason for ${paymentStatus}`);
+      assert.equal(result.event.recordedTimestamp, `2026-01-02T03:1${index}:00.000Z`);
+      assert.equal(result.order.paymentStatus, paymentStatus);
+      assert.equal(result.order.status, startingOrderStatus);
+      assert.deepEqual(result.order.items, fixtureOrder.items);
+      orders = orders.map(order => order.id === result.order.id ? result.order : order);
+      events = result.events;
+    }
+    assert.equal(events.length, 5);
+    assert.equal(filterSyntheticSamagriPaymentJournal(events, {
+      paymentStatus: "refunded", eventType: "refund-outcome", reference: "SIM-PAY-SAM-518",
+    }).length, 1);
+    assert.equal(filterSyntheticSamagriPaymentJournal(events, {
+      paymentStatus: "all", eventType: "payment-outcome", reference: "SIM-SAM-PAY-EVT-00",
+    }).length, 4);
+  });
+
+  it("ignores Samagri event replays and rejects conflicting event-ID reuse without another status change", () => {
+    const orderId = "SIM-SAM-518";
+    const input = {
+      eventId: "SIM-SAM-PAY-EVT-201",
+      sourceOrderReference: orderId,
+      paymentStatus: "successful" as const,
+      eventTimestamp: timestamp,
+      notes: "Synthetic result",
+    };
+    let orders = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, audit: [] }));
+    const first = recordSyntheticSamagriPaymentJournalEvent(
+      orders, [], input, "Accounts & Payments", "Finance actor A", "2026-01-02T03:05:00.000Z", "Initial reconciliation",
+    );
+    assert.equal(first.kind, "recorded");
+    assert.equal(first.events.length, 1);
+    const afterFirst = orders.map(order => order.id === first.order.id ? first.order : order);
+    const replay = recordSyntheticSamagriPaymentJournalEvent(
+      afterFirst, first.events, input, "Accounts & Payments", "Finance actor B", "2026-01-02T03:08:00.000Z", "Replay attempt",
+    );
+    assert.equal(replay.kind, "duplicate");
+    assert.equal(replay.events.length, 1);
+    assert.equal(replay.order.paymentStatus, "successful");
+    assert.equal(replay.order.status, first.order.status);
+    assert.equal(replay.event.recordedTimestamp, first.event.recordedTimestamp);
+
+    const conflict = recordSyntheticSamagriPaymentJournalEvent(
+      afterFirst,
+      first.events,
+      { ...input, sourceOrderReference: "SIM-SAM-101", paymentStatus: "failed" },
+      "Accounts & Payments",
+      "Finance actor C",
+      "2026-01-02T03:09:00.000Z",
+      "Conflicting replay",
+    );
+    assert.equal(conflict.kind, "conflict");
+    assert.equal(conflict.events.length, 1);
+    assert.equal(conflict.event.sourceOrderReference, orderId);
+    assert.equal(conflict.order.paymentStatus, "successful");
+    assert.equal(afterFirst.find(order => order.id === "SIM-SAM-101")?.paymentStatus, "successful");
+  });
+
+  it("requires financial roles, a reason, actor, synthetic event ID and valid timestamps for Samagri events", () => {
+    const input = {
+      eventId: "SIM-SAM-PAY-EVT-301",
+      sourceOrderReference: "SIM-SAM-518",
+      paymentStatus: "pending" as const,
+      eventTimestamp: timestamp,
+    };
+    for (const role of ["Guest", "Unauthorized role", "Puja Booking", "Samagri & Inventory", "Delivery"] as const) {
+      assert.throws(() => recordSyntheticSamagriPaymentJournalEvent(
+        SYNTHETIC_SAMAGRI_ORDER_FIXTURES, [], input, role, "Synthetic actor", timestamp, "Unauthorized event",
+      ));
+    }
+    assert.throws(() => recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES, [], input, "Accounts & Payments", "Synthetic actor", timestamp, " ",
+    ), /reason/i);
+    assert.throws(() => recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES, [], input, "Super Administrator", " ", timestamp, "Missing actor",
+    ), /actor/i);
+    assert.throws(() => recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES, [], { ...input, eventId: "REAL-EVENT-1" }, "Accounts & Payments", "Actor", timestamp, "Reason",
+    ), /SIM-SAM-PAY-EVT/);
+    assert.throws(() => recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES, [], { ...input, eventTimestamp: "not-a-date" }, "Accounts & Payments", "Actor", timestamp, "Reason",
+    ), /timestamp/i);
+    assert.throws(() => recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES, [], { ...input, sourceOrderReference: "SIM-KALI-104" }, "Accounts & Payments", "Actor", timestamp, "Reason",
+    ), /Samagri payment fixture/);
+  });
+
+  it("shows the Samagri journal only to financial roles and keeps it separate from the Puja journal", () => {
+    const recorded = recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(order => ({ ...order, audit: [] })),
+      [],
+      {
+        eventId: "SIM-SAM-PAY-EVT-401",
+        sourceOrderReference: "SIM-SAM-101",
+        paymentStatus: "failed",
+        eventTimestamp: timestamp,
+      },
+      "Accounts & Payments",
+      "Synthetic finance actor",
+      "2026-01-02T03:05:00.000Z",
+      "Synthetic Samagri journal reason",
+    );
+    assert.equal(recorded.kind, "recorded");
+    const baseProps = {
+      actor: "Synthetic finance actor",
+      reason: "Synthetic Samagri journal reason",
+      orders: SYNTHETIC_SAMAGRI_ORDER_FIXTURES,
+      events: [recorded.event],
+      initialSourceOrderReference: "SIM-SAM-101",
+      onRecord: () => null,
+    };
+    for (const role of ["Accounts & Payments", "Super Administrator"] as const) {
+      const markup = renderToStaticMarkup(createElement(SyntheticSamagriPaymentReconciliationJournal, { ...baseProps, role }));
+      assert.match(markup, /Samagri Payment Reconciliation Journal/);
+      assert.match(markup, /SIM-SAM-PAY-EVT-401/);
+      assert.match(markup, /SIM-PAY-SAM-101/);
+      assert.match(markup, /Synthetic Samagri journal reason/);
+      assert.match(markup, /no gateway verification/i);
+    }
+    for (const role of ["Puja Booking", "Samagri & Inventory", "Delivery", "Guest", "Unauthorized role"] as const) {
+      const markup = renderToStaticMarkup(createElement(SyntheticSamagriPaymentReconciliationJournal, { ...baseProps, role }));
+      assert.match(markup, /FINANCIAL JOURNAL RESTRICTED/);
+      assert.doesNotMatch(markup, /SIM-SAM-PAY-EVT-401|Synthetic Samagri journal reason/);
+    }
+  });
+
+  it("reconciliation changes only Samagri payment status, not order, stock or shipment state", () => {
+    const order = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.find(item => item.id === "SIM-SAM-518")!;
+    const originalOrder = { ...order, items: order.items.map(item => ({ ...item })), audit: [] };
+    const inventoryBefore = JSON.stringify(SYNTHETIC_INVENTORY_FIXTURES);
+    const shipmentsBefore = JSON.stringify(SYNTHETIC_COURIER_SHIPMENT_FIXTURES);
+    const result = recordSyntheticSamagriPaymentJournalEvent(
+      SYNTHETIC_SAMAGRI_ORDER_FIXTURES.map(item => item.id === originalOrder.id ? originalOrder : { ...item, audit: [] }),
+      [],
+      { eventId: "SIM-SAM-PAY-EVT-501", sourceOrderReference: originalOrder.id, paymentStatus: "successful", eventTimestamp: timestamp },
+      "Super Administrator",
+      "Synthetic administrator",
+      timestamp,
+      "Record simulated payment outcome",
+    );
+    assert.equal(result.kind, "recorded");
+    assert.equal(result.order.paymentStatus, "successful");
+    assert.equal(result.order.status, originalOrder.status);
+    assert.deepEqual(result.order.items, originalOrder.items);
+    assert.deepEqual(SYNTHETIC_INVENTORY_FIXTURES.map(item => JSON.stringify(item)), JSON.parse(inventoryBefore).map((item: unknown) => JSON.stringify(item)));
+    assert.equal(JSON.stringify(SYNTHETIC_COURIER_SHIPMENT_FIXTURES), shipmentsBefore);
+    assert.equal(result.event.sourceType, "samagri-order");
+    assert.notEqual(result.event.sourceType, "puja-booking");
+  });
+
+  it("keeps Samagri payment action audit append-only with actor, time, action, change and reason", async () => {
+    const recorded = appendAudit(
+      [],
+      "Accounts & Payments",
+      "Synthetic finance operator",
+      timestamp,
+      "samagri.payment-journal-event-recorded",
+      "SIM-SAM-PAY-EVT-601 recorded successful for SIM-SAM-518",
+      "Synthetic reconciliation rehearsal",
+    );
+    const replayAudit = appendAudit(
+      recorded,
+      "Accounts & Payments",
+      "Synthetic finance operator",
+      "2026-01-02T03:06:00.000Z",
+      "samagri.payment-journal-replay-ignored",
+      "Duplicate event ignored",
+      "Check duplicate replay",
+    );
+    assert.equal(recorded.length, 1);
+    assert.equal(replayAudit.length, 2);
+    assert.equal(recorded[0].actor, "Synthetic finance operator");
+    assert.equal(recorded[0].timestamp, timestamp);
+    assert.equal(recorded[0].action, "samagri.payment-journal-event-recorded");
+    assert.match(recorded[0].change, /SIM-SAM-PAY-EVT-601/);
+    assert.equal(recorded[0].reason, "Synthetic reconciliation rehearsal");
+    assert.equal(replayAudit[0], recorded[0]);
+    const fs = await import("node:fs");
+    const source = fs.readFileSync(new URL("./PujaAdminOperationsSandbox.tsx", import.meta.url), "utf8");
+    assert.match(source, /"samagri\.payment-journal-event-recorded"/);
+    assert.match(source, /"samagri\.payment-journal-replay-ignored"/);
+    assert.match(source, /"samagri\.payment-journal-event-conflict"/);
+  });
+
   it("contains no persistence, API, payment-provider, booking submission, address or event-registration calls", async () => {
     const fs = await import("node:fs");
     const source = fs.readFileSync(new URL("./PujaAdminOperationsSandbox.tsx", import.meta.url), "utf8");
@@ -899,6 +1129,12 @@ describe("puja operations sandbox model", () => {
     assert.match(journalSource, /Payment reference · fixture/);
     assert.match(journalSource, /Fixture amount · not a live quote/);
     assert.doesNotMatch(source, /setPaymentJournalEvents\(\s*\[\s*\]/);
+    const samagriJournalSource = fs.readFileSync(new URL("./SyntheticSamagriPaymentReconciliationJournal.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(samagriJournalSource, /\b(fetch\s*\(|localStorage|sessionStorage|initiatePayment|paymentApi|bookingApi|carrierApi)\b/i);
+    assert.match(samagriJournalSource, /Samagri Payment Reconciliation Journal/);
+    assert.match(samagriJournalSource, /does not advance the order, reserve or deduct inventory, create a shipment, or trigger fulfilment/i);
+    assert.match(source, /setSamagriPaymentJournalEvents\(result\.events\)/);
+    assert.doesNotMatch(source, /setSamagriPaymentJournalEvents\(\s*\[\s*\]/);
   });
 
   it("defaults to guest denial without rendering synthetic booking identifiers", () => {

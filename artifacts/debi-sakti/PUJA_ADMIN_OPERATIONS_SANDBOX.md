@@ -5,7 +5,7 @@
 
 ## Isolation boundary
 
-The sandbox uses fixed synthetic Puja and Samagri records, synthetic inventory, mock delivery destinations, and in-memory React state only. It resets on reload and does not read or write booking records, customer data, Profile addresses, booking-address snapshots, payment services, event registrations, or browser storage. Payment outcome controls change only synthetic Puja fixture state; Samagri payment status is read-only in its workspace, and the courier workspace receives no payment fields. Nothing initiates or reconciles a provider transaction. No booking or order is submitted to a live service, no date or stock is reserved, no real parcel is dispatched, and no message is sent to a devotee.
+The sandbox uses fixed synthetic Puja and Samagri records, synthetic inventory, mock delivery destinations, and in-memory React state only. It resets on reload and does not read or write booking records, customer data, Profile addresses, booking-address snapshots, payment services, event registrations, or browser storage. Separate Puja and Samagri payment journals change only the payment status of their own synthetic source records. Samagri payment status remains read-only in the Samagri workspace, and the courier workspace receives no payment fields. Nothing initiates or verifies a provider transaction. No booking or order is submitted to a live service, no date or stock is reserved, no real parcel is dispatched, and no message is sent to a devotee.
 
 The development role picker is a simulation, not Clerk authorization. It can be switched by anyone who can open the dev-only preview. Never reuse it as a live access-control mechanism.
 
@@ -45,6 +45,14 @@ Sensitive simulated staff actions require a reason and record actor label, times
 - Order status changes do not reserve, deduct, or replenish stock. Inventory is not coupled to orders in this milestone.
 - Only the Samagri & Inventory specialist and Super Administrator can view or manage this workspace. Puja Booking, Accounts & Payments, and Delivery receive no Samagri/inventory queue or inventory permissions. The courier workspace receives only a minimal synthetic order summary for its linked/eligible shipments, never Samagri payment details. Payment outcome remains outside this workspace.
 - Super Administrator has the complete Samagri/inventory permission scope and may rehearse these actions personally. Staff-permission management is only represented in the role model; no account or permission editor exists in this sandbox.
+
+### Samagri payment reconciliation journal
+
+- The separate **Samagri Payment Reconciliation Journal** is available only to the simulated Accounts & Payments and Super Administrator roles. It is not combined with the Puja booking journal; source references use `SIM-SAM-*` and payment references use `SIM-PAY-SAM-*`.
+- The journal accepts only existing synthetic Samagri order fixtures. Payment reference, amount and currency are taken from the fixture, not entered by the operator. The simulated outcomes are Pending, Verification Pending, Successful, Failed and Refunded; the latter is a status rehearsal, not a refund transaction.
+- A unique `SIM-SAM-PAY-EVT-*` event ID prevents replay. An exact replay is ignored without applying the outcome again; conflicting reuse is rejected. Every record requires a reason and captures simulated actor, role, event time and recorded time.
+- A newly recorded outcome changes only that order's synthetic payment status. It does not change order/fulfilment status, reserve or adjust stock, create or dispatch a shipment, or initiate fulfilment. Existing payment-success safeguards remain in force for non-cancellation fulfilment.
+- Journal events and audit entries are append-only in the development session, are not persisted, and clear on page reload. This is not a gateway reconciliation, webhook, settlement or production audit system. No Cashfree or other provider is connected; actual refunds and settlements are outside this milestone.
 
 ### External courier shipment rehearsal
 

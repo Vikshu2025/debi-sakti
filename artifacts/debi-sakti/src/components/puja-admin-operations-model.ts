@@ -129,11 +129,50 @@ export interface SyntheticSamagriOrder {
   id: string;
   status: SamagriOrderStatus;
   paymentStatus: PaymentStatus;
+  paymentReference: string;
+  paymentAmountMinor: number;
+  paymentCurrency: "INR";
   fulfillmentChoice: "Delivered to you" | "Offer at Temple" | "Distressed People";
   deliveryDestination?: { kind: "domestic-recipient"; label: string };
   createdAt: string;
   items: { inventoryItemId: string; quantity: number }[];
   audit: AuditEntry[];
+}
+
+export interface SyntheticSamagriPaymentJournalEvent {
+  eventId: string;
+  sourceType: "samagri-order";
+  sourceOrderReference: string;
+  paymentReference: string;
+  eventType: SyntheticPaymentEventType;
+  paymentStatus: SyntheticPaymentEventStatus;
+  amountMinor: number;
+  currency: "INR";
+  eventTimestamp: string;
+  recordedTimestamp: string;
+  actor: string;
+  role: SandboxRole;
+  reason: string;
+  notes?: string;
+}
+
+export interface SyntheticSamagriPaymentJournalInput {
+  eventId: string;
+  sourceOrderReference: string;
+  paymentStatus: SyntheticPaymentEventStatus;
+  eventTimestamp: string;
+  notes?: string;
+}
+
+export type SyntheticSamagriPaymentJournalResult =
+  | { kind: "recorded"; event: SyntheticSamagriPaymentJournalEvent; order: SyntheticSamagriOrder; events: SyntheticSamagriPaymentJournalEvent[] }
+  | { kind: "duplicate"; event: SyntheticSamagriPaymentJournalEvent; order: SyntheticSamagriOrder; events: SyntheticSamagriPaymentJournalEvent[] }
+  | { kind: "conflict"; event: SyntheticSamagriPaymentJournalEvent; order: SyntheticSamagriOrder; events: SyntheticSamagriPaymentJournalEvent[] };
+
+export interface SyntheticSamagriPaymentJournalFilters {
+  paymentStatus: "all" | SyntheticPaymentEventStatus;
+  eventType: "all" | SyntheticPaymentEventType;
+  reference: string;
 }
 
 export interface SyntheticInventoryItem {
@@ -378,6 +417,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-101",
     status: "received",
     paymentStatus: "successful",
+    paymentReference: "SIM-PAY-SAM-101",
+    paymentAmountMinor: 36900,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Delivered to you",
     deliveryDestination: { kind: "domestic-recipient", label: "Mock House 101 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-09T09:15:00.000Z",
@@ -388,6 +430,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-204",
     status: "preparing",
     paymentStatus: "successful",
+    paymentReference: "SIM-PAY-SAM-204",
+    paymentAmountMinor: 20400,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Offer at Temple",
     createdAt: "2026-11-09T11:40:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-03", quantity: 1 }, { inventoryItemId: "SIM-INV-04", quantity: 1 }],
@@ -397,6 +442,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-309",
     status: "handed-to-carrier",
     paymentStatus: "successful",
+    paymentReference: "SIM-PAY-SAM-309",
+    paymentAmountMinor: 30900,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Delivered to you",
     deliveryDestination: { kind: "domestic-recipient", label: "Mock House 309 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-10T07:20:00.000Z",
@@ -407,6 +455,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-412",
     status: "ready-for-handover",
     paymentStatus: "successful",
+    paymentReference: "SIM-PAY-SAM-412",
+    paymentAmountMinor: 41200,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Distressed People",
     createdAt: "2026-11-10T13:05:00.000Z",
     items: [{ inventoryItemId: "SIM-INV-01", quantity: 1 }, { inventoryItemId: "SIM-INV-04", quantity: 2 }],
@@ -416,6 +467,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-518",
     status: "received",
     paymentStatus: "pending",
+    paymentReference: "SIM-PAY-SAM-518",
+    paymentAmountMinor: 51800,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Delivered to you",
     deliveryDestination: { kind: "domestic-recipient", label: "Mock House 518 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-11T08:30:00.000Z",
@@ -426,6 +480,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-623",
     status: "handed-to-carrier",
     paymentStatus: "successful",
+    paymentReference: "SIM-PAY-SAM-623",
+    paymentAmountMinor: 62300,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Distressed People",
     deliveryDestination: { kind: "domestic-recipient", label: "Mock Beneficiary Destination 623 · Sample City · 000000" },
     createdAt: "2026-11-11T09:00:00.000Z",
@@ -436,6 +493,9 @@ export const SYNTHETIC_SAMAGRI_ORDER_FIXTURES: SyntheticSamagriOrder[] = [
     id: "SIM-SAM-720",
     status: "ready-for-handover",
     paymentStatus: "successful",
+    paymentReference: "SIM-PAY-SAM-720",
+    paymentAmountMinor: 72000,
+    paymentCurrency: "INR",
     fulfillmentChoice: "Delivered to you",
     deliveryDestination: { kind: "domestic-recipient", label: "Mock House 720 · Demo Lane · Sample City · 000000" },
     createdAt: "2026-11-11T09:15:00.000Z",
@@ -1348,6 +1408,115 @@ export function filterSyntheticPaymentJournal(
   const reference = filters.reference.trim().toLowerCase();
   return events.filter(event =>
     (filters.sourceType === "all" || event.sourceType === filters.sourceType) &&
+    (filters.paymentStatus === "all" || event.paymentStatus === filters.paymentStatus) &&
+    (filters.eventType === "all" || event.eventType === filters.eventType) &&
+    (!reference || [
+      event.eventId,
+      event.sourceOrderReference,
+      event.paymentReference,
+    ].some(value => value.toLowerCase().includes(reference))),
+  );
+}
+
+function sameSamagriPaymentEventPayload(
+  existing: SyntheticSamagriPaymentJournalEvent,
+  candidate: SyntheticSamagriPaymentJournalEvent,
+): boolean {
+  return existing.eventId === candidate.eventId &&
+    existing.sourceType === candidate.sourceType &&
+    existing.sourceOrderReference === candidate.sourceOrderReference &&
+    existing.paymentReference === candidate.paymentReference &&
+    existing.eventType === candidate.eventType &&
+    existing.paymentStatus === candidate.paymentStatus &&
+    existing.amountMinor === candidate.amountMinor &&
+    existing.currency === candidate.currency &&
+    existing.eventTimestamp === candidate.eventTimestamp &&
+    existing.notes === candidate.notes;
+}
+
+export function recordSyntheticSamagriPaymentJournalEvent(
+  orders: SyntheticSamagriOrder[],
+  events: SyntheticSamagriPaymentJournalEvent[],
+  input: SyntheticSamagriPaymentJournalInput,
+  role: SandboxRole,
+  actor: string,
+  recordedTimestamp: string,
+  reason: string,
+): SyntheticSamagriPaymentJournalResult {
+  if (!canPerform(role, "change-payment")) {
+    throw new Error("Role cannot record synthetic Samagri payment events");
+  }
+  const actionReason = requireActionReason(reason);
+  const cleanActor = actor.trim();
+  if (!cleanActor) throw new Error("A simulated actor label is required");
+  const eventId = input.eventId.trim();
+  if (!/^SIM-SAM-PAY-EVT-[A-Za-z0-9][A-Za-z0-9-]{0,35}$/.test(eventId)) {
+    throw new Error("Use a synthetic event ID beginning SIM-SAM-PAY-EVT-");
+  }
+  if (!["pending", "verification-pending", "successful", "failed", "refunded"].includes(input.paymentStatus)) {
+    throw new Error("Unsupported synthetic Samagri payment outcome");
+  }
+  if (!isValidTimestamp(input.eventTimestamp) || !isValidTimestamp(recordedTimestamp)) {
+    throw new Error("Event and recorded timestamps must be valid");
+  }
+
+  const sourceOrderReference = input.sourceOrderReference.trim();
+  const sourceFixture = SYNTHETIC_SAMAGRI_ORDER_FIXTURES.find(
+    item => item.id === sourceOrderReference && item.id.startsWith("SIM-SAM-"),
+  );
+  if (!sourceFixture) throw new Error("Choose an existing synthetic Samagri payment fixture");
+  const order = orders.find(item => item.id === sourceFixture.id);
+  if (!order) throw new Error("The synthetic Samagri source order is unavailable");
+
+  const candidate: SyntheticSamagriPaymentJournalEvent = {
+    eventId,
+    sourceType: "samagri-order",
+    sourceOrderReference: sourceFixture.id,
+    paymentReference: sourceFixture.paymentReference,
+    eventType: input.paymentStatus === "refunded" ? "refund-outcome" : "payment-outcome",
+    paymentStatus: input.paymentStatus,
+    amountMinor: sourceFixture.paymentAmountMinor,
+    currency: sourceFixture.paymentCurrency,
+    eventTimestamp: new Date(input.eventTimestamp).toISOString(),
+    recordedTimestamp: new Date(recordedTimestamp).toISOString(),
+    actor: cleanActor,
+    role,
+    reason: actionReason,
+    notes: input.notes?.trim() || undefined,
+  };
+
+  const existing = events.find(event => event.eventId === candidate.eventId);
+  if (existing) {
+    const existingOrder = orders.find(item => item.id === existing.sourceOrderReference);
+    if (!existingOrder) throw new Error("The original synthetic Samagri source order is unavailable");
+    return {
+      kind: sameSamagriPaymentEventPayload(existing, candidate) ? "duplicate" : "conflict",
+      event: existing,
+      order: existingOrder,
+      events,
+    };
+  }
+
+  // This reconciliation changes only the source order's payment status. Its
+  // order, stock, courier shipment, and fulfilment states are not coupled here.
+  const updatedOrder: SyntheticSamagriOrder = {
+    ...order,
+    paymentStatus: candidate.paymentStatus,
+  };
+  return {
+    kind: "recorded",
+    event: candidate,
+    order: updatedOrder,
+    events: [...events, candidate],
+  };
+}
+
+export function filterSyntheticSamagriPaymentJournal(
+  events: SyntheticSamagriPaymentJournalEvent[],
+  filters: SyntheticSamagriPaymentJournalFilters,
+): SyntheticSamagriPaymentJournalEvent[] {
+  const reference = filters.reference.trim().toLowerCase();
+  return events.filter(event =>
     (filters.paymentStatus === "all" || event.paymentStatus === filters.paymentStatus) &&
     (filters.eventType === "all" || event.eventType === filters.eventType) &&
     (!reference || [
