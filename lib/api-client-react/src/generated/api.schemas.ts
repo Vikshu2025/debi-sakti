@@ -5,6 +5,501 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type CommunityProfileInputVisibility = typeof CommunityProfileInputVisibility[keyof typeof CommunityProfileInputVisibility];
+
+
+export const CommunityProfileInputVisibility = {
+  public: 'public',
+  private: 'private',
+} as const;
+
+export interface CommunityProfileInput {
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  displayName: string;
+  /** @maxLength 240 */
+  bio: string;
+  visibility: CommunityProfileInputVisibility;
+}
+
+export type CommunityProfileVisibility = typeof CommunityProfileVisibility[keyof typeof CommunityProfileVisibility];
+
+
+export const CommunityProfileVisibility = {
+  public: 'public',
+  private: 'private',
+} as const;
+
+export interface CommunityProfile {
+  id: string;
+  displayName: string;
+  bio: string;
+  visibility: CommunityProfileVisibility;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityProfileResponse {
+  profile: CommunityProfile | null;
+}
+
+export type CommunityInputCommunityType = typeof CommunityInputCommunityType[keyof typeof CommunityInputCommunityType];
+
+
+export const CommunityInputCommunityType = {
+  individual: 'individual',
+  organization: 'organization',
+  temple: 'temple',
+  group: 'group',
+} as const;
+
+export type CommunityInputCategory = typeof CommunityInputCategory[keyof typeof CommunityInputCategory];
+
+
+export const CommunityInputCategory = {
+  deity: 'deity',
+  temple: 'temple',
+  organization: 'organization',
+  festival: 'festival',
+  interest: 'interest',
+} as const;
+
+export type CommunityInputVisibility = typeof CommunityInputVisibility[keyof typeof CommunityInputVisibility];
+
+
+export const CommunityInputVisibility = {
+  public: 'public',
+} as const;
+
+export type CommunityInputJoinPolicy = typeof CommunityInputJoinPolicy[keyof typeof CommunityInputJoinPolicy];
+
+
+export const CommunityInputJoinPolicy = {
+  open: 'open',
+  approval: 'approval',
+} as const;
+
+export interface CommunityInput {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 600
+     */
+  description: string;
+  communityType: CommunityInputCommunityType;
+  category: CommunityInputCategory;
+  /**
+     * @maxItems 8
+     * @items.minLength 1
+     * @items.maxLength 40
+     */
+  topics: string[];
+  /**
+     * @minItems 1
+     * @maxItems 8
+     * @items.minLength 1
+     * @items.maxLength 160
+     */
+  guidelines: string[];
+  visibility: CommunityInputVisibility;
+  joinPolicy: CommunityInputJoinPolicy;
+}
+
+export type CommunityCommunityType = typeof CommunityCommunityType[keyof typeof CommunityCommunityType];
+
+
+export const CommunityCommunityType = {
+  individual: 'individual',
+  organization: 'organization',
+  temple: 'temple',
+  group: 'group',
+} as const;
+
+export type CommunityVisibility = typeof CommunityVisibility[keyof typeof CommunityVisibility];
+
+
+export const CommunityVisibility = {
+  public: 'public',
+  unlisted: 'unlisted',
+  private: 'private',
+} as const;
+
+export type CommunityJoinPolicy = typeof CommunityJoinPolicy[keyof typeof CommunityJoinPolicy];
+
+
+export const CommunityJoinPolicy = {
+  open: 'open',
+  approval: 'approval',
+} as const;
+
+export type CommunityApprovalStatus = typeof CommunityApprovalStatus[keyof typeof CommunityApprovalStatus];
+
+
+export const CommunityApprovalStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  suspended: 'suspended',
+} as const;
+
+export type CommunityVerificationStatus = typeof CommunityVerificationStatus[keyof typeof CommunityVerificationStatus];
+
+
+export const CommunityVerificationStatus = {
+  not_required: 'not_required',
+  pending: 'pending',
+  verified: 'verified',
+  rejected: 'rejected',
+} as const;
+
+export interface Community {
+  id: string;
+  name: string;
+  description: string;
+  communityType: CommunityCommunityType;
+  category: string;
+  topics: string[];
+  guidelines: string[];
+  visibility: CommunityVisibility;
+  joinPolicy: CommunityJoinPolicy;
+  approvalStatus: CommunityApprovalStatus;
+  verificationStatus: CommunityVerificationStatus;
+  /** @minimum 0 */
+  followerCount: number;
+  /** @minimum 0 */
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityResponse {
+  community: Community;
+}
+
+export interface CommunityListResponse {
+  communities: Community[];
+}
+
+export interface CommunityFollowResponse {
+  following: boolean;
+}
+
+export type CommunityJoinResponseResult = typeof CommunityJoinResponseResult[keyof typeof CommunityJoinResponseResult];
+
+
+export const CommunityJoinResponseResult = {
+  joined: 'joined',
+  request_pending: 'request_pending',
+  already_joined: 'already_joined',
+} as const;
+
+export interface CommunityJoinResponse {
+  result: CommunityJoinResponseResult;
+}
+
+export type CommunityJoinRequestStatus = typeof CommunityJoinRequestStatus[keyof typeof CommunityJoinRequestStatus];
+
+
+export const CommunityJoinRequestStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  declined: 'declined',
+  cancelled: 'cancelled',
+} as const;
+
+export interface CommunityJoinRequest {
+  id: string;
+  /** @nullable */
+  profileId: string | null;
+  displayName: string;
+  status: CommunityJoinRequestStatus;
+  createdAt: string;
+}
+
+export interface CommunityJoinRequestList {
+  requests: CommunityJoinRequest[];
+}
+
+export type CommunityJoinDecisionInputDecision = typeof CommunityJoinDecisionInputDecision[keyof typeof CommunityJoinDecisionInputDecision];
+
+
+export const CommunityJoinDecisionInputDecision = {
+  approved: 'approved',
+  declined: 'declined',
+} as const;
+
+export interface CommunityJoinDecisionInput {
+  decision: CommunityJoinDecisionInputDecision;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export interface CommunityJoinRequestResponse {
+  request: CommunityJoinRequest;
+}
+
+export interface CommunityMyListResponse {
+  owned: Community[];
+  memberships: Community[];
+  followed: Community[];
+  joinRequests: Community[];
+}
+
+export type CommunityUpdateInputVisibility = typeof CommunityUpdateInputVisibility[keyof typeof CommunityUpdateInputVisibility];
+
+
+export const CommunityUpdateInputVisibility = {
+  public: 'public',
+} as const;
+
+export type CommunityUpdateInputJoinPolicy = typeof CommunityUpdateInputJoinPolicy[keyof typeof CommunityUpdateInputJoinPolicy];
+
+
+export const CommunityUpdateInputJoinPolicy = {
+  open: 'open',
+  approval: 'approval',
+} as const;
+
+export interface CommunityUpdateInput {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 600
+     */
+  description: string;
+  /**
+     * @maxItems 8
+     * @items.minLength 1
+     * @items.maxLength 40
+     */
+  topics: string[];
+  /**
+     * @minItems 1
+     * @maxItems 8
+     * @items.minLength 1
+     * @items.maxLength 160
+     */
+  guidelines: string[];
+  visibility: CommunityUpdateInputVisibility;
+  joinPolicy: CommunityUpdateInputJoinPolicy;
+}
+
+export interface CommunityUpdateResponse {
+  community: Community;
+}
+
+export type CommunityAuditActionChanges = { [key: string]: unknown };
+
+export interface CommunityAuditAction {
+  id: string;
+  /** @nullable */
+  actorProfileId: string | null;
+  actorDisplayName: string;
+  targetType: string;
+  targetId: string;
+  action: string;
+  reason: string;
+  changes: CommunityAuditActionChanges;
+  createdAt: string;
+}
+
+export interface CommunityAuditListResponse {
+  actions: CommunityAuditAction[];
+}
+
+export interface CommunityModeratorInput {
+  profileId: string;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export type CommunityReviewInputApprovalStatus = typeof CommunityReviewInputApprovalStatus[keyof typeof CommunityReviewInputApprovalStatus];
+
+
+export const CommunityReviewInputApprovalStatus = {
+  approved: 'approved',
+  rejected: 'rejected',
+  suspended: 'suspended',
+} as const;
+
+export type CommunityReviewInputVerificationStatus = typeof CommunityReviewInputVerificationStatus[keyof typeof CommunityReviewInputVerificationStatus];
+
+
+export const CommunityReviewInputVerificationStatus = {
+  not_required: 'not_required',
+  verified: 'verified',
+  rejected: 'rejected',
+} as const;
+
+export interface CommunityReviewInput {
+  approvalStatus: CommunityReviewInputApprovalStatus;
+  verificationStatus: CommunityReviewInputVerificationStatus;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export interface CommunityPostInput {
+  /** @maxLength 1200 */
+  body: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  externalUrl?: string | null;
+}
+
+export interface CommunityPost {
+  id: string;
+  communityId: string;
+  /** @nullable */
+  authorProfileId: string | null;
+  authorDisplayName: string;
+  body: string;
+  /** @nullable */
+  externalUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityPostResponse {
+  post: CommunityPost;
+}
+
+export interface CommunityPostList {
+  posts: CommunityPost[];
+}
+
+export interface CommunityCommentInput {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  body: string;
+}
+
+export interface CommunityComment {
+  id: string;
+  postId: string;
+  /** @nullable */
+  authorProfileId: string | null;
+  authorDisplayName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface CommunityCommentResponse {
+  comment: CommunityComment;
+}
+
+export type CommunityReportInputTargetType = typeof CommunityReportInputTargetType[keyof typeof CommunityReportInputTargetType];
+
+
+export const CommunityReportInputTargetType = {
+  profile: 'profile',
+  community: 'community',
+  post: 'post',
+  comment: 'comment',
+} as const;
+
+export type CommunityReportInputReason = typeof CommunityReportInputReason[keyof typeof CommunityReportInputReason];
+
+
+export const CommunityReportInputReason = {
+  harassment: 'harassment',
+  impersonation: 'impersonation',
+  unsafe_content: 'unsafe_content',
+  spam: 'spam',
+  privacy: 'privacy',
+  other: 'other',
+} as const;
+
+export interface CommunityReportInput {
+  targetType: CommunityReportInputTargetType;
+  /** @maxLength 100 */
+  targetId: string;
+  reason: CommunityReportInputReason;
+  /** @maxLength 1000 */
+  details: string;
+}
+
+export type CommunityReportStatus = typeof CommunityReportStatus[keyof typeof CommunityReportStatus];
+
+
+export const CommunityReportStatus = {
+  open: 'open',
+  reviewing: 'reviewing',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface CommunityReport {
+  id: string;
+  /** @nullable */
+  communityId: string | null;
+  targetType: string;
+  targetId: string;
+  reason: string;
+  details: string;
+  status: CommunityReportStatus;
+  createdAt: string;
+}
+
+export interface CommunityReportList {
+  reports: CommunityReport[];
+}
+
+export type CommunityReportActionInputStatus = typeof CommunityReportActionInputStatus[keyof typeof CommunityReportActionInputStatus];
+
+
+export const CommunityReportActionInputStatus = {
+  reviewing: 'reviewing',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export type CommunityReportActionInputAction = typeof CommunityReportActionInputAction[keyof typeof CommunityReportActionInputAction];
+
+
+export const CommunityReportActionInputAction = {
+  hide_content: 'hide_content',
+  remove_content: 'remove_content',
+  warn_owner: 'warn_owner',
+  no_action: 'no_action',
+} as const;
+
+export interface CommunityReportActionInput {
+  status: CommunityReportActionInputStatus;
+  action: CommunityReportActionInputAction;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export interface CommunityReportResponse {
+  report: CommunityReport;
+}
+
 export type PujaAuthHandoffSealInputSnapshot = { [key: string]: unknown };
 
 export interface PujaAuthHandoffSealInput {
@@ -512,5 +1007,29 @@ export type RestorePujaAuthHandoff200 = {
   snapshot: RestorePujaAuthHandoff200Snapshot;
   token: string;
   expiresAt: number;
+};
+
+export type ListPublicCommunitiesParams = {
+/**
+ * @maxLength 100
+ */
+search?: string;
+category?: ListPublicCommunitiesCategory;
+};
+
+export type ListPublicCommunitiesCategory = typeof ListPublicCommunitiesCategory[keyof typeof ListPublicCommunitiesCategory];
+
+
+export const ListPublicCommunitiesCategory = {
+  all: 'all',
+  deity: 'deity',
+  temple: 'temple',
+  organization: 'organization',
+  festival: 'festival',
+  interest: 'interest',
+} as const;
+
+export type ListCommunityPostsParams = {
+communityId?: string;
 };
 

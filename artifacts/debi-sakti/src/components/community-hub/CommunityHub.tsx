@@ -4,6 +4,7 @@ import {
   MoreHorizontal, Plus, Share2, Shield, Sparkles, Users, X,
 } from 'lucide-react';
 import { ThemePanelBannerImage } from '../ThemePanelBannerImage';
+import CommunityPersistentPanel from './CommunityPersistentPanel';
 import './community-hub.css';
 
 export type SocialPlatform = 'Instagram' | 'YouTube' | 'Facebook' | 'Telegram' | 'WhatsApp';
@@ -668,6 +669,8 @@ export default function CommunityHub({ platformUserId }: { platformUserId: strin
             All profiles, posts, groups, roles, requests and counts are illustrative. Changes stay in this browser session and reset on refresh or navigation.
           </aside>
         </header>
+
+        <CommunityPersistentPanel signedIn={Boolean(platformUserId)} />
 
         <nav className="community-hub__nav" aria-label="Community sections">
           <button type="button" aria-pressed={tab === 'discover'} className="community-hub__tab" onClick={() => { setActiveDiscussion(null); setSelectedCommunityId(null); setTab('discover'); }}>Discover Communities</button>

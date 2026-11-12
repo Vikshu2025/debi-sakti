@@ -1241,6 +1241,724 @@ export const DeleteProfileSavedAddressResponse = zod.void()
 
 
 /**
+ * @summary Get the signed-in owner's Community profile
+ */
+export const GetCommunityProfileResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "displayName": zod.string(),
+  "bio": zod.string(),
+  "visibility": zod.enum(['public', 'private']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Create or update the signed-in owner's Community profile
+ */
+export const updateCommunityProfileBodyDisplayNameMax = 60;
+
+export const updateCommunityProfileBodyBioMax = 240;
+
+
+
+export const UpdateCommunityProfileBody = zod.object({
+  "displayName": zod.string().min(1).max(updateCommunityProfileBodyDisplayNameMax),
+  "bio": zod.string().max(updateCommunityProfileBodyBioMax),
+  "visibility": zod.enum(['public', 'private'])
+})
+
+export const UpdateCommunityProfileResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "displayName": zod.string(),
+  "bio": zod.string(),
+  "visibility": zod.enum(['public', 'private']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Get a public Community profile by opaque profile ID
+ */
+export const GetPublicCommunityProfileParams = zod.object({
+  "profileId": zod.coerce.string().uuid()
+})
+
+export const GetPublicCommunityProfileResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "displayName": zod.string(),
+  "bio": zod.string(),
+  "visibility": zod.enum(['public', 'private']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+/**
+ * @summary List approved public Community groups
+ */
+export const listPublicCommunitiesQuerySearchMax = 100;
+
+
+
+export const ListPublicCommunitiesQueryParams = zod.object({
+  "search": zod.coerce.string().max(listPublicCommunitiesQuerySearchMax).optional(),
+  "category": zod.enum(['all', 'deity', 'temple', 'organization', 'festival', 'interest']).optional()
+})
+
+export const listPublicCommunitiesResponseCommunitiesItemFollowerCountMin = 0;
+
+export const listPublicCommunitiesResponseCommunitiesItemMemberCountMin = 0;
+
+
+
+export const ListPublicCommunitiesResponse = zod.object({
+  "communities": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(listPublicCommunitiesResponseCommunitiesItemFollowerCountMin),
+  "memberCount": zod.number().int().min(listPublicCommunitiesResponseCommunitiesItemMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * Owner identity and pending approval/verification state are assigned by the server.
+ * @summary Submit a community creation application
+ */
+export const createCommunityApplicationBodyNameMin = 2;
+export const createCommunityApplicationBodyNameMax = 80;
+
+export const createCommunityApplicationBodyDescriptionMax = 600;
+
+export const createCommunityApplicationBodyTopicsItemMax = 40;
+
+export const createCommunityApplicationBodyTopicsMax = 8;
+
+export const createCommunityApplicationBodyGuidelinesItemMax = 160;
+
+export const createCommunityApplicationBodyGuidelinesMax = 8;
+
+
+
+export const CreateCommunityApplicationBody = zod.object({
+  "name": zod.string().min(createCommunityApplicationBodyNameMin).max(createCommunityApplicationBodyNameMax),
+  "description": zod.string().min(1).max(createCommunityApplicationBodyDescriptionMax),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.enum(['deity', 'temple', 'organization', 'festival', 'interest']),
+  "topics": zod.array(zod.string().min(1).max(createCommunityApplicationBodyTopicsItemMax)).max(createCommunityApplicationBodyTopicsMax),
+  "guidelines": zod.array(zod.string().min(1).max(createCommunityApplicationBodyGuidelinesItemMax)).min(1).max(createCommunityApplicationBodyGuidelinesMax),
+  "visibility": zod.enum(['public']),
+  "joinPolicy": zod.enum(['open', 'approval'])
+})
+
+export const createCommunityApplicationResponseCommunityFollowerCountMin = 0;
+
+export const createCommunityApplicationResponseCommunityMemberCountMin = 0;
+
+
+
+export const CreateCommunityApplicationResponse = zod.object({
+  "community": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(createCommunityApplicationResponseCommunityFollowerCountMin),
+  "memberCount": zod.number().int().min(createCommunityApplicationResponseCommunityMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary List communities owned, followed, joined, or requested by the signed-in user
+ */
+export const listMyCommunitiesResponseOwnedItemFollowerCountMin = 0;
+
+export const listMyCommunitiesResponseOwnedItemMemberCountMin = 0;
+
+export const listMyCommunitiesResponseMembershipsItemFollowerCountMin = 0;
+
+export const listMyCommunitiesResponseMembershipsItemMemberCountMin = 0;
+
+export const listMyCommunitiesResponseFollowedItemFollowerCountMin = 0;
+
+export const listMyCommunitiesResponseFollowedItemMemberCountMin = 0;
+
+export const listMyCommunitiesResponseJoinRequestsItemFollowerCountMin = 0;
+
+export const listMyCommunitiesResponseJoinRequestsItemMemberCountMin = 0;
+
+
+
+export const ListMyCommunitiesResponse = zod.object({
+  "owned": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(listMyCommunitiesResponseOwnedItemFollowerCountMin),
+  "memberCount": zod.number().int().min(listMyCommunitiesResponseOwnedItemMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "memberships": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(listMyCommunitiesResponseMembershipsItemFollowerCountMin),
+  "memberCount": zod.number().int().min(listMyCommunitiesResponseMembershipsItemMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "followed": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(listMyCommunitiesResponseFollowedItemFollowerCountMin),
+  "memberCount": zod.number().int().min(listMyCommunitiesResponseFollowedItemMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "joinRequests": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(listMyCommunitiesResponseJoinRequestsItemFollowerCountMin),
+  "memberCount": zod.number().int().min(listMyCommunitiesResponseJoinRequestsItemMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Update an owned community's descriptive and participation settings
+ */
+export const UpdateOwnedCommunityParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const updateOwnedCommunityBodyNameMin = 2;
+export const updateOwnedCommunityBodyNameMax = 80;
+
+export const updateOwnedCommunityBodyDescriptionMax = 600;
+
+export const updateOwnedCommunityBodyTopicsItemMax = 40;
+
+export const updateOwnedCommunityBodyTopicsMax = 8;
+
+export const updateOwnedCommunityBodyGuidelinesItemMax = 160;
+
+export const updateOwnedCommunityBodyGuidelinesMax = 8;
+
+
+
+export const UpdateOwnedCommunityBody = zod.object({
+  "name": zod.string().min(updateOwnedCommunityBodyNameMin).max(updateOwnedCommunityBodyNameMax),
+  "description": zod.string().min(1).max(updateOwnedCommunityBodyDescriptionMax),
+  "topics": zod.array(zod.string().min(1).max(updateOwnedCommunityBodyTopicsItemMax)).max(updateOwnedCommunityBodyTopicsMax),
+  "guidelines": zod.array(zod.string().min(1).max(updateOwnedCommunityBodyGuidelinesItemMax)).min(1).max(updateOwnedCommunityBodyGuidelinesMax),
+  "visibility": zod.enum(['public']),
+  "joinPolicy": zod.enum(['open', 'approval'])
+})
+
+export const updateOwnedCommunityResponseCommunityFollowerCountMin = 0;
+
+export const updateOwnedCommunityResponseCommunityMemberCountMin = 0;
+
+
+
+export const UpdateOwnedCommunityResponse = zod.object({
+  "community": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(updateOwnedCommunityResponseCommunityFollowerCountMin),
+  "memberCount": zod.number().int().min(updateOwnedCommunityResponseCommunityMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Follow a public approved community without joining it
+ */
+export const FollowCommunityParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const FollowCommunityResponse = zod.object({
+  "following": zod.boolean()
+})
+
+
+/**
+ * @summary Unfollow a community
+ */
+export const UnfollowCommunityParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const UnfollowCommunityResponse = zod.object({
+  "following": zod.boolean()
+})
+
+
+/**
+ * @summary Join an open community or request membership
+ */
+export const JoinCommunityParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const JoinCommunityResponse = zod.object({
+  "result": zod.enum(['joined', 'request_pending', 'already_joined'])
+})
+
+
+/**
+ * @summary List pending requests for an owned or moderated community
+ */
+export const ListCommunityJoinRequestsParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const ListCommunityJoinRequestsResponse = zod.object({
+  "requests": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "profileId": zod.string().uuid().nullable(),
+  "displayName": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'declined', 'cancelled']),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Approve or decline a pending join request
+ */
+export const DecideCommunityJoinRequestParams = zod.object({
+  "communityId": zod.coerce.string().uuid(),
+  "requestId": zod.coerce.string().uuid()
+})
+
+export const decideCommunityJoinRequestBodyReasonMin = 3;
+export const decideCommunityJoinRequestBodyReasonMax = 500;
+
+
+
+export const DecideCommunityJoinRequestBody = zod.object({
+  "decision": zod.enum(['approved', 'declined']),
+  "reason": zod.string().min(decideCommunityJoinRequestBodyReasonMin).max(decideCommunityJoinRequestBodyReasonMax)
+})
+
+export const DecideCommunityJoinRequestResponse = zod.object({
+  "request": zod.object({
+  "id": zod.string().uuid(),
+  "profileId": zod.string().uuid().nullable(),
+  "displayName": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'declined', 'cancelled']),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Appoint a moderator by public Community profile ID
+ */
+export const AppointCommunityModeratorParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const appointCommunityModeratorBodyReasonMin = 3;
+export const appointCommunityModeratorBodyReasonMax = 500;
+
+
+
+export const AppointCommunityModeratorBody = zod.object({
+  "profileId": zod.string().uuid(),
+  "reason": zod.string().min(appointCommunityModeratorBodyReasonMin).max(appointCommunityModeratorBodyReasonMax)
+})
+
+export const AppointCommunityModeratorResponse = zod.void()
+
+
+/**
+ * @summary Remove a moderator by public Community profile ID
+ */
+export const RemoveCommunityModeratorParams = zod.object({
+  "communityId": zod.coerce.string().uuid(),
+  "profileId": zod.coerce.string().uuid()
+})
+
+export const RemoveCommunityModeratorResponse = zod.void()
+
+
+/**
+ * @summary View immutable audit actions for a community
+ */
+export const ListCommunityAuditParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const ListCommunityAuditResponse = zod.object({
+  "actions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "actorProfileId": zod.string().uuid().nullable(),
+  "actorDisplayName": zod.string(),
+  "targetType": zod.string(),
+  "targetId": zod.string(),
+  "action": zod.string(),
+  "reason": zod.string(),
+  "changes": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary List pending community applications for platform administrators
+ */
+export const listCommunityApplicationsResponseCommunitiesItemFollowerCountMin = 0;
+
+export const listCommunityApplicationsResponseCommunitiesItemMemberCountMin = 0;
+
+
+
+export const ListCommunityApplicationsResponse = zod.object({
+  "communities": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(listCommunityApplicationsResponseCommunitiesItemFollowerCountMin),
+  "memberCount": zod.number().int().min(listCommunityApplicationsResponseCommunitiesItemMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Approve, reject, suspend, or verify a community
+ */
+export const ReviewCommunityApplicationParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const reviewCommunityApplicationBodyReasonMin = 3;
+export const reviewCommunityApplicationBodyReasonMax = 500;
+
+
+
+export const ReviewCommunityApplicationBody = zod.object({
+  "approvalStatus": zod.enum(['approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'verified', 'rejected']),
+  "reason": zod.string().min(reviewCommunityApplicationBodyReasonMin).max(reviewCommunityApplicationBodyReasonMax)
+})
+
+export const reviewCommunityApplicationResponseCommunityFollowerCountMin = 0;
+
+export const reviewCommunityApplicationResponseCommunityMemberCountMin = 0;
+
+
+
+export const ReviewCommunityApplicationResponse = zod.object({
+  "community": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(reviewCommunityApplicationResponseCommunityFollowerCountMin),
+  "memberCount": zod.number().int().min(reviewCommunityApplicationResponseCommunityMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary List posts visible in approved public communities
+ */
+export const ListCommunityPostsQueryParams = zod.object({
+  "communityId": zod.coerce.string().uuid().optional()
+})
+
+export const ListCommunityPostsResponse = zod.object({
+  "posts": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "communityId": zod.string().uuid(),
+  "authorProfileId": zod.string().uuid().nullable(),
+  "authorDisplayName": zod.string(),
+  "body": zod.string(),
+  "externalUrl": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Create a text or external-link post as an active member
+ */
+export const CreateCommunityPostParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const createCommunityPostBodyBodyMax = 1200;
+
+export const createCommunityPostBodyExternalUrlMax = 2000;
+
+
+
+export const CreateCommunityPostBody = zod.object({
+  "body": zod.string().max(createCommunityPostBodyBodyMax),
+  "externalUrl": zod.string().url().max(createCommunityPostBodyExternalUrlMax).nullish()
+})
+
+export const CreateCommunityPostResponse = zod.object({
+  "post": zod.object({
+  "id": zod.string().uuid(),
+  "communityId": zod.string().uuid(),
+  "authorProfileId": zod.string().uuid().nullable(),
+  "authorDisplayName": zod.string(),
+  "body": zod.string(),
+  "externalUrl": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Comment on a post visible to the signed-in member
+ */
+export const CreateCommunityCommentParams = zod.object({
+  "postId": zod.coerce.string().uuid()
+})
+
+export const createCommunityCommentBodyBodyMax = 500;
+
+
+
+export const CreateCommunityCommentBody = zod.object({
+  "body": zod.string().min(1).max(createCommunityCommentBodyBodyMax)
+})
+
+export const CreateCommunityCommentResponse = zod.object({
+  "comment": zod.object({
+  "id": zod.string().uuid(),
+  "postId": zod.string().uuid(),
+  "authorProfileId": zod.string().uuid().nullable(),
+  "authorDisplayName": zod.string(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Set an appreciation reaction
+ */
+export const SetCommunityReactionParams = zod.object({
+  "postId": zod.coerce.string().uuid()
+})
+
+export const SetCommunityReactionResponse = zod.void()
+
+
+/**
+ * @summary Remove an appreciation reaction
+ */
+export const RemoveCommunityReactionParams = zod.object({
+  "postId": zod.coerce.string().uuid()
+})
+
+export const RemoveCommunityReactionResponse = zod.void()
+
+
+/**
+ * @summary List reports for a platform administrator or community moderator
+ */
+export const ListCommunityReportsResponse = zod.object({
+  "reports": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "communityId": zod.string().uuid().nullable(),
+  "targetType": zod.string(),
+  "targetId": zod.string(),
+  "reason": zod.string(),
+  "details": zod.string(),
+  "status": zod.enum(['open', 'reviewing', 'resolved', 'dismissed']),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Submit a report for a profile, community, post, or comment
+ */
+export const reportCommunityContentBodyTargetIdMax = 100;
+
+export const reportCommunityContentBodyDetailsMax = 1000;
+
+
+
+export const ReportCommunityContentBody = zod.object({
+  "targetType": zod.enum(['profile', 'community', 'post', 'comment']),
+  "targetId": zod.string().max(reportCommunityContentBodyTargetIdMax),
+  "reason": zod.enum(['harassment', 'impersonation', 'unsafe_content', 'spam', 'privacy', 'other']),
+  "details": zod.string().max(reportCommunityContentBodyDetailsMax)
+})
+
+export const ReportCommunityContentResponse = zod.object({
+  "report": zod.object({
+  "id": zod.string().uuid(),
+  "communityId": zod.string().uuid().nullable(),
+  "targetType": zod.string(),
+  "targetId": zod.string(),
+  "reason": zod.string(),
+  "details": zod.string(),
+  "status": zod.enum(['open', 'reviewing', 'resolved', 'dismissed']),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Resolve or dismiss a report with an auditable reason
+ */
+export const ActOnCommunityReportParams = zod.object({
+  "reportId": zod.coerce.string().uuid()
+})
+
+export const actOnCommunityReportBodyReasonMin = 3;
+export const actOnCommunityReportBodyReasonMax = 500;
+
+
+
+export const ActOnCommunityReportBody = zod.object({
+  "status": zod.enum(['reviewing', 'resolved', 'dismissed']),
+  "action": zod.enum(['hide_content', 'remove_content', 'warn_owner', 'no_action']),
+  "reason": zod.string().min(actOnCommunityReportBodyReasonMin).max(actOnCommunityReportBodyReasonMax)
+})
+
+export const ActOnCommunityReportResponse = zod.object({
+  "report": zod.object({
+  "id": zod.string().uuid(),
+  "communityId": zod.string().uuid().nullable(),
+  "targetType": zod.string(),
+  "targetId": zod.string(),
+  "reason": zod.string(),
+  "details": zod.string(),
+  "status": zod.enum(['open', 'reviewing', 'resolved', 'dismissed']),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Hide a Community profile from the signed-in user
+ */
+export const BlockCommunityProfileParams = zod.object({
+  "profileId": zod.coerce.string().uuid()
+})
+
+export const BlockCommunityProfileResponse = zod.void()
+
+
+/**
+ * @summary Remove a Community profile block
+ */
+export const UnblockCommunityProfileParams = zod.object({
+  "profileId": zod.coerce.string().uuid()
+})
+
+export const UnblockCommunityProfileResponse = zod.void()
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

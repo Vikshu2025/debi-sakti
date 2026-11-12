@@ -20,6 +20,7 @@ import {
   parseProfileSavedAddressEncryptionKey,
 } from "./routes/profile-saved-addresses";
 import { createPujaAuthHandoffRouter } from "./routes/puja-auth-handoff";
+import { createCommunityRouter } from "./routes/community";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -140,6 +141,20 @@ app.use(
     ),
   })),
   createPujaBookingRouter(),
+);
+app.use(
+  "/api/community",
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+  createCommunityRouter({
+    // Development Preview is available for implementation/testing. A future
+    // published environment stays fail-closed until explicitly enabled.
+    enabled: process.env.NODE_ENV !== "production" || process.env.COMMUNITY_ENABLED === "true",
+  }),
 );
 app.use("/api", router);
 

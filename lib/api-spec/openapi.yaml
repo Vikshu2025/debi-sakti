@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: community
+    description: Persistent Community profiles, approved groups, membership, and moderation
 paths:
   /puja-auth-handoff:
     post:
@@ -581,6 +583,639 @@ paths:
           description: Address not found for this owner
         "503":
           description: Profile address storage is disabled or unavailable
+  /community/profile:
+    get:
+      operationId: getCommunityProfile
+      tags: [community]
+      summary: Get the signed-in owner's Community profile
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Owner profile or an empty profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityProfileResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+    put:
+      operationId: updateCommunityProfile
+      tags: [community]
+      summary: Create or update the signed-in owner's Community profile
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityProfileInput"
+      responses:
+        "200":
+          description: Saved profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityProfileResponse"
+        "400":
+          description: Invalid profile fields
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/profiles/{profileId}:
+    get:
+      operationId: getPublicCommunityProfile
+      tags: [community]
+      summary: Get a public Community profile by opaque profile ID
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Public profile fields only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityProfileResponse"
+        "404":
+          description: Profile not found or not public
+  /community/communities:
+    get:
+      operationId: listPublicCommunities
+      tags: [community]
+      summary: List approved public Community groups
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: category
+          in: query
+          schema: { type: string, enum: [all, deity, temple, organization, festival, interest] }
+      responses:
+        "200":
+          description: Approved public communities only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityListResponse"
+        "503":
+          description: Community service is disabled or unavailable
+    post:
+      operationId: createCommunityApplication
+      tags: [community]
+      summary: Submit a community creation application
+      description: Owner identity and pending approval/verification state are assigned by the server.
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityInput"
+      responses:
+        "201":
+          description: Pending community application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityResponse"
+        "400":
+          description: Invalid community application
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/my/communities:
+    get:
+      operationId: listMyCommunities
+      tags: [community]
+      summary: List communities owned, followed, joined, or requested by the signed-in user
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Owner-scoped Community records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityMyListResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/communities/{communityId}:
+    patch:
+      operationId: updateOwnedCommunity
+      tags: [community]
+      summary: Update an owned community's descriptive and participation settings
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityUpdateInput"
+      responses:
+        "200":
+          description: Owned community updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityUpdateResponse"
+        "400":
+          description: Invalid community details
+        "401":
+          description: Sign in required
+        "403":
+          description: Community owner access required
+        "404":
+          description: Community not found
+  /community/communities/{communityId}/follow:
+    parameters:
+      - name: communityId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: followCommunity
+      tags: [community]
+      summary: Follow a public approved community without joining it
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Follow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityFollowResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Community not found or unavailable
+    delete:
+      operationId: unfollowCommunity
+      tags: [community]
+      summary: Unfollow a community
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Follow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityFollowResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/communities/{communityId}/join:
+    post:
+      operationId: joinCommunity
+      tags: [community]
+      summary: Join an open community or request membership
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Membership or pending request result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityJoinResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Community not found or unavailable
+  /community/communities/{communityId}/join-requests:
+    get:
+      operationId: listCommunityJoinRequests
+      tags: [community]
+      summary: List pending requests for an owned or moderated community
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Scoped pending join requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityJoinRequestList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized
+        "404":
+          description: Community not found
+  /community/communities/{communityId}/join-requests/{requestId}:
+    patch:
+      operationId: decideCommunityJoinRequest
+      tags: [community]
+      summary: Approve or decline a pending join request
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityJoinDecisionInput"
+      responses:
+        "200":
+          description: Request decision saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityJoinRequestResponse"
+        "400":
+          description: Invalid decision
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized
+        "404":
+          description: Request not found
+  /community/communities/{communityId}/moderators:
+    post:
+      operationId: appointCommunityModerator
+      tags: [community]
+      summary: Appoint a moderator by public Community profile ID
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityModeratorInput"
+      responses:
+        "204":
+          description: Moderator appointed by the community owner
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the community owner may appoint moderators
+        "404":
+          description: Community or profile not found
+  /community/communities/{communityId}/moderators/{profileId}:
+    delete:
+      operationId: removeCommunityModerator
+      tags: [community]
+      summary: Remove a moderator by public Community profile ID
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: profileId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Moderator removed by the community owner
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the community owner may remove moderators
+        "404":
+          description: Community or profile not found
+  /community/communities/{communityId}/audit:
+    get:
+      operationId: listCommunityAudit
+      tags: [community]
+      summary: View immutable audit actions for a community
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Audit actions visible to the owner, moderator, or platform administrator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityAuditListResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized
+        "404":
+          description: Community not found
+  /community/admin/communities:
+    get:
+      operationId: listCommunityApplications
+      tags: [community]
+      summary: List pending community applications for platform administrators
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Pending applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityListResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+  /community/admin/communities/{communityId}:
+    patch:
+      operationId: reviewCommunityApplication
+      tags: [community]
+      summary: Approve, reject, suspend, or verify a community
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReviewInput"
+      responses:
+        "200":
+          description: Review state saved and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityResponse"
+        "400":
+          description: Invalid review state or missing reason
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Community not found
+  /community/posts:
+    get:
+      operationId: listCommunityPosts
+      tags: [community]
+      summary: List posts visible in approved public communities
+      parameters:
+        - name: communityId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Publicly visible posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPostList"
+  /community/communities/{communityId}/posts:
+    post:
+      operationId: createCommunityPost
+      tags: [community]
+      summary: Create a text or external-link post as an active member
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostInput"
+      responses:
+        "201":
+          description: Persistent community post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPostResponse"
+        "400":
+          description: Invalid post
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email and active membership required
+        "404":
+          description: Community not found or unavailable
+  /community/posts/{postId}/comments:
+    post:
+      operationId: createCommunityComment
+      tags: [community]
+      summary: Comment on a post visible to the signed-in member
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityCommentInput"
+      responses:
+        "201":
+          description: Persistent comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityCommentResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email and active membership required
+        "404":
+          description: Post not found or unavailable
+  /community/posts/{postId}/reaction:
+    put:
+      operationId: setCommunityReaction
+      tags: [community]
+      summary: Set an appreciation reaction
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Reaction set
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email and active membership required
+        "404":
+          description: Post not found or unavailable
+    delete:
+      operationId: removeCommunityReaction
+      tags: [community]
+      summary: Remove an appreciation reaction
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Reaction removed
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Post not found or unavailable
+  /community/reports:
+    get:
+      operationId: listCommunityReports
+      tags: [community]
+      summary: List reports for a platform administrator or community moderator
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Reports scoped to authorized moderation duties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Moderator or platform administrator access required
+    post:
+      operationId: reportCommunityContent
+      tags: [community]
+      summary: Submit a report for a profile, community, post, or comment
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReportInput"
+      responses:
+        "201":
+          description: Report received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportResponse"
+        "400":
+          description: Invalid report
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Report target not found or not visible
+  /community/reports/{reportId}:
+    patch:
+      operationId: actOnCommunityReport
+      tags: [community]
+      summary: Resolve or dismiss a report with an auditable reason
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReportActionInput"
+      responses:
+        "200":
+          description: Report action saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportResponse"
+        "400":
+          description: Invalid action or missing reason
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized for this report
+        "404":
+          description: Report not found
+  /community/blocks/{profileId}:
+    post:
+      operationId: blockCommunityProfile
+      tags: [community]
+      summary: Hide a Community profile from the signed-in user
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Profile blocked
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Profile not found
+    delete:
+      operationId: unblockCommunityProfile
+      tags: [community]
+      summary: Remove a Community profile block
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Profile unblocked
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Profile not found
   /healthz:
     get:
       operationId: healthCheck
@@ -601,6 +1236,281 @@ components:
       in: cookie
       name: __session
   schemas:
+    CommunityProfileInput:
+      type: object
+      additionalProperties: false
+      required: [displayName, bio, visibility]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        bio:
+          type: string
+          maxLength: 240
+        visibility:
+          type: string
+          enum: [public, private]
+    CommunityProfile:
+      type: object
+      required: [id, displayName, bio, visibility, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        bio: { type: string }
+        visibility: { type: string, enum: [public, private] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CommunityProfileResponse:
+      type: object
+      required: [profile]
+      properties:
+        profile:
+          oneOf:
+            - $ref: "#/components/schemas/CommunityProfile"
+            - type: "null"
+    CommunityInput:
+      type: object
+      additionalProperties: false
+      required: [name, description, communityType, category, topics, guidelines, visibility, joinPolicy]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: string, minLength: 1, maxLength: 600 }
+        communityType: { type: string, enum: [individual, organization, temple, group] }
+        category: { type: string, enum: [deity, temple, organization, festival, interest] }
+        topics:
+          type: array
+          maxItems: 8
+          items: { type: string, minLength: 1, maxLength: 40 }
+        guidelines:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items: { type: string, minLength: 1, maxLength: 160 }
+        visibility: { type: string, enum: [public] }
+        joinPolicy: { type: string, enum: [open, approval] }
+    Community:
+      type: object
+      required: [id, name, description, communityType, category, topics, guidelines, visibility, joinPolicy, approvalStatus, verificationStatus, followerCount, memberCount, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        communityType: { type: string, enum: [individual, organization, temple, group] }
+        category: { type: string }
+        topics: { type: array, items: { type: string } }
+        guidelines: { type: array, items: { type: string } }
+        visibility: { type: string, enum: [public, unlisted, private] }
+        joinPolicy: { type: string, enum: [open, approval] }
+        approvalStatus: { type: string, enum: [pending, approved, rejected, suspended] }
+        verificationStatus: { type: string, enum: [not_required, pending, verified, rejected] }
+        followerCount: { type: integer, minimum: 0 }
+        memberCount: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CommunityResponse:
+      type: object
+      required: [community]
+      properties:
+        community:
+          $ref: "#/components/schemas/Community"
+    CommunityListResponse:
+      type: object
+      required: [communities]
+      properties:
+        communities:
+          type: array
+          items: { $ref: "#/components/schemas/Community" }
+    CommunityFollowResponse:
+      type: object
+      required: [following]
+      properties:
+        following: { type: boolean }
+    CommunityJoinResponse:
+      type: object
+      required: [result]
+      properties:
+        result: { type: string, enum: [joined, request_pending, already_joined] }
+    CommunityJoinRequest:
+      type: object
+      required: [id, profileId, displayName, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        profileId: { type: ["string", "null"], format: uuid }
+        displayName: { type: string }
+        status: { type: string, enum: [pending, approved, declined, cancelled] }
+        createdAt: { type: string, format: date-time }
+    CommunityJoinRequestList:
+      type: object
+      required: [requests]
+      properties:
+        requests:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityJoinRequest" }
+    CommunityJoinDecisionInput:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [approved, declined] }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    CommunityJoinRequestResponse:
+      type: object
+      required: [request]
+      properties:
+        request: { $ref: "#/components/schemas/CommunityJoinRequest" }
+    CommunityMyListResponse:
+      type: object
+      required: [owned, memberships, followed, joinRequests]
+      properties:
+        owned: { type: array, items: { $ref: "#/components/schemas/Community" } }
+        memberships: { type: array, items: { $ref: "#/components/schemas/Community" } }
+        followed: { type: array, items: { $ref: "#/components/schemas/Community" } }
+        joinRequests: { type: array, items: { $ref: "#/components/schemas/Community" } }
+    CommunityUpdateInput:
+      type: object
+      additionalProperties: false
+      required: [name, description, topics, guidelines, visibility, joinPolicy]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: string, minLength: 1, maxLength: 600 }
+        topics: { type: array, maxItems: 8, items: { type: string, minLength: 1, maxLength: 40 } }
+        guidelines: { type: array, minItems: 1, maxItems: 8, items: { type: string, minLength: 1, maxLength: 160 } }
+        visibility: { type: string, enum: [public] }
+        joinPolicy: { type: string, enum: [open, approval] }
+    CommunityUpdateResponse:
+      type: object
+      required: [community]
+      properties:
+        community: { $ref: "#/components/schemas/Community" }
+    CommunityAuditAction:
+      type: object
+      required: [id, actorProfileId, actorDisplayName, targetType, targetId, action, reason, changes, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorProfileId: { type: ["string", "null"], format: uuid }
+        actorDisplayName: { type: string }
+        targetType: { type: string }
+        targetId: { type: string }
+        action: { type: string }
+        reason: { type: string }
+        changes: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    CommunityAuditListResponse:
+      type: object
+      required: [actions]
+      properties:
+        actions:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityAuditAction" }
+    CommunityModeratorInput:
+      type: object
+      additionalProperties: false
+      required: [profileId, reason]
+      properties:
+        profileId: { type: string, format: uuid }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    CommunityReviewInput:
+      type: object
+      additionalProperties: false
+      required: [approvalStatus, verificationStatus, reason]
+      properties:
+        approvalStatus: { type: string, enum: [approved, rejected, suspended] }
+        verificationStatus: { type: string, enum: [not_required, verified, rejected] }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    CommunityPostInput:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: { type: string, maxLength: 1200 }
+        externalUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+    CommunityPost:
+      type: object
+      required: [id, communityId, authorProfileId, authorDisplayName, body, externalUrl, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        communityId: { type: string, format: uuid }
+        authorProfileId: { type: ["string", "null"], format: uuid }
+        authorDisplayName: { type: string }
+        body: { type: string }
+        externalUrl: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CommunityPostResponse:
+      type: object
+      required: [post]
+      properties:
+        post: { $ref: "#/components/schemas/CommunityPost" }
+    CommunityPostList:
+      type: object
+      required: [posts]
+      properties:
+        posts:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityPost" }
+    CommunityCommentInput:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1, maxLength: 500 }
+    CommunityComment:
+      type: object
+      required: [id, postId, authorProfileId, authorDisplayName, body, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        postId: { type: string, format: uuid }
+        authorProfileId: { type: ["string", "null"], format: uuid }
+        authorDisplayName: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+    CommunityCommentResponse:
+      type: object
+      required: [comment]
+      properties:
+        comment: { $ref: "#/components/schemas/CommunityComment" }
+    CommunityReportInput:
+      type: object
+      additionalProperties: false
+      required: [targetType, targetId, reason, details]
+      properties:
+        targetType: { type: string, enum: [profile, community, post, comment] }
+        targetId: { type: string, maxLength: 100 }
+        reason: { type: string, enum: [harassment, impersonation, unsafe_content, spam, privacy, other] }
+        details: { type: string, maxLength: 1000 }
+    CommunityReport:
+      type: object
+      required: [id, communityId, targetType, targetId, reason, details, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        communityId: { type: ["string", "null"], format: uuid }
+        targetType: { type: string }
+        targetId: { type: string }
+        reason: { type: string }
+        details: { type: string }
+        status: { type: string, enum: [open, reviewing, resolved, dismissed] }
+        createdAt: { type: string, format: date-time }
+    CommunityReportList:
+      type: object
+      required: [reports]
+      properties:
+        reports:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityReport" }
+    CommunityReportActionInput:
+      type: object
+      additionalProperties: false
+      required: [status, action, reason]
+      properties:
+        status: { type: string, enum: [reviewing, resolved, dismissed] }
+        action: { type: string, enum: [hide_content, remove_content, warn_owner, no_action] }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    CommunityReportResponse:
+      type: object
+      required: [report]
+      properties:
+        report: { $ref: "#/components/schemas/CommunityReport" }
     PujaAuthHandoffSealInput:
       type: object
       required: [snapshot]
