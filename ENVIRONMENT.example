@@ -1,0 +1,57 @@
+# DEBI SAKTI environment reference only.
+# All values below are blank or non-secret placeholders. Never commit real
+# credentials. Supply secrets through the host's secret manager or process env.
+
+NODE_ENV=development
+
+# Set PORT separately for each process. Vite also requires BASE_PATH.
+PORT=
+BASE_PATH=/
+
+# PostgreSQL: use a separately provisioned development database.
+DATABASE_URL=
+
+# Clerk: provider credentials and allowed domains must be configured outside Git.
+CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+VITE_CLERK_PUBLISHABLE_KEY=
+VITE_CLERK_PROXY_URL=
+SESSION_SECRET=
+
+# Optional AI Sevak. Replit AI Integration credentials do not transfer from Git.
+SEVAK_AI_PROVIDER=openai-compatible
+SEVAK_AI_BASE_URL=
+SEVAK_AI_API_KEY=
+SEVAK_MODEL=gpt-5-mini
+SEVAK_SEARCH_PROVIDER=none
+SEVAK_SEARCH_API_KEY=
+AI_INTEGRATIONS_OPENAI_BASE_URL=
+AI_INTEGRATIONS_OPENAI_API_KEY=
+
+# Keep operational/preview gates closed in a recovered environment.
+COMMUNITY_ENABLED=false
+PLATFORM_IDENTITY_ENABLED=false
+PROFILE_SAVED_ADDRESSES_ENABLED=false
+PUJA_CHECKOUT_ENABLED=false
+PUJA_CHECKOUT_ADDRESS_ENABLED=false
+PUJA_DELIVERY_ADDRESS_ENABLED=false
+VITE_PUJA_CHECKOUT_ENABLED=false
+
+# Only needed after separate approval and key provisioning; keys must be
+# generated and stored independently, not copied from this template.
+PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY=
+PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY_VERSION=v1
+PUJA_DELIVERY_ADDRESS_ENCRYPTION_KEY=
+PUJA_DELIVERY_ADDRESS_ENCRYPTION_KEY_VERSION=v1
+
+# Current server-configurable default; not a payment activation.
+PUJA_BASIC_ARPAN_EXTRA_UNIT_PRICE_INR=369
+
+# Database integration tests are opt-in. Set DATABASE_URL only in an isolated
+# test process pointed at a disposable test database.
+RUN_COMMUNITY_DB_TESTS=0
+RUN_PUJA_BOOKING_DB_TESTS=0
+
+# Live AI checks remain opt-in.
+SEVAK_RUN_LIVE_CHECK=0
+SEVAK_LIVE_CASES=
