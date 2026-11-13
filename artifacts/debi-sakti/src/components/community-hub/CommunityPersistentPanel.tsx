@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { COMMUNITY_MAX_PENDING_APPLICATIONS } from "@workspace/api-zod";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { COMMUNITY_MAX_PENDING_APPLICATIONS } from "@workspace/api-zod/community-policy";
 
 type CommunitySummary = {
   id: string;
@@ -50,6 +50,62 @@ export function pendingCommunityApplicationsNotice(count: number) {
     return `${count} community applications have been received successfully. They are pending review by the DEBI SAKTI team. We’ll notify you when decisions are made.`;
   }
   return "";
+}
+
+type CommunityApplicationGateProps = {
+  pendingApplicationCount: number | null;
+  busy: boolean;
+  loading: boolean;
+  onRefresh: () => void;
+  children: ReactNode;
+};
+
+export function CommunityApplicationGate({
+  pendingApplicationCount,
+  busy,
+  loading,
+  onRefresh,
+  children,
+}: CommunityApplicationGateProps) {
+  const remaining = pendingApplicationCount === null
+    ? null
+    : Math.max(0, COMMUNITY_MAX_PENDING_APPLICATIONS - pendingApplicationCount);
+
+  return (
+    <div className="community-live__application-gate">
+      <div className="community-live__application-capacity">
+        <div className="community-live__actions">
+          <p role="status" aria-live="polite">
+            {pendingApplicationCount === null
+              ? "Checking your pending community applications…"
+              : `${pendingApplicationCount} of ${COMMUNITY_MAX_PENDING_APPLICATIONS} pending application slots used.`}
+          </p>
+          <button type="button" className="community-live__button" disabled={busy || loading} onClick={onRefresh}>
+            Refresh pending count
+          </button>
+        </div>
+        {pendingApplicationCount !== null && pendingApplicationCount > 0 && (
+          <p className="community-live__notice" role="status" aria-live="polite">
+            {pendingCommunityApplicationsNotice(pendingApplicationCount)}
+          </p>
+        )}
+        {remaining !== null && remaining > 0 && (
+          <p>{remaining} pending application {remaining === 1 ? "slot" : "slots"} remaining.</p>
+        )}
+      </div>
+      {pendingApplicationCount === null ? (
+        <section className="community-live__form-card" aria-labelledby="community-live-application-pending">
+          <h3 id="community-live-application-pending">Checking application availability</h3>
+          <p role="status">The creation form will appear after your pending application count is loaded.</p>
+        </section>
+      ) : pendingApplicationCount >= COMMUNITY_MAX_PENDING_APPLICATIONS ? (
+        <section className="community-live__form-card" aria-labelledby="community-live-application-limit">
+          <h3 id="community-live-application-limit">Application limit reached</h3>
+          <p className="community-live__error" role="alert">{COMMUNITY_APPLICATION_LIMIT_MESSAGE}</p>
+        </section>
+      ) : children}
+    </div>
+  );
 }
 
 type CommunityProfile = {
@@ -475,29 +531,6 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         </div>
       ) : (
         <>
-        <div className="community-live__application-capacity">
-          <div className="community-live__actions">
-            <p role="status" aria-live="polite">
-              {pendingApplicationCount === null
-                ? "Checking your pending community applications…"
-                : `${pendingApplicationCount} of ${COMMUNITY_MAX_PENDING_APPLICATIONS} pending application slots used.`}
-            </p>
-            <button type="button" className="community-live__button" disabled={busy || loading} onClick={reload}>
-              Refresh pending count
-            </button>
-          </div>
-          {pendingApplicationCount !== null && pendingApplicationCount > 0 && (
-            <p className="community-live__notice" role="status" aria-live="polite">
-              {pendingCommunityApplicationsNotice(pendingApplicationCount)}
-            </p>
-          )}
-          {pendingApplicationCount !== null && pendingApplicationCount < COMMUNITY_MAX_PENDING_APPLICATIONS && (
-            <p>
-              {COMMUNITY_MAX_PENDING_APPLICATIONS - pendingApplicationCount} pending application
-              {COMMUNITY_MAX_PENDING_APPLICATIONS - pendingApplicationCount === 1 ? " slot" : " slots"} remaining.
-            </p>
-          )}
-        </div>
         <div className="community-live__forms">
           <section className="community-live__form-card" aria-labelledby="community-live-profile">
             <h3 id="community-live-profile">My Community profile</h3>
@@ -519,17 +552,12 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
             </button>
           </section>
 
-          {pendingApplicationCount === null ? (
-            <section className="community-live__form-card" aria-labelledby="community-live-application-pending">
-              <h3 id="community-live-application-pending">Checking application availability</h3>
-              <p role="status">The creation form will appear after your pending application count is loaded.</p>
-            </section>
-          ) : pendingApplicationCount >= COMMUNITY_MAX_PENDING_APPLICATIONS ? (
-            <section className="community-live__form-card" aria-labelledby="community-live-application-limit">
-              <h3 id="community-live-application-limit">Application limit reached</h3>
-              <p className="community-live__error" role="alert">{COMMUNITY_APPLICATION_LIMIT_MESSAGE}</p>
-            </section>
-          ) : (
+          <CommunityApplicationGate
+            pendingApplicationCount={pendingApplicationCount}
+            busy={busy}
+            loading={loading}
+            onRefresh={reload}
+          >
             <section className="community-live__form-card" aria-labelledby="community-live-application">
               <h3 id="community-live-application">Apply to create a community</h3>
               <p>Applications are private until approved. Do not include addresses, phone numbers, booking details, or other personal contact information.</p>
@@ -582,7 +610,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
                 </button>
               </form>
             </section>
-          )}
+          </CommunityApplicationGate>
         </div>
         <form className="community-live__join-by-id" onSubmit={event => void joinById(event)}>
           <label>Join or request access using a Community ID

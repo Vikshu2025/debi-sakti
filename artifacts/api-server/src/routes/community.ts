@@ -83,7 +83,7 @@ import {
   requireVerifiedPlatformEmail,
   type VerifiedEmailLookup,
 } from "../lib/platform-identity";
-import { COMMUNITY_MAX_PENDING_APPLICATIONS } from "@workspace/api-zod";
+import { COMMUNITY_MAX_PENDING_APPLICATIONS } from "@workspace/api-zod/community-policy";
 
 const uuidSchema = z.string().uuid();
 const reportStatusSchema = z.enum(["reviewing", "resolved", "dismissed"]);

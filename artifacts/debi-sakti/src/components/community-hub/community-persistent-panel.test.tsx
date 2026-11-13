@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import CommunityPersistentPanel, {
+  CommunityApplicationGate,
   COMMUNITY_APPLICATION_LIMIT_MESSAGE,
   COMMUNITY_APPLICATION_RECEIVED_MESSAGE,
   countPendingCommunityApplications,
@@ -23,10 +24,47 @@ test("persistent Community panel exposes public browsing and a sign-in route to 
 test("signed-in Community panel exposes profile and application controls without an owner-ID field", () => {
   const html = renderToStaticMarkup(createElement(CommunityPersistentPanel, { signedIn: true }));
   assert.match(html, /My Community profile/);
-  assert.match(html, /Apply to create a community/);
+  assert.match(html, /Checking application availability/);
+  assert.match(html, /Checking your pending community applications/);
+  assert.doesNotMatch(html, /Submit for approval/);
   assert.match(html, /Join or request access using a Community ID/);
-  assert.match(html, /Applications are private until approved/);
   assert.doesNotMatch(html, /ownerUserId|Clerk ID|user ID/i);
+});
+
+test("application gate shows loading first and post-fetch UI for zero through three pending applications", () => {
+  const form = createElement("section", { className: "community-live__form-card" },
+    createElement("h3", null, "Apply to create a community"),
+    createElement("form", null, createElement("input", { value: "Synthetic retained value", readOnly: true })),
+  );
+  const renderGate = (count: number | null) => renderToStaticMarkup(createElement(
+    CommunityApplicationGate,
+    {
+      pendingApplicationCount: count,
+      busy: false,
+      loading: false,
+      onRefresh: () => undefined,
+      children: form,
+    },
+  ));
+
+  const loadingHtml = renderGate(null);
+  assert.match(loadingHtml, /Checking application availability/);
+  assert.match(loadingHtml, /Checking your pending community applications/);
+  assert.doesNotMatch(loadingHtml, /Synthetic retained value/);
+
+  for (const [count, remaining] of [[0, 3], [1, 2], [2, 1]] as const) {
+    const html = renderGate(count);
+    assert.match(html, new RegExp(`${count} of 3 pending application slots used`));
+    assert.match(html, new RegExp(`${remaining} pending application slots? remaining`));
+    assert.match(html, /Apply to create a community/);
+    assert.match(html, /Synthetic retained value/);
+    assert.doesNotMatch(html, new RegExp(COMMUNITY_APPLICATION_LIMIT_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+
+  const fullHtml = renderGate(3);
+  assert.match(fullHtml, /3 of 3 pending application slots used/);
+  assert.match(fullHtml, new RegExp(COMMUNITY_APPLICATION_LIMIT_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.doesNotMatch(fullHtml, /Apply to create a community|Synthetic retained value/);
 });
 
 test("pending application counts cover zero through three and ignore resolved statuses", () => {
@@ -64,8 +102,16 @@ test("duplicate applications match normalized name and type only while still pen
   assert.equal(matchesCommunityApplication(owned, "Withdrawn Circle", "group"), false);
 });
 
-test("community application errors offer retry without hiding the existing form", () => {
-  const html = renderToStaticMarkup(createElement(CommunityPersistentPanel, { signedIn: true }));
-  assert.match(html, /Submit for approval/);
-  assert.match(html, /Apply to create a community/);
+test("the server-confirmation notice is separate from application form fields", () => {
+  const html = renderToStaticMarkup(createElement(CommunityApplicationGate, {
+    pendingApplicationCount: 1,
+    busy: false,
+    loading: false,
+    onRefresh: () => undefined,
+    children: createElement("form", null, createElement("input", { value: "Synthetic form value", readOnly: true })),
+  }));
+  assert.match(html, new RegExp(COMMUNITY_APPLICATION_RECEIVED_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(html, /role="status"/);
+  assert.match(html, /Synthetic form value/);
+  assert.doesNotMatch(html, new RegExp(`value="${COMMUNITY_APPLICATION_RECEIVED_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
 });

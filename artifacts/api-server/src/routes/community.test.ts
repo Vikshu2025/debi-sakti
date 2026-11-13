@@ -5,8 +5,9 @@ import { once } from "node:events";
 import path from "node:path";
 import express, { type RequestHandler } from "express";
 import { test } from "node:test";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import {
+  communityBlocks,
   communityModerationActions,
   communityPlatformAdmins,
   communityProfiles,
@@ -64,7 +65,7 @@ test("Community backend persistence, approval, owner isolation, and moderation",
   const privateRequesterId = `community-test-private-requester-${randomUUID()}`;
   const adminId = `community-test-admin-${randomUUID()}`;
   const applicationAdminId = `community-test-application-admin-${randomUUID()}`;
-  const quotaOwnerIds = Array.from({ length: 6 }, () => `community-test-quota-owner-${randomUUID()}`);
+  const quotaOwnerIds = Array.from({ length: 7 }, () => `community-test-quota-owner-${randomUUID()}`);
   const communityIds = new Set<string>();
   const profileIds = new Set<string>();
   const auditActorIds = [
@@ -210,7 +211,7 @@ test("Community backend persistence, approval, owner isolation, and moderation",
       assert.equal(await ownerPendingCount(duplicateOwnerId), 1);
 
       await db.insert(communityPlatformAdmins).values({ userId: applicationAdminId, grantedByUserId: applicationAdminId });
-      const transitionOwnerId = quotaOwnerIds[3];
+      const transitionOwnerId = quotaOwnerIds[6];
       const applications = await Promise.all(["Synthetic approved slot", "Synthetic rejected slot", "Synthetic withdrawn slot"].map(
         name => request(transitionOwnerId, "POST", "/communities", applicationPayload(name)),
       ));
@@ -579,6 +580,10 @@ test("Community backend persistence, approval, owner isolation, and moderation",
     });
   } finally {
     await db.delete(communityModerationActions).where(inArray(communityModerationActions.actorUserId, auditActorIds));
+    await db.delete(communityBlocks).where(or(
+      inArray(communityBlocks.blockerUserId, auditActorIds),
+      inArray(communityBlocks.blockedUserId, auditActorIds),
+    ));
     if (communityIds.size) {
       await db.delete(communities).where(inArray(communities.id, [...communityIds]));
     }
