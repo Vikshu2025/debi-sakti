@@ -18,6 +18,15 @@ type CommunitySummary = {
   updatedAt: string;
 };
 
+export const COMMUNITY_APPLICATION_RECEIVED_MESSAGE =
+  "Application received successfully. Your community application is pending review by the DEBI SAKTI team. We’ll notify you when a decision is made.";
+
+export function hasPendingCommunityApplication(
+  communities: Array<Pick<CommunitySummary, "approvalStatus">>,
+) {
+  return communities.some(community => community.approvalStatus === "pending");
+}
+
 type CommunityProfile = {
   id: string;
   displayName: string;
@@ -47,7 +56,7 @@ type CommunityJoinQueue = {
   requests: CommunityJoinRequest[];
 };
 
-async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+async function requestJson<T>(path: string, init?: RequestInit, expectedStatus?: number): Promise<T> {
   const response = await fetch(path, {
     ...init,
     credentials: "same-origin",
@@ -66,7 +75,20 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     error.status = response.status;
     throw error;
   }
+  if (expectedStatus !== undefined && response.status !== expectedStatus) {
+    throw new Error(`Community service returned an unexpected response (${response.status}).`);
+  }
   return body as T;
+}
+
+async function requestMyCommunitiesWithTimeout(timeoutMs = 8_000): Promise<MyCommunities> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await requestJson<MyCommunities>("/api/community/my/communities", { signal: controller.signal });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
 export default function CommunityPersistentPanel({ signedIn }: { signedIn: boolean }) {
@@ -91,6 +113,8 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [applicationPending, setApplicationPending] = useState(false);
+  const [applicationRetryAvailable, setApplicationRetryAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   const reload = useCallback(() => setReloadKey(value => value + 1), []);
@@ -107,6 +131,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         ]);
         setProfile(profileResult.profile);
         setMine(ownResult);
+        setApplicationPending(hasPendingCommunityApplication(ownResult.owned));
         const managedCommunities = [...new Map(
           [...ownResult.owned, ...ownResult.memberships].map(community => [community.id, community]),
         ).values()];
@@ -135,6 +160,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         setProfile(null);
         setMine(null);
         setJoinQueues([]);
+        setApplicationPending(false);
       }
     } catch (loadError) {
       if (!signal.aborted) setError(loadError instanceof Error ? loadError.message : "Community data could not be loaded.");
@@ -169,12 +195,36 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
 
   const createApplication = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy || applicationPending) return;
     setBusy(true);
     setError("");
     setNotice("");
+
+    // After an uncertain result, check the server-owned pending list before
+    // retrying so a request that succeeded despite a lost response is not duplicated.
+    if (applicationRetryAvailable) {
+      try {
+        const ownResult = await requestMyCommunitiesWithTimeout();
+        setMine(ownResult);
+        if (hasPendingCommunityApplication(ownResult.owned)) {
+          setApplicationPending(true);
+          setApplicationRetryAvailable(false);
+          setBusy(false);
+          return;
+        }
+      } catch {
+        setError("We couldn’t check whether the earlier request was received. Your entries are still here. Refresh your Community page before retrying.");
+        setBusy(false);
+        return;
+      }
+    }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
     try {
       const result = await requestJson<{ community: CommunitySummary }>("/api/community/communities", {
         method: "POST",
+        signal: controller.signal,
         body: JSON.stringify({
           name: application.name,
           description: application.description,
@@ -185,13 +235,45 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
           visibility: application.visibility,
           joinPolicy: application.joinPolicy,
         }),
-      });
-      setNotice(`Application received. “${result.community.name}” is pending platform approval and is not publicly listed.`);
-      setApplication(current => ({ ...current, name: "", description: "", topics: "" }));
+      }, 201);
+      if (result.community.approvalStatus !== "pending") {
+        throw new Error("The server did not confirm that your application is pending review.");
+      }
+      setApplicationPending(true);
+      setApplicationRetryAvailable(false);
+      setMine(current => ({
+        owned: [result.community, ...(current?.owned ?? []).filter(item => item.id !== result.community.id)],
+        memberships: current?.memberships ?? [],
+        followed: current?.followed ?? [],
+        joinRequests: current?.joinRequests ?? [],
+      }));
       reload();
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "Community application could not be sent.");
+      // A timeout or lost response can happen after the server has committed.
+      // Recheck the owner's private list before presenting a retry.
+      let pendingWasCreated = false;
+      try {
+        const ownResult = await requestMyCommunitiesWithTimeout();
+        setMine(ownResult);
+        pendingWasCreated = hasPendingCommunityApplication(ownResult.owned);
+      } catch {
+        // Keep the original form intact and show the error below.
+      }
+      if (pendingWasCreated) {
+        setApplicationPending(true);
+        setApplicationRetryAvailable(false);
+        setError("");
+      } else {
+        const message = createError instanceof Error && createError.name === "AbortError"
+          ? "We couldn’t confirm whether your application was received."
+          : createError instanceof Error
+            ? createError.message
+            : "Your community application could not be sent.";
+        setApplicationRetryAvailable(true);
+        setError(`${message} Your entries are still here. You can retry submission.`);
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setBusy(false);
     }
   };
@@ -344,56 +426,67 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
             </button>
           </section>
 
-          <section className="community-live__form-card" aria-labelledby="community-live-application">
-            <h3 id="community-live-application">Apply to create a community</h3>
-            <p>Applications are private until approved. Do not include addresses, phone numbers, booking details, or other personal contact information.</p>
-            <form onSubmit={event => void createApplication(event)}>
-              <label>Community name
-                <input required minLength={2} maxLength={80} value={application.name} onChange={event => setApplication(current => ({ ...current, name: event.target.value }))} />
-              </label>
-              <label>Community type
-                <select value={application.communityType} onChange={event => setApplication(current => ({ ...current, communityType: event.target.value as CommunitySummary["communityType"] }))}>
-                  <option value="individual">Individual creator</option>
-                  <option value="organization">Organisation</option>
-                  <option value="temple">Temple</option>
-                  <option value="group">Community group</option>
-                </select>
-              </label>
-              <label>Category
-                <select value={application.category} onChange={event => setApplication(current => ({ ...current, category: event.target.value }))}>
-                  <option value="deity">Deity</option>
-                  <option value="temple">Temple</option>
-                  <option value="organization">Organisation</option>
-                  <option value="festival">Festival</option>
-                  <option value="interest">Interest</option>
-                </select>
-              </label>
-              <label>Description
-                <textarea required maxLength={600} rows={3} value={application.description} onChange={event => setApplication(current => ({ ...current, description: event.target.value }))} />
-              </label>
-              <label>Topics, separated by commas
-                <input maxLength={240} value={application.topics} onChange={event => setApplication(current => ({ ...current, topics: event.target.value }))} />
-              </label>
-              <label>Guidelines, one per line
-                <textarea required rows={3} value={application.guidelines} onChange={event => setApplication(current => ({ ...current, guidelines: event.target.value }))} />
-              </label>
-              <label>Who can discover it?
-                <select value={application.visibility} onChange={event => setApplication(current => ({ ...current, visibility: event.target.value as CommunitySummary["visibility"] }))}>
-                  <option value="public">Public after approval</option>
-                  <option value="unlisted">Unlisted — not shown in public discovery</option>
-                  <option value="private">Private — member-only content</option>
-                </select>
-              </label>
-              <small>Unlisted and private communities do not appear in public discovery. Their posts and comments remain limited to members and community managers.</small>
-              <label>Joining
-                <select value={application.joinPolicy} onChange={event => setApplication(current => ({ ...current, joinPolicy: event.target.value as CommunitySummary["joinPolicy"] }))}>
-                  <option value="open">Open membership</option>
-                  <option value="approval">Owner approval required</option>
-                </select>
-              </label>
-              <button type="submit" className="community-live__button community-live__button--primary" disabled={busy}>Submit for approval</button>
-            </form>
-          </section>
+          {applicationPending ? (
+            <section className="community-live__form-card" aria-labelledby="community-live-application-pending">
+              <h3 id="community-live-application-pending">Application pending review</h3>
+              <p className="community-live__notice" role="status" aria-live="polite">
+                {COMMUNITY_APPLICATION_RECEIVED_MESSAGE}
+              </p>
+            </section>
+          ) : (
+            <section className="community-live__form-card" aria-labelledby="community-live-application">
+              <h3 id="community-live-application">Apply to create a community</h3>
+              <p>Applications are private until approved. Do not include addresses, phone numbers, booking details, or other personal contact information.</p>
+              <form onSubmit={event => void createApplication(event)}>
+                <label>Community name
+                  <input required minLength={2} maxLength={80} value={application.name} onChange={event => setApplication(current => ({ ...current, name: event.target.value }))} />
+                </label>
+                <label>Community type
+                  <select value={application.communityType} onChange={event => setApplication(current => ({ ...current, communityType: event.target.value as CommunitySummary["communityType"] }))}>
+                    <option value="individual">Individual creator</option>
+                    <option value="organization">Organisation</option>
+                    <option value="temple">Temple</option>
+                    <option value="group">Community group</option>
+                  </select>
+                </label>
+                <label>Category
+                  <select value={application.category} onChange={event => setApplication(current => ({ ...current, category: event.target.value }))}>
+                    <option value="deity">Deity</option>
+                    <option value="temple">Temple</option>
+                    <option value="organization">Organisation</option>
+                    <option value="festival">Festival</option>
+                    <option value="interest">Interest</option>
+                  </select>
+                </label>
+                <label>Description
+                  <textarea required maxLength={600} rows={3} value={application.description} onChange={event => setApplication(current => ({ ...current, description: event.target.value }))} />
+                </label>
+                <label>Topics, separated by commas
+                  <input maxLength={240} value={application.topics} onChange={event => setApplication(current => ({ ...current, topics: event.target.value }))} />
+                </label>
+                <label>Guidelines, one per line
+                  <textarea required rows={3} value={application.guidelines} onChange={event => setApplication(current => ({ ...current, guidelines: event.target.value }))} />
+                </label>
+                <label>Who can discover it?
+                  <select value={application.visibility} onChange={event => setApplication(current => ({ ...current, visibility: event.target.value as CommunitySummary["visibility"] }))}>
+                    <option value="public">Public after approval</option>
+                    <option value="unlisted">Unlisted — not shown in public discovery</option>
+                    <option value="private">Private — member-only content</option>
+                  </select>
+                </label>
+                <small>Unlisted and private communities do not appear in public discovery. Their posts and comments remain limited to members and community managers.</small>
+                <label>Joining
+                  <select value={application.joinPolicy} onChange={event => setApplication(current => ({ ...current, joinPolicy: event.target.value as CommunitySummary["joinPolicy"] }))}>
+                    <option value="open">Open membership</option>
+                    <option value="approval">Owner approval required</option>
+                  </select>
+                </label>
+                <button type="submit" className="community-live__button community-live__button--primary" disabled={busy}>
+                  {busy ? "Submitting…" : applicationRetryAvailable ? "Retry submission" : "Submit for approval"}
+                </button>
+              </form>
+            </section>
+          )}
         </div>
         <form className="community-live__join-by-id" onSubmit={event => void joinById(event)}>
           <label>Join or request access using a Community ID
