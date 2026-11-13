@@ -471,6 +471,9 @@
 .community-live__button--primary { color: white; background: #6d4328; border-color: #6d4328; }
 .community-live__button:disabled { opacity: .55; cursor: wait; }
 .community-live__forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.community-live__application-capacity { display: grid; gap: 8px; margin-top: 18px; }
+.community-live__application-capacity p { margin: 0; color: #594638; line-height: 1.5; }
+.community-live__application-capacity .community-live__actions p { flex: 1 1 240px; }
 .community-live__form-card form { display: grid; gap: 11px; }
 .community-live__form-card label { display: grid; gap: 5px; color: #594638; font-size: .9rem; font-weight: 650; }
 .community-live__form-card input, .community-live__form-card textarea, .community-live__form-card select {
@@ -492,6 +495,7 @@
 .community-live__notice { color: #33553a; background: #eaf3e9; }
 .community-live__error { color: #8a3028; background: #fbebe8; }
 .community-live__mine { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(108, 72, 46, .16); color: #5d5047; }
+.community-live__mine > p { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 700px) {
   .community-live__head { align-items: flex-start; flex-direction: column; }
   .community-live__forms { grid-template-columns: 1fr; }

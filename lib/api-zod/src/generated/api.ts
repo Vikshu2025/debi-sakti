@@ -1330,7 +1330,7 @@ export const ListPublicCommunitiesResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(listPublicCommunitiesResponseCommunitiesItemFollowerCountMin),
   "memberCount": zod.number().int().min(listPublicCommunitiesResponseCommunitiesItemMemberCountMin),
@@ -1387,10 +1387,45 @@ export const CreateCommunityApplicationResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(createCommunityApplicationResponseCommunityFollowerCountMin),
   "memberCount": zod.number().int().min(createCommunityApplicationResponseCommunityMemberCountMin),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * Only the owner may withdraw an application that is still pending review.
+ * @summary Withdraw an owner's pending community application
+ */
+export const WithdrawCommunityApplicationParams = zod.object({
+  "communityId": zod.coerce.string().uuid()
+})
+
+export const withdrawCommunityApplicationResponseCommunityFollowerCountMin = 0;
+
+export const withdrawCommunityApplicationResponseCommunityMemberCountMin = 0;
+
+
+
+export const WithdrawCommunityApplicationResponse = zod.object({
+  "community": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "communityType": zod.enum(['individual', 'organization', 'temple', 'group']),
+  "category": zod.string(),
+  "topics": zod.array(zod.string()),
+  "guidelines": zod.array(zod.string()),
+  "visibility": zod.enum(['public', 'unlisted', 'private']),
+  "joinPolicy": zod.enum(['open', 'approval']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
+  "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
+  "followerCount": zod.number().int().min(withdrawCommunityApplicationResponseCommunityFollowerCountMin),
+  "memberCount": zod.number().int().min(withdrawCommunityApplicationResponseCommunityMemberCountMin),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -1429,7 +1464,7 @@ export const ListMyCommunitiesResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(listMyCommunitiesResponseOwnedItemFollowerCountMin),
   "memberCount": zod.number().int().min(listMyCommunitiesResponseOwnedItemMemberCountMin),
@@ -1446,7 +1481,7 @@ export const ListMyCommunitiesResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(listMyCommunitiesResponseMembershipsItemFollowerCountMin),
   "memberCount": zod.number().int().min(listMyCommunitiesResponseMembershipsItemMemberCountMin),
@@ -1463,7 +1498,7 @@ export const ListMyCommunitiesResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(listMyCommunitiesResponseFollowedItemFollowerCountMin),
   "memberCount": zod.number().int().min(listMyCommunitiesResponseFollowedItemMemberCountMin),
@@ -1480,7 +1515,7 @@ export const ListMyCommunitiesResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(listMyCommunitiesResponseJoinRequestsItemFollowerCountMin),
   "memberCount": zod.number().int().min(listMyCommunitiesResponseJoinRequestsItemMemberCountMin),
@@ -1538,7 +1573,7 @@ export const UpdateOwnedCommunityResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(updateOwnedCommunityResponseCommunityFollowerCountMin),
   "memberCount": zod.number().int().min(updateOwnedCommunityResponseCommunityMemberCountMin),
@@ -1704,7 +1739,7 @@ export const ListCommunityApplicationsResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(listCommunityApplicationsResponseCommunitiesItemFollowerCountMin),
   "memberCount": zod.number().int().min(listCommunityApplicationsResponseCommunitiesItemMemberCountMin),
@@ -1749,7 +1784,7 @@ export const ReviewCommunityApplicationResponse = zod.object({
   "guidelines": zod.array(zod.string()),
   "visibility": zod.enum(['public', 'unlisted', 'private']),
   "joinPolicy": zod.enum(['open', 'approval']),
-  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended']),
+  "approvalStatus": zod.enum(['pending', 'approved', 'rejected', 'suspended', 'withdrawn']),
   "verificationStatus": zod.enum(['not_required', 'pending', 'verified', 'rejected']),
   "followerCount": zod.number().int().min(reviewCommunityApplicationResponseCommunityFollowerCountMin),
   "memberCount": zod.number().int().min(reviewCommunityApplicationResponseCommunityMemberCountMin),

@@ -63,9 +63,14 @@ test("Community backend persistence, approval, owner isolation, and moderation",
   const privateMemberId = `community-test-private-member-${randomUUID()}`;
   const privateRequesterId = `community-test-private-requester-${randomUUID()}`;
   const adminId = `community-test-admin-${randomUUID()}`;
+  const applicationAdminId = `community-test-application-admin-${randomUUID()}`;
+  const quotaOwnerIds = Array.from({ length: 6 }, () => `community-test-quota-owner-${randomUUID()}`);
   const communityIds = new Set<string>();
   const profileIds = new Set<string>();
-  const auditActorIds = [ownerId, memberId, privateMemberId, privateRequesterId, adminId];
+  const auditActorIds = [
+    ownerId, memberId, privateMemberId, privateRequesterId, adminId,
+    applicationAdminId, ...quotaOwnerIds,
+  ];
   let createdPostId = "";
   let createdCommentId = "";
 
@@ -107,6 +112,21 @@ test("Community backend persistence, approval, owner isolation, and moderation",
     }
     return { status: response.status, body: parsed as any };
   };
+  const applicationPayload = (name: string) => ({
+    name,
+    description: "Synthetic community application for the pending-limit test.",
+    communityType: "individual",
+    category: "interest",
+    topics: ["Synthetic"],
+    guidelines: ["Be respectful."],
+    visibility: "private",
+    joinPolicy: "open",
+  });
+  const ownerPendingCount = async (userId: string) => {
+    const result = await request(userId, "GET", "/my/communities");
+    assert.equal(result.status, 200);
+    return result.body.owned.filter((item: { approvalStatus: string }) => item.approvalStatus === "pending").length;
+  };
 
   try {
     await t.test("rejects guests and unverified email for interactions", async () => {
@@ -135,6 +155,91 @@ test("Community backend persistence, approval, owner isolation, and moderation",
     });
     assert.equal(privateMemberProfile.status, 200);
     profileIds.add(privateMemberProfile.body.profile.id);
+
+    await t.test("enforces zero-to-three pending slots and excludes resolved applications", async () => {
+      for (let initialCount = 0; initialCount <= 3; initialCount++) {
+        const testOwnerId = quotaOwnerIds[initialCount];
+        for (let index = 0; index < initialCount; index++) {
+          const created = await request(testOwnerId, "POST", "/communities", applicationPayload(
+            `Synthetic quota ${initialCount}-${index}-${randomUUID().slice(0, 6)}`,
+          ));
+          assert.equal(created.status, 201);
+          communityIds.add(created.body.community.id);
+        }
+        assert.equal(await ownerPendingCount(testOwnerId), initialCount);
+        const attempted = await request(testOwnerId, "POST", "/communities", applicationPayload(
+          `Synthetic quota attempt ${initialCount}-${randomUUID().slice(0, 6)}`,
+        ));
+        if (initialCount < 3) {
+          assert.equal(attempted.status, 201);
+          communityIds.add(attempted.body.community.id);
+          assert.equal(await ownerPendingCount(testOwnerId), initialCount + 1);
+        } else {
+          assert.equal(attempted.status, 409);
+          assert.equal(attempted.body.code, "PENDING_COMMUNITY_APPLICATION_LIMIT");
+          assert.equal(await ownerPendingCount(testOwnerId), 3);
+        }
+      }
+    });
+
+    await t.test("same-owner concurrent submissions cannot exceed three pending applications", async () => {
+      const concurrencyOwnerId = quotaOwnerIds[4];
+      const results = await Promise.all(Array.from({ length: 8 }, (_, index) => request(
+        concurrencyOwnerId,
+        "POST",
+        "/communities",
+        applicationPayload(`Synthetic concurrent ${index}-${randomUUID().slice(0, 6)}`),
+      )));
+      const created = results.filter(result => result.status === 201);
+      const limited = results.filter(result => result.status === 409
+        && result.body.code === "PENDING_COMMUNITY_APPLICATION_LIMIT");
+      created.forEach(result => communityIds.add(result.body.community.id));
+      assert.equal(created.length, 3);
+      assert.equal(limited.length, 5);
+      assert.equal(await ownerPendingCount(concurrencyOwnerId), 3);
+    });
+
+    await t.test("duplicate pending applications are blocked and terminal statuses free slots", async () => {
+      const duplicateOwnerId = quotaOwnerIds[5];
+      const first = await request(duplicateOwnerId, "POST", "/communities", applicationPayload("Synthetic Duplicate Community"));
+      assert.equal(first.status, 201);
+      communityIds.add(first.body.community.id);
+      const duplicate = await request(duplicateOwnerId, "POST", "/communities", applicationPayload(" synthetic duplicate community "));
+      assert.equal(duplicate.status, 409);
+      assert.equal(duplicate.body.code, "DUPLICATE_COMMUNITY_APPLICATION");
+      assert.equal(await ownerPendingCount(duplicateOwnerId), 1);
+
+      await db.insert(communityPlatformAdmins).values({ userId: applicationAdminId, grantedByUserId: applicationAdminId });
+      const transitionOwnerId = quotaOwnerIds[3];
+      const applications = await Promise.all(["Synthetic approved slot", "Synthetic rejected slot", "Synthetic withdrawn slot"].map(
+        name => request(transitionOwnerId, "POST", "/communities", applicationPayload(name)),
+      ));
+      applications.forEach(result => {
+        assert.equal(result.status, 201);
+        communityIds.add(result.body.community.id);
+      });
+      const [approvedApp, rejectedApp, withdrawnApp] = applications.map(result => result.body.community);
+      const approved = await request(applicationAdminId, "PATCH", `/admin/communities/${approvedApp.id}`, {
+        approvalStatus: "approved", verificationStatus: "not_required", reason: "Synthetic approval test.",
+      });
+      const rejected = await request(applicationAdminId, "PATCH", `/admin/communities/${rejectedApp.id}`, {
+        approvalStatus: "rejected", verificationStatus: "not_required", reason: "Synthetic rejection test.",
+      });
+      assert.equal(approved.body.community.approvalStatus, "approved");
+      assert.equal(rejected.body.community.approvalStatus, "rejected");
+      assert.equal((await request(memberId, "POST", `/communities/${withdrawnApp.id}/withdraw`)).status, 403);
+      const withdrawn = await request(transitionOwnerId, "POST", `/communities/${withdrawnApp.id}/withdraw`);
+      assert.equal(withdrawn.status, 200);
+      assert.equal(withdrawn.body.community.approvalStatus, "withdrawn");
+      assert.equal((await request(transitionOwnerId, "POST", `/communities/${withdrawnApp.id}/withdraw`)).status, 409);
+      assert.equal(await ownerPendingCount(transitionOwnerId), 0);
+      const replacement = await request(transitionOwnerId, "POST", "/communities", applicationPayload("Synthetic replacement slot"));
+      assert.equal(replacement.status, 201);
+      communityIds.add(replacement.body.community.id);
+      const resubmittedRejected = await request(transitionOwnerId, "POST", "/communities", applicationPayload("Synthetic rejected slot"));
+      assert.equal(resubmittedRejected.status, 201);
+      communityIds.add(resubmittedRejected.body.community.id);
+    });
 
     let createdCommunityId = "";
     await t.test("community creation is persistent but remains pending and undiscoverable", async () => {
@@ -477,7 +582,7 @@ test("Community backend persistence, approval, owner isolation, and moderation",
     if (communityIds.size) {
       await db.delete(communities).where(inArray(communities.id, [...communityIds]));
     }
-    await db.delete(communityPlatformAdmins).where(eq(communityPlatformAdmins.userId, adminId));
+    await db.delete(communityPlatformAdmins).where(inArray(communityPlatformAdmins.userId, [adminId, applicationAdminId]));
     if (profileIds.size) {
       await db.delete(communityProfiles).where(inArray(communityProfiles.id, [...profileIds]));
     }

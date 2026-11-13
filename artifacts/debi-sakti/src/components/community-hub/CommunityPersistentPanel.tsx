@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { COMMUNITY_MAX_PENDING_APPLICATIONS } from "@workspace/api-zod";
 
 type CommunitySummary = {
   id: string;
@@ -10,7 +11,7 @@ type CommunitySummary = {
   guidelines: string[];
   visibility: "public" | "unlisted" | "private";
   joinPolicy: "open" | "approval";
-  approvalStatus: "pending" | "approved" | "rejected" | "suspended";
+  approvalStatus: "pending" | "approved" | "rejected" | "suspended" | "withdrawn";
   verificationStatus: "not_required" | "pending" | "verified" | "rejected";
   followerCount: number;
   memberCount: number;
@@ -21,10 +22,34 @@ type CommunitySummary = {
 export const COMMUNITY_APPLICATION_RECEIVED_MESSAGE =
   "Application received successfully. Your community application is pending review by the DEBI SAKTI team. We’ll notify you when a decision is made.";
 
-export function hasPendingCommunityApplication(
+export const COMMUNITY_APPLICATION_LIMIT_MESSAGE =
+  "You have reached the maximum limit of 3 pending community applications. You may submit another application when one of your pending applications is approved, rejected, or withdrawn.";
+
+export function countPendingCommunityApplications(
   communities: Array<Pick<CommunitySummary, "approvalStatus">>,
 ) {
-  return communities.some(community => community.approvalStatus === "pending");
+  return communities.filter(community => community.approvalStatus === "pending").length;
+}
+
+export function matchesCommunityApplication(
+  existing: Pick<CommunitySummary, "name" | "communityType" | "approvalStatus">[],
+  name: string,
+  communityType: CommunitySummary["communityType"],
+) {
+  const normalizedName = name.trim().toLowerCase();
+  return existing.some(community =>
+    community.approvalStatus === "pending"
+    && community.communityType === communityType
+    && community.name.trim().toLowerCase() === normalizedName,
+  );
+}
+
+export function pendingCommunityApplicationsNotice(count: number) {
+  if (count === 1) return COMMUNITY_APPLICATION_RECEIVED_MESSAGE;
+  if (count > 1) {
+    return `${count} community applications have been received successfully. They are pending review by the DEBI SAKTI team. We’ll notify you when decisions are made.`;
+  }
+  return "";
 }
 
 type CommunityProfile = {
@@ -113,7 +138,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [applicationPending, setApplicationPending] = useState(false);
+  const [pendingApplicationCount, setPendingApplicationCount] = useState<number | null>(null);
   const [applicationRetryAvailable, setApplicationRetryAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -131,7 +156,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         ]);
         setProfile(profileResult.profile);
         setMine(ownResult);
-        setApplicationPending(hasPendingCommunityApplication(ownResult.owned));
+        setPendingApplicationCount(countPendingCommunityApplications(ownResult.owned));
         const managedCommunities = [...new Map(
           [...ownResult.owned, ...ownResult.memberships].map(community => [community.id, community]),
         ).values()];
@@ -160,7 +185,7 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         setProfile(null);
         setMine(null);
         setJoinQueues([]);
-        setApplicationPending(false);
+        setPendingApplicationCount(null);
       }
     } catch (loadError) {
       if (!signal.aborted) setError(loadError instanceof Error ? loadError.message : "Community data could not be loaded.");
@@ -195,7 +220,8 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
 
   const createApplication = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy || applicationPending) return;
+    if (busy || pendingApplicationCount === null
+      || pendingApplicationCount >= COMMUNITY_MAX_PENDING_APPLICATIONS) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -206,8 +232,16 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       try {
         const ownResult = await requestMyCommunitiesWithTimeout();
         setMine(ownResult);
-        if (hasPendingCommunityApplication(ownResult.owned)) {
-          setApplicationPending(true);
+        const pendingCount = countPendingCommunityApplications(ownResult.owned);
+        setPendingApplicationCount(pendingCount);
+        if (pendingCount >= COMMUNITY_MAX_PENDING_APPLICATIONS) {
+          setApplicationRetryAvailable(false);
+          setError(COMMUNITY_APPLICATION_LIMIT_MESSAGE);
+          setBusy(false);
+          return;
+        }
+        if (matchesCommunityApplication(ownResult.owned, application.name, application.communityType)) {
+          setNotice(pendingCommunityApplicationsNotice(pendingCount));
           setApplicationRetryAvailable(false);
           setBusy(false);
           return;
@@ -239,7 +273,12 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       if (result.community.approvalStatus !== "pending") {
         throw new Error("The server did not confirm that your application is pending review.");
       }
-      setApplicationPending(true);
+      const nextPendingCount = Math.min(
+        COMMUNITY_MAX_PENDING_APPLICATIONS,
+        (pendingApplicationCount ?? 0) + 1,
+      );
+      setPendingApplicationCount(nextPendingCount);
+      setNotice(pendingCommunityApplicationsNotice(nextPendingCount));
       setApplicationRetryAvailable(false);
       setMine(current => ({
         owned: [result.community, ...(current?.owned ?? []).filter(item => item.id !== result.community.id)],
@@ -252,16 +291,23 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       // A timeout or lost response can happen after the server has committed.
       // Recheck the owner's private list before presenting a retry.
       let pendingWasCreated = false;
+      let observedPendingCount: number | null = null;
       try {
         const ownResult = await requestMyCommunitiesWithTimeout();
         setMine(ownResult);
-        pendingWasCreated = hasPendingCommunityApplication(ownResult.owned);
+        observedPendingCount = countPendingCommunityApplications(ownResult.owned);
+        setPendingApplicationCount(observedPendingCount);
+        pendingWasCreated = matchesCommunityApplication(
+          ownResult.owned,
+          application.name,
+          application.communityType,
+        );
       } catch {
         // Keep the original form intact and show the error below.
       }
       if (pendingWasCreated) {
-        setApplicationPending(true);
         setApplicationRetryAvailable(false);
+        setNotice(pendingCommunityApplicationsNotice(observedPendingCount ?? 1));
         setError("");
       } else {
         const message = createError instanceof Error && createError.name === "AbortError"
@@ -274,6 +320,30 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       }
     } finally {
       window.clearTimeout(timeoutId);
+      setBusy(false);
+    }
+  };
+
+  const withdrawApplication = async (community: CommunitySummary) => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await requestJson<{ community: CommunitySummary }>(
+        `/api/community/communities/${encodeURIComponent(community.id)}/withdraw`,
+        { method: "POST" },
+        200,
+      );
+      setMine(current => current ? ({
+        ...current,
+        owned: current.owned.map(item => item.id === result.community.id ? result.community : item),
+      }) : current);
+      setPendingApplicationCount(current => current === null ? null : Math.max(0, current - 1));
+      setNotice("Application withdrawn. A pending application slot is now available.");
+      reload();
+    } catch (withdrawError) {
+      setError(withdrawError instanceof Error ? withdrawError.message : "The application could not be withdrawn.");
+    } finally {
       setBusy(false);
     }
   };
@@ -405,6 +475,29 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
         </div>
       ) : (
         <>
+        <div className="community-live__application-capacity">
+          <div className="community-live__actions">
+            <p role="status" aria-live="polite">
+              {pendingApplicationCount === null
+                ? "Checking your pending community applications…"
+                : `${pendingApplicationCount} of ${COMMUNITY_MAX_PENDING_APPLICATIONS} pending application slots used.`}
+            </p>
+            <button type="button" className="community-live__button" disabled={busy || loading} onClick={reload}>
+              Refresh pending count
+            </button>
+          </div>
+          {pendingApplicationCount !== null && pendingApplicationCount > 0 && (
+            <p className="community-live__notice" role="status" aria-live="polite">
+              {pendingCommunityApplicationsNotice(pendingApplicationCount)}
+            </p>
+          )}
+          {pendingApplicationCount !== null && pendingApplicationCount < COMMUNITY_MAX_PENDING_APPLICATIONS && (
+            <p>
+              {COMMUNITY_MAX_PENDING_APPLICATIONS - pendingApplicationCount} pending application
+              {COMMUNITY_MAX_PENDING_APPLICATIONS - pendingApplicationCount === 1 ? " slot" : " slots"} remaining.
+            </p>
+          )}
+        </div>
         <div className="community-live__forms">
           <section className="community-live__form-card" aria-labelledby="community-live-profile">
             <h3 id="community-live-profile">My Community profile</h3>
@@ -426,12 +519,15 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
             </button>
           </section>
 
-          {applicationPending ? (
+          {pendingApplicationCount === null ? (
             <section className="community-live__form-card" aria-labelledby="community-live-application-pending">
-              <h3 id="community-live-application-pending">Application pending review</h3>
-              <p className="community-live__notice" role="status" aria-live="polite">
-                {COMMUNITY_APPLICATION_RECEIVED_MESSAGE}
-              </p>
+              <h3 id="community-live-application-pending">Checking application availability</h3>
+              <p role="status">The creation form will appear after your pending application count is loaded.</p>
+            </section>
+          ) : pendingApplicationCount >= COMMUNITY_MAX_PENDING_APPLICATIONS ? (
+            <section className="community-live__form-card" aria-labelledby="community-live-application-limit">
+              <h3 id="community-live-application-limit">Application limit reached</h3>
+              <p className="community-live__error" role="alert">{COMMUNITY_APPLICATION_LIMIT_MESSAGE}</p>
             </section>
           ) : (
             <section className="community-live__form-card" aria-labelledby="community-live-application">
@@ -500,7 +596,17 @@ export default function CommunityPersistentPanel({ signedIn }: { signedIn: boole
       {mine && (mine.owned.length > 0 || mine.memberships.length > 0 || mine.joinRequests.length > 0 || joinQueues.length > 0) && (
         <section className="community-live__mine" aria-labelledby="community-live-mine">
           <h3 id="community-live-mine">Your Community activity</h3>
-          {mine.owned.map(item => <p key={`owned-${item.id}`}><strong>{item.name}</strong> · Application: {item.approvalStatus.replace("_", " ")} · Visibility: {item.visibility}{item.visibility !== "public" ? ` · Community ID: ${item.id}` : ""}</p>)}
+          {mine.owned.map(item => (
+            <p key={`owned-${item.id}`}>
+              <strong>{item.name}</strong> · Application: {item.approvalStatus.replace("_", " ")} · Visibility: {item.visibility}
+              {item.visibility !== "public" ? ` · Community ID: ${item.id}` : ""}
+              {item.approvalStatus === "pending" && (
+                <button type="button" className="community-live__button" disabled={busy} onClick={() => void withdrawApplication(item)}>
+                  Withdraw application
+                </button>
+              )}
+            </p>
+          ))}
           {mine.memberships.map(item => <p key={`member-${item.id}`}><strong>{item.name}</strong> · Member · {item.visibility !== "public" ? `Community ID: ${item.id}` : "Public community"}</p>)}
           {mine.joinRequests.map(item => <p key={`request-${item.id}`}><strong>{item.name}</strong> · Membership request pending</p>)}
           {joinQueues.map(queue => (

@@ -45,6 +45,8 @@ import {
   RemoveCommunityModeratorParams,
   ReviewCommunityApplicationBody,
   ReviewCommunityApplicationParams,
+  WithdrawCommunityApplicationParams,
+  WithdrawCommunityApplicationResponse,
   ReportCommunityContentBody,
   ActOnCommunityReportBody,
   ActOnCommunityReportParams,
@@ -81,6 +83,7 @@ import {
   requireVerifiedPlatformEmail,
   type VerifiedEmailLookup,
 } from "../lib/platform-identity";
+import { COMMUNITY_MAX_PENDING_APPLICATIONS } from "@workspace/api-zod";
 
 const uuidSchema = z.string().uuid();
 const reportStatusSchema = z.enum(["reviewing", "resolved", "dismissed"]);
@@ -456,9 +459,31 @@ export function createCommunityRouter(options: {
     const now = new Date();
     const type = parsed.data.communityType;
     const ownerUserId = authUser(req);
-    const created = await db.transaction(async tx => {
+    const normalizedName = parsed.data.name.trim().toLowerCase();
+    const result = await db.transaction(async tx => {
+      // Serialize application creation/withdrawal per Clerk owner so the
+      // pending-count check and insert cannot race across API workers.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ownerUserId}, 0))`);
+      const [duplicate] = await tx.select({ id: communities.id }).from(communities).where(and(
+        eq(communities.ownerUserId, ownerUserId),
+        eq(communities.communityType, type),
+        inArray(communities.approvalStatus, ["pending", "approved", "suspended"]),
+        sql`lower(trim(${communities.name})) = ${normalizedName}`,
+      )).limit(1);
+      if (duplicate) return { kind: "duplicate" as const };
+
+      const [pending] = await tx.select({ count: sql<number>`count(*)::int` }).from(communities).where(and(
+        eq(communities.ownerUserId, ownerUserId),
+        eq(communities.approvalStatus, "pending"),
+      ));
+      const pendingCount = pending?.count ?? 0;
+      if (pendingCount >= COMMUNITY_MAX_PENDING_APPLICATIONS) {
+        return { kind: "limit" as const, pendingCount };
+      }
+
       const [community] = await tx.insert(communities).values({
         ...parsed.data,
+        name: parsed.data.name.trim(),
         ownerUserId,
         approvalStatus: "pending",
         verificationStatus: type === "organization" || type === "temple" ? "pending" : "not_required",
@@ -479,9 +504,25 @@ export function createCommunityRouter(options: {
         reason: "New community application submitted for platform review.",
         changes: { approvalStatus: "pending", verificationStatus: community.verificationStatus },
       });
-      return community;
+      return { kind: "created" as const, community, pendingCount: pendingCount + 1 };
     });
-    res.status(201).json(CreateCommunityApplicationResponse.parse({ community: await communitySummary(created) }));
+    if (result.kind === "limit") {
+      res.status(409).json({
+        code: "PENDING_COMMUNITY_APPLICATION_LIMIT",
+        message: "You have reached the maximum limit of 3 pending community applications. You may submit another application when one of your pending applications is approved, rejected, or withdrawn.",
+        pendingCount: result.pendingCount,
+        limit: COMMUNITY_MAX_PENDING_APPLICATIONS,
+      });
+      return;
+    }
+    if (result.kind === "duplicate") {
+      res.status(409).json({
+        code: "DUPLICATE_COMMUNITY_APPLICATION",
+        message: "A community with this name and type is already pending or active in your account. Withdraw or resolve the existing application before submitting a duplicate.",
+      });
+      return;
+    }
+    res.status(201).json(CreateCommunityApplicationResponse.parse({ community: await communitySummary(result.community) }));
   });
 
   router.get("/my/communities", ...verified, async (req, res): Promise<void> => {
@@ -509,6 +550,60 @@ export function createCommunityRouter(options: {
       memberships: await load(membershipRows.map(row => row.communityId)),
       followed: await load(followRows.map(row => row.communityId)),
       joinRequests: await load(requestRows.map(row => row.communityId)),
+    }));
+  });
+
+  router.post("/communities/:communityId/withdraw", ...verified, async (req, res): Promise<void> => {
+    const params = WithdrawCommunityApplicationParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ message: "Invalid community application." });
+      return;
+    }
+    const ownerUserId = authUser(req);
+    const now = new Date();
+    const result = await db.transaction(async tx => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ownerUserId}, 0))`);
+      const [existing] = await tx.select().from(communities)
+        .where(eq(communities.id, params.data.communityId)).for("update").limit(1);
+      if (!existing) return { kind: "not_found" as const };
+      if (existing.ownerUserId !== ownerUserId) return { kind: "forbidden" as const };
+      if (existing.approvalStatus !== "pending") return { kind: "not_pending" as const };
+
+      const [updated] = await tx.update(communities).set({
+        approvalStatus: "withdrawn",
+        approvedByUserId: null,
+        approvedAt: null,
+        updatedAt: now,
+      }).where(and(
+        eq(communities.id, existing.id),
+        eq(communities.approvalStatus, "pending"),
+      )).returning();
+      if (!updated) return { kind: "not_pending" as const };
+      await tx.insert(communityModerationActions).values({
+        actorUserId: ownerUserId,
+        communityId: existing.id,
+        targetType: "community",
+        targetId: existing.id,
+        action: "community_application_withdrawn",
+        reason: "Application withdrawn by its owner.",
+        changes: { approvalStatus: "pending", nextApprovalStatus: "withdrawn" },
+      });
+      return { kind: "withdrawn" as const, community: updated };
+    });
+    if (result.kind === "not_found") {
+      res.status(404).json({ message: "Community application not found." });
+      return;
+    }
+    if (result.kind === "forbidden") {
+      res.status(403).json({ message: "Only the application owner may withdraw it." });
+      return;
+    }
+    if (result.kind === "not_pending") {
+      res.status(409).json({ message: "Only a pending community application can be withdrawn." });
+      return;
+    }
+    res.status(200).json(WithdrawCommunityApplicationResponse.parse({
+      community: await communitySummary(result.community),
     }));
   });
 
@@ -885,14 +980,18 @@ export function createCommunityRouter(options: {
       return;
     }
     const now = new Date();
-    const [updated] = await db.transaction(async tx => {
-      const rows = await tx.update(communities).set({
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(communities).set({
         approvalStatus: body.data.approvalStatus,
         verificationStatus: body.data.verificationStatus,
         approvedByUserId: actorId,
         approvedAt: body.data.approvalStatus === "approved" ? now : null,
         updatedAt: now,
-      }).where(eq(communities.id, existing.id)).returning();
+      }).where(and(
+        eq(communities.id, existing.id),
+        eq(communities.approvalStatus, "pending"),
+      )).returning();
+      if (!row) return null;
       await tx.insert(communityModerationActions).values({
         actorUserId: actorId, communityId: existing.id, targetType: "community",
         targetId: existing.id, action: "community_reviewed", reason: body.data.reason,
@@ -903,8 +1002,12 @@ export function createCommunityRouter(options: {
           nextVerificationStatus: body.data.verificationStatus,
         },
       });
-      return rows;
+      return row;
     });
+    if (!updated) {
+      res.status(409).json({ message: "This application is no longer pending review." });
+      return;
+    }
     res.json(ReviewCommunityApplicationResponse.parse({ community: await communitySummary(updated) }));
   });
 

@@ -148,6 +148,7 @@ export const CommunityApprovalStatus = {
   approved: 'approved',
   rejected: 'rejected',
   suspended: 'suspended',
+  withdrawn: 'withdrawn',
 } as const;
 
 export type CommunityVerificationStatus = typeof CommunityVerificationStatus[keyof typeof CommunityVerificationStatus];

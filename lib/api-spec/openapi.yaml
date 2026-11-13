@@ -683,12 +683,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CommunityResponse"
+        "409":
+          description: The owner has reached the pending application limit or submitted a duplicate pending community
         "400":
           description: Invalid community application
         "401":
           description: Sign in required
         "403":
           description: Verified email required
+  /community/communities/{communityId}/withdraw:
+    post:
+      operationId: withdrawCommunityApplication
+      tags: [community]
+      summary: Withdraw an owner's pending community application
+      description: Only the owner may withdraw an application that is still pending review.
+      security: [{ clerkSession: [] }]
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Application withdrawn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email or owner access required
+        "404":
+          description: Application not found
+        "409":
+          description: Application is no longer pending
   /community/my/communities:
     get:
       operationId: listMyCommunities
@@ -1384,7 +1413,7 @@ components:
         guidelines: { type: array, items: { type: string } }
         visibility: { type: string, enum: [public, unlisted, private] }
         joinPolicy: { type: string, enum: [open, approval] }
-        approvalStatus: { type: string, enum: [pending, approved, rejected, suspended] }
+        approvalStatus: { type: string, enum: [pending, approved, rejected, suspended, withdrawn] }
         verificationStatus: { type: string, enum: [not_required, pending, verified, rejected] }
         followerCount: { type: integer, minimum: 0 }
         memberCount: { type: integer, minimum: 0 }

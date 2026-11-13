@@ -2412,6 +2412,81 @@ export const useCreateCommunityApplication = <TError = ErrorType<void>,
       return useMutation(getCreateCommunityApplicationMutationOptions(options));
     }
 
+export const getWithdrawCommunityApplicationUrl = (communityId: string,) => {
+
+
+
+
+  return `/api/community/communities/${communityId}/withdraw`
+}
+
+/**
+ * Only the owner may withdraw an application that is still pending review.
+ * @summary Withdraw an owner's pending community application
+ */
+export const withdrawCommunityApplication = async (communityId: string, options?: Parameters<typeof customFetch>[1]): Promise<CommunityResponse> => {
+
+  return customFetch<CommunityResponse>(getWithdrawCommunityApplicationUrl(communityId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getWithdrawCommunityApplicationMutationKey = () => ['withdrawCommunityApplication'] as const;
+
+export const getWithdrawCommunityApplicationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawCommunityApplication>>, TError,WithdrawCommunityApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawCommunityApplication>>, TError,WithdrawCommunityApplicationMutationVariables, TContext> => {
+
+const mutationKey = getWithdrawCommunityApplicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawCommunityApplication>>, WithdrawCommunityApplicationMutationVariables> = (props) => {
+          const {communityId} = props ?? {};
+
+          return  withdrawCommunityApplication(communityId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawCommunityApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawCommunityApplication>>>
+
+    export type WithdrawCommunityApplicationMutationError = ErrorType<void>
+    export type WithdrawCommunityApplicationMutationVariables = {communityId: string}
+
+    /**
+ * @summary Withdraw an owner's pending community application
+ */
+export const useWithdrawCommunityApplication = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawCommunityApplication>>, TError,WithdrawCommunityApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawCommunityApplication>>,
+        TError,
+        WithdrawCommunityApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawCommunityApplicationMutationOptions(options));
+    }
+
 export const getListMyCommunitiesUrl = () => {
 
 

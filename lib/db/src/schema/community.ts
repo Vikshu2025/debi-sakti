@@ -52,7 +52,7 @@ export const communities = pgTable("communities", {
   check("communities_type_check", sql`${table.communityType} in ('individual', 'organization', 'temple', 'group')`),
   check("communities_visibility_check", sql`${table.visibility} in ('public', 'unlisted', 'private')`),
   check("communities_join_policy_check", sql`${table.joinPolicy} in ('open', 'approval')`),
-  check("communities_approval_status_check", sql`${table.approvalStatus} in ('pending', 'approved', 'rejected', 'suspended')`),
+  check("communities_approval_status_check", sql`${table.approvalStatus} in ('pending', 'approved', 'rejected', 'suspended', 'withdrawn')`),
   check("communities_verification_status_check", sql`${table.verificationStatus} in ('not_required', 'pending', 'verified', 'rejected')`),
 ]);
 

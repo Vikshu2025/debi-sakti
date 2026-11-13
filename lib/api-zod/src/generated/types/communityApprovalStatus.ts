@@ -14,4 +14,5 @@ export const CommunityApprovalStatus = {
   approved: 'approved',
   rejected: 'rejected',
   suspended: 'suspended',
+  withdrawn: 'withdrawn',
 } as const;

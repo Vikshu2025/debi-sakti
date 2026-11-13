@@ -3,8 +3,11 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import CommunityPersistentPanel, {
+  COMMUNITY_APPLICATION_LIMIT_MESSAGE,
   COMMUNITY_APPLICATION_RECEIVED_MESSAGE,
-  hasPendingCommunityApplication,
+  countPendingCommunityApplications,
+  matchesCommunityApplication,
+  pendingCommunityApplicationsNotice,
 } from "./CommunityPersistentPanel";
 
 test("persistent Community panel exposes public browsing and a sign-in route to guests", () => {
@@ -26,19 +29,39 @@ test("signed-in Community panel exposes profile and application controls without
   assert.doesNotMatch(html, /ownerUserId|Clerk ID|user ID/i);
 });
 
-test("a pending owned community suppresses another application and retains a generic success message", () => {
-  assert.equal(hasPendingCommunityApplication([
-    { approvalStatus: "approved" },
-    { approvalStatus: "pending" },
-  ]), true);
-  assert.equal(hasPendingCommunityApplication([
-    { approvalStatus: "approved" },
-    { approvalStatus: "rejected" },
-  ]), false);
+test("pending application counts cover zero through three and ignore resolved statuses", () => {
+  const statuses = [
+    "pending",
+    "pending",
+    "pending",
+    "approved",
+    "rejected",
+    "withdrawn",
+    "suspended",
+  ] as const;
+  assert.equal(countPendingCommunityApplications(statuses.slice(3).map(approvalStatus => ({ approvalStatus }))), 0);
+  assert.equal(countPendingCommunityApplications(statuses.slice(2).map(approvalStatus => ({ approvalStatus }))), 1);
+  assert.equal(countPendingCommunityApplications(statuses.slice(1).map(approvalStatus => ({ approvalStatus }))), 2);
+  assert.equal(countPendingCommunityApplications(statuses.map(approvalStatus => ({ approvalStatus }))), 3);
+  assert.match(COMMUNITY_APPLICATION_LIMIT_MESSAGE, /maximum limit of 3 pending community applications/);
   assert.equal(
     COMMUNITY_APPLICATION_RECEIVED_MESSAGE,
     "Application received successfully. Your community application is pending review by the DEBI SAKTI team. We’ll notify you when a decision is made.",
   );
+  assert.equal(pendingCommunityApplicationsNotice(1), COMMUNITY_APPLICATION_RECEIVED_MESSAGE);
+  assert.match(pendingCommunityApplicationsNotice(2), /2 community applications have been received successfully/);
+});
+
+test("duplicate applications match normalized name and type only while still pending", () => {
+  const owned = [
+    { name: "Synthetic Temple", communityType: "temple" as const, approvalStatus: "pending" as const },
+    { name: "Old Group", communityType: "group" as const, approvalStatus: "rejected" as const },
+    { name: "Withdrawn Circle", communityType: "group" as const, approvalStatus: "withdrawn" as const },
+  ];
+  assert.equal(matchesCommunityApplication(owned, "  synthetic temple ", "temple"), true);
+  assert.equal(matchesCommunityApplication(owned, "Synthetic Temple", "group"), false);
+  assert.equal(matchesCommunityApplication(owned, "Old Group", "group"), false);
+  assert.equal(matchesCommunityApplication(owned, "Withdrawn Circle", "group"), false);
 });
 
 test("community application errors offer retry without hiding the existing form", () => {
