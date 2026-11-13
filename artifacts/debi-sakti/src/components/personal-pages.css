@@ -1,3 +1,16 @@
+.pp-identity { margin: 0 auto 20px; width: min(100%, 860px); }
+.pp-profile-name-field { display: grid; gap: 6px; margin: 12px 0 6px; font-weight: 700; }
+.pp-profile-name-field input {
+  width: min(100%, 480px);
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #cbbac0;
+  border-radius: 6px;
+  background: #fff;
+  color: #34242c;
+  font: inherit;
+}
+.pp-identity-error { color: #9b1c31; }
 .pp { padding-top: 40px; padding-bottom: 56px; min-width: 0; }
 .pp * { min-width: 0; overflow-wrap: anywhere; }
 .pp h1 { font: 500 clamp(2rem, 6vw, 3.5rem)/1.12 var(--app-font-serif); color: #421a2e; margin: 10px 0 16px; }

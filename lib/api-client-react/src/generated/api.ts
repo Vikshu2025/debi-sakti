@@ -52,6 +52,8 @@ import type {
   ListCommunityPostCommentsParams,
   ListCommunityPostsParams,
   ListPublicCommunitiesParams,
+  PlatformIdentityProfileNameInput,
+  PlatformIdentityResponse,
   ProfileSavedAddressInput,
   ProfileSavedAddressList,
   ProfileSavedAddressResponse,
@@ -103,6 +105,169 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getResolvePlatformIdentityUrl = () => {
+
+
+
+
+  return `/api/platform-identity/me`
+}
+
+/**
+ * The Clerk subject is derived from the server-verified session; this same-origin action never accepts a subject or owner ID from the client.
+ * @summary Resolve or create the signed-in person's DEBI SAKTI identity
+ */
+export const resolvePlatformIdentity = async ( options?: Parameters<typeof customFetch>[1]): Promise<PlatformIdentityResponse> => {
+
+  return customFetch<PlatformIdentityResponse>(getResolvePlatformIdentityUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getResolvePlatformIdentityMutationKey = () => ['resolvePlatformIdentity'] as const;
+
+export const getResolvePlatformIdentityMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolvePlatformIdentity>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resolvePlatformIdentity>>, TError,void, TContext> => {
+
+const mutationKey = getResolvePlatformIdentityMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resolvePlatformIdentity>>, void> = () => {
+
+
+          return  resolvePlatformIdentity(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResolvePlatformIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof resolvePlatformIdentity>>>
+
+    export type ResolvePlatformIdentityMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Resolve or create the signed-in person's DEBI SAKTI identity
+ */
+export const useResolvePlatformIdentity = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolvePlatformIdentity>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resolvePlatformIdentity>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResolvePlatformIdentityMutationOptions(options));
+    }
+
+export const getUpdatePlatformProfileNameUrl = () => {
+
+
+
+
+  return `/api/platform-identity/me`
+}
+
+/**
+ * @summary Update the signed-in person's editable Profile Name
+ */
+export const updatePlatformProfileName = async (platformIdentityProfileNameInput: PlatformIdentityProfileNameInput, options?: Parameters<typeof customFetch>[1]): Promise<PlatformIdentityResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PlatformIdentityResponse>(getUpdatePlatformProfileNameUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(platformIdentityProfileNameInput)
+  }
+);}
+
+
+
+
+
+export const getUpdatePlatformProfileNameMutationKey = () => ['updatePlatformProfileName'] as const;
+
+export const getUpdatePlatformProfileNameMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformProfileName>>, TError,UpdatePlatformProfileNameMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlatformProfileName>>, TError,UpdatePlatformProfileNameMutationVariables, TContext> => {
+
+const mutationKey = getUpdatePlatformProfileNameMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlatformProfileName>>, UpdatePlatformProfileNameMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updatePlatformProfileName(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlatformProfileNameMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlatformProfileName>>>
+    export type UpdatePlatformProfileNameMutationBody = BodyType<PlatformIdentityProfileNameInput>
+    export type UpdatePlatformProfileNameMutationError = ErrorType<void>
+    export type UpdatePlatformProfileNameMutationVariables = {data: BodyType<PlatformIdentityProfileNameInput>}
+
+    /**
+ * @summary Update the signed-in person's editable Profile Name
+ */
+export const useUpdatePlatformProfileName = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformProfileName>>, TError,UpdatePlatformProfileNameMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlatformProfileName>>,
+        TError,
+        UpdatePlatformProfileNameMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdatePlatformProfileNameMutationOptions(options));
+    }
 
 export const getSealPujaAuthHandoffUrl = () => {
 

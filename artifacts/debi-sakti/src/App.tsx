@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
@@ -57,7 +57,14 @@ import PujaAdminOperationsSandbox from './components/PujaAdminOperationsSandbox'
 import PujaCheckoutPage from './components/PujaCheckoutPage';
 import './components/puja-address-privacy-preview.css';
 import './components/puja-admin-operations-sandbox.css';
-import { ClerkSignedInContext, ClerkUiReadyContext, PlatformUserIdContext } from './components/clerk-ui-context';
+import {
+  ClerkSignedInContext,
+  ClerkUiReadyContext,
+  PlatformIdentityContext,
+  PlatformUserIdContext,
+  type PlatformIdentityContextValue,
+  type PublicPlatformIdentity,
+} from './components/clerk-ui-context';
 
 const queryClient = new QueryClient();
 const clerkPubKey = publishableKeyFromHost(
@@ -669,18 +676,83 @@ function Router() {
 function ClerkSessionCacheInvalidator({ children }: { children: React.ReactNode }) {
   const { addListener } = useClerk();
   const { isLoaded, isSignedIn, userId } = useAuth();
+  const [identity, setIdentity] = useState<PublicPlatformIdentity | null>(null);
+  const [identityStatus, setIdentityStatus] = useState<PlatformIdentityContextValue['status']>('idle');
+  const [identityError, setIdentityError] = useState('');
+  const identityRequestId = useRef(0);
+  const refreshIdentity = useCallback(async () => {
+    const requestId = ++identityRequestId.current;
+    if (!isLoaded || !isSignedIn || !userId) {
+      setIdentity(null);
+      setIdentityStatus(isLoaded ? 'idle' : 'loading');
+      setIdentityError('');
+      return;
+    }
+    setIdentity(null);
+    setIdentityStatus('loading');
+    setIdentityError('');
+    try {
+      const response = await fetch('/api/platform-identity/me', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.message || 'DEBI SAKTI identity is not available yet.');
+      if (requestId !== identityRequestId.current) return;
+      setIdentity(body.identity as PublicPlatformIdentity);
+      setIdentityStatus('ready');
+    } catch (error) {
+      if (requestId !== identityRequestId.current) return;
+      setIdentity(null);
+      setIdentityStatus('unavailable');
+      setIdentityError(error instanceof Error ? error.message : 'DEBI SAKTI identity is not available yet.');
+    }
+  }, [isLoaded, isSignedIn, userId]);
+  useEffect(() => { void refreshIdentity(); }, [refreshIdentity]);
+  const saveProfileName = useCallback(async (profileName: string) => {
+    const response = await fetch('/api/platform-identity/me/profile-name', {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profileName }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'Profile Name could not be saved.');
+    const updated = body.identity as PublicPlatformIdentity;
+    setIdentity(updated);
+    setIdentityStatus('ready');
+    setIdentityError('');
+    return updated;
+  }, []);
+  const identityContext: PlatformIdentityContextValue = {
+    identity,
+    status: identityStatus,
+    error: identityError,
+    refresh: refreshIdentity,
+    saveProfileName,
+  };
   useEffect(() => {
     let previousUserId: string | null | undefined;
     return addListener(({ user }) => {
       const nextUserId = user?.id ?? null;
-      if (previousUserId !== undefined && previousUserId !== nextUserId) queryClient.clear();
+      if (previousUserId !== undefined && previousUserId !== nextUserId) {
+        queryClient.clear();
+        identityRequestId.current += 1;
+        setIdentity(null);
+        setIdentityStatus('idle');
+        setIdentityError('');
+      }
       previousUserId = nextUserId;
     });
   }, [addListener]);
   return <ClerkUiReadyContext.Provider value={isLoaded}>
     <ClerkSignedInContext.Provider value={Boolean(isLoaded && isSignedIn)}>
       <PlatformUserIdContext.Provider value={userId ?? null}>
-        {children}
+        <PlatformIdentityContext.Provider value={identityContext}>
+          {children}
+        </PlatformIdentityContext.Provider>
       </PlatformUserIdContext.Provider>
     </ClerkSignedInContext.Provider>
   </ClerkUiReadyContext.Provider>;

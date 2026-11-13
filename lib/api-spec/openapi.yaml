@@ -12,7 +12,59 @@ tags:
     description: Health operations
   - name: community
     description: Persistent Community profiles, approved groups, membership, and moderation
+  - name: identity
+    description: Provider-neutral DEBI SAKTI identity foundation
 paths:
+  /platform-identity/me:
+    post:
+      operationId: resolvePlatformIdentity
+      tags: [identity]
+      summary: Resolve or create the signed-in person's DEBI SAKTI identity
+      description: The Clerk subject is derived from the server-verified session; this same-origin action never accepts a subject or owner ID from the client.
+      security: [{ clerkSession: [] }]
+      responses:
+        "200":
+          description: Public identity display fields only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformIdentityResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "409":
+          description: Existing provider mapping requires safe recovery
+        "503":
+          description: Identity feature is not enabled or storage is unavailable
+    patch:
+      operationId: updatePlatformProfileName
+      tags: [identity]
+      summary: Update the signed-in person's editable Profile Name
+      security: [{ clerkSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlatformIdentityProfileNameInput"
+      responses:
+        "200":
+          description: Updated public identity display fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformIdentityResponse"
+        "400":
+          description: Invalid Profile Name or cross-origin request
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "409":
+          description: Existing provider mapping requires safe recovery
+        "503":
+          description: Identity feature is not enabled or storage is unavailable
   /puja-auth-handoff:
     post:
       operationId: sealPujaAuthHandoff
@@ -1347,6 +1399,32 @@ components:
       in: cookie
       name: __session
   schemas:
+    PlatformIdentityProfileNameInput:
+      type: object
+      additionalProperties: false
+      required: [profileName]
+      properties:
+        profileName:
+          type: string
+          minLength: 1
+          maxLength: 80
+    PlatformIdentityDisplay:
+      type: object
+      additionalProperties: false
+      required: [dsId, profileName]
+      properties:
+        dsId:
+          type: string
+          pattern: "^DS-[0-9]{8,}$"
+        profileName:
+          type: ["string", "null"]
+    PlatformIdentityResponse:
+      type: object
+      additionalProperties: false
+      required: [identity]
+      properties:
+        identity:
+          $ref: "#/components/schemas/PlatformIdentityDisplay"
     CommunityProfileInput:
       type: object
       additionalProperties: false

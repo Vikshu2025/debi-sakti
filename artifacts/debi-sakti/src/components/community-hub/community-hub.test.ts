@@ -38,7 +38,7 @@ test('Community hub keeps its supplied banner and clearly separates persistent f
   );
 });
 
-test('Community and Profile use the same Clerk subject as the DEBI SAKTI platform ID', () => {
+test('Community uses the Clerk session internally but does not expose provider subjects as public IDs', () => {
   const platformUserId = 'user_shared_platform_test';
   const profile = renderToStaticMarkup(createElement(
     Router,
@@ -50,7 +50,9 @@ test('Community and Profile use the same Clerk subject as the DEBI SAKTI platfor
     ),
   ));
 
-  assert.match(profile, /DEBI SAKTI User ID: <code>user_shared_platform_test<\/code>/);
+  assert.doesNotMatch(profile, /user_shared_platform_test/);
+  assert.doesNotMatch(profile, /DEBI SAKTI User ID/);
+  assert.match(profile, /DEBI SAKTI ID: Not available yet/);
   const routeSource = readFileSync('artifacts/debi-sakti/src/components/InformationPage.tsx', 'utf8');
   assert.match(routeSource, /<CommunityHub key=\{platformUserId \?\? 'guest-preview'\} platformUserId=\{platformUserId\} \/>/);
   const source = readFileSync('artifacts/debi-sakti/src/components/community-hub/CommunityHub.tsx', 'utf8');

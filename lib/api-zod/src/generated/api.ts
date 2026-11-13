@@ -9,6 +9,43 @@ import * as zod from 'zod';
 
 
 /**
+ * The Clerk subject is derived from the server-verified session; this same-origin action never accepts a subject or owner ID from the client.
+ * @summary Resolve or create the signed-in person's DEBI SAKTI identity
+ */
+export const resolvePlatformIdentityResponseIdentityDsIdRegExp = new RegExp('^DS-[0-9]{8,}$');
+
+
+export const ResolvePlatformIdentityResponse = zod.object({
+  "identity": zod.object({
+  "dsId": zod.string().regex(resolvePlatformIdentityResponseIdentityDsIdRegExp),
+  "profileName": zod.string().nullable()
+})
+})
+
+
+/**
+ * @summary Update the signed-in person's editable Profile Name
+ */
+export const updatePlatformProfileNameBodyProfileNameMax = 80;
+
+
+
+export const UpdatePlatformProfileNameBody = zod.object({
+  "profileName": zod.string().min(1).max(updatePlatformProfileNameBodyProfileNameMax)
+})
+
+export const updatePlatformProfileNameResponseIdentityDsIdRegExp = new RegExp('^DS-[0-9]{8,}$');
+
+
+export const UpdatePlatformProfileNameResponse = zod.object({
+  "identity": zod.object({
+  "dsId": zod.string().regex(updatePlatformProfileNameResponseIdentityDsIdRegExp),
+  "profileName": zod.string().nullable()
+})
+})
+
+
+/**
  * @summary Encrypt temporary browser-bound booking editor state before authentication
  */
 export const SealPujaAuthHandoffBody = zod.object({

@@ -21,6 +21,8 @@ import {
 } from "./routes/profile-saved-addresses";
 import { createPujaAuthHandoffRouter } from "./routes/puja-auth-handoff";
 import { createCommunityRouter } from "./routes/community";
+import { createPlatformIdentityRouter } from "./routes/platform-identity";
+import { platformIdentityStore } from "./lib/platform-identity-store";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -89,6 +91,22 @@ app.use(
       process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY,
     ),
     keyVersion: process.env.PROFILE_SAVED_ADDRESS_ENCRYPTION_KEY_VERSION ?? "v1",
+  }),
+);
+app.use(
+  "/api/platform-identity",
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+  createPlatformIdentityRouter({
+    // Identity mapping stays fail-closed until the additive development
+    // migration has been reviewed and the owner explicitly enables it.
+    enabled: process.env.NODE_ENV === "development"
+      && process.env.PLATFORM_IDENTITY_ENABLED === "true",
+    store: platformIdentityStore,
   }),
 );
 app.use(

@@ -1,5 +1,37 @@
 # Registration migration review
 
+## Provider-neutral DEBI SAKTI identities
+
+`0004_platform_identities.sql` is a pending, additive development migration for
+the shared person/entity identity registry, global database-generated DS number,
+provider-subject mappings, encrypted verified-contact records, scoped role
+assignments/audit events, and a typed Community entity link. It does not read or
+rewrite any existing service owner fields and does not copy contact values from
+Clerk. The sole number allocator is the identity column on
+`platform_identities`, shared by person and entity rows.
+The one-time SQL also adds database guards against changing/reusing a DS number
+and against editing/deleting role-audit events. It references the existing
+`public.communities` table; verify that dependency exists in the approved target
+before any application. The migration creates no Community entity links or
+identity backfill rows.
+
+This migration has **not** been applied. The existing `COMMUNITY_TEST_DATABASE_URL`
+is for the restricted Community test role and is not authorized for identity
+DDL; no owner connection has been provided or verified for it. Do not run broad
+Drizzle push/force or apply this migration to production. Review the target
+development database and use a separately approved additive migration path.
+
+Identity API routes are disabled unless `PLATFORM_IDENTITY_ENABLED=true` in a
+development process. Do not enable that flag until the migration is applied and
+verified. Clerk authentication and verified-email checks are unchanged. No
+identity mapping/backfill or real-account DS ID assignment has run.
+
+The verified-contact table requires application-layer encryption and a keyed
+lookup digest. No identity-contact encryption/HMAC keys are configured, and no
+contact collection/linking endpoint is active. The Community link table is
+prepared, but existing communities have not been backfilled; use the internal
+idempotent linker only after migration and approval of entity-assignment timing.
+
 ## Puja checkout address storage
 
 `0002_puja_booking_delivery_addresses.sql` is additive and creates only the

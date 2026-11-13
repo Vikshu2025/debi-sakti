@@ -5,6 +5,25 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PlatformIdentityProfileNameInput {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  profileName: string;
+}
+
+export interface PlatformIdentityDisplay {
+  /** @pattern ^DS-[0-9]{8,}$ */
+  dsId: string;
+  /** @nullable */
+  profileName: string | null;
+}
+
+export interface PlatformIdentityResponse {
+  identity: PlatformIdentityDisplay;
+}
+
 export type CommunityProfileInputVisibility = typeof CommunityProfileInputVisibility[keyof typeof CommunityProfileInputVisibility];
 
 

@@ -6,6 +6,7 @@ import {
 import { ThemePanelBannerImage } from '../ThemePanelBannerImage';
 import CommunityPersistentPanel from './CommunityPersistentPanel';
 import CommunityPersistentFeed from './CommunityPersistentFeed';
+import { usePlatformIdentity } from '../clerk-ui-context';
 import './community-hub.css';
 
 export type SocialPlatform = 'Instagram' | 'YouTube' | 'Facebook' | 'Telegram' | 'WhatsApp';
@@ -164,6 +165,7 @@ function initialsFor(name: string) {
 }
 
 export default function CommunityHub({ platformUserId }: { platformUserId: string | null }) {
+  const { identity } = usePlatformIdentity();
   // Community data remains session-only and separate from booking records,
   // while the current actor uses the same Clerk subject as every DEBI SAKTI
   // account-backed service.
@@ -1098,7 +1100,10 @@ export default function CommunityHub({ platformUserId }: { platformUserId: strin
                 <div><span className="community-hub__eyebrow">Session profile</span><div className="community-hub__profile-name" id="community-profile-title">{profileName}</div></div>
               </div>
               <p className="community-hub__muted" data-testid="community-platform-user-id">
-                {platformUserId ? <>DEBI SAKTI User ID: <code>{platformUserId}</code></> : 'Guest preview · no account identity'}
+                {platformUserId ? <>
+                  DEBI SAKTI ID: {identity?.dsId ?? 'Not available yet'}
+                  {identity?.profileName ? <> · Profile Name: {identity.profileName}</> : null}
+                </> : 'Guest preview · no account identity'}
               </p>
               <p className="community-hub__profile-bio">{profileBio || 'Add a short bio in My Profile. This profile is a local preview, not an account.'}</p>
               <div className="community-hub__social-list" aria-label="Profile social links">

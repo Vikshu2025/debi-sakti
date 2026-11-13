@@ -3,15 +3,19 @@ name: Platform identity and verification
 description: Shared DEBI SAKTI account identity, initial verification, and guest-service boundaries.
 ---
 
-Use the existing immutable Clerk account ID as the permanent DEBI SAKTI user identity across modules. Keep Community membership/content, puja drafts/bookings, profile data, and other service records logically separate and owner-scoped; sharing an identity must not expose one module's private data to another. Do not create a duplicate user table unless the user changes this decision.
+Use a permanent DEBI SAKTI DS identity as the stable platform identity for each person and registered entity. Use one shared, concurrency-safe, non-recycling number sequence for both; keep internal UUIDs as database primary keys and format user-facing IDs as `DS-` plus at least eight zero-padded digits. A person's Profile Name is editable and separate from legal name and DS ID. Multiple verified roles belong to the same person identity; any `/1`, `/2` role references are display-only.
 
-Initial account activation and protected account actions require a verified email. Mobile may be collected optionally but must not be labeled verified unless Clerk reports it verified; phone-only activation is not supported until an SMS verification provider is approved and tested. Guests may browse and complete the booking review; authentication is required only to save a draft or submit a booking.
+Keep the existing immutable Clerk subject as the current login-provider reference and preserve it in all existing service ownership fields. Map `(provider, provider_subject)` to a DS person identity additively. Never merge people from matching names or contact strings, rewrite legacy owner fields, or trust client-supplied DS IDs, subjects, owner IDs, roles, or verification flags. Keep Community, Puja, Profile, payment and other records separately permissioned even when they share a DS identity. Hide raw Clerk subjects from ordinary user-facing screens.
+
+The launch continues using the existing Replit-managed Clerk email/password sign-in and verified-email gates unchanged. Mobile OTP is a future target and must not be configured or treated as available without separate approval. Email/mobile contacts are optional identity contacts and are not verified by identity allocation.
+
+Initial account activation and protected account actions require a verified email. Mobile may be collected optionally but must not be labeled verified unless a verified provider flow confirms it; phone-only activation is not supported until an SMS verification provider is approved and tested. Guests may browse and complete the booking review; authentication is required only to save a draft or submit a booking.
 
 Booking submission must remain disabled until the user approves both a retention period and a functioning support contact, and approves the final booking privacy notice. No payment provider is selected.
 
-**Why:** The user explicitly approved Clerk's immutable account ID as the platform-wide key, email-first activation, guest review, and keeping live booking submission off pending privacy/support decisions.
+**Why:** The owner later approved permanent provider-neutral DS person/entity identities while explicitly retaining Clerk subjects as internal authentication and legacy owner references. Email/password login remains unchanged for launch; mobile OTP is deferred.
 
-**How to apply:** Use the Clerk subject as each module's owner reference and resolve protected actions server-side. Keep guest preview state in the active flow through sign-in, but isolate or clear account-owned state when switching between authenticated users. Treat community prototype state as non-persistent unless the user approves and implements separate durable community storage.
+**How to apply:** Resolve the current Clerk session server-side to the DS person identity for new platform identity displays and future shared services, but preserve Clerk-subject ownership for legacy records unless a separately approved migration is tested. Keep guest preview state in the active flow through sign-in, but isolate or clear account-owned state when switching between authenticated users. Treat community prototype state as non-persistent unless the user approves and implements separate durable community storage.
 
 Guest-to-account continuity must not put participant details, Gotra, Sankalp or addresses into URLs or plaintext browser storage. A temporary authentication handoff is not a saved account draft and must expire and be removed after successful saving or an account switch.
 

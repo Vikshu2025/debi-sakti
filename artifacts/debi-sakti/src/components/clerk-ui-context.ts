@@ -8,9 +8,8 @@ export const ClerkUiReadyContext = createContext<boolean | null>(null);
 export const ClerkSignedInContext = createContext(false);
 
 /**
- * Clerk's immutable subject ID is DEBI SAKTI's single internal account key.
- * Feature records remain in their own domains; they share this owner identity
- * rather than creating a second application-level user record.
+ * Clerk's subject remains the internal owner/authentication reference. It is
+ * not a public DEBI SAKTI ID and must not be rendered in ordinary UI.
  */
 export type PlatformUserId = string;
 export const PlatformUserIdContext = createContext<PlatformUserId | null>(null);
@@ -21,4 +20,35 @@ export const ClerkUserIdContext = PlatformUserIdContext;
 
 export function usePlatformUserId() {
   return useContext(PlatformUserIdContext);
+}
+
+export type PublicPlatformIdentity = {
+  dsId: string;
+  profileName: string | null;
+};
+
+export type PlatformIdentityState = "idle" | "loading" | "ready" | "unavailable";
+
+export type PlatformIdentityContextValue = {
+  identity: PublicPlatformIdentity | null;
+  status: PlatformIdentityState;
+  error: string;
+  refresh: () => Promise<void>;
+  saveProfileName: (profileName: string) => Promise<PublicPlatformIdentity>;
+};
+
+const unavailableIdentityContext: PlatformIdentityContextValue = {
+  identity: null,
+  status: "idle",
+  error: "",
+  refresh: async () => undefined,
+  saveProfileName: async () => {
+    throw new Error("DEBI SAKTI identity is not available.");
+  },
+};
+
+export const PlatformIdentityContext = createContext<PlatformIdentityContextValue>(unavailableIdentityContext);
+
+export function usePlatformIdentity() {
+  return useContext(PlatformIdentityContext);
 }

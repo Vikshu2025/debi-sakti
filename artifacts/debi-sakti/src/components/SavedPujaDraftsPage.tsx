@@ -8,7 +8,7 @@ import {
   SAVED_PUJA_DRAFT_PRIVACY_NOTICE,
   isDraftExpiryReminderDue,
 } from "./puja-draft-types";
-import { ClerkUiReadyContext } from "./clerk-ui-context";
+import { ClerkUiReadyContext, usePlatformIdentity } from "./clerk-ui-context";
 import "./saved-puja-drafts.css";
 
 const BOOKING_ROUTE_BY_DEITY: Record<PujaDeitySlug, string> = {
@@ -42,6 +42,7 @@ function Reminder({ draft, now }: { draft: PujaDraftRecord; now: number }) {
 function SignedInSavedPujaDraftsPage() {
   const { isLoaded, isSignedIn, userId } = useAuth();
   const { signOut } = useClerk();
+  const { identity, status: identityStatus } = usePlatformIdentity();
   const [drafts, setDrafts] = useState<PujaDraftRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -125,8 +126,9 @@ function SignedInSavedPujaDraftsPage() {
         <h1>Saved Puja Drafts</h1>
         <p>Only drafts in your signed-in account are listed here. They are not submitted bookings; no payment has been taken.</p>
         {isSignedIn && userId && (
-          <p className="saved-drafts__identity" data-testid="platform-user-id">
-            DEBI SAKTI User ID: <code>{userId}</code>
+          <p className="saved-drafts__identity" data-testid="platform-ds-id">
+            DEBI SAKTI ID: {identity?.dsId ?? (identityStatus === "loading" ? "Loading…" : "Not available yet")}
+            {identity?.profileName ? <> · Profile Name: {identity.profileName}</> : null}
           </p>
         )}
       </header>
