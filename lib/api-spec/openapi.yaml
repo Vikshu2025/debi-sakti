@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,11 +9,14 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: community
+    description: Persistent Community profiles, approved groups, membership, and moderation
 paths:
   /healthz:
     get:
       operationId: healthCheck
-      tags: [health]
+      tags:
+        - health
       summary: Health check
       description: Returns server health status
       responses:
@@ -24,6 +26,1202 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /community/profile:
+    get:
+      operationId: getCommunityProfile
+      tags:
+        - community
+      summary: Get the signed-in owner's Community profile
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Owner profile or an empty profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityProfileResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+    put:
+      operationId: updateCommunityProfile
+      tags:
+        - community
+      summary: Create or update the signed-in owner's Community profile
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityProfileInput"
+      responses:
+        "200":
+          description: Saved profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityProfileResponse"
+        "400":
+          description: Invalid profile fields
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/profiles/{profileId}:
+    get:
+      operationId: getPublicCommunityProfile
+      tags:
+        - community
+      summary: Get a public Community profile by opaque profile ID
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Public profile fields only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityProfileResponse"
+        "404":
+          description: Profile not found or not public
+  /community/communities:
+    get:
+      operationId: listPublicCommunities
+      tags:
+        - community
+      summary: List approved public Community groups
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum:
+              - all
+              - deity
+              - temple
+              - organization
+              - festival
+              - interest
+      responses:
+        "200":
+          description: Approved public communities only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityListResponse"
+        "503":
+          description: Community service is disabled or unavailable
+    post:
+      operationId: createCommunityApplication
+      tags:
+        - community
+      summary: Submit a community creation application
+      description: Owner identity and pending approval/verification state are assigned
+        by the server.
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityInput"
+      responses:
+        "201":
+          description: Pending community application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityResponse"
+        "400":
+          description: Invalid community application
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "409":
+          description: The owner has reached the pending application limit or submitted a
+            duplicate pending community
+  /community/communities/{communityId}/withdraw:
+    post:
+      operationId: withdrawCommunityApplication
+      tags:
+        - community
+      summary: Withdraw an owner's pending community application
+      description: Only the owner may withdraw an application that is still pending review.
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Application withdrawn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email or owner access required
+        "404":
+          description: Application not found
+        "409":
+          description: Application is no longer pending
+  /community/my/communities:
+    get:
+      operationId: listMyCommunities
+      tags:
+        - community
+      summary: List communities owned, followed, joined, or requested by the signed-in
+        user
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Owner-scoped Community records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityMyListResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/communities/{communityId}:
+    patch:
+      operationId: updateOwnedCommunity
+      tags:
+        - community
+      summary: Update an owned community's descriptive and participation settings
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityUpdateInput"
+      responses:
+        "200":
+          description: Owned community updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityUpdateResponse"
+        "400":
+          description: Invalid community details
+        "401":
+          description: Sign in required
+        "403":
+          description: Community owner access required
+        "404":
+          description: Community not found
+  /community/communities/{communityId}/follow:
+    parameters:
+      - name: communityId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: followCommunity
+      tags:
+        - community
+      summary: Follow a public approved community without joining it
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Follow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityFollowResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Community not found or unavailable
+    delete:
+      operationId: unfollowCommunity
+      tags:
+        - community
+      summary: Unfollow a community
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Follow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityFollowResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+  /community/communities/{communityId}/join:
+    post:
+      operationId: joinCommunity
+      tags:
+        - community
+      summary: Join an open community or request membership
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Membership or pending request result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityJoinResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Community not found or unavailable
+  /community/communities/{communityId}/join-requests:
+    get:
+      operationId: listCommunityJoinRequests
+      tags:
+        - community
+      summary: List pending requests for an owned or moderated community
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Scoped pending join requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityJoinRequestList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized
+        "404":
+          description: Community not found
+  /community/communities/{communityId}/join-requests/{requestId}:
+    patch:
+      operationId: decideCommunityJoinRequest
+      tags:
+        - community
+      summary: Approve or decline a pending join request
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityJoinDecisionInput"
+      responses:
+        "200":
+          description: Request decision saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityJoinRequestResponse"
+        "400":
+          description: Invalid decision
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized
+        "404":
+          description: Request not found
+  /community/communities/{communityId}/moderators:
+    post:
+      operationId: appointCommunityModerator
+      tags:
+        - community
+      summary: Appoint a moderator by public Community profile ID
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityModeratorInput"
+      responses:
+        "204":
+          description: Moderator appointed by the community owner
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the community owner may appoint moderators
+        "404":
+          description: Community or profile not found
+  /community/communities/{communityId}/moderators/{profileId}:
+    delete:
+      operationId: removeCommunityModerator
+      tags:
+        - community
+      summary: Remove a moderator by public Community profile ID
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Moderator removed by the community owner
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the community owner may remove moderators
+        "404":
+          description: Community or profile not found
+  /community/communities/{communityId}/audit:
+    get:
+      operationId: listCommunityAudit
+      tags:
+        - community
+      summary: View immutable audit actions for a community
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit actions visible to the owner, moderator, or platform
+            administrator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityAuditListResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized
+        "404":
+          description: Community not found
+  /community/admin/communities:
+    get:
+      operationId: listCommunityApplications
+      tags:
+        - community
+      summary: List pending community applications for platform administrators
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Pending applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityListResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+  /community/admin/communities/{communityId}:
+    patch:
+      operationId: reviewCommunityApplication
+      tags:
+        - community
+      summary: Approve, reject, suspend, or verify a community
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReviewInput"
+      responses:
+        "200":
+          description: Review state saved and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityResponse"
+        "400":
+          description: Invalid review state or missing reason
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Community not found
+  /community/posts:
+    get:
+      operationId: listCommunityPosts
+      tags:
+        - community
+      summary: List posts visible to the public visitor or signed-in member
+      parameters:
+        - name: communityId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Paginated posts visible under community privacy and membership rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPostList"
+  /community/communities/{communityId}/posts:
+    post:
+      operationId: createCommunityPost
+      tags:
+        - community
+      summary: Create a text or external-link post as an active member
+      security:
+        - clerkSession: []
+      parameters:
+        - name: communityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostInput"
+      responses:
+        "201":
+          description: Persistent community post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPostResponse"
+        "400":
+          description: Invalid post
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email and active membership required
+        "404":
+          description: Community not found or unavailable
+  /community/comments:
+    get:
+      operationId: listCommunityPostComments
+      tags:
+        - community
+      summary: List visible comments for a readable published post
+      parameters:
+        - name: postId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Paginated comments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityCommentList"
+        "404":
+          description: Post not found or unavailable
+  /community/posts/{postId}/comments:
+    post:
+      operationId: createCommunityComment
+      tags:
+        - community
+      summary: Comment on a post visible to the signed-in member
+      security:
+        - clerkSession: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityCommentInput"
+      responses:
+        "201":
+          description: Persistent comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityCommentResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email and active membership required
+        "404":
+          description: Post not found or unavailable
+  /community/posts/{postId}:
+    patch:
+      operationId: updateCommunityPost
+      tags:
+        - community
+      summary: Edit the signed-in author's published post
+      security:
+        - clerkSession: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostUpdate"
+      responses:
+        "200":
+          description: Updated post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPostResponse"
+        "400":
+          description: Invalid post update
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the post author may edit it
+        "404":
+          description: Post not found or unavailable
+    delete:
+      operationId: deleteCommunityPost
+      tags:
+        - community
+      summary: Delete the signed-in author's published post
+      security:
+        - clerkSession: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Post deleted
+        "401":
+          description: Sign in required
+        "403":
+          description: Only the post author may delete it
+        "404":
+          description: Post not found or unavailable
+  /community/posts/{postId}/reaction:
+    put:
+      operationId: setCommunityReaction
+      tags:
+        - community
+      summary: Set an appreciation reaction
+      security:
+        - clerkSession: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Reaction set
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email and active membership required
+        "404":
+          description: Post not found or unavailable
+    delete:
+      operationId: removeCommunityReaction
+      tags:
+        - community
+      summary: Remove an appreciation reaction
+      security:
+        - clerkSession: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Reaction removed
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Post not found or unavailable
+  /community/reports:
+    get:
+      operationId: listCommunityReports
+      tags:
+        - community
+      summary: List reports for a platform administrator or community moderator
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Reports scoped to authorized moderation duties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Moderator or platform administrator access required
+    post:
+      operationId: reportCommunityContent
+      tags:
+        - community
+      summary: Submit a report for a profile, community, post, or comment
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReportInput"
+      responses:
+        "201":
+          description: Report received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportResponse"
+        "400":
+          description: Invalid report
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Report target not found or not visible
+  /community/reports/{reportId}:
+    patch:
+      operationId: actOnCommunityReport
+      tags:
+        - community
+      summary: Resolve or dismiss a report with an auditable reason
+      security:
+        - clerkSession: []
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReportActionInput"
+      responses:
+        "200":
+          description: Report action saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportResponse"
+        "400":
+          description: Invalid action or missing reason
+        "401":
+          description: Sign in required
+        "403":
+          description: Not authorized for this report
+        "404":
+          description: Report not found
+  /community/blocks/{profileId}:
+    post:
+      operationId: blockCommunityProfile
+      tags:
+        - community
+      summary: Hide a Community profile from the signed-in user
+      security:
+        - clerkSession: []
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Profile blocked
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Profile not found
+    delete:
+      operationId: unblockCommunityProfile
+      tags:
+        - community
+      summary: Remove a Community profile block
+      security:
+        - clerkSession: []
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Profile unblocked
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Profile not found
+  /community/admin/distributions:
+    get:
+      operationId: listSatsangDistributions
+      tags:
+        - community
+      summary: List DEBI SAKTI-managed Satsang distribution drafts and status
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Distribution posts visible to platform administrators
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "503":
+          description: Satsang services are disabled
+    post:
+      operationId: createSatsangDistribution
+      tags:
+        - community
+      summary: Create a provider-neutral external distribution draft
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SatsangDistributionInput"
+      responses:
+        "201":
+          description: Draft created and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionResponse"
+        "400":
+          description: Invalid content or destinations
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+  /community/admin/distributions/{distributionId}:
+    get:
+      operationId: getSatsangDistribution
+      tags:
+        - community
+      summary: View distribution details and audit history
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Distribution post, decisions, attempts, and events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionDetailResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+    patch:
+      operationId: updateSatsangDistribution
+      tags:
+        - community
+      summary: Update a draft before it is submitted for approval
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SatsangDistributionUpdate"
+      responses:
+        "200":
+          description: Draft updated and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionResponse"
+        "400":
+          description: Invalid content or destinations
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: Distribution is no longer editable
+  /community/admin/distributions/{distributionId}/submit:
+    post:
+      operationId: submitSatsangDistribution
+      tags:
+        - community
+      summary: Submit a distribution draft for approval
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Submitted and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: Invalid status transition
+  /community/admin/distributions/{distributionId}/decision:
+    post:
+      operationId: reviewSatsangDistribution
+      tags:
+        - community
+      summary: Approve or reject a pending distribution draft
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SatsangDistributionDecision"
+      responses:
+        "200":
+          description: Decision saved with approver and audit history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionResponse"
+        "400":
+          description: Invalid decision or missing reason
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: Distribution is no longer awaiting approval
+  /community/admin/distributions/{distributionId}/schedule:
+    post:
+      operationId: scheduleSatsangDistribution
+      tags:
+        - community
+      summary: Schedule an approved distribution for a future time
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SatsangDistributionScheduleInput"
+      responses:
+        "200":
+          description: Scheduled outbox jobs created and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionResponse"
+        "400":
+          description: Schedule time must be a valid future instant
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: Distribution is not approved
+  /community/admin/distributions/{distributionId}/cancel:
+    post:
+      operationId: cancelSatsangDistribution
+      tags:
+        - community
+      summary: Cancel an eligible distribution and its scheduled jobs
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SatsangDistributionCancelInput"
+      responses:
+        "200":
+          description: Cancelled and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionResponse"
+        "400":
+          description: Cancellation reason required
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: Distribution can no longer be cancelled
+  /community/admin/distributions/{distributionId}/test-dispatch:
+    post:
+      operationId: testDispatchSatsangDistribution
+      tags:
+        - community
+      summary: Run deterministic fake-provider checks without external delivery
+      description: This endpoint only invokes in-process fake adapters. It never calls
+        external provider APIs.
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Fake adapter results and truthful acceptance evidence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionDetailResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: Distribution is not approved or has already been dispatched
+  /community/admin/distributions/{distributionId}/retry:
+    post:
+      operationId: retrySatsangDistribution
+      tags:
+        - community
+      summary: Retry failed fake-provider destinations within the attempt limit
+      description: This endpoint only invokes in-process fake adapters. It never calls
+        external provider APIs.
+      security:
+        - clerkSession: []
+      parameters:
+        - name: distributionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated fake adapter results and audit history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SatsangDistributionDetailResponse"
+        "401":
+          description: Sign in required
+        "403":
+          description: Platform administrator access required
+        "404":
+          description: Distribution not found
+        "409":
+          description: No failed destination is eligible for retry
 components:
   schemas:
     HealthStatus:
@@ -33,4 +1231,1161 @@ components:
           type: string
       required:
         - status
-
+    SatsangDistributionDetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - distribution
+      properties:
+        distribution:
+          $ref: "#/components/schemas/SatsangDistributionDetail"
+    SatsangDistributionDetail:
+      allOf:
+        - $ref: "#/components/schemas/SatsangDistribution"
+        - type: object
+          required:
+            - approvals
+            - auditEvents
+            - jobs
+            - attempts
+            - providerEvents
+          properties:
+            approvals:
+              type: array
+              items:
+                $ref: "#/components/schemas/SatsangDistributionApproval"
+            auditEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/SatsangDistributionAuditEvent"
+            jobs:
+              type: array
+              items:
+                $ref: "#/components/schemas/SatsangDistributionJob"
+            attempts:
+              type: array
+              items:
+                $ref: "#/components/schemas/SatsangDistributionAttempt"
+            providerEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/SatsangDistributionProviderEvent"
+    SatsangDistributionProviderEvent:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - destinationId
+        - platform
+        - status
+        - evidence
+        - eventType
+        - receivedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        destinationId:
+          type: string
+          format: uuid
+        platform:
+          $ref: "#/components/schemas/SatsangDistributionPlatform"
+        status:
+          $ref: "#/components/schemas/SatsangDistributionStatus"
+        evidence:
+          type: string
+          enum:
+            - fake_acceptance
+            - fake_failure
+            - provider_acceptance
+            - provider_delivery
+            - provider_failure
+        eventType:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+    SatsangDistributionStatus:
+      type: string
+      enum:
+        - draft
+        - pending_approval
+        - approved
+        - rejected
+        - scheduled
+        - queued
+        - sending
+        - accepted
+        - delivered
+        - failed
+        - cancelled
+        - needs_review
+    SatsangDistributionPlatform:
+      type: string
+      enum:
+        - telegram
+        - facebook_page
+        - instagram
+        - whatsapp_business
+    SatsangDistributionAttempt:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - destinationId
+        - platform
+        - attemptNumber
+        - status
+        - evidence
+        - resultCode
+        - createdAt
+        - completedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        destinationId:
+          type: string
+          format: uuid
+        platform:
+          $ref: "#/components/schemas/SatsangDistributionPlatform"
+        attemptNumber:
+          type: integer
+          minimum: 1
+        status:
+          $ref: "#/components/schemas/SatsangDistributionStatus"
+        evidence:
+          type: string
+          enum:
+            - fake_acceptance
+            - fake_failure
+            - provider_acceptance
+            - provider_delivery
+            - provider_failure
+            - none
+        resultCode:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    SatsangDistributionJob:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - destinationId
+        - status
+        - scheduledAt
+        - attemptCount
+        - createdAt
+        - updatedAt
+        - cancelledAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        destinationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - scheduled
+            - queued
+            - sending
+            - accepted
+            - failed
+            - cancelled
+            - needs_review
+        scheduledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        attemptCount:
+          type: integer
+          minimum: 0
+          maximum: 3
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        cancelledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    SatsangDistributionAuditEvent:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - action
+        - actorId
+        - details
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorId:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    SatsangDistributionApproval:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - decision
+        - actorId
+        - reason
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        actorId:
+          type: string
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    SatsangDistribution:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - body
+        - status
+        - destinations
+        - createdBy
+        - createdAt
+        - updatedAt
+        - scheduledAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type: string
+        status:
+          $ref: "#/components/schemas/SatsangDistributionStatus"
+        destinations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SatsangDistributionDestination"
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        scheduledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    SatsangDistributionDestination:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - platform
+        - status
+        - lastResult
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        platform:
+          $ref: "#/components/schemas/SatsangDistributionPlatform"
+        status:
+          $ref: "#/components/schemas/SatsangDistributionStatus"
+        lastResult:
+          type:
+            - string
+            - "null"
+        updatedAt:
+          type: string
+          format: date-time
+    SatsangDistributionResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - distribution
+      properties:
+        distribution:
+          $ref: "#/components/schemas/SatsangDistribution"
+    SatsangDistributionCancelInput:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    SatsangDistributionScheduleInput:
+      type: object
+      additionalProperties: false
+      required:
+        - scheduledAt
+      properties:
+        scheduledAt:
+          type: string
+          format: date-time
+    SatsangDistributionDecision:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+        - reason
+      properties:
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    SatsangDistributionUpdate:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - body
+        - destinations
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        destinations:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/SatsangDistributionPlatform"
+    SatsangDistributionInput:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - body
+        - destinations
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        destinations:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/SatsangDistributionPlatform"
+    SatsangDistributionList:
+      type: object
+      additionalProperties: false
+      required:
+        - distributions
+      properties:
+        distributions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SatsangDistribution"
+    CommunityReportResponse:
+      type: object
+      required:
+        - report
+      properties:
+        report:
+          $ref: "#/components/schemas/CommunityReport"
+    CommunityReport:
+      type: object
+      required:
+        - id
+        - communityId
+        - targetType
+        - targetId
+        - reason
+        - details
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        communityId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        targetType:
+          type: string
+        targetId:
+          type: string
+        reason:
+          type: string
+        details:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - reviewing
+            - resolved
+            - dismissed
+        createdAt:
+          type: string
+          format: date-time
+    CommunityReportActionInput:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - action
+        - reason
+      properties:
+        status:
+          type: string
+          enum:
+            - reviewing
+            - resolved
+            - dismissed
+        action:
+          type: string
+          enum:
+            - hide_content
+            - remove_content
+            - warn_owner
+            - no_action
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    CommunityReportInput:
+      type: object
+      additionalProperties: false
+      required:
+        - targetType
+        - targetId
+        - reason
+        - details
+      properties:
+        targetType:
+          type: string
+          enum:
+            - profile
+            - community
+            - post
+            - comment
+        targetId:
+          type: string
+          maxLength: 100
+        reason:
+          type: string
+          enum:
+            - harassment
+            - impersonation
+            - unsafe_content
+            - spam
+            - privacy
+            - other
+        details:
+          type: string
+          maxLength: 1000
+    CommunityReportList:
+      type: object
+      required:
+        - reports
+      properties:
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityReport"
+    CommunityPostResponse:
+      type: object
+      required:
+        - post
+      properties:
+        post:
+          $ref: "#/components/schemas/CommunityPost"
+    CommunityPost:
+      type: object
+      required:
+        - id
+        - communityId
+        - communityName
+        - authorProfileId
+        - authorDisplayName
+        - body
+        - externalUrl
+        - createdAt
+        - updatedAt
+        - reactionCount
+        - commentCount
+        - viewerHasReacted
+        - viewerIsAuthor
+        - viewerCanInteract
+      properties:
+        id:
+          type: string
+          format: uuid
+        communityId:
+          type: string
+          format: uuid
+        communityName:
+          type: string
+        authorProfileId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        authorDisplayName:
+          type: string
+        body:
+          type: string
+        externalUrl:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reactionCount:
+          type: integer
+          minimum: 0
+        commentCount:
+          type: integer
+          minimum: 0
+        viewerHasReacted:
+          type: boolean
+        viewerIsAuthor:
+          type: boolean
+        viewerCanInteract:
+          type: boolean
+    CommunityPostUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        body:
+          type: string
+          maxLength: 1200
+        externalUrl:
+          type:
+            - string
+            - "null"
+          format: uri
+          maxLength: 2000
+    CommunityCommentResponse:
+      type: object
+      required:
+        - comment
+      properties:
+        comment:
+          $ref: "#/components/schemas/CommunityComment"
+    CommunityComment:
+      type: object
+      required:
+        - id
+        - postId
+        - authorProfileId
+        - authorDisplayName
+        - body
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        postId:
+          type: string
+          format: uuid
+        authorProfileId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        authorDisplayName:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CommunityCommentInput:
+      type: object
+      additionalProperties: false
+      required:
+        - body
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+    CommunityCommentList:
+      type: object
+      required:
+        - comments
+        - nextCursor
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityComment"
+        nextCursor:
+          type:
+            - string
+            - "null"
+          format: uuid
+    CommunityPostInput:
+      type: object
+      additionalProperties: false
+      required:
+        - body
+      properties:
+        body:
+          type: string
+          maxLength: 1200
+        externalUrl:
+          type:
+            - string
+            - "null"
+          format: uri
+          maxLength: 2000
+    CommunityPostList:
+      type: object
+      required:
+        - posts
+        - nextCursor
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityPost"
+        nextCursor:
+          type:
+            - string
+            - "null"
+          format: uuid
+    CommunityResponse:
+      type: object
+      required:
+        - community
+      properties:
+        community:
+          $ref: "#/components/schemas/Community"
+    Community:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - communityType
+        - category
+        - topics
+        - guidelines
+        - visibility
+        - joinPolicy
+        - approvalStatus
+        - verificationStatus
+        - followerCount
+        - memberCount
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        communityType:
+          type: string
+          enum:
+            - individual
+            - organization
+            - temple
+            - group
+        category:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+        guidelines:
+          type: array
+          items:
+            type: string
+        visibility:
+          type: string
+          enum:
+            - public
+            - unlisted
+            - private
+        joinPolicy:
+          type: string
+          enum:
+            - open
+            - approval
+        approvalStatus:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+            - suspended
+            - withdrawn
+        verificationStatus:
+          type: string
+          enum:
+            - not_required
+            - pending
+            - verified
+            - rejected
+        followerCount:
+          type: integer
+          minimum: 0
+        memberCount:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CommunityReviewInput:
+      type: object
+      additionalProperties: false
+      required:
+        - approvalStatus
+        - verificationStatus
+        - reason
+      properties:
+        approvalStatus:
+          type: string
+          enum:
+            - approved
+            - rejected
+            - suspended
+        verificationStatus:
+          type: string
+          enum:
+            - not_required
+            - verified
+            - rejected
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    CommunityListResponse:
+      type: object
+      required:
+        - communities
+      properties:
+        communities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Community"
+    CommunityAuditListResponse:
+      type: object
+      required:
+        - actions
+      properties:
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityAuditAction"
+    CommunityAuditAction:
+      type: object
+      required:
+        - id
+        - actorProfileId
+        - actorDisplayName
+        - targetType
+        - targetId
+        - action
+        - reason
+        - changes
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorProfileId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        actorDisplayName:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: string
+        action:
+          type: string
+        reason:
+          type: string
+        changes:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    CommunityModeratorInput:
+      type: object
+      additionalProperties: false
+      required:
+        - profileId
+        - reason
+      properties:
+        profileId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    CommunityJoinRequestResponse:
+      type: object
+      required:
+        - request
+      properties:
+        request:
+          $ref: "#/components/schemas/CommunityJoinRequest"
+    CommunityJoinRequest:
+      type: object
+      required:
+        - id
+        - profileId
+        - displayName
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        profileId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        displayName:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - declined
+            - cancelled
+        createdAt:
+          type: string
+          format: date-time
+    CommunityJoinDecisionInput:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+        - reason
+      properties:
+        decision:
+          type: string
+          enum:
+            - approved
+            - declined
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    CommunityJoinRequestList:
+      type: object
+      required:
+        - requests
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityJoinRequest"
+    CommunityJoinResponse:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          type: string
+          enum:
+            - joined
+            - request_pending
+            - already_joined
+    CommunityFollowResponse:
+      type: object
+      required:
+        - following
+      properties:
+        following:
+          type: boolean
+    CommunityUpdateResponse:
+      type: object
+      required:
+        - community
+      properties:
+        community:
+          $ref: "#/components/schemas/Community"
+    CommunityUpdateInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - description
+        - topics
+        - guidelines
+        - visibility
+        - joinPolicy
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: string
+          minLength: 1
+          maxLength: 600
+        topics:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        guidelines:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 160
+        visibility:
+          type: string
+          enum:
+            - public
+            - unlisted
+            - private
+        joinPolicy:
+          type: string
+          enum:
+            - open
+            - approval
+    CommunityMyListResponse:
+      type: object
+      required:
+        - owned
+        - memberships
+        - followed
+        - joinRequests
+      properties:
+        owned:
+          type: array
+          items:
+            $ref: "#/components/schemas/Community"
+        memberships:
+          type: array
+          items:
+            $ref: "#/components/schemas/Community"
+        followed:
+          type: array
+          items:
+            $ref: "#/components/schemas/Community"
+        joinRequests:
+          type: array
+          items:
+            $ref: "#/components/schemas/Community"
+    CommunityInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - description
+        - communityType
+        - category
+        - topics
+        - guidelines
+        - visibility
+        - joinPolicy
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: string
+          minLength: 1
+          maxLength: 600
+        communityType:
+          type: string
+          enum:
+            - individual
+            - organization
+            - temple
+            - group
+        category:
+          type: string
+          enum:
+            - deity
+            - temple
+            - organization
+            - festival
+            - interest
+        topics:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        guidelines:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 160
+        visibility:
+          type: string
+          enum:
+            - public
+            - unlisted
+            - private
+        joinPolicy:
+          type: string
+          enum:
+            - open
+            - approval
+    CommunityProfileResponse:
+      type: object
+      required:
+        - profile
+      properties:
+        profile:
+          oneOf:
+            - $ref: "#/components/schemas/CommunityProfile"
+            - type: "null"
+    CommunityProfile:
+      type: object
+      required:
+        - id
+        - displayName
+        - bio
+        - visibility
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        bio:
+          type: string
+        visibility:
+          type: string
+          enum:
+            - public
+            - private
+        useSatsangDisplayName:
+          type: boolean
+          description: Present only on the owner's private profile response.
+        satsangDisplayName:
+          type: string
+          description: Present only on the owner's private profile response when a
+            distinct alias is selected.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CommunityProfileInput:
+      type: object
+      additionalProperties: false
+      required:
+        - displayName
+        - bio
+        - visibility
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+        bio:
+          type: string
+          maxLength: 240
+        visibility:
+          type: string
+          enum:
+            - public
+            - private
+        useSatsangDisplayName:
+          type: boolean
+          description: Whether a distinct Satsang display name is selected. When false or
+            blank, the server uses the DEBI SAKTI Profile Name.
+        satsangDisplayName:
+          type: string
+          maxLength: 80
+          description: Optional Satsang-only display alias; never changes the DEBI SAKTI
+            account identity.
+  securitySchemes:
+    clerkSession:
+      type: apiKey
+      in: cookie
+      name: __session

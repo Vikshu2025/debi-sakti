@@ -1,0 +1,149 @@
+.community-profile-preview {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 20px;
+  color: #382733;
+}
+
+.community-live__forms > .community-profile-preview { grid-column: 1 / -1; }
+
+.community-live__form-card.community-profile-editor {
+  border-color: #c9a8b5;
+  border-left: 3px solid #791f4b;
+  background: #fffaf7;
+}
+.community-profile-editor__label {
+  color: #79254b;
+  font-size: .62rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.community-profile-preview__eyebrow {
+  color: #8a6840;
+  font-size: .61rem;
+  font-weight: 850;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.community-profile-preview__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 13px;
+}
+.community-profile-preview__panel {
+  min-width: 0;
+  border: 1px solid #e5d9cd;
+  border-radius: 12px 12px 12px 3px;
+  padding: 16px;
+  background: #fffdf8;
+}
+.community-profile-preview__social { grid-column: 1 / -1; }
+.community-profile-preview__section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.community-profile-preview__section-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e5d5d9;
+  border-radius: 50%;
+  color: #79254b;
+  background: #f7edf0;
+}
+.community-profile-preview__section-head h3 {
+  margin: 3px 0 0;
+  color: #4b1d35;
+  font: 500 1.1rem/1.18 var(--app-font-serif, Georgia, serif);
+}
+.community-profile-preview__community-list,
+.community-profile-preview__social-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-profile-preview__community-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  border-top: 1px solid #f0e8df;
+  padding-top: 9px;
+}
+.community-profile-preview__community-mark {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px 9px 9px 2px;
+  color: #76562e;
+  background: #f3ead9;
+  font: 500 1rem var(--app-font-serif, Georgia, serif);
+}
+.community-profile-preview__community-list li > span:last-child { min-width: 0; }
+.community-profile-preview__community-list strong {
+  display: block;
+  color: #513044;
+  font-size: .73rem;
+  line-height: 1.35;
+}
+.community-profile-preview__community-list small { display: block; margin-top: 3px; color: #85776f; font-size: .64rem; }
+.community-profile-preview__fine-print {
+  margin: 12px 0 0;
+  color: #877c72;
+  font-size: .64rem;
+  line-height: 1.5;
+}
+.community-profile-preview__posts { display: grid; gap: 8px; }
+.community-profile-preview__post {
+  border-left: 2px solid #a47c43;
+  padding: 2px 0 2px 10px;
+}
+.community-profile-preview__post > span {
+  color: #8b6b44;
+  font-size: .59rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.community-profile-preview__post p { margin: 4px 0 0; color: #594d51; font: 500 .81rem/1.5 var(--app-font-serif, Georgia, serif); }
+.community-profile-preview__social-intro { margin: -3px 0 12px; color: #766872; font-size: .73rem; line-height: 1.5; }
+.community-profile-preview__social-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.community-profile-preview__social-list li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  border-top: 1px solid #f0e8df;
+  padding: 8px 0 2px;
+  color: #74666b;
+  font-size: .68rem;
+}
+.community-profile-preview__social-list li > span:first-child { color: #5b3047; font-weight: 800; }
+.community-profile-preview__platform { display: inline-flex; align-items: center; gap: 7px; }
+.community-profile-preview__platform svg { flex: 0 0 auto; color: #7a4b62; }
+.community-profile-preview__social-list li > span:last-child { display: inline-flex; min-width: 0; align-items: center; gap: 3px; color: #8a7b77; text-align: right; overflow-wrap: anywhere; }
+.community-profile-preview__social-list svg { flex: 0 0 auto; }
+
+@media (max-width: 520px) {
+  .community-profile-preview { gap: 11px; margin-block: 13px 16px; }
+  .community-profile-preview__sections { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .community-profile-preview__social { grid-column: auto; }
+  .community-profile-preview__panel { padding: 14px; }
+}
+
+@media (max-width: 420px) {
+  .community-profile-preview__social-list { grid-template-columns: minmax(0, 1fr); }
+}

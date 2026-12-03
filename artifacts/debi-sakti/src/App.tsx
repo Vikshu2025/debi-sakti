@@ -7,6 +7,8 @@ import NotFound from '@/pages/not-found';
 import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ArrowRight, Menu, Search, MapPin, CalendarDays, Play, Heart, ShieldCheck, X, Check, Globe2 } from 'lucide-react';
 import { categories, directory, devis, entities, galleryItems, navItems, searchIndex } from './data';
+import CommunityExperience from './components/community-hub/CommunityExperience';
+import SatsangDistributionAdmin from './components/community-hub/SatsangDistributionAdmin';
 
 const queryClient = new QueryClient();
 const logo = '/brand/debi-sakti-approved-master.jpg';
@@ -81,7 +83,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <header className="header">
       <div className="wrap navrow">
         <Link href="/" aria-label="DEBI SAKTI home" data-testid="link-home-logo"><img className="brand-img" src={logo} alt="DEBI SAKTI — The Divine Within" /></Link>
-        <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href],i) => <Link key={href} href={href} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[i]||name}</Link>)}</nav>
+        <nav className="navlinks" aria-label="Main navigation">{navItems.map(([name, href],i) => <Link key={href} href={href} data-testid={`link-nav-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[i]||name}</Link>)}<Link href="/community" data-testid="link-nav-satsang">Satsang</Link></nav>
         <div className="nav-actions">
           <select className="lang-select" aria-label="Choose language" data-testid="select-language" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
           <button className="btn" data-testid="button-account-toggle" onClick={toggleAccount}>{signedIn ? 'My DEBI SAKTI' : 'Join / Sign In'}</button>
@@ -89,7 +91,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <button className="mobile-toggle" data-testid="button-mobile-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
       </div>
       {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">
-        {[...navItems, ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href],i) => <Link key={href} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[i]||name}</Link>)}
+        {[...navItems, ['Satsang','/community'], ['Devis','/devis'], ['Sacred Sites','/sacred-sites'], ['Shop','/shop'], ['My DEBI SAKTI','/account']].map(([name, href],i) => <Link key={href} onClick={() => setMenuOpen(false)} href={href} data-testid={`mobile-link-${name.toLowerCase().replaceAll(' ','-')}`}>{navTranslations[language]?.[i]||name}</Link>)}
         <label className="data-note">Language
           <select className="select-field" value={language} onChange={e => selectLanguage(e.target.value)}><option>English</option><option>বাংলা</option><option>हिन्दी</option></select>
         </label>
@@ -476,6 +478,9 @@ function AdminPage() {
 }
 
 function RouteView({path}:{path:string}) {
+  if(path==='/sign-in') return <PageIntro title="Sign-in is unavailable in this review build" intro="Public Satsang browsing is available. Posting and administrative actions require a verified Clerk session; this isolated reconstruction does not include the browser sign-in flow."/>;
+  if(path==='/community/admin/distribution') return <SatsangDistributionAdmin/>;
+  if(path.startsWith('/community')) return <CommunityExperience path={path} platformUserId={null}/>;
   if(path==='/') return <Home/>;
   if(path===eventPath) return <EventPage/>;
   if(path===`${eventPath}/live`) return <LivePage/>;
@@ -510,7 +515,7 @@ function ProductDetail({slug}:{slug:string}) {
   return <><PageIntro title="A considered offering" intro="Sample product detail · catalogue and fulfilment are not live."/><section className="section"><div className="wrap grid grid-2"><div className="detail-art"><h2>{product.name}</h2></div><div className="form-card"><span className="tag">Sample product</span><h2 className="serif">{product.name}</h2><p>{product.subtitle.split('·')[0]}</p><strong>Demo price · ₹{Number(price).toLocaleString('en-IN')}</strong><p className="data-note">No purchase or settlement is processed.</p><button className="btn" onClick={addToCart} data-testid="button-add-to-cart">ADD TO CART</button>{added&&<p className="toast-note">Added to local demo cart. <Link href="/cart">View cart</Link></p>}</div></div></section></>;
 }
 
-const routes=['/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples','/temples/tarakeswar','/temples/:slug','/practitioners','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin'];
+const routes=['/','/discover','/devis','/devis/durga','/devis/:slug','/sacred-sites','/sacred-sites/kalighat','/sacred-sites/:slug','/temples','/temples/tarakeswar','/temples/:slug','/practitioners','/practitioners/:slug','/puja-seva','/puja-seva/devi-puja','/puja-seva/:slug','/events','/events/debi-sakti-kali-puja-2026','/events/debi-sakti-kali-puja-2026/live','/events/:slug','/gallery','/search','/shop','/shop/:slug','/cart','/checkout','/account','/about','/help','/contact','/admin','/sign-in','/community/admin/distribution','/community','/community/discover','/community/communities','/community/social-connect'];
 
 function Router() {
   const [location] = useLocation();
