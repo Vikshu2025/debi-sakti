@@ -50,8 +50,10 @@ Configured identity labels must use `hostname[:port]/database-name` and must
 not contain a URL scheme, credentials, query or fragment, whitespace, control
 characters, extra path segments, or invalid ports. Hosts are lowercased and the
 default PostgreSQL port is normalized to `5432`, so the canonical comparison
-form is `hostname:5432/database-name`. Reserved placeholder hosts and obvious
-placeholder markers are rejected. The runtime `DATABASE_URL` remains a normal
+form is `hostname:5432/database-name`. Bare `localhost`, `localhost.localdomain`,
+the wildcard host `0.0.0.0`, reserved `.invalid`/`.example`/`.test`/`.localhost`
+hosts, and common placeholder markers such as `your-host`, `placeholder`,
+`not-provisioned`, and `changeme` are rejected. The runtime `DATABASE_URL` remains a normal
 PostgreSQL URL; its credentials are used only by the database client, and its
 query options are ignored when deriving identity. Credentials and query options
 are never included in identity labels, logs, decisions, or responses.

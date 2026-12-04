@@ -15,8 +15,35 @@ const DEFAULT_POSTGRES_PORT = 5432;
 const ALLOWED_NON_PRODUCTION_ENVIRONMENTS = new Set(["development"]);
 const DATABASE_NAME_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]{0,61}[A-Za-z0-9])?$/;
 const DNS_HOST_PATTERN = /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*\.?$/;
-const PLACEHOLDER_MARKER_PATTERN = /(?:^|[._-])(?:placeholder|changeme|unknown|not[-_]?configured|not[-_]?provisioned|example)(?:[._-]|$)/i;
+const PLACEHOLDER_MARKER_PATTERN = /(?:^|[._-])(?:placeholder|change[-_]?me|unknown|not[-_]?configured|not[-_]?provisioned|example|your[-_]?(?:host|hostname|database|db)|todo|tbd|insert[-_]?(?:host|database|db)|replace[-_]?(?:me|host|database|db))(?:[._-]|$)/i;
+const DATABASE_PLACEHOLDER_MARKER_PATTERN = /(?:^|[._-])(?:placeholder|change[-_]?me|unknown|not[-_]?configured|not[-_]?provisioned|example|your[-_]?(?:host|hostname|database|db)|(?:database|db)[-_]?name|todo|tbd|undefined|null|none|insert[-_]?(?:host|database|db)|replace[-_]?(?:me|host|database|db))(?:[._-]|$)/i;
 const RESERVED_HOST_SUFFIXES = [".invalid", ".example", ".test", ".localhost"] as const;
+const EXACT_PLACEHOLDER_HOSTS = new Set([
+  "localhost",
+  "localhost.localdomain",
+  "host",
+  "hostname",
+  "db-host",
+  "database-host",
+  "0.0.0.0",
+  "[::]",
+]);
+const EXACT_PLACEHOLDER_DATABASE_NAMES = new Set([
+  "database",
+  "database-name",
+  "db-name",
+  "your-database",
+  "your-db",
+  "host",
+  "hostname",
+  "localhost",
+  "placeholder",
+  "changeme",
+  "unknown",
+  "not-configured",
+  "not-provisioned",
+  "example",
+]);
 
 function containsWhitespaceOrControl(value: string) {
   return /[\s\p{Cc}]/u.test(value);
@@ -24,8 +51,11 @@ function containsWhitespaceOrControl(value: string) {
 
 function isPlaceholderIdentity(host: string, databaseName: string) {
   const normalizedHost = host.toLowerCase();
+  const normalizedDatabaseName = databaseName.toLowerCase();
   return PLACEHOLDER_MARKER_PATTERN.test(normalizedHost)
-    || PLACEHOLDER_MARKER_PATTERN.test(databaseName)
+    || DATABASE_PLACEHOLDER_MARKER_PATTERN.test(normalizedDatabaseName)
+    || EXACT_PLACEHOLDER_HOSTS.has(normalizedHost)
+    || EXACT_PLACEHOLDER_DATABASE_NAMES.has(normalizedDatabaseName)
     || RESERVED_HOST_SUFFIXES.some(suffix => normalizedHost.endsWith(suffix))
     || ["example.com", "example.net", "example.org"].includes(normalizedHost);
 }

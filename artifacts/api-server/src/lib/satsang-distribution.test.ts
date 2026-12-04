@@ -470,6 +470,17 @@ test("database identities use one canonical host, port, and database format", ()
   );
 });
 
+test("database identity validation retains plausible host and database names", () => {
+  assert.equal(
+    normalizeDatabaseIdentityLabel("PG-01.eu-west-1.customer-data.internal:5444/satsang_test_prod"),
+    "pg-01.eu-west-1.customer-data.internal:5444/satsang_test_prod",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("db-host.eu-west-1.customer-data.internal:5444/satsang_test_prod"),
+    "db-host.eu-west-1.customer-data.internal:5444/satsang_test_prod",
+  );
+});
+
 test("database identity labels reject malformed, ambiguous, secret-bearing, and placeholder values", () => {
   for (const value of [
     undefined,
@@ -489,7 +500,31 @@ test("database identity labels reject malformed, ambiguous, secret-bearing, and 
     "preview-db.debi-sakti.internal:5432/satsang_preview\n",
     "production-not-provisioned/satsang_prod",
     "preview-db.invalid/satsang_preview",
+    "preview-db.debi-sakti.example/satsang_preview",
+    "preview-db.debi-sakti.test/satsang_preview",
     "preview-db.debi-sakti.internal/satsang_placeholder",
+    "localhost/satsang_preview",
+    "localhost.localdomain/satsang_preview",
+    "host/satsang_preview",
+    "hostname/satsang_preview",
+    "db-host/satsang_preview",
+    "database-host/satsang_preview",
+    "0.0.0.0/satsang_preview",
+    "[::]/satsang_preview",
+    "your-host/satsang_preview",
+    "your_hostname/satsang_preview",
+    "your-db-host/satsang_preview",
+    "preview-db.debi-sakti.internal/your-database",
+    "preview-db.debi-sakti.internal/db-name",
+    "preview-db.debi-sakti.internal/database-name",
+    "preview-db.debi-sakti.internal/not_configured",
+    "preview-db.debi-sakti.internal/todo",
+    "preview-db.debi-sakti.internal/tbd",
+    "preview-db.debi-sakti.internal/undefined",
+    "preview-db.debi-sakti.internal/null",
+    "preview-db.debi-sakti.internal/none",
+    "replace-me/satsang_preview",
+    "insert-host/satsang_preview",
   ]) {
     assert.equal(normalizeDatabaseIdentityLabel(value), null, `Expected identity to be rejected: ${JSON.stringify(value)}`);
   }
