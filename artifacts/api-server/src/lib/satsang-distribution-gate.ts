@@ -11,39 +11,112 @@ export type SatsangDistributionTestModeDecision = {
   code: "DISTRIBUTION_TEST_MODE_DISABLED" | "DISTRIBUTION_DATABASE_NOT_ISOLATED" | "DISTRIBUTION_TEST_MODE_READY";
 };
 
+const DEFAULT_POSTGRES_PORT = 5432;
+const ALLOWED_NON_PRODUCTION_ENVIRONMENTS = new Set(["development"]);
+const DATABASE_NAME_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]{0,61}[A-Za-z0-9])?$/;
+const DNS_HOST_PATTERN = /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*\.?$/;
+const PLACEHOLDER_MARKER_PATTERN = /(?:^|[._-])(?:placeholder|changeme|unknown|not[-_]?configured|not[-_]?provisioned|example)(?:[._-]|$)/i;
+const RESERVED_HOST_SUFFIXES = [".invalid", ".example", ".test", ".localhost"] as const;
+
+function containsWhitespaceOrControl(value: string) {
+  return /[\s\p{Cc}]/u.test(value);
+}
+
+function isPlaceholderIdentity(host: string, databaseName: string) {
+  const normalizedHost = host.toLowerCase();
+  return PLACEHOLDER_MARKER_PATTERN.test(normalizedHost)
+    || PLACEHOLDER_MARKER_PATTERN.test(databaseName)
+    || RESERVED_HOST_SUFFIXES.some(suffix => normalizedHost.endsWith(suffix))
+    || ["example.com", "example.net", "example.org"].includes(normalizedHost);
+}
+
+function normalizeHostPort(hostPort: string) {
+  let host: string;
+  let configuredPort: string | undefined;
+
+  if (hostPort.startsWith("[")) {
+    const match = /^(\[[0-9a-f:.]+\])(?::([0-9]+))?$/i.exec(hostPort);
+    if (!match) return null;
+    [, host, configuredPort] = match;
+    try {
+      const parsed = new URL(`postgresql://${host}/`);
+      if (!parsed.hostname.startsWith("[") || !parsed.hostname.endsWith("]")) return null;
+      host = parsed.hostname.toLowerCase();
+    } catch {
+      return null;
+    }
+  } else {
+    const match = /^([^:/?#@]+)(?::([0-9]+))?$/.exec(hostPort);
+    if (!match) return null;
+    [, host, configuredPort] = match;
+    if (host.length > 253 || !DNS_HOST_PATTERN.test(host)) return null;
+    host = host.toLowerCase().replace(/\.$/, "");
+  }
+
+  const port = configuredPort === undefined ? DEFAULT_POSTGRES_PORT : Number(configuredPort);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  return { host, port };
+}
+
+/**
+ * Parse a non-secret identity label in canonical hostname[:port]/database-name
+ * form. The default PostgreSQL port is normalized to 5432.
+ */
+export function normalizeDatabaseIdentityLabel(identity: string | undefined) {
+  if (!identity || containsWhitespaceOrControl(identity) || identity.includes("://")) return null;
+  if (identity.includes("@") || identity.includes("?") || identity.includes("#")) return null;
+
+  const separator = identity.indexOf("/");
+  if (separator <= 0 || separator !== identity.lastIndexOf("/")) return null;
+  const hostPort = identity.slice(0, separator);
+  const databaseName = identity.slice(separator + 1);
+  if (!DATABASE_NAME_PATTERN.test(databaseName)) return null;
+
+  const normalizedHostPort = normalizeHostPort(hostPort);
+  if (!normalizedHostPort || isPlaceholderIdentity(normalizedHostPort.host, databaseName)) return null;
+  return `${normalizedHostPort.host}:${normalizedHostPort.port}/${databaseName}`;
+}
+
 /**
  * Derive only a non-secret database identity. Credentials and query parameters
  * are deliberately excluded and must never be returned to callers or logged.
+ * Query parameters are allowed in DATABASE_URL for connection options; fragments
+ * and ambiguous database paths are rejected.
  */
 export function databaseIdentityFromUrl(databaseUrl: string | undefined) {
-  if (!databaseUrl) return null;
+  if (!databaseUrl || containsWhitespaceOrControl(databaseUrl)) return null;
   try {
     const parsed = new URL(databaseUrl);
     if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") return null;
-    const databaseName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
-    if (!parsed.hostname || !databaseName) return null;
+    if (!parsed.hostname || parsed.hash) return null;
+    const encodedDatabaseName = parsed.pathname.slice(1);
+    if (!encodedDatabaseName || encodedDatabaseName.includes("/")) return null;
+    const databaseName = decodeURIComponent(encodedDatabaseName);
+    if (containsWhitespaceOrControl(databaseName) || databaseName.includes("/")) return null;
+    const host = parsed.hostname;
     const port = parsed.port ? `:${parsed.port}` : "";
-    return `${parsed.hostname.toLowerCase()}${port}/${databaseName}`;
+    return normalizeDatabaseIdentityLabel(`${host}${port}/${databaseName}`);
   } catch {
     return null;
   }
 }
 
 /**
- * Distribution access is always disabled in production. Preview/test access
- * requires explicit mode opt-in plus matching, distinct, non-secret database
- * identity labels. Missing or malformed configuration fails closed.
+ * Distribution access is always disabled outside the explicitly approved
+ * development environment. Test access requires explicit mode opt-in plus
+ * matching, distinct, valid database identity labels. Missing or malformed
+ * configuration fails closed.
  */
 export function evaluateSatsangDistributionTestMode(
   config: SatsangDistributionTestModeConfig,
 ): SatsangDistributionTestModeDecision {
-  if (config.nodeEnv === "production" || config.testMode !== "true") {
+  if (!config.nodeEnv || !ALLOWED_NON_PRODUCTION_ENVIRONMENTS.has(config.nodeEnv) || config.testMode !== "true") {
     return { allowed: false, code: "DISTRIBUTION_TEST_MODE_DISABLED" };
   }
 
   const actualDatabaseId = databaseIdentityFromUrl(config.databaseUrl);
-  const expectedTestDatabaseId = config.testDatabaseId?.trim();
-  const productionDatabaseId = config.productionDatabaseId?.trim();
+  const expectedTestDatabaseId = normalizeDatabaseIdentityLabel(config.testDatabaseId);
+  const productionDatabaseId = normalizeDatabaseIdentityLabel(config.productionDatabaseId);
   if (
     !actualDatabaseId
     || !expectedTestDatabaseId

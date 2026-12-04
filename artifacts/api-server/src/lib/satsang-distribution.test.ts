@@ -23,6 +23,7 @@ import {
 import {
   databaseIdentityFromUrl,
   evaluateSatsangDistributionTestMode,
+  normalizeDatabaseIdentityLabel,
 } from "./satsang-distribution-gate";
 import {
   createSatsangDistributionService,
@@ -439,24 +440,122 @@ test("content updates record before/after hashes without copying post text into 
   assert.equal(JSON.stringify(updateAudit?.details).includes(updatedBody), false);
 });
 
-test("preview test-mode gate fails closed unless explicit isolated database identities match", () => {
-  const isolatedConfig = {
+const isolatedTestModeConfig = {
+  nodeEnv: "development",
+  testMode: "true",
+  databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal/satsang_preview?sslmode=require",
+  testDatabaseId: "preview-db.debi-sakti.internal:5432/satsang_preview",
+  productionDatabaseId: "production-db.debi-sakti.internal:5432/satsang_prod",
+};
+
+test("database identities use one canonical host, port, and database format", () => {
+  assert.equal(
+    databaseIdentityFromUrl("postgresql://sample-user:sample-password@PREVIEW-DB.debi-sakti.internal/satsang_preview?sslmode=require"),
+    "preview-db.debi-sakti.internal:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("PREVIEW-DB.debi-sakti.internal/satsang_preview"),
+    "preview-db.debi-sakti.internal:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("preview-db.debi-sakti.internal:05432/satsang_preview"),
+    "preview-db.debi-sakti.internal:5432/satsang_preview",
+  );
+  assert.equal(
+    evaluateSatsangDistributionTestMode({
+      ...isolatedTestModeConfig,
+      databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal:5432/satsang_preview",
+    }).allowed,
+    true,
+  );
+});
+
+test("database identity labels reject malformed, ambiguous, secret-bearing, and placeholder values", () => {
+  for (const value of [
+    undefined,
+    "",
+    " ",
+    "postgresql://preview-db.debi-sakti.internal/satsang_preview",
+    "fixture:password@preview-db.debi-sakti.internal/satsang_preview",
+    "preview-db.debi-sakti.internal/satsang_preview?sslmode=require",
+    "preview-db.debi-sakti.internal/satsang_preview#fragment",
+    "preview-db.debi-sakti.internal/satsang_preview/extra",
+    "preview-db.debi-sakti.internal/",
+    "/satsang_preview",
+    "preview-db.debi-sakti.internal:0/satsang_preview",
+    "preview-db.debi-sakti.internal:65536/satsang_preview",
+    "preview-db.debi-sakti.internal:not-a-port/satsang_preview",
+    "preview-db.debi-sakti.internal:5432/satsang preview",
+    "preview-db.debi-sakti.internal:5432/satsang_preview\n",
+    "production-not-provisioned/satsang_prod",
+    "preview-db.invalid/satsang_preview",
+    "preview-db.debi-sakti.internal/satsang_placeholder",
+  ]) {
+    assert.equal(normalizeDatabaseIdentityLabel(value), null, `Expected identity to be rejected: ${JSON.stringify(value)}`);
+  }
+});
+
+test("runtime database URL rejects malformed, ambiguous, placeholder, and fragment identities", () => {
+  for (const value of [
+    undefined,
+    "",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal/satsang_preview/extra",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal/satsang%2Fpreview",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal/satsang_preview#fragment",
+    "postgresql://fixture:fixture@preview-db.invalid/satsang_preview",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:65536/satsang_preview",
+    "not-a-database-url",
+  ]) {
+    assert.equal(databaseIdentityFromUrl(value), null);
+  }
+});
+
+test("test-mode gate fails closed unless explicit isolated identities and approved environment match", () => {
+  assert.deepEqual(evaluateSatsangDistributionTestMode(isolatedTestModeConfig), {
+    allowed: true,
+    code: "DISTRIBUTION_TEST_MODE_READY",
+  });
+
+  for (const nodeEnv of [undefined, "production", "preview", "test", "Development"]) {
+    assert.deepEqual(evaluateSatsangDistributionTestMode({ ...isolatedTestModeConfig, nodeEnv }), {
+      allowed: false,
+      code: "DISTRIBUTION_TEST_MODE_DISABLED",
+    });
+  }
+
+  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedTestModeConfig, testMode: undefined }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedTestModeConfig, testMode: "TRUE" }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedTestModeConfig, databaseUrl: undefined }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedTestModeConfig, testDatabaseId: undefined }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedTestModeConfig, productionDatabaseId: undefined }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({
+    ...isolatedTestModeConfig,
+    productionDatabaseId: "production-not-provisioned/satsang_prod",
+  }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({
+    ...isolatedTestModeConfig,
+    testDatabaseId: "production-db.debi-sakti.internal/satsang_prod",
+  }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({
+    ...isolatedTestModeConfig,
+    productionDatabaseId: "PREVIEW-DB.debi-sakti.internal/satsang_preview",
+  }).allowed, false);
+  assert.equal(evaluateSatsangDistributionTestMode({
+    ...isolatedTestModeConfig,
+    testDatabaseId: "production-db.debi-sakti.internal:5432/satsang_prod",
+  }).allowed, false);
+});
+
+test("identity comparison normalizes host case and the PostgreSQL default port", () => {
+  const normalizedConfig = {
     nodeEnv: "development",
     testMode: "true",
-    databaseUrl: "postgresql://fixture:fixture@test-db.invalid:5432/satsang_test?sslmode=require",
-    testDatabaseId: "test-db.invalid:5432/satsang_test",
-    productionDatabaseId: "production-db.invalid:5432/satsang",
+    databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal/satsang_preview",
+    testDatabaseId: "PREVIEW-DB.debi-sakti.internal/satsang_preview",
+    productionDatabaseId: "PRODUCTION-DB.debi-sakti.internal/satsang_prod",
   };
-  assert.equal(evaluateSatsangDistributionTestMode(isolatedConfig).allowed, true);
-  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedConfig, nodeEnv: "production" }).allowed, false);
-  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedConfig, testMode: undefined }).allowed, false);
-  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedConfig, testDatabaseId: "production-db.invalid:5432/satsang" }).allowed, false);
-  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedConfig, databaseUrl: undefined }).allowed, false);
-  assert.equal(evaluateSatsangDistributionTestMode({ ...isolatedConfig, databaseUrl: "not-a-database-url" }).allowed, false);
-  assert.equal(
-    databaseIdentityFromUrl("postgresql://sample-user:sample-password@TEST-DB.invalid:5432/satsang_test?token=not-used"),
-    "test-db.invalid:5432/satsang_test",
-  );
+  assert.equal(evaluateSatsangDistributionTestMode(normalizedConfig).allowed, true);
 });
 
 test("expired sending leases settle as needs-review before any retry can begin", async () => {
@@ -685,7 +784,7 @@ test("admin distribution API applies upstream Clerk/verified-email guards before
   }
 });
 
-test("distribution API denies all access before auth or repository work when test mode is unsafe", async () => {
+test("distribution API denies unsafe database identities before auth or repository access", async () => {
   let authCalls = 0;
   let roleChecks = 0;
   let listCalls = 0;
@@ -698,7 +797,10 @@ test("distribution API denies all access before auth or repository work when tes
     getActorId: () => "admin-user",
     isPlatformAdmin: async () => { roleChecks += 1; return true; },
     repository,
-    testModeDecision: () => ({ allowed: false, code: "DISTRIBUTION_DATABASE_NOT_ISOLATED" }),
+    testModeDecision: () => evaluateSatsangDistributionTestMode({
+      ...isolatedTestModeConfig,
+      productionDatabaseId: "production-not-provisioned/satsang_prod",
+    }),
   }));
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");

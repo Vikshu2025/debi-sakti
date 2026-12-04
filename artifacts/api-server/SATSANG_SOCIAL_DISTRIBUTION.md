@@ -37,23 +37,35 @@ publish, or cross-post existing Satsang feed content.
 
 Every distribution API route fails closed unless all of the following are true:
 
-- `NODE_ENV` is not `production`.
+- `NODE_ENV` is exactly `development`, the only non-production value currently
+  approved by this project’s API development command. Missing, `production`, and
+  every unknown value are rejected.
 - `SATSANG_DISTRIBUTION_TEST_MODE` is explicitly `true`.
-- `SATSANG_DISTRIBUTION_TEST_DATABASE_ID` exactly matches the non-secret
-  database identity parsed from the runtime `DATABASE_URL`.
-- `SATSANG_DISTRIBUTION_PRODUCTION_DATABASE_ID` is present and differs from
-  both the runtime identity and the test identity.
+- `SATSANG_DISTRIBUTION_TEST_DATABASE_ID` parses to the same canonical identity
+  as the runtime `DATABASE_URL`.
+- `SATSANG_DISTRIBUTION_PRODUCTION_DATABASE_ID` parses to a valid, separately
+  verified identity that differs from both the runtime and test identities.
 
-The identity format is `hostname[:port]/database-name`; URL credentials and
-query parameters are excluded and never logged or returned. If any value is
-missing, malformed, or mismatched, all distribution reads and writes return
-503 before authorization lookups or repository access. Production is always
-blocked even if test mode is accidentally set. No database identity was
-inspected or configured as part of this change. Before any preview testing, the
-operator must establish an isolated non-production database, independently
-verify the production and test identities, then configure these three
-non-secret settings for that preview only. Do not point the test identity at a
-production target.
+Configured identity labels must use `hostname[:port]/database-name` and must
+not contain a URL scheme, credentials, query or fragment, whitespace, control
+characters, extra path segments, or invalid ports. Hosts are lowercased and the
+default PostgreSQL port is normalized to `5432`, so the canonical comparison
+form is `hostname:5432/database-name`. Reserved placeholder hosts and obvious
+placeholder markers are rejected. The runtime `DATABASE_URL` remains a normal
+PostgreSQL URL; its credentials are used only by the database client, and its
+query options are ignored when deriving identity. Credentials and query options
+are never included in identity labels, logs, decisions, or responses.
+
+Syntax checks cannot prove that a plausible-looking hostname/database pair is
+real or belongs to the intended environment. The owner must independently
+verify both database identities before configuring the three non-secret gate
+settings for development. A missing production database is not represented by
+a sentinel identity: without a separately verified production identity, the
+gate remains closed. A missing, malformed, placeholder, unknown, or mismatched
+value causes all distribution reads and writes to return 503 before
+authorization lookups or repository access. Production remains blocked even if
+test mode is accidentally set. Do not point the test identity at a production
+target.
 
 ## Status and provider boundaries
 
