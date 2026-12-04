@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 export type SatsangDistributionTestModeConfig = {
   nodeEnv?: string;
   testMode?: string;
@@ -44,9 +46,25 @@ const EXACT_PLACEHOLDER_DATABASE_NAMES = new Set([
   "not-provisioned",
   "example",
 ]);
+const ROUTING_QUERY_KEYS = new Set(["host", "port", "hostaddr", "service"]);
 
 function containsWhitespaceOrControl(value: string) {
   return /[\s\p{Cc}]/u.test(value);
+}
+
+function normalizeNumericIpv4Host(host: string) {
+  const normalizedHost = host.toLowerCase().replace(/\.$/, "");
+  const ipv4PartPattern = /^(?:0x[0-9a-f]+|[0-9]+)$/i;
+  const hasNumericIpv4Syntax = normalizedHost.split(".").every(part => ipv4PartPattern.test(part));
+  if (!hasNumericIpv4Syntax) return normalizedHost;
+
+  try {
+    // WHATWG URL parsing canonicalizes legacy numeric IPv4 forms such as 127.1.
+    const canonicalHost = new URL(`http://${normalizedHost}/`).hostname;
+    return isIP(canonicalHost) === 4 ? canonicalHost : null;
+  } catch {
+    return null;
+  }
 }
 
 function isPlaceholderIdentity(host: string, databaseName: string) {
@@ -72,6 +90,9 @@ function normalizeHostPort(hostPort: string) {
       const parsed = new URL(`postgresql://${host}/`);
       if (!parsed.hostname.startsWith("[") || !parsed.hostname.endsWith("]")) return null;
       host = parsed.hostname.toLowerCase();
+      // Treat IPv4-mapped IPv6 as ambiguous with its IPv4 endpoint; do not let
+      // the same network target acquire a distinct gate identity.
+      if (host.startsWith("[::ffff:")) return null;
     } catch {
       return null;
     }
@@ -80,7 +101,9 @@ function normalizeHostPort(hostPort: string) {
     if (!match) return null;
     [, host, configuredPort] = match;
     if (host.length > 253 || !DNS_HOST_PATTERN.test(host)) return null;
-    host = host.toLowerCase().replace(/\.$/, "");
+    const normalizedHost = normalizeNumericIpv4Host(host);
+    if (!normalizedHost) return null;
+    host = normalizedHost;
   }
 
   const port = configuredPort === undefined ? DEFAULT_POSTGRES_PORT : Number(configuredPort);
@@ -108,17 +131,18 @@ export function normalizeDatabaseIdentityLabel(identity: string | undefined) {
 }
 
 /**
- * Derive only a non-secret database identity. Credentials and query parameters
- * are deliberately excluded and must never be returned to callers or logged.
- * Query parameters are allowed in DATABASE_URL for connection options; fragments
- * and ambiguous database paths are rejected.
+ * Derive only a non-secret database identity. Credentials and connection query
+ * options are never returned to callers or logged. Routing query parameters are
+ * rejected because the PostgreSQL driver can use them to override the authority.
+ * Fragments and ambiguous database paths are also rejected.
  */
 export function databaseIdentityFromUrl(databaseUrl: string | undefined) {
   if (!databaseUrl || containsWhitespaceOrControl(databaseUrl)) return null;
   try {
     const parsed = new URL(databaseUrl);
     if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") return null;
-    if (!parsed.hostname || parsed.hash) return null;
+    if (!parsed.hostname || parsed.hash || !parsed.port) return null;
+    if ([...parsed.searchParams.keys()].some(key => ROUTING_QUERY_KEYS.has(key.toLowerCase()))) return null;
     const encodedDatabaseName = parsed.pathname.slice(1);
     if (!encodedDatabaseName || encodedDatabaseName.includes("/")) return null;
     const databaseName = decodeURIComponent(encodedDatabaseName);

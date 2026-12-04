@@ -54,9 +54,23 @@ form is `hostname:5432/database-name`. Bare `localhost`, `localhost.localdomain`
 the wildcard host `0.0.0.0`, reserved `.invalid`/`.example`/`.test`/`.localhost`
 hosts, and common placeholder markers such as `your-host`, `placeholder`,
 `not-provisioned`, and `changeme` are rejected. The runtime `DATABASE_URL` remains a normal
-PostgreSQL URL; its credentials are used only by the database client, and its
-query options are ignored when deriving identity. Credentials and query options
-are never included in identity labels, logs, decisions, or responses.
+PostgreSQL URL and must include an explicit authority port. The `pg` driver can
+otherwise use `PGPORT`; URL query keys `host`, `port`, `hostaddr`, and `service`
+are rejected case-insensitively, including duplicate or percent-encoded keys,
+because the driver can use `host` or `port` query parameters to override the URL
+authority. With an explicit authority hostname and port, `PGHOST`/`PGPORT`
+fallbacks cannot select a different endpoint. Other connection query options
+such as TLS settings may remain in `DATABASE_URL` but are excluded from the
+derived identity. Runtime URL credentials are used only by the database client.
+Credentials and query options are never included in identity labels, logs,
+decisions, or responses.
+
+Numeric IPv4 forms are normalized before comparison, so alternate spellings
+cannot represent a different identity from the same address. IPv4-mapped IPv6
+addresses are rejected to avoid treating an IPv4 endpoint as a distinct IPv6
+identity. Other IPv6 literals are canonicalized through URL parsing. The gate
+still cannot prove DNS aliases point to distinct servers; the owner must
+independently verify the configured identities.
 
 Syntax checks cannot prove that a plausible-looking hostname/database pair is
 real or belongs to the intended environment. The owner must independently

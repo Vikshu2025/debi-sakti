@@ -443,14 +443,14 @@ test("content updates record before/after hashes without copying post text into 
 const isolatedTestModeConfig = {
   nodeEnv: "development",
   testMode: "true",
-  databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal/satsang_preview?sslmode=require",
+  databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal:5432/satsang_preview?sslmode=require",
   testDatabaseId: "preview-db.debi-sakti.internal:5432/satsang_preview",
   productionDatabaseId: "production-db.debi-sakti.internal:5432/satsang_prod",
 };
 
 test("database identities use one canonical host, port, and database format", () => {
   assert.equal(
-    databaseIdentityFromUrl("postgresql://sample-user:sample-password@PREVIEW-DB.debi-sakti.internal/satsang_preview?sslmode=require"),
+    databaseIdentityFromUrl("postgresql://sample-user:sample-password@PREVIEW-DB.debi-sakti.internal:5432/satsang_preview?sslmode=require"),
     "preview-db.debi-sakti.internal:5432/satsang_preview",
   );
   assert.equal(
@@ -468,6 +468,55 @@ test("database identities use one canonical host, port, and database format", ()
     }).allowed,
     true,
   );
+});
+
+test("IPv4 numeric aliases canonicalize to the same database identity", () => {
+  assert.equal(
+    normalizeDatabaseIdentityLabel("127.0.0.1/satsang_preview"),
+    "127.0.0.1:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("127.1/satsang_preview"),
+    "127.0.0.1:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("0177.0.0.1/satsang_preview"),
+    "127.0.0.1:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("0x7f.0.0.1/satsang_preview"),
+    "127.0.0.1:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("2130706433/satsang_preview"),
+    "127.0.0.1:5432/satsang_preview",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("0x7f000001/satsang_preview"),
+    "127.0.0.1:5432/satsang_preview",
+  );
+  assert.equal(
+    evaluateSatsangDistributionTestMode({
+      nodeEnv: "development",
+      testMode: "true",
+      databaseUrl: "postgresql://fixture:fixture@127.1:5432/satsang_preview",
+      testDatabaseId: "127.0.0.1/satsang_preview",
+      productionDatabaseId: "127.0.0.2/satsang_prod",
+    }).allowed,
+    true,
+  );
+});
+
+test("canonical IPv4 and equivalent IPv6 spellings normalize safely", () => {
+  assert.equal(
+    normalizeDatabaseIdentityLabel("192.0.2.10:5444/satsang_test"),
+    "192.0.2.10:5444/satsang_test",
+  );
+  assert.equal(
+    normalizeDatabaseIdentityLabel("[2001:0db8:0:0::1]:5444/satsang_test"),
+    "[2001:db8::1]:5444/satsang_test",
+  );
+  assert.equal(normalizeDatabaseIdentityLabel("[::ffff:127.0.0.1]/satsang_test"), null);
 });
 
 test("database identity validation retains plausible host and database names", () => {
@@ -498,6 +547,7 @@ test("database identity labels reject malformed, ambiguous, secret-bearing, and 
     "preview-db.debi-sakti.internal:not-a-port/satsang_preview",
     "preview-db.debi-sakti.internal:5432/satsang preview",
     "preview-db.debi-sakti.internal:5432/satsang_preview\n",
+    "999.999.999.999/satsang_preview",
     "production-not-provisioned/satsang_prod",
     "preview-db.invalid/satsang_preview",
     "preview-db.debi-sakti.example/satsang_preview",
@@ -511,6 +561,7 @@ test("database identity labels reject malformed, ambiguous, secret-bearing, and 
     "database-host/satsang_preview",
     "0.0.0.0/satsang_preview",
     "[::]/satsang_preview",
+    "[::ffff:127.0.0.1]/satsang_preview",
     "your-host/satsang_preview",
     "your_hostname/satsang_preview",
     "your-db-host/satsang_preview",
@@ -540,10 +591,28 @@ test("runtime database URL rejects malformed, ambiguous, placeholder, and fragme
     "postgresql://fixture:fixture@preview-db.debi-sakti.internal/satsang_preview#fragment",
     "postgresql://fixture:fixture@preview-db.invalid/satsang_preview",
     "postgresql://fixture:fixture@preview-db.debi-sakti.internal:65536/satsang_preview",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?host=production-db.debi-sakti.internal",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?port=6432",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?HOST=production-db.debi-sakti.internal",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?%68ost=production-db.debi-sakti.internal",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?host=first-db.debi-sakti.internal&host=second-db.debi-sakti.internal",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?Host=production-db.debi-sakti.internal&host=other-db.debi-sakti.internal",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?port=5432&PORT=6432",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?port=5432&port=6432",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?hostaddr=192.0.2.10",
+    "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?service=production",
+    "postgresql://fixture:fixture@[::ffff:127.0.0.1]:5432/satsang_preview",
     "not-a-database-url",
   ]) {
     assert.equal(databaseIdentityFromUrl(value), null);
   }
+});
+
+test("runtime database URLs require an explicit port to prevent PGPORT fallback", () => {
+  assert.equal(
+    databaseIdentityFromUrl("postgresql://fixture:fixture@preview-db.debi-sakti.internal/satsang_preview"),
+    null,
+  );
 });
 
 test("test-mode gate fails closed unless explicit isolated identities and approved environment match", () => {
@@ -586,7 +655,7 @@ test("identity comparison normalizes host case and the PostgreSQL default port",
   const normalizedConfig = {
     nodeEnv: "development",
     testMode: "true",
-    databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal/satsang_preview",
+    databaseUrl: "postgresql://fixture:fixture@PREVIEW-DB.debi-sakti.internal:5432/satsang_preview",
     testDatabaseId: "PREVIEW-DB.debi-sakti.internal/satsang_preview",
     productionDatabaseId: "PRODUCTION-DB.debi-sakti.internal/satsang_prod",
   };
@@ -834,7 +903,7 @@ test("distribution API denies unsafe database identities before auth or reposito
     repository,
     testModeDecision: () => evaluateSatsangDistributionTestMode({
       ...isolatedTestModeConfig,
-      productionDatabaseId: "production-not-provisioned/satsang_prod",
+      databaseUrl: "postgresql://fixture:fixture@preview-db.debi-sakti.internal:5432/satsang_preview?host=production-db.debi-sakti.internal",
     }),
   }));
   const server = app.listen(0, "127.0.0.1");
