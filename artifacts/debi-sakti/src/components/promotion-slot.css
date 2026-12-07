@@ -1,0 +1,15 @@
+.promotion-strip{box-sizing:border-box;width:100%;height:13vh;height:13dvh;min-height:0;overflow:hidden;border:1px dashed #b9a785;border-radius:12px;background:#f8f3e9;color:#5a4a3a}
+.promotion-strip__track{box-sizing:border-box;display:flex;align-items:stretch;gap:10px;width:100%;height:100%;padding:5px 8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.promotion-strip__track:focus-visible{outline:3px solid #b09463;outline-offset:-3px}
+.promotion-strip__tile{box-sizing:border-box;display:flex;flex:0 0 min(72vw,360px);align-items:center;gap:10px;height:100%;padding:6px 10px;border:1px solid #dfd2bb;border-radius:9px;background:#fffdf8;scroll-snap-align:start}
+.promotion-strip__tile--image{flex:0 0 auto;width:auto;padding:3px}
+.promotion-strip__image-link{display:block;flex:0 0 auto;height:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px}
+.promotion-strip__image-link img,.promotion-strip__image{display:block;width:100%;height:100%;object-fit:contain}
+.promotion-strip__image{flex:0 0 auto;aspect-ratio:16/9}
+.promotion-strip__label{flex:0 0 auto;padding:5px 7px;border:1px solid #b9a785;border-radius:999px;color:#57452c;font-size:var(--type-caption);font-weight:var(--weight-extrabold);letter-spacing:var(--tracking-label);text-transform:uppercase}
+.promotion-strip__content{min-width:0;color:#421a2e;font-size:var(--type-secondary)}
+.promotion-strip__content a,.promotion-strip__content strong{color:#421a2e;font-size:inherit}
+.promotion-strip__content p{margin:2px 0 0;color:#6e6063;font-size:var(--type-caption);line-height:var(--leading-body)}
+.promotion-strip__image-link:focus-visible,.promotion-strip__content a:focus-visible{outline:3px solid #b09463;outline-offset:2px}
+.promotion-strip a:focus-visible{outline:3px solid #b09463;outline-offset:2px}
+@media(max-width:420px){.promotion-strip__tile{flex-basis:84vw;gap:7px;padding-inline:7px}.promotion-strip__label{font-size:var(--type-caption);padding:4px 5px}.promotion-strip__content,.promotion-strip__content a,.promotion-strip__content strong{font-size:var(--type-caption)}.promotion-strip__content p{font-size:var(--type-caption)}}

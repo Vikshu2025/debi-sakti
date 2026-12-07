@@ -1,0 +1,100 @@
+.das-mahavidya-how-it-works {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 4px solid #8d174c;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 2px #c4a45b, inset 0 0 0 8px #fffaf6;
+  background: #f9e8ef;
+  color: #421a2e;
+  font-family: Georgia, 'Times New Roman', serif; /* intentional devotional copy */
+  font-style: italic;
+}
+
+.das-mahavidya-how-it-works h2 {
+  margin: 0;
+  color: #791540;
+  font-size: var(--type-subheading);
+  line-height: var(--leading-heading);
+  text-align: center;
+}
+
+.das-mahavidya-how-it-works__steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.das-mahavidya-how-it-works__steps li {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid #c4a45b;
+  border-radius: 12px;
+  background: #fffaf6;
+}
+
+.das-mahavidya-how-it-works__steps img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border: 1px solid #8d174c;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.das-mahavidya-how-it-works__steps h3 {
+  margin: 0;
+  color: #8d174c;
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+}
+
+.das-mahavidya-how-it-works__steps p {
+  margin: 5px 0 0;
+  font-size: var(--type-secondary);
+  line-height: var(--leading-body);
+}
+
+@media (max-width: 480px) {
+  .das-mahavidya-how-it-works {
+    gap: 9px;
+    padding: 12px;
+    border-width: 3px;
+    border-radius: 12px;
+  }
+
+  .das-mahavidya-how-it-works__steps {
+    gap: 8px;
+  }
+
+  .das-mahavidya-how-it-works__steps li {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 9px;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  .das-mahavidya-how-it-works__steps img {
+    width: 56px;
+    height: 56px;
+    border-radius: 7px;
+  }
+
+  .das-mahavidya-how-it-works__steps h3 {
+    font-size: var(--type-secondary);
+  }
+
+  .das-mahavidya-how-it-works__steps p {
+    margin-top: 3px;
+    font-size: var(--type-caption);
+    line-height: var(--leading-body);
+  }
+}

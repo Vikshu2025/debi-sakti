@@ -1,0 +1,975 @@
+.panchang-page {
+  --panchang-ink: #421a2e;
+  --panchang-muted: #77666b;
+  --panchang-plum: #8d174c;
+  --panchang-gold: #a77b3f;
+  --panchang-line: #e7d9d6;
+  --panchang-paper: #fbf7ef;
+  min-height: calc(100svh - 72px);
+  padding: 0 0 calc(var(--bottom-nav-total, 6.125rem) + 36px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 4%, rgb(190 156 113 / 12%), transparent 28rem),
+    var(--panchang-paper);
+  color: var(--panchang-ink);
+}
+
+.panchang-page__shell {
+  width: min(100% - 40px, 1060px);
+  margin: 0 auto;
+}
+
+.panchang-page__header {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 130px;
+  align-items: start;
+  padding: clamp(26px, 5vw, 52px) 0 26px;
+}
+
+.panchang-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  min-height: 42px;
+  padding: 0 13px 0 10px;
+  border: 1px solid #e5d7d1;
+  border-radius: 999px;
+  background: rgb(255 253 248 / 72%);
+  color: var(--panchang-ink);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+  text-decoration: none;
+  transition: background-color .18s, border-color .18s, transform .18s;
+}
+
+.panchang-page__back:hover {
+  transform: translateX(-2px);
+  border-color: #c9a4ad;
+  background: #fffdf8;
+}
+
+.panchang-page__heading {
+  grid-column: 2;
+  text-align: center;
+}
+
+.panchang-page__eyebrow,
+.panchang-section__index {
+  color: var(--panchang-plum);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.panchang-page__heading h1 {
+  margin: 4px 0 6px;
+  font-family: var(--app-font-serif);
+  font-size: var(--type-page-title);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.panchang-page__heading p {
+  margin: 0;
+  color: var(--panchang-muted);
+  font-size: var(--type-secondary);
+  line-height: var(--leading-body);
+}
+
+.panchang-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 18px;
+  padding: 20px;
+  border: 1px solid var(--panchang-line);
+  border-radius: 17px;
+  background: #fffdf8;
+  box-shadow: 0 10px 28px rgb(76 39 50 / 4%);
+}
+
+.panchang-control {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.panchang-control__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #60404d;
+  font-size: var(--type-label);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-normal);
+}
+
+.panchang-control__label svg {
+  color: var(--panchang-plum);
+}
+
+.panchang-control input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 13px;
+  border: 1px solid #ded0cd;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--panchang-ink);
+  font: inherit;
+  font-size: var(--type-body);
+}
+
+.panchang-control input:focus-visible,
+.panchang-page button:focus-visible,
+.panchang-page__back:focus-visible,
+.panchang-source__link:focus-visible {
+  outline: 3px solid #b48b4e;
+  outline-offset: 3px;
+}
+
+.panchang-controls__note {
+  grid-column: 1 / -1;
+  margin: -2px 0 0;
+  color: var(--panchang-muted);
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+}
+
+.panchang-day {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 22px 24px;
+  border: 1px solid #dbc8b1;
+  border-radius: 16px;
+  background:
+    linear-gradient(112deg, rgb(247 237 221 / 92%), rgb(255 251 241 / 92%));
+}
+
+.panchang-day__date-mark {
+  display: grid;
+  place-content: center;
+  width: 62px;
+  height: 68px;
+  border: 1px solid #d8c39f;
+  border-radius: 11px 11px 18px 18px;
+  background: #fffaf0;
+  text-align: center;
+}
+
+.panchang-day__date-mark span {
+  font-family: var(--app-font-serif);
+  font-size: var(--type-section-heading);
+  line-height: var(--leading-tight);
+}
+
+.panchang-day__date-mark small {
+  margin-top: 5px;
+  color: #806c56;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.panchang-day__eyebrow {
+  color: #8b6438;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.panchang-day__copy h2 {
+  margin: 3px 0 4px;
+  font-family: var(--app-font-serif);
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+}
+
+.panchang-day__copy p {
+  margin: 0;
+  color: var(--panchang-muted);
+  font-size: var(--type-caption);
+}
+
+.panchang-day__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid #dfd2c0;
+  border-radius: 999px;
+  background: rgb(255 253 248 / 74%);
+  color: #725c43;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+  white-space: nowrap;
+}
+
+.panchang-day__status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9c7b4b;
+}
+
+.panchang-scope {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 15px 18px;
+  border-left: 3px solid var(--panchang-plum);
+  border-radius: 0 10px 10px 0;
+  background: #f6ecef;
+}
+
+.panchang-scope__mark {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #ead6df;
+  color: var(--panchang-plum);
+}
+
+.panchang-scope p {
+  margin: 1px 0 0;
+  color: #654d57;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+}
+
+.panchang-scope strong {
+  color: var(--panchang-ink);
+}
+
+.panchang-section {
+  margin-top: clamp(36px, 6vw, 60px);
+}
+
+.panchang-section__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 22px;
+  margin-bottom: 16px;
+}
+
+.panchang-section__heading h2,
+.panchang-celestial__heading h2 {
+  margin: 5px 0 0;
+  font-family: var(--app-font-serif);
+  font-size: var(--type-section-heading);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-heading);
+}
+
+.panchang-section__heading > p {
+  max-width: 270px;
+  margin: 0 0 3px;
+  color: var(--panchang-muted);
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+  text-align: right;
+}
+
+.panchang-special-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.panchang-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--panchang-line);
+  border-radius: 13px;
+  background: #fffdf8;
+  box-shadow: 0 5px 16px rgb(66 26 46 / 3%);
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.panchang-card:hover,
+.panchang-card.is-open {
+  border-color: #cfaeb5;
+  box-shadow: 0 9px 22px rgb(66 26 46 / 7%);
+}
+
+.panchang-card__toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 154px;
+  padding: 16px 17px 13px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.panchang-card__topline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panchang-card__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #f5e9ed;
+  color: var(--panchang-plum);
+}
+
+.panchang-card__category {
+  color: #866c71;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.panchang-card__chevron {
+  margin-left: auto;
+  color: #9e8589;
+  transition: transform .18s;
+}
+
+.panchang-card.is-open .panchang-card__chevron {
+  transform: rotate(180deg);
+}
+
+.panchang-card__title {
+  margin-top: 12px;
+  font-family: var(--app-font-serif);
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+}
+
+.panchang-card__value {
+  margin-top: 5px;
+  color: #795d68;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+}
+
+.panchang-card__action {
+  margin-top: auto;
+  padding-top: 11px;
+  color: var(--panchang-plum);
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+}
+
+.panchang-card__detail {
+  padding: 0 17px 15px;
+  animation: panchang-reveal .18s ease-out both;
+}
+
+.panchang-card__detail p {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #eee3e1;
+  color: #65565a;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+}
+
+.panchang-timing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.panchang-timing-grid .panchang-card__toggle {
+  min-height: 133px;
+}
+
+.panchang-timing-grid .panchang-card__title {
+  margin-top: 10px;
+}
+
+.panchang-section--timings {
+  padding: 25px;
+  border: 1px solid #e8ddd6;
+  border-radius: 17px;
+  background: rgb(247 240 232 / 72%);
+}
+
+.panchang-section--timings .panchang-section__heading {
+  margin-bottom: 18px;
+}
+
+.panchang-celestial {
+  margin-top: clamp(32px, 5vw, 50px);
+  padding: 22px 24px 20px;
+  border: 1px solid #d8cdc0;
+  border-radius: 16px;
+  background: #f3eee5;
+}
+
+.panchang-celestial__heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.panchang-celestial__sun,
+.panchang-source__seal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 1px solid #d4ba8e;
+  border-radius: 50%;
+  color: #8d6635;
+}
+
+.panchang-celestial__heading h2 {
+  font-size: var(--type-subheading);
+}
+
+.panchang-celestial__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid #e0d5c9;
+  border-radius: 11px;
+  background: #fffcf5;
+}
+
+.panchang-celestial__item + .panchang-celestial__item {
+  border-left: 1px solid #e9dfd4;
+}
+
+.panchang-celestial__item button {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 9px;
+  width: 100%;
+  min-height: 111px;
+  padding: 15px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--panchang-ink);
+  text-align: left;
+}
+
+.panchang-celestial__item button > svg {
+  grid-row: span 2;
+  color: #9a713f;
+}
+
+.panchang-celestial__item button > span:nth-of-type(1) {
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+}
+
+.panchang-celestial__item strong {
+  grid-column: 2;
+  color: #795d68;
+  font-size: var(--type-caption);
+}
+
+.panchang-celestial__action {
+  grid-column: 2;
+  color: var(--panchang-plum);
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+}
+
+.panchang-celestial__detail {
+  margin: 0;
+  padding: 0 13px 14px 47px;
+  color: #65565a;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+  animation: panchang-reveal .18s ease-out both;
+}
+
+.panchang-demo-section,
+.panchang-tithi-section {
+  margin-top: clamp(36px, 6vw, 60px);
+}
+
+.panchang-puja-list {
+  display: grid;
+  gap: 13px;
+}
+
+.panchang-puja-card {
+  display: grid;
+  grid-template-columns: minmax(180px, .72fr) minmax(0, 1.28fr);
+  overflow: hidden;
+  border: 1px solid var(--panchang-line);
+  border-radius: 14px;
+  background: #fffdf8;
+  box-shadow: 0 5px 16px rgb(66 26 46 / 3%);
+}
+
+.panchang-puja-card__art,
+.panchang-tithi-card__art {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 18px;
+  background:
+    repeating-linear-gradient(135deg, rgb(141 23 76 / 4%) 0 1px, transparent 1px 12px),
+    linear-gradient(145deg, #f2e8df, #eee2d8);
+  color: #806d68;
+  text-align: center;
+}
+
+.panchang-puja-card__art span,
+.panchang-tithi-card__art span {
+  padding: 8px 10px;
+  border: 1px dashed #bca9a1;
+  border-radius: 5px;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-label);
+}
+
+.panchang-puja-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 18px 21px;
+}
+
+.panchang-puja-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.panchang-demo-label {
+  color: #76143d;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-label);
+}
+
+.panchang-puja-card__date {
+  padding: 5px 9px;
+  border: 1px solid #decdb5;
+  border-radius: 999px;
+  background: #f8f0e3;
+  color: #735a37;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+}
+
+.panchang-puja-card h3,
+.panchang-tithi-card h3 {
+  margin: 10px 0 4px;
+  font-family: var(--app-font-serif);
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+}
+
+.panchang-puja-card__body > p {
+  margin: 0;
+  color: var(--panchang-muted);
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+}
+
+.panchang-puja-card__action {
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--panchang-plum);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panchang-puja-card__detail {
+  width: 100%;
+  margin-top: 3px;
+  padding-top: 10px;
+  border-top: 1px solid #eee3e1;
+  color: #65565a;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+  animation: panchang-reveal .18s ease-out both;
+}
+
+.panchang-puja-card__detail p {
+  margin: 0;
+}
+
+.panchang-tithi-notice {
+  margin: 0 0 16px;
+  padding: 13px 16px;
+  border: 1px solid #d8b9bf;
+  border-left: 4px solid var(--panchang-plum);
+  border-radius: 8px;
+  background: #f6e9ec;
+  color: #5e3043;
+  font-size: var(--type-secondary);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-body);
+}
+
+.panchang-tithi-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+  padding: 2px 1px 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #c9a8b2 transparent;
+  scrollbar-width: thin;
+}
+
+.panchang-tithi-filter {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid #dfd0ca;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #69535a;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+
+.panchang-tithi-filter:hover {
+  border-color: #bf899d;
+}
+
+.panchang-tithi-filter.is-active {
+  border-color: var(--panchang-plum);
+  background: var(--panchang-plum);
+  color: #fffaf3;
+}
+
+.panchang-tithi-list {
+  display: grid;
+  gap: 10px;
+}
+
+.panchang-tithi-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--panchang-line);
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.panchang-tithi-card__art {
+  min-height: 112px;
+  padding: 10px;
+}
+
+.panchang-tithi-card__art span {
+  font-size: var(--type-dense-metadata);
+  letter-spacing: var(--tracking-label);
+}
+
+.panchang-tithi-card__body {
+  align-self: center;
+  min-width: 0;
+  padding: 14px 18px;
+}
+
+.panchang-tithi-card__category {
+  color: #856b70;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.panchang-tithi-card h3 {
+  margin: 4px 0 5px;
+  font-size: var(--type-subheading);
+}
+
+.panchang-tithi-card__date {
+  color: #725b43;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-extrabold);
+}
+
+.panchang-tithi-empty {
+  margin: 0;
+  padding: 23px 18px;
+  border: 1px dashed #d6c6c0;
+  border-radius: 11px;
+  background: #fffaf3;
+  color: var(--panchang-muted);
+  font-size: var(--type-secondary);
+}
+
+.panchang-source {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 34px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #e3d7cf;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+
+.panchang-source__seal {
+  width: 46px;
+  height: 46px;
+}
+
+.panchang-source h2 {
+  margin: 6px 0 11px;
+  font-family: var(--app-font-serif);
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+}
+
+.panchang-source p {
+  max-width: 790px;
+  margin: 0 0 10px;
+  color: #65565a;
+  font-size: var(--type-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.panchang-source__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  color: var(--panchang-plum);
+  font-size: var(--type-secondary);
+  font-weight: var(--weight-extrabold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.panchang-source__link:hover {
+  color: #5c1232;
+}
+
+.panchang-page__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #e7dbd4;
+  color: #8a777b;
+  font-size: var(--type-dense-metadata);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@keyframes panchang-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .panchang-page__shell {
+    width: min(100% - 32px, 650px);
+  }
+
+  .panchang-page__header {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 26px;
+  }
+
+  .panchang-page__heading {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  .panchang-special-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panchang-card__toggle {
+    min-height: 142px;
+  }
+
+  .panchang-celestial__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panchang-celestial__item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .panchang-celestial__item:nth-child(n+3) {
+    border-top: 1px solid #e9dfd4;
+  }
+
+  .panchang-puja-card {
+    grid-template-columns: 1fr;
+  }
+
+  .panchang-puja-card__art {
+    min-height: 112px;
+  }
+}
+
+@media (max-width: 520px) {
+  .panchang-page__shell {
+    width: calc(100% - 28px);
+  }
+
+  .panchang-page__header {
+    padding-bottom: 20px;
+  }
+
+  .panchang-controls {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .panchang-controls__note {
+    grid-column: 1;
+  }
+
+  .panchang-day {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 11px;
+    padding: 16px 14px;
+  }
+
+  .panchang-day__date-mark {
+    width: 52px;
+    height: 60px;
+  }
+
+  .panchang-day__date-mark span {
+    font-size: var(--type-subheading);
+  }
+
+  .panchang-day__status {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-left: 63px;
+  }
+
+  .panchang-section__heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panchang-section__heading > p {
+    max-width: unset;
+    text-align: left;
+  }
+
+  .panchang-section--timings {
+    padding: 17px 13px;
+  }
+
+  .panchang-timing-grid {
+    gap: 9px;
+  }
+
+  .panchang-timing-grid .panchang-card__toggle {
+    min-height: 140px;
+    padding: 13px 11px;
+  }
+
+  .panchang-card__title {
+    font-size: var(--type-body);
+  }
+
+  .panchang-card__category {
+    font-size: var(--type-dense-metadata);
+  }
+
+  .panchang-celestial {
+    padding: 17px 12px 13px;
+  }
+
+  .panchang-celestial__item button {
+    min-height: 106px;
+    padding: 12px 8px;
+    gap: 5px 6px;
+  }
+
+  .panchang-celestial__item button > span:nth-of-type(1) {
+    font-size: var(--type-caption);
+  }
+
+  .panchang-celestial__item strong {
+    font-size: var(--type-dense-metadata);
+  }
+
+  .panchang-source {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .panchang-source h2 {
+    font-size: var(--type-subheading);
+  }
+
+  .panchang-puja-card__body {
+    padding: 15px;
+  }
+
+  .panchang-tithi-card {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+
+  .panchang-tithi-card__art {
+    min-height: 100px;
+    padding: 7px;
+  }
+
+  .panchang-tithi-card__body {
+    padding: 11px 12px;
+  }
+
+  .panchang-tithi-card h3 {
+    font-size: var(--type-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panchang-page *,
+  .panchang-page *::before,
+  .panchang-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

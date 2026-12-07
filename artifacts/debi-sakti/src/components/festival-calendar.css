@@ -1,0 +1,30 @@
+.calendar-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; }
+.calendar-controls h3 { margin:0; text-align:center; }
+.calendar-controls .btn { padding:10px; min-width:42px; min-height:42px; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+.calendar-weekday { font-size:var(--type-caption); text-align:center; font-weight:var(--weight-extrabold); color:#715663; }
+.calendar-day { min-height:56px; display:flex; justify-content:center; align-items:center; text-align:center; border-bottom:1px solid #eaded5; }
+.calendar-day > span { padding:8px; }
+.calendar-day [aria-current="date"] { outline:2px solid #b69453; border-radius:8px; }
+.calendar-event { background:#811642; color:#fff9ef; border-radius:8px; width:100%; padding:8px 1px; font-weight:var(--weight-extrabold); }
+.calendar-event span { display:block; font-size:var(--type-caption); }
+.festival-countdown { font:var(--weight-medium) var(--type-section-heading)/var(--leading-heading) var(--app-font-serif); color:#811642; }
+.festival-calendar { min-width:0; }
+.btn:disabled { cursor:not-allowed; opacity:.6; transform:none; }
+.navlinks { gap:12px; flex-wrap:wrap; }
+.navlinks a { font-size:var(--type-button); }
+.mobile-nav { max-height:calc(100dvh - 100px); overflow-y:auto; }
+.p1-two > *, .grid > * { min-width:0; }
+a:focus-visible, button:focus-visible { outline:3px solid #b69453; outline-offset:3px; }
+section[id] { scroll-margin-top:145px; }
+@media(max-width:1250px) {
+  .navlinks,.nav-actions { display:none; }
+  .navrow { justify-content:space-between; }
+  .mobile-toggle { display:grid; place-items:center; }
+  .mobile-nav { display:grid; gap:0; background:#faf7f0; border-top:1px solid #e9e0d4; padding:6px 18px 14px; }
+  .mobile-nav a { padding:12px 4px; border-bottom:1px solid #ece2d8; font-size:var(--type-button); font-weight:var(--weight-bold); }
+}
+@media(max-width:560px) {
+  .calendar-day { min-height:48px; }
+  .calendar-controls h3 { font-size:var(--type-body); }
+}

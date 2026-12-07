@@ -1,0 +1,85 @@
+.seva-dan-banner {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #f1e9dd;
+}
+
+.seva-dan-banner__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.seva-dan-banner img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 260px);
+  max-height: calc(100dvh - 260px);
+  object-fit: contain;
+}
+
+.seva-dan-introduction {
+  width: min(calc(100% - 32px), 820px);
+  margin: 20px auto 36px;
+}
+
+.seva-dan-introduction__tile {
+  margin: 0;
+  overflow: hidden;
+}
+
+.seva-dan-introduction__tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.seva-dan-offerings {
+  width: min(calc(100% - 32px), 1000px);
+  margin: 20px auto 36px;
+}
+
+.seva-dan-offerings__list {
+  display: grid;
+  gap: 18px;
+}
+
+.seva-dan-offerings__tile {
+  margin: 0;
+  overflow: hidden;
+}
+
+.seva-dan-offerings__tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 480px) {
+  .seva-dan-offerings {
+    width: calc(100% - 20px);
+    margin-top: 14px;
+    margin-bottom: 28px;
+  }
+
+  .seva-dan-introduction {
+    width: calc(100% - 20px);
+    margin-top: 14px;
+    margin-bottom: 28px;
+  }
+
+  .seva-dan-offerings__list {
+    gap: 14px;
+  }
+}

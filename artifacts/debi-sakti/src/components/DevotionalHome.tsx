@@ -1,0 +1,135 @@
+import { Link, useLocation } from 'wouter';
+import { ArrowRight } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import OccasionBanner from './OccasionBanner';
+import { getDailyReflection } from '../home-content';
+import { entities } from '../data';
+import { kaliPujaEvent, daysUntilEvent } from '../event-calendar';
+import { PromotionSlot } from './PromotionSlot';
+import { specimenPromotions } from './specimen-promotions';
+import cosmicArtwork from '../../../../attached_assets/0_13177_1793393733930.png';
+import './devotional-home.css';
+
+export default function DevotionalHome({ language, now }: { language: string; now?: Date }) {
+  const [, navigate] = useLocation();
+  const current = now ?? new Date();
+  const reflection = getDailyReflection(current);
+  const days = daysUntilEvent(current);
+  const upcoming = days >= 0;
+  const tagline = language === 'বাংলা' ? 'এক শক্তি। অনেক রূপ। এক জীবন্ত সংযোগ।'
+    : language === 'हिन्दी' ? 'एक शक्ति। अनेक रूप। एक जीवंत जुड़ाव।'
+    : 'One Shakti. Many Forms. A Living Connection.';
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [questionVisible, setQuestionVisible] = useState(false);
+  const [stageOne] = useState(true);
+  const basePath = import.meta.env?.BASE_URL ?? '/';
+  const audioSrc = `${basePath.endsWith('/') ? basePath : `${basePath}/`}audio/shankh-dhwani.wav`;
+  const revealAll = () => setQuestionVisible(true);
+  const openPreface = () => navigate('/preface');
+  useLayoutEffect(() => {
+    if (stageOne) {
+      document.documentElement.dataset.debiWelcome = 'true';
+      document.body.dataset.debiWelcome = 'true';
+    } else {
+      delete document.documentElement.dataset.debiWelcome;
+      delete document.body.dataset.debiWelcome;
+    }
+    return () => {
+      delete document.documentElement.dataset.debiWelcome;
+      delete document.body.dataset.debiWelcome;
+    };
+  }, [stageOne]);
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.24;
+    audio.play().catch(() => undefined);
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, []);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      revealAll();
+      return;
+    }
+    const questionTimer = window.setTimeout(() => {
+      setQuestionVisible(true);
+    }, 300);
+    return () => window.clearTimeout(questionTimer);
+  }, []);
+  return (
+    <div className={`dh${stageOne ? ' is-stage-one' : ''}`}>
+      <section className="dh-welcome dh-band">
+        <div className="dh-welcome__stage">
+          <img className="dh-welcome__artwork" data-testid="img-cosmic-welcome-artwork" src={cosmicArtwork} alt="A many-armed universal Devi presence formed from galaxies, planets and radiant cosmic energy; not a specific deity." loading="eager" decoding="async" fetchPriority="high" />
+          <h1 className={`dh-question${questionVisible ? ' is-visible' : ''}`} aria-label="What are you looking for?" aria-live="polite" hidden={!questionVisible}>
+            {Array.from('What are you looking for?').map((character, index) => (
+              <span key={`${character}-${index}`} className="dh-question__char" aria-hidden="true" style={{ animationDelay: `${index * 20}ms` }}>{character}</span>
+            ))}
+          </h1>
+          <audio ref={audioRef} src={audioSrc} preload="auto" aria-hidden="true" />
+        </div>
+        <div className="wrap dh-welcome__details">
+          <p className="eyebrow">দেবী শক্তি · देवी शक्ति · THE DIVINE WITHIN</p>
+          <p className="dh-tagline">{tagline}</p>
+          <p className="dh-lead">Welcome, devotee. Sit with the traditions of Devi at your own pace: sacred places, festivals and living practice, from India to the world.</p>
+        </div>
+        <div className="wrap dh-banner"><OccasionBanner language={language} now={current} /></div>
+      </section>
+      {stageOne && <button className="dh-enter" type="button" onClick={openPreface} data-testid="button-welcome-enter">Enter With Devotion <ArrowRight size={17} aria-hidden="true" /></button>}
+
+      <section className="section" aria-labelledby="dh-daily">
+        <div className="wrap">
+          <p className="eyebrow">Daily spiritual content</p>
+          <h2 id="dh-daily" className="dh-h2">Today's reflection</h2>
+          <article className="dh-reflect">
+            <h3>{reflection.name}</h3>
+            <p>{reflection.description}</p>
+            <p className="data-note">Owner-provided introductory devotional summary, not an exhaustive doctrinal definition. This is an editorial reading rotation by Kolkata calendar day, not a Panjika date or an auspicious-day association.</p>
+            <Link className="btn-quiet" href={reflection.href} data-testid="link-home-reflection">Read more <ArrowRight size={14} /></Link>
+          </article>
+        </div>
+      </section>
+
+      <section className="section soft" aria-labelledby="dh-community">
+        <div className="wrap">
+          <p className="eyebrow">Bhakta Satsang</p>
+          <h2 id="dh-community" className="dh-h2">Readings devotees return to</h2>
+          <p className="data-note dh-note">Illustrative editorial samples only. These are not posts, people or live activity.</p>
+          <PromotionSlot promotions={specimenPromotions} />
+          <div className="dh-grid">
+            {entities.stories.map(s => (
+              <Link key={s.name} className="card dh-card" href={s.href} data-testid={`link-home-story-${s.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                <span className="tag">Sample reading</span>
+                <h3>{s.name}</h3>
+                <p>{s.subtitle}</p>
+              </Link>
+            ))}
+          </div>
+          <p><Link className="btn-quiet" href="/community" data-testid="link-home-community">About Satsang <ArrowRight size={14} /></Link></p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="dh-events">
+        <div className="wrap">
+          <p className="eyebrow">{upcoming ? 'Upcoming events' : 'Events'}</p>
+          <h2 id="dh-events" className="dh-h2">{upcoming ? 'Gathering ahead' : 'Event archive'}</h2>
+          {!upcoming && <p className="notice">No other dates are confirmed at this time. The approved event below is shown as an archive.</p>}
+          <article className="dh-event">
+            <span className="event-label">{kaliPujaEvent.dateLabel} · from approved brief; Panjika verification pending</span>
+            <h3>{kaliPujaEvent.title}</h3>
+            <p>{kaliPujaEvent.subtitle}</p>
+            <p><strong>{kaliPujaEvent.supportLine}</strong></p>
+            <p className="data-note">{kaliPujaEvent.venue} The Hindu Mission and Kalighat Temple are distinct institutions; no endorsement by either institution is implied.</p>
+            <p className="data-note">{kaliPujaEvent.panjika}</p>
+            {upcoming && <p className="data-note">{days === 0 ? 'Today by Kolkata calendar date.' : `${days} day${days === 1 ? '' : 's'} to go by calendar date.`}</p>}
+            <p className="data-note">Event artwork: awaiting owner images.</p>
+            <Link className="btn" href={kaliPujaEvent.href} data-testid="link-home-event-details">Event details <ArrowRight size={15} /></Link>
+          </article>
+        </div>
+      </section>
+    </div>
+  );
+}

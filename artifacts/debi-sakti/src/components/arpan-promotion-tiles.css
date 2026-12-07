@@ -1,0 +1,30 @@
+.arpan-promotion-tiles {
+  width: min(calc(100% - 32px), 900px);
+  margin: 18px auto 32px;
+}
+
+.arpan-promotion-tiles__list {
+  display: grid;
+  gap: 16px;
+}
+
+.arpan-promotion-tiles__tile {
+  margin: 0;
+}
+
+.arpan-promotion-tiles__tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 480px) {
+  .arpan-promotion-tiles {
+    width: min(calc(100% - 20px), 900px);
+    margin-top: 12px;
+  }
+
+  .arpan-promotion-tiles__list {
+    gap: 12px;
+  }
+}

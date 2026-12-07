@@ -1,0 +1,166 @@
+.satsang-social-bridge {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e6d9d3;
+  border-radius: 14px;
+  background: #fffaf6;
+}
+
+.satsang-social-bridge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.satsang-social-bridge__actions a,
+.satsang-social-bridge__actions button,
+.satsang-social-bridge__ai button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #e3d3cc;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b2844;
+  font: inherit;
+  font-size: var(--type-button);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.satsang-social-bridge__actions a:hover,
+.satsang-social-bridge__actions button:not(:disabled):hover,
+.satsang-social-bridge__ai button:not(:disabled):hover {
+  border-color: #8f174e;
+  background: #fff4f7;
+}
+
+.satsang-social-bridge__actions button:disabled,
+.satsang-social-bridge__ai button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.satsang-social-bridge__actions small {
+  padding-left: 2px;
+  color: #8a174b;
+  font-size: var(--type-caption);
+}
+
+.satsang-social-bridge__preference,
+.satsang-social-bridge__hint,
+.satsang-social-bridge__ai > small {
+  color: #6b5c61;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+}
+
+.satsang-social-bridge__ai {
+  display: grid;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid #eadfd9;
+}
+
+.satsang-social-bridge__ai > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #612846;
+  font-weight: var(--weight-bold);
+}
+
+.satsang-social-bridge__ai select,
+.satsang-social-bridge__review textarea {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #d8c7bf;
+  border-radius: 10px;
+  background: #fff;
+  color: #36252d;
+  font: inherit;
+}
+
+.satsang-social-bridge__ai select {
+  min-width: 150px;
+}
+
+.satsang-social-bridge__ai button {
+  justify-self: start;
+  border-color: #791f4b;
+  background: #791f4b;
+  color: #fffaf2;
+}
+
+.satsang-social-bridge__review {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #d8c3ad;
+  border-radius: 12px;
+  background: #fff8ed;
+}
+
+.satsang-social-bridge__review label {
+  display: grid;
+  gap: 6px;
+  color: #4c283a;
+  font-size: var(--type-label);
+  font-weight: var(--weight-bold);
+}
+
+.satsang-social-bridge__review textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.satsang-social-bridge__status {
+  min-height: 1.25em;
+  margin: 0;
+  color: #365b42;
+  font-size: var(--type-caption);
+}
+
+.satsang-social-bridge__status.is-error {
+  color: #a52a2a;
+}
+
+.satsang-social-bridge--private {
+  color: #614e58;
+  font-size: var(--type-secondary);
+  line-height: var(--leading-body);
+}
+
+.satsang-social-bridge--private p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .satsang-social-bridge {
+    padding: 10px;
+  }
+
+  .satsang-social-bridge__actions > a,
+  .satsang-social-bridge__actions > button {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+    padding: 8px 9px;
+    font-size: var(--type-caption);
+  }
+
+  .satsang-social-bridge__ai > label {
+    align-items: flex-start;
+  }
+
+  .satsang-social-bridge__ai select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

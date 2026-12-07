@@ -1,0 +1,31 @@
+.pp-identity { margin: 0 auto 20px; width: min(100%, 860px); }
+.pp-profile-name-field { display: grid; gap: 6px; margin: 12px 0 6px; font-size: var(--type-label); font-weight: var(--weight-bold); }
+.pp-profile-name-field input {
+  width: min(100%, 480px);
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #cbbac0;
+  border-radius: 6px;
+  background: #fff;
+  color: #34242c;
+  font: inherit;
+}
+.pp-identity-error { color: #9b1c31; }
+.pp { padding-top: 40px; padding-bottom: 56px; min-width: 0; }
+.pp * { min-width: 0; overflow-wrap: anywhere; }
+.pp h1 { font: var(--weight-medium) var(--type-page-title)/var(--leading-tight) var(--app-font-serif); letter-spacing:var(--tracking-tight); color: #421a2e; margin: 10px 0 16px; }
+.pp-notice { border-left: 3px solid #b09463; background: #f4eee5; padding: 14px 18px; color: #55464b; font-size:var(--type-body); line-height: var(--leading-body); max-width: 760px; margin: 14px 0; }
+.pp-jump { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 26px; }
+.pp-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid #9f496b; border-radius: 999px; color: #791540; font-weight: var(--weight-bold); font-size: var(--type-caption); }
+.pp-jump a:hover { background: #f0dfe6; }
+.pp a:focus-visible { outline: 3px solid #8d174c; outline-offset: 3px; }
+.pp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 18px; }
+.pp-card { border: 1px solid #e7ded2; background: #fffdf8; border-radius: 13px; padding: 22px; scroll-margin-top: 180px; }
+.pp-card h2 { font: var(--weight-medium) var(--type-section-heading)/var(--leading-heading) var(--app-font-serif); color: #421a2e; margin: 0 0 8px; }
+.pp-card h3 { font-size: var(--type-dense-metadata); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: #8d174c; margin: 16px 0 6px; }
+.pp-card p, .pp-card li { color: #55464b; font-size:var(--type-body); line-height: var(--leading-body); }
+.pp-card ul { margin: 0; padding-left: 20px; }
+.pp-note { border-top: 1px solid #e7ded2; margin: 14px 0 0; padding-top: 12px; font-size: var(--type-secondary); }
+.pp-dist { background: #efe4d5; margin-bottom: 18px; }
+.pp-cross { margin-bottom: 0; }
+@media (max-width: 760px) { .pp-grid { grid-template-columns: 1fr; } .pp { padding-top: 28px; } .pp-card { padding: 18px; } }

@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "DEBI SAKTI — THE DIVINE WITHIN",
+  "short_name": "DEBI SAKTI",
+  "description": "Explore DEBI SAKTI traditions, sacred places, practice, and community.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#fffaf1",
+  "theme_color": "#7d1647",
+  "icons": [
+    {
+      "src": "/brand/debi-sakti-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/debi-sakti-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

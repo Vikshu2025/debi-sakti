@@ -1,0 +1,89 @@
+.profile-cover {
+  min-width: 0;
+  margin: 0 0 28px;
+  color: #382733;
+}
+
+.profile-cover__frame {
+  position: relative;
+  border: 1px solid #e4d7ca;
+  border-radius: 15px 15px 15px 4px;
+  background: #eee3d2;
+  box-shadow: 0 9px 28px rgba(75, 39, 55, .07);
+}
+
+.profile-cover__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+
+.profile-cover__photo-picker {
+  position: absolute;
+  bottom: -37.333px;
+  left: 0;
+  display: grid;
+  width: 112px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 4px solid #fffaf2;
+  border-radius: 9px;
+  background: #f2e9dc;
+  box-shadow: 0 4px 14px rgba(54, 30, 43, .16);
+  cursor: pointer;
+}
+
+.profile-cover__photo-picker:focus-within {
+  outline: 3px solid #8d174c;
+  outline-offset: 3px;
+}
+
+.profile-cover__photo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.profile-cover__photo-prompt {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  color: #65485a;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-bold);
+}
+
+.profile-cover__photo-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.profile-cover__photo-note {
+  min-height: 1.4em;
+  margin: 6px 0 0 124px;
+  color: #766872;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+}
+
+@media (max-width: 760px) {
+  .profile-cover { margin-bottom: 26px; }
+  .profile-cover__frame { border-radius: 12px; }
+}
+
+@media (max-width: 520px) {
+  .profile-cover { margin-bottom: 26px; }
+  .profile-cover__photo-picker { width: 84px; bottom: -28px; }
+  .profile-cover__photo-note { margin-left: 96px; font-size: var(--type-caption); }
+}
