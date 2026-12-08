@@ -858,6 +858,406 @@ export interface SevakAnswer {
   citations: SevakAnswerCitationsItem[];
 }
 
+export type EventRegistrationInputAttendancePreference = typeof EventRegistrationInputAttendancePreference[keyof typeof EventRegistrationInputAttendancePreference];
+
+
+export const EventRegistrationInputAttendancePreference = {
+  online: 'online',
+  'in-person': 'in-person',
+  undecided: 'undecided',
+} as const;
+
+export interface EventRegistrationInput {
+  /** @maxLength 254 */
+  email: string;
+  consent: true;
+  submissionToken: string;
+  /**
+     * Anti-spam field; must remain empty
+     * @maxLength 0
+     */
+  website: string;
+  attendancePreference?: EventRegistrationInputAttendancePreference;
+}
+
+export interface RegistrationAvailability {
+  enabled: boolean;
+  developmentOnly: boolean;
+  message: string;
+  privacyVersion: string;
+}
+
+export type RegistrationConfirmationStatus = typeof RegistrationConfirmationStatus[keyof typeof RegistrationConfirmationStatus];
+
+
+export const RegistrationConfirmationStatus = {
+  persisted: 'persisted',
+} as const;
+
+export interface RegistrationConfirmation {
+  status: RegistrationConfirmationStatus;
+  reference: string;
+  message: string;
+}
+
+export interface RegistrationMessage {
+  message: string;
+}
+
+export type PujaScheduleConfigPackageRates = {
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  single: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  'two-persons': number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  family: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  'large-family': number | null;
+};
+
+export interface PujaScheduleConfig {
+  /** @nullable */
+  date: string | null;
+  /** @nullable */
+  venue: string | null;
+  /** @nullable */
+  timing: string | null;
+  packageRates: PujaScheduleConfigPackageRates;
+}
+
+export type PujaBookingStatusBookingStatus = typeof PujaBookingStatusBookingStatus[keyof typeof PujaBookingStatusBookingStatus];
+
+
+export const PujaBookingStatusBookingStatus = {
+  pending_verification: 'pending_verification',
+  confirmed: 'confirmed',
+  declined: 'declined',
+  cancelled: 'cancelled',
+} as const;
+
+export type PujaBookingStatusPaymentStatus = typeof PujaBookingStatusPaymentStatus[keyof typeof PujaBookingStatusPaymentStatus];
+
+
+export const PujaBookingStatusPaymentStatus = {
+  not_started: 'not_started',
+  pending: 'pending',
+  successful: 'successful',
+  failed: 'failed',
+  refunded: 'refunded',
+} as const;
+
+export interface PujaBookingStatus {
+  id: string;
+  reference: string;
+  deityName: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  pujaDate: string;
+  bookingStatus: PujaBookingStatusBookingStatus;
+  paymentStatus: PujaBookingStatusPaymentStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PujaBookingStatusList {
+  bookings: PujaBookingStatus[];
+  hasMore: boolean;
+}
+
+export interface PujaDraftLineItem {
+  id: string;
+  name: string;
+  amount: number;
+}
+
+export type PujaDraftQuotePackage = {
+  id: string;
+  name: string;
+  peopleCount: string;
+  amount: number;
+};
+
+export type PujaDraftQuoteCurrency = typeof PujaDraftQuoteCurrency[keyof typeof PujaDraftQuoteCurrency];
+
+
+export const PujaDraftQuoteCurrency = {
+  INR: 'INR',
+} as const;
+
+export interface PujaDraftQuote {
+  package: PujaDraftQuotePackage;
+  arpanItems: PujaDraftLineItem[];
+  arpanSubtotal: number;
+  sevaItems: PujaDraftLineItem[];
+  sevaSubtotal: number;
+  grandTotal: number;
+  currency: PujaDraftQuoteCurrency;
+}
+
+export type PujaDeliveryAddressCountryCode = typeof PujaDeliveryAddressCountryCode[keyof typeof PujaDeliveryAddressCountryCode];
+
+
+export const PujaDeliveryAddressCountryCode = {
+  IN: 'IN',
+} as const;
+
+export interface PujaDeliveryAddress {
+  countryCode: PujaDeliveryAddressCountryCode;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  recipientName: string;
+  /**
+     * @maxLength 24
+     * @pattern ^\+?[0-9][0-9\s().-]{6,19}$
+     */
+  mobile: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  houseNumber: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  streetAddress: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  locality: string;
+  /** @maxLength 120 */
+  landmark?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  state: string;
+  /** @pattern ^[0-9]{6}$ */
+  pinCode: string;
+  /** @maxLength 500 */
+  instructions?: string;
+}
+
+export interface ProfileSavedAddressInput {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  label: string;
+  address: PujaDeliveryAddress;
+  isPreferred?: boolean;
+}
+
+export interface ProfileSavedAddress {
+  id: string;
+  label: string;
+  address: PujaDeliveryAddress;
+  isPreferred: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProfileSavedAddressList {
+  addresses: ProfileSavedAddress[];
+}
+
+export interface ProfileSavedAddressResponse {
+  address: ProfileSavedAddress;
+}
+
+export interface PujaCheckoutInput {
+  sourceDraftId: string;
+  idempotencyKey: string;
+}
+
+export type PujaCheckoutDeitySlug = typeof PujaCheckoutDeitySlug[keyof typeof PujaCheckoutDeitySlug];
+
+
+export const PujaCheckoutDeitySlug = {
+  kali: 'kali',
+  tara: 'tara',
+  bhavatarini: 'bhavatarini',
+  adya: 'adya',
+  'das-mahavidya': 'das-mahavidya',
+  'vishnu-sahasranam': 'vishnu-sahasranam',
+  'neel-saraswati': 'neel-saraswati',
+  bagalamukhi: 'bagalamukhi',
+} as const;
+
+export type PujaCheckoutDeityName = typeof PujaCheckoutDeityName[keyof typeof PujaCheckoutDeityName];
+
+
+export const PujaCheckoutDeityName = {
+  Kali: 'Kali',
+  Maa_Tara: 'Maa Tara',
+  Maa_Bhavatarini: 'Maa Bhavatarini',
+  Maa_Adya: 'Maa Adya',
+  Das_Mahavidya: 'Das Mahavidya',
+  Vishnu_Sahasranam: 'Vishnu Sahasranam',
+  Neel_Saraswati: 'Neel Saraswati',
+  Maa_Bagalamukhi: 'Maa Bagalamukhi',
+} as const;
+
+export type PujaCheckoutCategory = typeof PujaCheckoutCategory[keyof typeof PujaCheckoutCategory];
+
+
+export const PujaCheckoutCategory = {
+  Regular: 'Regular',
+  Special: 'Special',
+} as const;
+
+export type PujaCheckoutPackageId = typeof PujaCheckoutPackageId[keyof typeof PujaCheckoutPackageId];
+
+
+export const PujaCheckoutPackageId = {
+  single: 'single',
+  'two-persons': 'two-persons',
+  family: 'family',
+  'large-family': 'large-family',
+} as const;
+
+export type PujaCheckoutFulfilment = typeof PujaCheckoutFulfilment[keyof typeof PujaCheckoutFulfilment];
+
+
+export const PujaCheckoutFulfilment = {
+  delivered: 'delivered',
+  temple: 'temple',
+  distressed: 'distressed',
+} as const;
+
+export type PujaCheckoutCheckoutStatus = typeof PujaCheckoutCheckoutStatus[keyof typeof PujaCheckoutCheckoutStatus];
+
+
+export const PujaCheckoutCheckoutStatus = {
+  awaiting_address: 'awaiting_address',
+  ready_for_payment: 'ready_for_payment',
+  expired: 'expired',
+  cancelled: 'cancelled',
+} as const;
+
+export type PujaCheckoutBookingStatus = typeof PujaCheckoutBookingStatus[keyof typeof PujaCheckoutBookingStatus];
+
+
+export const PujaCheckoutBookingStatus = {
+  not_submitted: 'not_submitted',
+} as const;
+
+export type PujaCheckoutPaymentStatus = typeof PujaCheckoutPaymentStatus[keyof typeof PujaCheckoutPaymentStatus];
+
+
+export const PujaCheckoutPaymentStatus = {
+  not_started: 'not_started',
+} as const;
+
+export interface PujaCheckout {
+  id: string;
+  sourceDraftId: string;
+  deitySlug: PujaCheckoutDeitySlug;
+  deityName: PujaCheckoutDeityName;
+  category: PujaCheckoutCategory;
+  packageId: PujaCheckoutPackageId;
+  pujaDate: string;
+  fulfilment: PujaCheckoutFulfilment;
+  quote: PujaDraftQuote;
+  checkoutStatus: PujaCheckoutCheckoutStatus;
+  bookingStatus: PujaCheckoutBookingStatus;
+  paymentStatus: PujaCheckoutPaymentStatus;
+  paymentEnabled: false;
+  addressCollectionEnabled: boolean;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface PujaCheckoutResponse {
+  checkout: PujaCheckout;
+  message: string;
+}
+
+export interface PujaCheckoutAddressList {
+  addresses: ProfileSavedAddress[];
+}
+
+export type PujaCheckoutAddressConfirmationInput = {
+  mode: 'saved';
+  savedAddressId: string;
+  confirmationKey: string;
+  confirmForTransaction: true;
+} | {
+  mode: 'one_time';
+  address: PujaDeliveryAddress;
+  confirmationKey: string;
+  confirmForTransaction: true;
+  saveAsProfileAddress: boolean;
+  /** @maxLength 40 */
+  profileLabel?: string;
+};
+
+export interface PujaCheckoutDeliveryAddressResponse {
+  checkoutId: string;
+  deliveryAddress: PujaDeliveryAddress;
+  confirmedAt: string;
+}
+
+export interface TelegramMiniAppInitDataInput {
+  /**
+     * @minLength 1
+     * @maxLength 8192
+     */
+  initData: string;
+}
+
+export interface TelegramMiniAppVerification {
+  verified: true;
+  /** Unix timestamp from verified Telegram launch data */
+  authDate: number;
+}
+
+export type CommunitySocialCaptionInputPlatform = typeof CommunitySocialCaptionInputPlatform[keyof typeof CommunitySocialCaptionInputPlatform];
+
+
+export const CommunitySocialCaptionInputPlatform = {
+  whatsapp: 'whatsapp',
+  instagram: 'instagram',
+  facebook: 'facebook',
+  telegram: 'telegram',
+} as const;
+
+export interface CommunitySocialCaptionInput {
+  platform: CommunitySocialCaptionInputPlatform;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  caption: string;
+}
+
+export interface CommunitySocialCaptionResponse {
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  caption: string;
+}
+
 export type ListPublicCommunitiesParams = {
 /**
  * @maxLength 100

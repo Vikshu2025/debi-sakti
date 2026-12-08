@@ -45,12 +45,28 @@ import type {
   CommunityReportResponse,
   CommunityResponse,
   CommunityReviewInput,
+  CommunitySocialCaptionInput,
+  CommunitySocialCaptionResponse,
   CommunityUpdateInput,
   CommunityUpdateResponse,
+  EventRegistrationInput,
   HealthStatus,
   ListCommunityPostCommentsParams,
   ListCommunityPostsParams,
   ListPublicCommunitiesParams,
+  ProfileSavedAddressInput,
+  ProfileSavedAddressList,
+  ProfileSavedAddressResponse,
+  PujaBookingStatusList,
+  PujaCheckoutAddressConfirmationInput,
+  PujaCheckoutAddressList,
+  PujaCheckoutDeliveryAddressResponse,
+  PujaCheckoutInput,
+  PujaCheckoutResponse,
+  PujaScheduleConfig,
+  RegistrationAvailability,
+  RegistrationConfirmation,
+  RegistrationMessage,
   SatsangDistributionCancelInput,
   SatsangDistributionDecision,
   SatsangDistributionDetailResponse,
@@ -61,7 +77,9 @@ import type {
   SatsangDistributionUpdate,
   SevakAnswer,
   SevakInput,
-  SevakStatus
+  SevakStatus,
+  TelegramMiniAppInitDataInput,
+  TelegramMiniAppVerification
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -332,6 +350,1239 @@ export const useAskAiSevak = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getAskAiSevakMutationOptions(options));
+    }
+
+export const getGetEventRegistrationStatusUrl = () => {
+
+
+
+
+  return `/api/event-registration`
+}
+
+/**
+ * @summary Registration availability and privacy policy; never returns registrants
+ */
+export const getEventRegistrationStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<RegistrationAvailability> => {
+
+  return customFetch<RegistrationAvailability>(getGetEventRegistrationStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEventRegistrationStatusQueryKey = () => {
+    return [
+    `/api/event-registration`
+    ] as const;
+    }
+
+
+export const getGetEventRegistrationStatusQueryOptions = <TData = Awaited<ReturnType<typeof getEventRegistrationStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEventRegistrationStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventRegistrationStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventRegistrationStatus>>> = ({ signal }) => getEventRegistrationStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventRegistrationStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEventRegistrationStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getEventRegistrationStatus>>>
+export type GetEventRegistrationStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Registration availability and privacy policy; never returns registrants
+ */
+
+export function useGetEventRegistrationStatus<TData = Awaited<ReturnType<typeof getEventRegistrationStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEventRegistrationStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEventRegistrationStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitEventRegistrationUrl = () => {
+
+
+
+
+  return `/api/event-registration`
+}
+
+/**
+ * @summary Submit a private event registration request
+ */
+export const submitEventRegistration = async (eventRegistrationInput: EventRegistrationInput, options?: Parameters<typeof customFetch>[1]): Promise<RegistrationConfirmation | RegistrationMessage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RegistrationConfirmation | RegistrationMessage>(getSubmitEventRegistrationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(eventRegistrationInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitEventRegistrationMutationKey = () => ['submitEventRegistration'] as const;
+
+export const getSubmitEventRegistrationMutationOptions = <TError = ErrorType<RegistrationMessage | void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitEventRegistration>>, TError,SubmitEventRegistrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitEventRegistration>>, TError,SubmitEventRegistrationMutationVariables, TContext> => {
+
+const mutationKey = getSubmitEventRegistrationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitEventRegistration>>, SubmitEventRegistrationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitEventRegistration(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitEventRegistrationMutationResult = NonNullable<Awaited<ReturnType<typeof submitEventRegistration>>>
+    export type SubmitEventRegistrationMutationBody = BodyType<EventRegistrationInput>
+    export type SubmitEventRegistrationMutationError = ErrorType<RegistrationMessage | void>
+    export type SubmitEventRegistrationMutationVariables = {data: BodyType<EventRegistrationInput>}
+
+    /**
+ * @summary Submit a private event registration request
+ */
+export const useSubmitEventRegistration = <TError = ErrorType<RegistrationMessage | void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitEventRegistration>>, TError,SubmitEventRegistrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitEventRegistration>>,
+        TError,
+        SubmitEventRegistrationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitEventRegistrationMutationOptions(options));
+    }
+
+export const getGetPujaScheduleUrl = (deitySlug: 'das-mahavidya' | 'vishnu-sahasranam' | 'neel-saraswati' | 'bagalamukhi',) => {
+
+
+
+
+  return `/api/puja-drafts/${deitySlug}/schedule`
+}
+
+/**
+ * @summary Read centrally published Puja schedule and package rates
+ */
+export const getPujaSchedule = async (deitySlug: 'das-mahavidya' | 'vishnu-sahasranam' | 'neel-saraswati' | 'bagalamukhi', options?: Parameters<typeof customFetch>[1]): Promise<PujaScheduleConfig> => {
+
+  return customFetch<PujaScheduleConfig>(getGetPujaScheduleUrl(deitySlug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPujaScheduleQueryKey = (deitySlug: 'das-mahavidya' | 'vishnu-sahasranam' | 'neel-saraswati' | 'bagalamukhi',) => {
+    return [
+    `/api/puja-drafts/${deitySlug}/schedule`
+    ] as const;
+    }
+
+
+export const getGetPujaScheduleQueryOptions = <TData = Awaited<ReturnType<typeof getPujaSchedule>>, TError = ErrorType<void>>(deitySlug: 'das-mahavidya' | 'vishnu-sahasranam' | 'neel-saraswati' | 'bagalamukhi', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPujaScheduleQueryKey(deitySlug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPujaSchedule>>> = ({ signal }) => getPujaSchedule(deitySlug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: deitySlug !== null && deitySlug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPujaSchedule>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPujaScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof getPujaSchedule>>>
+export type GetPujaScheduleQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read centrally published Puja schedule and package rates
+ */
+
+export function useGetPujaSchedule<TData = Awaited<ReturnType<typeof getPujaSchedule>>, TError = ErrorType<void>>(
+ deitySlug: 'das-mahavidya' | 'vishnu-sahasranam' | 'neel-saraswati' | 'bagalamukhi', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPujaScheduleQueryOptions(deitySlug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPujaBookingStatusesUrl = () => {
+
+
+
+
+  return `/api/puja-bookings`
+}
+
+/**
+ * @summary List owner-scoped booking references and status only
+ */
+export const listPujaBookingStatuses = async ( options?: Parameters<typeof customFetch>[1]): Promise<PujaBookingStatusList> => {
+
+  return customFetch<PujaBookingStatusList>(getListPujaBookingStatusesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPujaBookingStatusesQueryKey = () => {
+    return [
+    `/api/puja-bookings`
+    ] as const;
+    }
+
+
+export const getListPujaBookingStatusesQueryOptions = <TData = Awaited<ReturnType<typeof listPujaBookingStatuses>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPujaBookingStatuses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPujaBookingStatusesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPujaBookingStatuses>>> = ({ signal }) => listPujaBookingStatuses({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPujaBookingStatuses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPujaBookingStatusesQueryResult = NonNullable<Awaited<ReturnType<typeof listPujaBookingStatuses>>>
+export type ListPujaBookingStatusesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List owner-scoped booking references and status only
+ */
+
+export function useListPujaBookingStatuses<TData = Awaited<ReturnType<typeof listPujaBookingStatuses>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPujaBookingStatuses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPujaBookingStatusesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePujaCheckoutUrl = () => {
+
+
+
+
+  return `/api/puja-checkouts`
+}
+
+/**
+ * Does not submit a booking or initiate payment. The feature remains disabled until storage and operational approvals are complete.
+ * @summary Create an owner-scoped pre-payment checkout session
+ */
+export const createPujaCheckout = async (pujaCheckoutInput: PujaCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaCheckoutResponse>(getCreatePujaCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaCheckoutInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePujaCheckoutMutationKey = () => ['createPujaCheckout'] as const;
+
+export const getCreatePujaCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPujaCheckout>>, TError,CreatePujaCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPujaCheckout>>, TError,CreatePujaCheckoutMutationVariables, TContext> => {
+
+const mutationKey = getCreatePujaCheckoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPujaCheckout>>, CreatePujaCheckoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPujaCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePujaCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof createPujaCheckout>>>
+    export type CreatePujaCheckoutMutationBody = BodyType<PujaCheckoutInput>
+    export type CreatePujaCheckoutMutationError = ErrorType<void>
+    export type CreatePujaCheckoutMutationVariables = {data: BodyType<PujaCheckoutInput>}
+
+    /**
+ * @summary Create an owner-scoped pre-payment checkout session
+ */
+export const useCreatePujaCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPujaCheckout>>, TError,CreatePujaCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPujaCheckout>>,
+        TError,
+        CreatePujaCheckoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePujaCheckoutMutationOptions(options));
+    }
+
+export const getGetPujaCheckoutUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}`
+}
+
+/**
+ * @summary Retrieve an owner-scoped pre-payment checkout
+ */
+export const getPujaCheckout = async (checkoutId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutResponse> => {
+
+  return customFetch<PujaCheckoutResponse>(getGetPujaCheckoutUrl(checkoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPujaCheckoutQueryKey = (checkoutId: string,) => {
+    return [
+    `/api/puja-checkouts/${checkoutId}`
+    ] as const;
+    }
+
+
+export const getGetPujaCheckoutQueryOptions = <TData = Awaited<ReturnType<typeof getPujaCheckout>>, TError = ErrorType<void>>(checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckout>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPujaCheckoutQueryKey(checkoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPujaCheckout>>> = ({ signal }) => getPujaCheckout(checkoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkoutId !== null && checkoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckout>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPujaCheckoutQueryResult = NonNullable<Awaited<ReturnType<typeof getPujaCheckout>>>
+export type GetPujaCheckoutQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve an owner-scoped pre-payment checkout
+ */
+
+export function useGetPujaCheckout<TData = Awaited<ReturnType<typeof getPujaCheckout>>, TError = ErrorType<void>>(
+ checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckout>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPujaCheckoutQueryOptions(checkoutId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPujaCheckoutSavedAddressesUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}/saved-addresses`
+}
+
+/**
+ * @summary List the owner's saved addresses for a delivery checkout
+ */
+export const listPujaCheckoutSavedAddresses = async (checkoutId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutAddressList> => {
+
+  return customFetch<PujaCheckoutAddressList>(getListPujaCheckoutSavedAddressesUrl(checkoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPujaCheckoutSavedAddressesQueryKey = (checkoutId: string,) => {
+    return [
+    `/api/puja-checkouts/${checkoutId}/saved-addresses`
+    ] as const;
+    }
+
+
+export const getListPujaCheckoutSavedAddressesQueryOptions = <TData = Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError = ErrorType<void>>(checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPujaCheckoutSavedAddressesQueryKey(checkoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>> = ({ signal }) => listPujaCheckoutSavedAddresses(checkoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkoutId !== null && checkoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPujaCheckoutSavedAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>>
+export type ListPujaCheckoutSavedAddressesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the owner's saved addresses for a delivery checkout
+ */
+
+export function useListPujaCheckoutSavedAddresses<TData = Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError = ErrorType<void>>(
+ checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPujaCheckoutSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPujaCheckoutSavedAddressesQueryOptions(checkoutId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPujaCheckoutDeliveryAddressUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}/delivery-address`
+}
+
+/**
+ * @summary Retrieve the owner's confirmed checkout address
+ */
+export const getPujaCheckoutDeliveryAddress = async (checkoutId: string, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutDeliveryAddressResponse> => {
+
+  return customFetch<PujaCheckoutDeliveryAddressResponse>(getGetPujaCheckoutDeliveryAddressUrl(checkoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPujaCheckoutDeliveryAddressQueryKey = (checkoutId: string,) => {
+    return [
+    `/api/puja-checkouts/${checkoutId}/delivery-address`
+    ] as const;
+    }
+
+
+export const getGetPujaCheckoutDeliveryAddressQueryOptions = <TData = Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError = ErrorType<void>>(checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPujaCheckoutDeliveryAddressQueryKey(checkoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>> = ({ signal }) => getPujaCheckoutDeliveryAddress(checkoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkoutId !== null && checkoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPujaCheckoutDeliveryAddressQueryResult = NonNullable<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>>
+export type GetPujaCheckoutDeliveryAddressQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve the owner's confirmed checkout address
+ */
+
+export function useGetPujaCheckoutDeliveryAddress<TData = Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError = ErrorType<void>>(
+ checkoutId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPujaCheckoutDeliveryAddress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPujaCheckoutDeliveryAddressQueryOptions(checkoutId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmPujaCheckoutDeliveryAddressUrl = (checkoutId: string,) => {
+
+
+
+
+  return `/api/puja-checkouts/${checkoutId}/delivery-address`
+}
+
+/**
+ * @summary Explicitly confirm a saved or one-time address for this checkout
+ */
+export const confirmPujaCheckoutDeliveryAddress = async (checkoutId: string,
+    pujaCheckoutAddressConfirmationInput: PujaCheckoutAddressConfirmationInput, options?: Parameters<typeof customFetch>[1]): Promise<PujaCheckoutDeliveryAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PujaCheckoutDeliveryAddressResponse>(getConfirmPujaCheckoutDeliveryAddressUrl(checkoutId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pujaCheckoutAddressConfirmationInput)
+  }
+);}
+
+
+
+
+
+export const getConfirmPujaCheckoutDeliveryAddressMutationKey = () => ['confirmPujaCheckoutDeliveryAddress'] as const;
+
+export const getConfirmPujaCheckoutDeliveryAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, TError,ConfirmPujaCheckoutDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, TError,ConfirmPujaCheckoutDeliveryAddressMutationVariables, TContext> => {
+
+const mutationKey = getConfirmPujaCheckoutDeliveryAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, ConfirmPujaCheckoutDeliveryAddressMutationVariables> = (props) => {
+          const {checkoutId,data} = props ?? {};
+
+          return  confirmPujaCheckoutDeliveryAddress(checkoutId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmPujaCheckoutDeliveryAddressMutationResult = NonNullable<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>>
+    export type ConfirmPujaCheckoutDeliveryAddressMutationBody = BodyType<PujaCheckoutAddressConfirmationInput>
+    export type ConfirmPujaCheckoutDeliveryAddressMutationError = ErrorType<void>
+    export type ConfirmPujaCheckoutDeliveryAddressMutationVariables = {checkoutId: string;data: BodyType<PujaCheckoutAddressConfirmationInput>}
+
+    /**
+ * @summary Explicitly confirm a saved or one-time address for this checkout
+ */
+export const useConfirmPujaCheckoutDeliveryAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>, TError,ConfirmPujaCheckoutDeliveryAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmPujaCheckoutDeliveryAddress>>,
+        TError,
+        ConfirmPujaCheckoutDeliveryAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmPujaCheckoutDeliveryAddressMutationOptions(options));
+    }
+
+export const getListProfileSavedAddressesUrl = () => {
+
+
+
+
+  return `/api/profile/addresses`
+}
+
+/**
+ * @summary List the signed-in owner's reusable Profile addresses
+ */
+export const listProfileSavedAddresses = async ( options?: Parameters<typeof customFetch>[1]): Promise<ProfileSavedAddressList> => {
+
+  return customFetch<ProfileSavedAddressList>(getListProfileSavedAddressesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListProfileSavedAddressesQueryKey = () => {
+    return [
+    `/api/profile/addresses`
+    ] as const;
+    }
+
+
+export const getListProfileSavedAddressesQueryOptions = <TData = Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListProfileSavedAddressesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProfileSavedAddresses>>> = ({ signal }) => listProfileSavedAddresses({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListProfileSavedAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof listProfileSavedAddresses>>>
+export type ListProfileSavedAddressesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the signed-in owner's reusable Profile addresses
+ */
+
+export function useListProfileSavedAddresses<TData = Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listProfileSavedAddresses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListProfileSavedAddressesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateProfileSavedAddressUrl = () => {
+
+
+
+
+  return `/api/profile/addresses`
+}
+
+/**
+ * @summary Add a reusable Profile address
+ */
+export const createProfileSavedAddress = async (profileSavedAddressInput: ProfileSavedAddressInput, options?: Parameters<typeof customFetch>[1]): Promise<ProfileSavedAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfileSavedAddressResponse>(getCreateProfileSavedAddressUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(profileSavedAddressInput)
+  }
+);}
+
+
+
+
+
+export const getCreateProfileSavedAddressMutationKey = () => ['createProfileSavedAddress'] as const;
+
+export const getCreateProfileSavedAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProfileSavedAddress>>, TError,CreateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createProfileSavedAddress>>, TError,CreateProfileSavedAddressMutationVariables, TContext> => {
+
+const mutationKey = getCreateProfileSavedAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createProfileSavedAddress>>, CreateProfileSavedAddressMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createProfileSavedAddress(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProfileSavedAddressMutationResult = NonNullable<Awaited<ReturnType<typeof createProfileSavedAddress>>>
+    export type CreateProfileSavedAddressMutationBody = BodyType<ProfileSavedAddressInput>
+    export type CreateProfileSavedAddressMutationError = ErrorType<void>
+    export type CreateProfileSavedAddressMutationVariables = {data: BodyType<ProfileSavedAddressInput>}
+
+    /**
+ * @summary Add a reusable Profile address
+ */
+export const useCreateProfileSavedAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProfileSavedAddress>>, TError,CreateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createProfileSavedAddress>>,
+        TError,
+        CreateProfileSavedAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateProfileSavedAddressMutationOptions(options));
+    }
+
+export const getUpdateProfileSavedAddressUrl = (addressId: string,) => {
+
+
+
+
+  return `/api/profile/addresses/${addressId}`
+}
+
+/**
+ * @summary Update an owned reusable Profile address
+ */
+export const updateProfileSavedAddress = async (addressId: string,
+    profileSavedAddressInput: ProfileSavedAddressInput, options?: Parameters<typeof customFetch>[1]): Promise<ProfileSavedAddressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfileSavedAddressResponse>(getUpdateProfileSavedAddressUrl(addressId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(profileSavedAddressInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateProfileSavedAddressMutationKey = () => ['updateProfileSavedAddress'] as const;
+
+export const getUpdateProfileSavedAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfileSavedAddress>>, TError,UpdateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProfileSavedAddress>>, TError,UpdateProfileSavedAddressMutationVariables, TContext> => {
+
+const mutationKey = getUpdateProfileSavedAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProfileSavedAddress>>, UpdateProfileSavedAddressMutationVariables> = (props) => {
+          const {addressId,data} = props ?? {};
+
+          return  updateProfileSavedAddress(addressId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProfileSavedAddressMutationResult = NonNullable<Awaited<ReturnType<typeof updateProfileSavedAddress>>>
+    export type UpdateProfileSavedAddressMutationBody = BodyType<ProfileSavedAddressInput>
+    export type UpdateProfileSavedAddressMutationError = ErrorType<void>
+    export type UpdateProfileSavedAddressMutationVariables = {addressId: string;data: BodyType<ProfileSavedAddressInput>}
+
+    /**
+ * @summary Update an owned reusable Profile address
+ */
+export const useUpdateProfileSavedAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfileSavedAddress>>, TError,UpdateProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateProfileSavedAddress>>,
+        TError,
+        UpdateProfileSavedAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateProfileSavedAddressMutationOptions(options));
+    }
+
+export const getDeleteProfileSavedAddressUrl = (addressId: string,) => {
+
+
+
+
+  return `/api/profile/addresses/${addressId}`
+}
+
+/**
+ * @summary Delete an owned Profile address after explicit confirmation
+ */
+export const deleteProfileSavedAddress = async (addressId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteProfileSavedAddressUrl(addressId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteProfileSavedAddressMutationKey = () => ['deleteProfileSavedAddress'] as const;
+
+export const getDeleteProfileSavedAddressMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, TError,DeleteProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, TError,DeleteProfileSavedAddressMutationVariables, TContext> => {
+
+const mutationKey = getDeleteProfileSavedAddressMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, DeleteProfileSavedAddressMutationVariables> = (props) => {
+          const {addressId} = props ?? {};
+
+          return  deleteProfileSavedAddress(addressId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteProfileSavedAddressMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProfileSavedAddress>>>
+
+    export type DeleteProfileSavedAddressMutationError = ErrorType<void>
+    export type DeleteProfileSavedAddressMutationVariables = {addressId: string}
+
+    /**
+ * @summary Delete an owned Profile address after explicit confirmation
+ */
+export const useDeleteProfileSavedAddress = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProfileSavedAddress>>, TError,DeleteProfileSavedAddressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteProfileSavedAddress>>,
+        TError,
+        DeleteProfileSavedAddressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteProfileSavedAddressMutationOptions(options));
+    }
+
+export const getVerifyTelegramMiniAppInitDataUrl = () => {
+
+
+
+
+  return `/api/telegram/verify-init-data`
+}
+
+/**
+ * @summary Verify Telegram Mini App launch data without granting DEBI SAKTI authorization
+ */
+export const verifyTelegramMiniAppInitData = async (telegramMiniAppInitDataInput: TelegramMiniAppInitDataInput, options?: Parameters<typeof customFetch>[1]): Promise<TelegramMiniAppVerification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TelegramMiniAppVerification>(getVerifyTelegramMiniAppInitDataUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(telegramMiniAppInitDataInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyTelegramMiniAppInitDataMutationKey = () => ['verifyTelegramMiniAppInitData'] as const;
+
+export const getVerifyTelegramMiniAppInitDataMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyTelegramMiniAppInitData>>, TError,VerifyTelegramMiniAppInitDataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyTelegramMiniAppInitData>>, TError,VerifyTelegramMiniAppInitDataMutationVariables, TContext> => {
+
+const mutationKey = getVerifyTelegramMiniAppInitDataMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyTelegramMiniAppInitData>>, VerifyTelegramMiniAppInitDataMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyTelegramMiniAppInitData(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyTelegramMiniAppInitDataMutationResult = NonNullable<Awaited<ReturnType<typeof verifyTelegramMiniAppInitData>>>
+    export type VerifyTelegramMiniAppInitDataMutationBody = BodyType<TelegramMiniAppInitDataInput>
+    export type VerifyTelegramMiniAppInitDataMutationError = ErrorType<void>
+    export type VerifyTelegramMiniAppInitDataMutationVariables = {data: BodyType<TelegramMiniAppInitDataInput>}
+
+    /**
+ * @summary Verify Telegram Mini App launch data without granting DEBI SAKTI authorization
+ */
+export const useVerifyTelegramMiniAppInitData = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyTelegramMiniAppInitData>>, TError,VerifyTelegramMiniAppInitDataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyTelegramMiniAppInitData>>,
+        TError,
+        VerifyTelegramMiniAppInitDataMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyTelegramMiniAppInitDataMutationOptions(options));
+    }
+
+export const getAdaptCommunitySocialCaptionUrl = () => {
+
+
+
+
+  return `/api/community/social-caption-adaptations`
+}
+
+/**
+ * Sends only the submitted caption and selected platform to the configured AI Sevak provider. It does not store or publish the result.
+ * @summary Adapt user-provided Satsang copy into a reviewable draft
+ */
+export const adaptCommunitySocialCaption = async (communitySocialCaptionInput: CommunitySocialCaptionInput, options?: Parameters<typeof customFetch>[1]): Promise<CommunitySocialCaptionResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CommunitySocialCaptionResponse>(getAdaptCommunitySocialCaptionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(communitySocialCaptionInput)
+  }
+);}
+
+
+
+
+
+export const getAdaptCommunitySocialCaptionMutationKey = () => ['adaptCommunitySocialCaption'] as const;
+
+export const getAdaptCommunitySocialCaptionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adaptCommunitySocialCaption>>, TError,AdaptCommunitySocialCaptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adaptCommunitySocialCaption>>, TError,AdaptCommunitySocialCaptionMutationVariables, TContext> => {
+
+const mutationKey = getAdaptCommunitySocialCaptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adaptCommunitySocialCaption>>, AdaptCommunitySocialCaptionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  adaptCommunitySocialCaption(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdaptCommunitySocialCaptionMutationResult = NonNullable<Awaited<ReturnType<typeof adaptCommunitySocialCaption>>>
+    export type AdaptCommunitySocialCaptionMutationBody = BodyType<CommunitySocialCaptionInput>
+    export type AdaptCommunitySocialCaptionMutationError = ErrorType<void>
+    export type AdaptCommunitySocialCaptionMutationVariables = {data: BodyType<CommunitySocialCaptionInput>}
+
+    /**
+ * @summary Adapt user-provided Satsang copy into a reviewable draft
+ */
+export const useAdaptCommunitySocialCaption = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adaptCommunitySocialCaption>>, TError,AdaptCommunitySocialCaptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adaptCommunitySocialCaption>>,
+        TError,
+        AdaptCommunitySocialCaptionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdaptCommunitySocialCaptionMutationOptions(options));
     }
 
 export const getGetCommunityProfileUrl = () => {

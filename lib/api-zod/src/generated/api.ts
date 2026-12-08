@@ -62,6 +62,692 @@ export const AskAiSevakResponse = zod.object({
 
 
 /**
+ * @summary Registration availability and privacy policy; never returns registrants
+ */
+export const GetEventRegistrationStatusResponse = zod.object({
+  "enabled": zod.boolean(),
+  "developmentOnly": zod.boolean(),
+  "message": zod.string(),
+  "privacyVersion": zod.string()
+})
+
+
+/**
+ * @summary Submit a private event registration request
+ */
+export const submitEventRegistrationBodyEmailMax = 254;
+
+export const submitEventRegistrationBodyWebsiteMax = 0;
+
+
+
+export const SubmitEventRegistrationBody = zod.object({
+  "email": zod.string().email().max(submitEventRegistrationBodyEmailMax),
+  "consent": zod.literal(true),
+  "submissionToken": zod.string().uuid(),
+  "website": zod.string().max(submitEventRegistrationBodyWebsiteMax).describe('Anti-spam field; must remain empty'),
+  "attendancePreference": zod.enum(['online', 'in-person', 'undecided']).optional()
+})
+
+export const SubmitEventRegistrationResponse = zod.object({
+  "status": zod.enum(['persisted']),
+  "reference": zod.string(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Read centrally published Puja schedule and package rates
+ */
+export const GetPujaScheduleParams = zod.object({
+  "deitySlug": zod.enum(['das-mahavidya', 'vishnu-sahasranam', 'neel-saraswati', 'bagalamukhi'])
+})
+
+export const getPujaScheduleResponsePackageRatesSingleMin = 0;
+
+export const getPujaScheduleResponsePackageRatesTwoPersonsMin = 0;
+
+export const getPujaScheduleResponsePackageRatesFamilyMin = 0;
+
+export const getPujaScheduleResponsePackageRatesLargeFamilyMin = 0;
+
+
+
+export const GetPujaScheduleResponse = zod.object({
+  "date": zod.string().nullable(),
+  "venue": zod.string().nullable(),
+  "timing": zod.string().nullable(),
+  "packageRates": zod.object({
+  "single": zod.number().int().min(getPujaScheduleResponsePackageRatesSingleMin).nullable(),
+  "two-persons": zod.number().int().min(getPujaScheduleResponsePackageRatesTwoPersonsMin).nullable(),
+  "family": zod.number().int().min(getPujaScheduleResponsePackageRatesFamilyMin).nullable(),
+  "large-family": zod.number().int().min(getPujaScheduleResponsePackageRatesLargeFamilyMin).nullable()
+})
+})
+
+
+/**
+ * @summary List owner-scoped booking references and status only
+ */
+export const listPujaBookingStatusesResponseBookingsItemPujaDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const ListPujaBookingStatusesResponse = zod.object({
+  "bookings": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "reference": zod.string(),
+  "deityName": zod.string(),
+  "pujaDate": zod.string().regex(listPujaBookingStatusesResponseBookingsItemPujaDateRegExp),
+  "bookingStatus": zod.enum(['pending_verification', 'confirmed', 'declined', 'cancelled']),
+  "paymentStatus": zod.enum(['not_started', 'pending', 'successful', 'failed', 'refunded']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * Does not submit a booking or initiate payment. The feature remains disabled until storage and operational approvals are complete.
+ * @summary Create an owner-scoped pre-payment checkout session
+ */
+export const CreatePujaCheckoutBody = zod.object({
+  "sourceDraftId": zod.string().uuid(),
+  "idempotencyKey": zod.string().uuid()
+})
+
+export const CreatePujaCheckoutResponse = zod.object({
+  "checkout": zod.object({
+  "id": zod.string().uuid(),
+  "sourceDraftId": zod.string().uuid(),
+  "deitySlug": zod.enum(['kali', 'tara', 'bhavatarini', 'adya', 'das-mahavidya', 'vishnu-sahasranam', 'neel-saraswati', 'bagalamukhi']),
+  "deityName": zod.enum(['Kali', 'Maa Tara', 'Maa Bhavatarini', 'Maa Adya', 'Das Mahavidya', 'Vishnu Sahasranam', 'Neel Saraswati', 'Maa Bagalamukhi']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "quote": zod.object({
+  "package": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "peopleCount": zod.string(),
+  "amount": zod.number()
+}),
+  "arpanItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "arpanSubtotal": zod.number(),
+  "sevaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "sevaSubtotal": zod.number(),
+  "grandTotal": zod.number(),
+  "currency": zod.enum(['INR'])
+}),
+  "checkoutStatus": zod.enum(['awaiting_address', 'ready_for_payment', 'expired', 'cancelled']),
+  "bookingStatus": zod.enum(['not_submitted']),
+  "paymentStatus": zod.enum(['not_started']),
+  "paymentEnabled": zod.literal(false),
+  "addressCollectionEnabled": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date()
+}),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Retrieve an owner-scoped pre-payment checkout
+ */
+export const GetPujaCheckoutParams = zod.object({
+  "checkoutId": zod.coerce.string().uuid()
+})
+
+export const GetPujaCheckoutResponse = zod.object({
+  "checkout": zod.object({
+  "id": zod.string().uuid(),
+  "sourceDraftId": zod.string().uuid(),
+  "deitySlug": zod.enum(['kali', 'tara', 'bhavatarini', 'adya', 'das-mahavidya', 'vishnu-sahasranam', 'neel-saraswati', 'bagalamukhi']),
+  "deityName": zod.enum(['Kali', 'Maa Tara', 'Maa Bhavatarini', 'Maa Adya', 'Das Mahavidya', 'Vishnu Sahasranam', 'Neel Saraswati', 'Maa Bagalamukhi']),
+  "category": zod.enum(['Regular', 'Special']),
+  "packageId": zod.enum(['single', 'two-persons', 'family', 'large-family']),
+  "pujaDate": zod.coerce.date(),
+  "fulfilment": zod.enum(['delivered', 'temple', 'distressed']),
+  "quote": zod.object({
+  "package": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "peopleCount": zod.string(),
+  "amount": zod.number()
+}),
+  "arpanItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "arpanSubtotal": zod.number(),
+  "sevaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "amount": zod.number()
+})),
+  "sevaSubtotal": zod.number(),
+  "grandTotal": zod.number(),
+  "currency": zod.enum(['INR'])
+}),
+  "checkoutStatus": zod.enum(['awaiting_address', 'ready_for_payment', 'expired', 'cancelled']),
+  "bookingStatus": zod.enum(['not_submitted']),
+  "paymentStatus": zod.enum(['not_started']),
+  "paymentEnabled": zod.literal(false),
+  "addressCollectionEnabled": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date()
+}),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List the owner's saved addresses for a delivery checkout
+ */
+export const ListPujaCheckoutSavedAddressesParams = zod.object({
+  "checkoutId": zod.coerce.string().uuid()
+})
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressRecipientNameMax = 120;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressMobileMax = 24;
+
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressHouseNumberMax = 100;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressStreetAddressMax = 160;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressLocalityMax = 120;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressLandmarkMax = 120;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressCityMax = 100;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressStateMax = 100;
+
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const listPujaCheckoutSavedAddressesResponseAddressesItemAddressInstructionsMax = 500;
+
+
+
+export const ListPujaCheckoutSavedAddressesResponse = zod.object({
+  "addresses": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressRecipientNameMax),
+  "mobile": zod.string().max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressMobileMax).regex(listPujaCheckoutSavedAddressesResponseAddressesItemAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressLocalityMax),
+  "landmark": zod.string().max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressCityMax),
+  "state": zod.string().min(1).max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressStateMax),
+  "pinCode": zod.string().regex(listPujaCheckoutSavedAddressesResponseAddressesItemAddressPinCodeRegExp),
+  "instructions": zod.string().max(listPujaCheckoutSavedAddressesResponseAddressesItemAddressInstructionsMax).optional()
+}),
+  "isPreferred": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Retrieve the owner's confirmed checkout address
+ */
+export const GetPujaCheckoutDeliveryAddressParams = zod.object({
+  "checkoutId": zod.coerce.string().uuid()
+})
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressRecipientNameMax = 120;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileMax = 24;
+
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressHouseNumberMax = 100;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressStreetAddressMax = 160;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressLocalityMax = 120;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressLandmarkMax = 120;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressCityMax = 100;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressStateMax = 100;
+
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const getPujaCheckoutDeliveryAddressResponseDeliveryAddressInstructionsMax = 500;
+
+
+
+export const GetPujaCheckoutDeliveryAddressResponse = zod.object({
+  "checkoutId": zod.string().uuid(),
+  "deliveryAddress": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressRecipientNameMax),
+  "mobile": zod.string().max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileMax).regex(getPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressLocalityMax),
+  "landmark": zod.string().max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressCityMax),
+  "state": zod.string().min(1).max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressStateMax),
+  "pinCode": zod.string().regex(getPujaCheckoutDeliveryAddressResponseDeliveryAddressPinCodeRegExp),
+  "instructions": zod.string().max(getPujaCheckoutDeliveryAddressResponseDeliveryAddressInstructionsMax).optional()
+}),
+  "confirmedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Explicitly confirm a saved or one-time address for this checkout
+ */
+export const ConfirmPujaCheckoutDeliveryAddressParams = zod.object({
+  "checkoutId": zod.coerce.string().uuid()
+})
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressRecipientNameMax = 120;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressMobileMax = 24;
+
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressHouseNumberMax = 100;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressStreetAddressMax = 160;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressLocalityMax = 120;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressLandmarkMax = 120;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressCityMax = 100;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressStateMax = 100;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const confirmPujaCheckoutDeliveryAddressBodyTwoAddressInstructionsMax = 500;
+
+export const confirmPujaCheckoutDeliveryAddressBodyTwoProfileLabelMax = 40;
+
+
+
+export const ConfirmPujaCheckoutDeliveryAddressBody = zod.union([zod.object({
+  "mode": zod.enum(['saved']),
+  "savedAddressId": zod.string().uuid(),
+  "confirmationKey": zod.string().uuid(),
+  "confirmForTransaction": zod.literal(true)
+}),zod.object({
+  "mode": zod.enum(['one_time']),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressRecipientNameMax),
+  "mobile": zod.string().max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressMobileMax).regex(confirmPujaCheckoutDeliveryAddressBodyTwoAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressLocalityMax),
+  "landmark": zod.string().max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressCityMax),
+  "state": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressStateMax),
+  "pinCode": zod.string().regex(confirmPujaCheckoutDeliveryAddressBodyTwoAddressPinCodeRegExp),
+  "instructions": zod.string().max(confirmPujaCheckoutDeliveryAddressBodyTwoAddressInstructionsMax).optional()
+}),
+  "confirmationKey": zod.string().uuid(),
+  "confirmForTransaction": zod.literal(true),
+  "saveAsProfileAddress": zod.boolean(),
+  "profileLabel": zod.string().max(confirmPujaCheckoutDeliveryAddressBodyTwoProfileLabelMax).optional()
+})])
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressRecipientNameMax = 120;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileMax = 24;
+
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressHouseNumberMax = 100;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressStreetAddressMax = 160;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressLocalityMax = 120;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressLandmarkMax = 120;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressCityMax = 100;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressStateMax = 100;
+
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressInstructionsMax = 500;
+
+
+
+export const ConfirmPujaCheckoutDeliveryAddressResponse = zod.object({
+  "checkoutId": zod.string().uuid(),
+  "deliveryAddress": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressRecipientNameMax),
+  "mobile": zod.string().max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileMax).regex(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressLocalityMax),
+  "landmark": zod.string().max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressCityMax),
+  "state": zod.string().min(1).max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressStateMax),
+  "pinCode": zod.string().regex(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressPinCodeRegExp),
+  "instructions": zod.string().max(confirmPujaCheckoutDeliveryAddressResponseDeliveryAddressInstructionsMax).optional()
+}),
+  "confirmedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List the signed-in owner's reusable Profile addresses
+ */
+export const listProfileSavedAddressesResponseAddressesItemAddressRecipientNameMax = 120;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressMobileMax = 24;
+
+
+export const listProfileSavedAddressesResponseAddressesItemAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const listProfileSavedAddressesResponseAddressesItemAddressHouseNumberMax = 100;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressStreetAddressMax = 160;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressLocalityMax = 120;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressLandmarkMax = 120;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressCityMax = 100;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressStateMax = 100;
+
+export const listProfileSavedAddressesResponseAddressesItemAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const listProfileSavedAddressesResponseAddressesItemAddressInstructionsMax = 500;
+
+
+
+export const ListProfileSavedAddressesResponse = zod.object({
+  "addresses": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressRecipientNameMax),
+  "mobile": zod.string().max(listProfileSavedAddressesResponseAddressesItemAddressMobileMax).regex(listProfileSavedAddressesResponseAddressesItemAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressLocalityMax),
+  "landmark": zod.string().max(listProfileSavedAddressesResponseAddressesItemAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressCityMax),
+  "state": zod.string().min(1).max(listProfileSavedAddressesResponseAddressesItemAddressStateMax),
+  "pinCode": zod.string().regex(listProfileSavedAddressesResponseAddressesItemAddressPinCodeRegExp),
+  "instructions": zod.string().max(listProfileSavedAddressesResponseAddressesItemAddressInstructionsMax).optional()
+}),
+  "isPreferred": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Add a reusable Profile address
+ */
+export const createProfileSavedAddressBodyLabelMax = 40;
+
+export const createProfileSavedAddressBodyAddressRecipientNameMax = 120;
+
+export const createProfileSavedAddressBodyAddressMobileMax = 24;
+
+
+export const createProfileSavedAddressBodyAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const createProfileSavedAddressBodyAddressHouseNumberMax = 100;
+
+export const createProfileSavedAddressBodyAddressStreetAddressMax = 160;
+
+export const createProfileSavedAddressBodyAddressLocalityMax = 120;
+
+export const createProfileSavedAddressBodyAddressLandmarkMax = 120;
+
+export const createProfileSavedAddressBodyAddressCityMax = 100;
+
+export const createProfileSavedAddressBodyAddressStateMax = 100;
+
+export const createProfileSavedAddressBodyAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const createProfileSavedAddressBodyAddressInstructionsMax = 500;
+
+export const createProfileSavedAddressBodyIsPreferredDefault = false;
+
+export const CreateProfileSavedAddressBody = zod.object({
+  "label": zod.string().min(1).max(createProfileSavedAddressBodyLabelMax),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(createProfileSavedAddressBodyAddressRecipientNameMax),
+  "mobile": zod.string().max(createProfileSavedAddressBodyAddressMobileMax).regex(createProfileSavedAddressBodyAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(createProfileSavedAddressBodyAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(createProfileSavedAddressBodyAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(createProfileSavedAddressBodyAddressLocalityMax),
+  "landmark": zod.string().max(createProfileSavedAddressBodyAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(createProfileSavedAddressBodyAddressCityMax),
+  "state": zod.string().min(1).max(createProfileSavedAddressBodyAddressStateMax),
+  "pinCode": zod.string().regex(createProfileSavedAddressBodyAddressPinCodeRegExp),
+  "instructions": zod.string().max(createProfileSavedAddressBodyAddressInstructionsMax).optional()
+}),
+  "isPreferred": zod.boolean().default(createProfileSavedAddressBodyIsPreferredDefault)
+})
+
+export const createProfileSavedAddressResponseAddressAddressRecipientNameMax = 120;
+
+export const createProfileSavedAddressResponseAddressAddressMobileMax = 24;
+
+
+export const createProfileSavedAddressResponseAddressAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const createProfileSavedAddressResponseAddressAddressHouseNumberMax = 100;
+
+export const createProfileSavedAddressResponseAddressAddressStreetAddressMax = 160;
+
+export const createProfileSavedAddressResponseAddressAddressLocalityMax = 120;
+
+export const createProfileSavedAddressResponseAddressAddressLandmarkMax = 120;
+
+export const createProfileSavedAddressResponseAddressAddressCityMax = 100;
+
+export const createProfileSavedAddressResponseAddressAddressStateMax = 100;
+
+export const createProfileSavedAddressResponseAddressAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const createProfileSavedAddressResponseAddressAddressInstructionsMax = 500;
+
+
+
+export const CreateProfileSavedAddressResponse = zod.object({
+  "address": zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressRecipientNameMax),
+  "mobile": zod.string().max(createProfileSavedAddressResponseAddressAddressMobileMax).regex(createProfileSavedAddressResponseAddressAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressLocalityMax),
+  "landmark": zod.string().max(createProfileSavedAddressResponseAddressAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressCityMax),
+  "state": zod.string().min(1).max(createProfileSavedAddressResponseAddressAddressStateMax),
+  "pinCode": zod.string().regex(createProfileSavedAddressResponseAddressAddressPinCodeRegExp),
+  "instructions": zod.string().max(createProfileSavedAddressResponseAddressAddressInstructionsMax).optional()
+}),
+  "isPreferred": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Update an owned reusable Profile address
+ */
+export const UpdateProfileSavedAddressParams = zod.object({
+  "addressId": zod.coerce.string().uuid()
+})
+
+export const updateProfileSavedAddressBodyLabelMax = 40;
+
+export const updateProfileSavedAddressBodyAddressRecipientNameMax = 120;
+
+export const updateProfileSavedAddressBodyAddressMobileMax = 24;
+
+
+export const updateProfileSavedAddressBodyAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const updateProfileSavedAddressBodyAddressHouseNumberMax = 100;
+
+export const updateProfileSavedAddressBodyAddressStreetAddressMax = 160;
+
+export const updateProfileSavedAddressBodyAddressLocalityMax = 120;
+
+export const updateProfileSavedAddressBodyAddressLandmarkMax = 120;
+
+export const updateProfileSavedAddressBodyAddressCityMax = 100;
+
+export const updateProfileSavedAddressBodyAddressStateMax = 100;
+
+export const updateProfileSavedAddressBodyAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const updateProfileSavedAddressBodyAddressInstructionsMax = 500;
+
+export const updateProfileSavedAddressBodyIsPreferredDefault = false;
+
+export const UpdateProfileSavedAddressBody = zod.object({
+  "label": zod.string().min(1).max(updateProfileSavedAddressBodyLabelMax),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(updateProfileSavedAddressBodyAddressRecipientNameMax),
+  "mobile": zod.string().max(updateProfileSavedAddressBodyAddressMobileMax).regex(updateProfileSavedAddressBodyAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(updateProfileSavedAddressBodyAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(updateProfileSavedAddressBodyAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(updateProfileSavedAddressBodyAddressLocalityMax),
+  "landmark": zod.string().max(updateProfileSavedAddressBodyAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(updateProfileSavedAddressBodyAddressCityMax),
+  "state": zod.string().min(1).max(updateProfileSavedAddressBodyAddressStateMax),
+  "pinCode": zod.string().regex(updateProfileSavedAddressBodyAddressPinCodeRegExp),
+  "instructions": zod.string().max(updateProfileSavedAddressBodyAddressInstructionsMax).optional()
+}),
+  "isPreferred": zod.boolean().default(updateProfileSavedAddressBodyIsPreferredDefault)
+})
+
+export const updateProfileSavedAddressResponseAddressAddressRecipientNameMax = 120;
+
+export const updateProfileSavedAddressResponseAddressAddressMobileMax = 24;
+
+
+export const updateProfileSavedAddressResponseAddressAddressMobileRegExp = new RegExp('^\\+?[0-9][0-9\\s().-]{6,19}$');
+export const updateProfileSavedAddressResponseAddressAddressHouseNumberMax = 100;
+
+export const updateProfileSavedAddressResponseAddressAddressStreetAddressMax = 160;
+
+export const updateProfileSavedAddressResponseAddressAddressLocalityMax = 120;
+
+export const updateProfileSavedAddressResponseAddressAddressLandmarkMax = 120;
+
+export const updateProfileSavedAddressResponseAddressAddressCityMax = 100;
+
+export const updateProfileSavedAddressResponseAddressAddressStateMax = 100;
+
+export const updateProfileSavedAddressResponseAddressAddressPinCodeRegExp = new RegExp('^[0-9]{6}$');
+export const updateProfileSavedAddressResponseAddressAddressInstructionsMax = 500;
+
+
+
+export const UpdateProfileSavedAddressResponse = zod.object({
+  "address": zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "address": zod.object({
+  "countryCode": zod.enum(['IN']),
+  "recipientName": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressRecipientNameMax),
+  "mobile": zod.string().max(updateProfileSavedAddressResponseAddressAddressMobileMax).regex(updateProfileSavedAddressResponseAddressAddressMobileRegExp),
+  "houseNumber": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressHouseNumberMax),
+  "streetAddress": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressStreetAddressMax),
+  "locality": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressLocalityMax),
+  "landmark": zod.string().max(updateProfileSavedAddressResponseAddressAddressLandmarkMax).optional(),
+  "city": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressCityMax),
+  "state": zod.string().min(1).max(updateProfileSavedAddressResponseAddressAddressStateMax),
+  "pinCode": zod.string().regex(updateProfileSavedAddressResponseAddressAddressPinCodeRegExp),
+  "instructions": zod.string().max(updateProfileSavedAddressResponseAddressAddressInstructionsMax).optional()
+}),
+  "isPreferred": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Delete an owned Profile address after explicit confirmation
+ */
+export const DeleteProfileSavedAddressParams = zod.object({
+  "addressId": zod.coerce.string().uuid()
+})
+
+export const DeleteProfileSavedAddressHeader = zod.object({
+  "X-Confirm-Delete": zod.enum(['true'])
+})
+
+export const DeleteProfileSavedAddressResponse = zod.void()
+
+
+/**
+ * @summary Verify Telegram Mini App launch data without granting DEBI SAKTI authorization
+ */
+export const verifyTelegramMiniAppInitDataBodyInitDataMax = 8192;
+
+
+
+export const VerifyTelegramMiniAppInitDataBody = zod.object({
+  "initData": zod.string().min(1).max(verifyTelegramMiniAppInitDataBodyInitDataMax)
+})
+
+export const VerifyTelegramMiniAppInitDataResponse = zod.object({
+  "verified": zod.literal(true),
+  "authDate": zod.number().int().describe('Unix timestamp from verified Telegram launch data')
+})
+
+
+/**
+ * Sends only the submitted caption and selected platform to the configured AI Sevak provider. It does not store or publish the result.
+ * @summary Adapt user-provided Satsang copy into a reviewable draft
+ */
+export const adaptCommunitySocialCaptionBodyCaptionMax = 1200;
+
+
+
+export const AdaptCommunitySocialCaptionBody = zod.object({
+  "platform": zod.enum(['whatsapp', 'instagram', 'facebook', 'telegram']),
+  "caption": zod.string().min(1).max(adaptCommunitySocialCaptionBodyCaptionMax)
+})
+
+export const adaptCommunitySocialCaptionResponseCaptionMax = 1200;
+
+
+
+export const AdaptCommunitySocialCaptionResponse = zod.object({
+  "caption": zod.string().min(1).max(adaptCommunitySocialCaptionResponseCaptionMax)
+})
+
+
+/**
  * @summary Get the signed-in owner's Community profile
  */
 export const GetCommunityProfileResponse = zod.object({

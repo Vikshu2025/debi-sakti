@@ -61,6 +61,400 @@ paths:
           description: Request limit reached
         "503":
           description: Provider unavailable
+  /event-registration:
+    get:
+      operationId: getEventRegistrationStatus
+      summary: Registration availability and privacy policy; never returns registrants
+      responses:
+        "200":
+          description: Availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationAvailability"
+    post:
+      operationId: submitEventRegistration
+      summary: Submit a private event registration request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventRegistrationInput"
+      responses:
+        "201":
+          description: Persisted registration confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationConfirmation"
+        "202":
+          description: Duplicate request without disclosing a prior reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "409":
+          description: Submission token reused with different details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationMessage"
+        "413":
+          description: Request too large
+        "429":
+          description: Request limit exceeded
+        "503":
+          description: Registration is disabled or unavailable
+  /puja-drafts/{deitySlug}/schedule:
+    parameters:
+      - name: deitySlug
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [das-mahavidya, vishnu-sahasranam, neel-saraswati, bagalamukhi]
+    get:
+      operationId: getPujaSchedule
+      summary: Read centrally published Puja schedule and package rates
+      responses:
+        "200":
+          description: Schedule, with null values for details not yet published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaScheduleConfig"
+        "404":
+          description: Puja category does not use a scheduled flow
+  /puja-bookings:
+    get:
+      operationId: listPujaBookingStatuses
+      summary: List owner-scoped booking references and status only
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Owner-scoped booking status summaries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaBookingStatusList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Booking records are disabled or unavailable
+  /puja-checkouts:
+    post:
+      operationId: createPujaCheckout
+      summary: Create an owner-scoped pre-payment checkout session
+      description: Does not submit a booking or initiate payment. The feature remains disabled until storage and operational approvals are complete.
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaCheckoutInput"
+      responses:
+        "200":
+          description: Idempotent retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutResponse"
+        "201":
+          description: Checkout created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutResponse"
+        "400":
+          description: Invalid checkout request
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Checkout is disabled or unavailable
+  /puja-checkouts/{checkoutId}:
+    parameters:
+      - name: checkoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPujaCheckout
+      summary: Retrieve an owner-scoped pre-payment checkout
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Checkout state and trusted quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutResponse"
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout not found for this owner
+        "503":
+          description: Checkout is disabled or unavailable
+  /puja-checkouts/{checkoutId}/saved-addresses:
+    parameters:
+      - name: checkoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: listPujaCheckoutSavedAddresses
+      summary: List the owner's saved addresses for a delivery checkout
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Owner-scoped saved addresses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutAddressList"
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout not found for this owner
+        "503":
+          description: Address collection is disabled or unavailable
+  /puja-checkouts/{checkoutId}/delivery-address:
+    parameters:
+      - name: checkoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPujaCheckoutDeliveryAddress
+      summary: Retrieve the owner's confirmed checkout address
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Confirmed address snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout or address not found for this owner
+        "503":
+          description: Address collection is disabled or unavailable
+    post:
+      operationId: confirmPujaCheckoutDeliveryAddress
+      summary: Explicitly confirm a saved or one-time address for this checkout
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PujaCheckoutAddressConfirmationInput"
+      responses:
+        "200":
+          description: Idempotent confirmation retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
+        "201":
+          description: Address confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
+        "400":
+          description: Invalid address confirmation
+        "401":
+          description: Sign in required
+        "404":
+          description: Checkout or saved address not found for this owner
+        "503":
+          description: Address collection is disabled or unavailable
+  /profile/addresses:
+    get:
+      operationId: listProfileSavedAddresses
+      summary: List the signed-in owner's reusable Profile addresses
+      security:
+        - clerkSession: []
+      responses:
+        "200":
+          description: Owner-scoped Profile addresses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSavedAddressList"
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Address storage is disabled or unavailable
+    post:
+      operationId: createProfileSavedAddress
+      summary: Add a reusable Profile address
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileSavedAddressInput"
+      responses:
+        "201":
+          description: Address added for its owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSavedAddressResponse"
+        "400":
+          description: Invalid address
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Address storage is disabled or unavailable
+  /profile/addresses/{addressId}:
+    parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateProfileSavedAddress
+      summary: Update an owned reusable Profile address
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileSavedAddressInput"
+      responses:
+        "200":
+          description: Address updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSavedAddressResponse"
+        "400":
+          description: Invalid address
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Address not found for this owner
+        "503":
+          description: Address storage is disabled or unavailable
+    delete:
+      operationId: deleteProfileSavedAddress
+      summary: Delete an owned Profile address after explicit confirmation
+      security:
+        - clerkSession: []
+      parameters:
+        - name: X-Confirm-Delete
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: ["true"]
+      responses:
+        "204":
+          description: Address deleted
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "404":
+          description: Address not found for this owner
+        "503":
+          description: Address storage is disabled or unavailable
+  /telegram/verify-init-data:
+    post:
+      operationId: verifyTelegramMiniAppInitData
+      summary: Verify Telegram Mini App launch data without granting DEBI SAKTI authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelegramMiniAppInitDataInput"
+      responses:
+        "200":
+          description: Telegram signature and freshness verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelegramMiniAppVerification"
+        "400":
+          description: Invalid request body
+        "401":
+          description: Invalid or expired launch data
+        "403":
+          description: Cross-origin request rejected
+        "503":
+          description: Verification is not configured
+  /community/social-caption-adaptations:
+    post:
+      operationId: adaptCommunitySocialCaption
+      tags: [community]
+      summary: Adapt user-provided Satsang copy into a reviewable draft
+      description: Sends only the submitted caption and selected platform to the configured AI Sevak provider. It does not store or publish the result.
+      security:
+        - clerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunitySocialCaptionInput"
+      responses:
+        "200":
+          description: Adapted caption draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunitySocialCaptionResponse"
+        "400":
+          description: Invalid caption request
+        "401":
+          description: Sign in required
+        "403":
+          description: Verified email required
+        "429":
+          description: Caption assistance limit reached
+        "503":
+          description: AI Sevak unavailable
   /community/profile:
     get:
       operationId: getCommunityProfile
@@ -2483,6 +2877,265 @@ components:
               kind:
                 type: string
                 enum: [approved, external]
+    EventRegistrationInput:
+      type: object
+      additionalProperties: false
+      required: [email, consent, submissionToken, website]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        consent: { type: boolean, enum: [true] }
+        submissionToken: { type: string, format: uuid }
+        website:
+          type: string
+          maxLength: 0
+          description: Anti-spam field; must remain empty
+        attendancePreference:
+          type: string
+          enum: [online, in-person, undecided]
+    RegistrationAvailability:
+      type: object
+      required: [enabled, developmentOnly, message, privacyVersion]
+      properties:
+        enabled: { type: boolean }
+        developmentOnly: { type: boolean }
+        message: { type: string }
+        privacyVersion: { type: string }
+    RegistrationConfirmation:
+      type: object
+      required: [status, reference, message]
+      properties:
+        status: { type: string, enum: [persisted] }
+        reference: { type: string }
+        message: { type: string }
+    RegistrationMessage:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    PujaScheduleConfig:
+      type: object
+      additionalProperties: false
+      required: [date, venue, timing, packageRates]
+      properties:
+        date: { type: [string, "null"] }
+        venue: { type: [string, "null"] }
+        timing: { type: [string, "null"] }
+        packageRates:
+          type: object
+          additionalProperties: false
+          required: [single, two-persons, family, large-family]
+          properties:
+            single: { type: [integer, "null"], minimum: 0 }
+            two-persons: { type: [integer, "null"], minimum: 0 }
+            family: { type: [integer, "null"], minimum: 0 }
+            large-family: { type: [integer, "null"], minimum: 0 }
+    PujaBookingStatus:
+      type: object
+      additionalProperties: false
+      required: [id, reference, deityName, pujaDate, bookingStatus, paymentStatus, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+        deityName: { type: string }
+        pujaDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        bookingStatus:
+          type: string
+          enum: [pending_verification, confirmed, declined, cancelled]
+        paymentStatus:
+          type: string
+          enum: [not_started, pending, successful, failed, refunded]
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PujaBookingStatusList:
+      type: object
+      additionalProperties: false
+      required: [bookings, hasMore]
+      properties:
+        bookings:
+          type: array
+          items: { $ref: "#/components/schemas/PujaBookingStatus" }
+        hasMore: { type: boolean }
+    PujaDraftLineItem:
+      type: object
+      required: [id, name, amount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        amount: { type: number }
+    PujaDraftQuote:
+      type: object
+      required: [package, arpanItems, arpanSubtotal, sevaItems, sevaSubtotal, grandTotal, currency]
+      properties:
+        package:
+          type: object
+          required: [id, name, peopleCount, amount]
+          properties:
+            id: { type: string }
+            name: { type: string }
+            peopleCount: { type: string }
+            amount: { type: number }
+        arpanItems:
+          type: array
+          items: { $ref: "#/components/schemas/PujaDraftLineItem" }
+        arpanSubtotal: { type: number }
+        sevaItems:
+          type: array
+          items: { $ref: "#/components/schemas/PujaDraftLineItem" }
+        sevaSubtotal: { type: number }
+        grandTotal: { type: number }
+        currency: { type: string, enum: [INR] }
+    PujaDeliveryAddress:
+      type: object
+      additionalProperties: false
+      required: [countryCode, recipientName, mobile, houseNumber, streetAddress, locality, city, state, pinCode]
+      properties:
+        countryCode: { type: string, enum: [IN] }
+        recipientName: { type: string, minLength: 1, maxLength: 120 }
+        mobile: { type: string, maxLength: 24, pattern: '^\+?[0-9][0-9\s().-]{6,19}$' }
+        houseNumber: { type: string, minLength: 1, maxLength: 100 }
+        streetAddress: { type: string, minLength: 1, maxLength: 160 }
+        locality: { type: string, minLength: 1, maxLength: 120 }
+        landmark: { type: string, maxLength: 120 }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        state: { type: string, minLength: 1, maxLength: 100 }
+        pinCode: { type: string, pattern: '^[0-9]{6}$' }
+        instructions: { type: string, maxLength: 500 }
+    ProfileSavedAddressInput:
+      type: object
+      additionalProperties: false
+      required: [label, address]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 40 }
+        address: { $ref: "#/components/schemas/PujaDeliveryAddress" }
+        isPreferred: { type: boolean, default: false }
+    ProfileSavedAddress:
+      type: object
+      additionalProperties: false
+      required: [id, label, address, isPreferred, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string }
+        address: { $ref: "#/components/schemas/PujaDeliveryAddress" }
+        isPreferred: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ProfileSavedAddressList:
+      type: object
+      additionalProperties: false
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items: { $ref: "#/components/schemas/ProfileSavedAddress" }
+    ProfileSavedAddressResponse:
+      type: object
+      additionalProperties: false
+      required: [address]
+      properties:
+        address: { $ref: "#/components/schemas/ProfileSavedAddress" }
+    PujaCheckoutInput:
+      type: object
+      additionalProperties: false
+      required: [sourceDraftId, idempotencyKey]
+      properties:
+        sourceDraftId: { type: string, format: uuid }
+        idempotencyKey: { type: string, format: uuid }
+    PujaCheckout:
+      type: object
+      additionalProperties: false
+      required: [id, sourceDraftId, deitySlug, deityName, category, packageId, pujaDate, fulfilment, quote, checkoutStatus, bookingStatus, paymentStatus, paymentEnabled, addressCollectionEnabled, createdAt, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        sourceDraftId: { type: string, format: uuid }
+        deitySlug:
+          type: string
+          enum: [kali, tara, bhavatarini, adya, das-mahavidya, vishnu-sahasranam, neel-saraswati, bagalamukhi]
+        deityName:
+          type: string
+          enum: [Kali, "Maa Tara", "Maa Bhavatarini", "Maa Adya", "Das Mahavidya", "Vishnu Sahasranam", "Neel Saraswati", "Maa Bagalamukhi"]
+        category: { type: string, enum: [Regular, Special] }
+        packageId: { type: string, enum: [single, two-persons, family, large-family] }
+        pujaDate: { type: string, format: date }
+        fulfilment: { type: string, enum: [delivered, temple, distressed] }
+        quote: { $ref: "#/components/schemas/PujaDraftQuote" }
+        checkoutStatus: { type: string, enum: [awaiting_address, ready_for_payment, expired, cancelled] }
+        bookingStatus: { type: string, enum: [not_submitted] }
+        paymentStatus: { type: string, enum: [not_started] }
+        paymentEnabled: { type: boolean, enum: [false] }
+        addressCollectionEnabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    PujaCheckoutResponse:
+      type: object
+      additionalProperties: false
+      required: [checkout, message]
+      properties:
+        checkout: { $ref: "#/components/schemas/PujaCheckout" }
+        message: { type: string }
+    PujaCheckoutAddressList:
+      type: object
+      additionalProperties: false
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items: { $ref: "#/components/schemas/ProfileSavedAddress" }
+    PujaCheckoutAddressConfirmationInput:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [mode, savedAddressId, confirmationKey, confirmForTransaction]
+          properties:
+            mode: { type: string, enum: [saved] }
+            savedAddressId: { type: string, format: uuid }
+            confirmationKey: { type: string, format: uuid }
+            confirmForTransaction: { type: boolean, enum: [true] }
+        - type: object
+          additionalProperties: false
+          required: [mode, address, confirmationKey, confirmForTransaction, saveAsProfileAddress]
+          properties:
+            mode: { type: string, enum: [one_time] }
+            address: { $ref: "#/components/schemas/PujaDeliveryAddress" }
+            confirmationKey: { type: string, format: uuid }
+            confirmForTransaction: { type: boolean, enum: [true] }
+            saveAsProfileAddress: { type: boolean }
+            profileLabel: { type: string, maxLength: 40 }
+    PujaCheckoutDeliveryAddressResponse:
+      type: object
+      additionalProperties: false
+      required: [checkoutId, deliveryAddress, confirmedAt]
+      properties:
+        checkoutId: { type: string, format: uuid }
+        deliveryAddress: { $ref: "#/components/schemas/PujaDeliveryAddress" }
+        confirmedAt: { type: string, format: date-time }
+    TelegramMiniAppInitDataInput:
+      type: object
+      additionalProperties: false
+      required: [initData]
+      properties:
+        initData: { type: string, minLength: 1, maxLength: 8192 }
+    TelegramMiniAppVerification:
+      type: object
+      additionalProperties: false
+      required: [verified, authDate]
+      properties:
+        verified: { type: boolean, enum: [true] }
+        authDate:
+          type: integer
+          description: Unix timestamp from verified Telegram launch data
+    CommunitySocialCaptionInput:
+      type: object
+      additionalProperties: false
+      required: [platform, caption]
+      properties:
+        platform: { type: string, enum: [whatsapp, instagram, facebook, telegram] }
+        caption: { type: string, minLength: 1, maxLength: 1200 }
+    CommunitySocialCaptionResponse:
+      type: object
+      additionalProperties: false
+      required: [caption]
+      properties:
+        caption: { type: string, minLength: 1, maxLength: 1200 }
   securitySchemes:
     clerkSession:
       type: apiKey
