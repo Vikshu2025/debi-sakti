@@ -207,6 +207,8 @@ paths:
                 $ref: "#/components/schemas/PujaCheckoutResponse"
         "401":
           description: Sign in required
+        "403":
+          description: Verified email required
         "404":
           description: Checkout not found for this owner
         "503":
@@ -233,6 +235,8 @@ paths:
                 $ref: "#/components/schemas/PujaCheckoutAddressList"
         "401":
           description: Sign in required
+        "403":
+          description: Verified email required
         "404":
           description: Checkout not found for this owner
         "503":
@@ -259,6 +263,8 @@ paths:
                 $ref: "#/components/schemas/PujaCheckoutDeliveryAddressResponse"
         "401":
           description: Sign in required
+        "403":
+          description: Verified email required
         "404":
           description: Checkout or address not found for this owner
         "503":
@@ -291,6 +297,8 @@ paths:
           description: Invalid address confirmation
         "401":
           description: Sign in required
+        "403":
+          description: Verified email required
         "404":
           description: Checkout or saved address not found for this owner
         "503":
