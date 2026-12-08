@@ -142,14 +142,15 @@ export function createPujaReviewRouter(options: {
   });
 
   router.get("/puja-checkouts/:checkoutId", ...verified, async (req, res): Promise<void> => {
-    if (!GetPujaCheckoutParams.safeParse({ checkoutId: req.params.checkoutId }).success) {
+    const checkoutId = Array.isArray(req.params.checkoutId) ? req.params.checkoutId[0] : req.params.checkoutId;
+    if (!GetPujaCheckoutParams.safeParse({ checkoutId }).success) {
       res.status(404).json({ message: "Checkout not found." });
       return;
     }
     if (process.env.NODE_ENV === "test" && options.inMemoryCheckoutPreview) {
       try {
         const userId = String(res.locals.platformUserId);
-        const preview = await options.inMemoryCheckoutPreview(userId, req.params.checkoutId);
+        const preview = await options.inMemoryCheckoutPreview(userId, checkoutId);
         const parsed = preview ? GetPujaCheckoutResponse.safeParse(preview) : null;
         if (parsed?.success) {
           res.json(parsed.data);

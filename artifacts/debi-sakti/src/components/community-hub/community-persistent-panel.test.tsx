@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -70,6 +71,7 @@ test("Preview-safe Discover and account panels defer database-backed reads until
   const account = renderPanel(true, "communities", true);
   assert.match(account, /Preview-safe mode: Satsang account data is not loaded automatically/);
   assert.match(account, /data-testid="button-load-community-data"/);
+  assert.doesNotMatch(account, /Apply to create a Satsang/);
   const source = readFileSync("artifacts/debi-sakti/src/components/community-hub/CommunityPersistentPanel.tsx", "utf8");
   assert.match(source, /if \(!shouldLoad\) \{\s*setLoading\(false\);\s*return;/);
 });

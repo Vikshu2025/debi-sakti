@@ -719,7 +719,7 @@ export default function CommunityPersistentPanel({
         </>
       )}
 
-      {signedIn && (section === "communities" || section === "all") && (
+      {signedIn && (section === "communities" || section === "all") && (!deferInitialLoad || shouldLoad) && (
         <>
         <div className="community-live__forms">
           <CommunityApplicationGate
