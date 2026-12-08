@@ -6,6 +6,7 @@ import { publishableKeyFromHost } from "@clerk/shared/keys";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { createCommunityRouter } from "./routes/community";
+import { createSevakRouter } from "./routes/ai-sevak";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -36,6 +37,9 @@ app.use(
 // Clerk's same-origin proxy must run before CORS and body parsing middleware.
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 app.use(cors());
+// Keep AI Sevak's route-specific 20 KB, non-inflating JSON parser ahead of
+// the broad parser so its request-size and compression limits are effective.
+app.use("/api/ai-sevak", createSevakRouter());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
