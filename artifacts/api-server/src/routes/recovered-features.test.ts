@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import express, { type RequestHandler } from "express";
 import { createServer } from "node:http";
 import test from "node:test";
+import type { PujaCheckoutResponse } from "@workspace/api-zod";
 import { verifyTelegramInitData } from "../lib/telegram-init-data";
 import { createCommunitySocialCaptionRouter } from "./community-social-caption";
 import { createEventRegistrationRouter } from "./event-registration";
@@ -54,6 +55,35 @@ test("Puja schedule returns only the historical unpublished values", async () =>
       });
     }
     assert.equal((await fetch(`${baseUrl}/api/puja-drafts/unknown/schedule`)).status, 404);
+  });
+});
+
+test("Arpan pricing stays pending on legacy and deity-specific public routes", async () => {
+  await withServer(app => app.use("/api", createPujaReviewRouter()), async baseUrl => {
+    const expected = {
+      basicArpanExtraUnitPrice: null,
+      maxItemQuantity: 20,
+      currency: "INR",
+    };
+    for (const slug of [
+      "kali",
+      "tara",
+      "bhavatarini",
+      "adya",
+      "das-mahavidya",
+      "vishnu-sahasranam",
+      "neel-saraswati",
+      "bagalamukhi",
+    ]) {
+      const response = await fetch(`${baseUrl}/api/puja-drafts/${slug}/arpan-pricing`);
+      assert.equal(response.status, 200, slug);
+      assert.deepEqual(await response.json(), expected);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+    }
+    const legacy = await fetch(`${baseUrl}/api/puja-drafts/arpan-pricing`);
+    assert.equal(legacy.status, 200);
+    assert.deepEqual(await legacy.json(), expected);
+    assert.equal((await fetch(`${baseUrl}/api/puja-drafts/not-a-puja/arpan-pricing`)).status, 404);
   });
 });
 
@@ -140,6 +170,107 @@ test("Puja account endpoints authenticate and fail closed without storage", asyn
       }),
     });
     assert.equal(confirmDelivery.status, 503);
+  });
+});
+
+test("verified checkout preview reads only an in-memory fixture and all writes remain disabled", async () => {
+  const checkoutId = "f22f13b2-327b-47e3-a4d7-e39ab9ff8cf5";
+  const fixture: PujaCheckoutResponse = {
+    checkout: {
+      id: checkoutId,
+      sourceDraftId: "9504413a-d867-4113-a7fa-e3a2a15e3920",
+      deitySlug: "kali",
+      deityName: "Kali",
+      category: "Regular",
+      packageId: "single",
+      pujaDate: new Date("2026-12-20T00:00:00.000Z"),
+      fulfilment: "temple",
+      quote: {
+        package: { id: "single", name: "Single", peopleCount: "1 Person", amount: 0 },
+        arpanItems: [],
+        arpanSubtotal: 0,
+        sevaItems: [],
+        sevaSubtotal: 0,
+        grandTotal: 0,
+        currency: "INR",
+      },
+      checkoutStatus: "awaiting_address",
+      bookingStatus: "not_submitted",
+      paymentStatus: "not_started",
+      paymentEnabled: false,
+      addressCollectionEnabled: false,
+      createdAt: new Date("2026-12-08T00:00:00.000Z"),
+      expiresAt: new Date("2026-12-09T00:00:00.000Z"),
+    },
+    message: "Synthetic test preview only. No booking, address, or payment was created.",
+  };
+  const inMemory = new Map([[checkoutId, fixture]]);
+  let previewReads = 0;
+
+  await withServer(app => {
+    app.use(express.json());
+    app.use("/api", createPujaReviewRouter({
+      authenticate,
+      verifiedEmailLookup: async userId => userId === "verified-test-owner",
+      inMemoryCheckoutPreview: (userId, id) => {
+        previewReads += 1;
+        return userId === "verified-test-owner" ? inMemory.get(id) ?? null : null;
+      },
+    }));
+  }, async baseUrl => {
+    const path = `${baseUrl}/api/puja-checkouts/${checkoutId}`;
+    assert.equal((await fetch(path)).status, 401);
+    assert.equal(previewReads, 0);
+    assert.equal((await fetch(path, { headers: { "x-test-user": "unverified-test-owner" } })).status, 403);
+    assert.equal(previewReads, 0);
+
+    const headers = { "x-test-user": "verified-test-owner" };
+    const response = await fetch(path, { headers });
+    assert.equal(response.status, 200);
+    const body = await response.json() as PujaCheckoutResponse;
+    assert.equal(body.checkout.id, checkoutId);
+    assert.equal(body.checkout.bookingStatus, "not_submitted");
+    assert.equal(body.checkout.paymentStatus, "not_started");
+    assert.equal(body.checkout.paymentEnabled, false);
+    assert.equal(body.checkout.addressCollectionEnabled, false);
+    assert.match(body.message, /Synthetic test preview only/);
+    assert.equal(previewReads, 1);
+
+    const writeHeaders = { ...headers, "content-type": "application/json" };
+    const createCheckout = await fetch(`${baseUrl}/api/puja-checkouts`, {
+      method: "POST",
+      headers: writeHeaders,
+      body: JSON.stringify({
+        sourceDraftId: fixture.checkout.sourceDraftId,
+        idempotencyKey: "ce08a342-b841-4d78-8da6-d647c8e4660d",
+      }),
+    });
+    assert.equal(createCheckout.status, 503);
+    const confirmAddress = await fetch(`${path}/delivery-address`, {
+      method: "POST",
+      headers: writeHeaders,
+      body: JSON.stringify({
+        mode: "one_time",
+        address: {
+          countryCode: "IN",
+          recipientName: "Synthetic Recipient",
+          mobile: "+919876543210",
+          houseNumber: "12",
+          streetAddress: "Synthetic Road",
+          locality: "Test Locality",
+          city: "Kolkata",
+          state: "West Bengal",
+          pinCode: "700001",
+        },
+        confirmationKey: "3e1a6d13-a005-4c4c-86a3-65dc0b0a9a89",
+        confirmForTransaction: true,
+        saveAsProfileAddress: true,
+      }),
+    });
+    assert.equal(confirmAddress.status, 503);
+    assert.equal(inMemory.size, 1);
+    assert.equal(inMemory.get(checkoutId), fixture);
+    assert.equal(previewReads, 1);
   });
 });
 

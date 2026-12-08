@@ -116,6 +116,19 @@ function ApprovedCommunitiesContext() {
   );
 }
 
+function PreviewCommunitiesContext() {
+  return (
+    <aside className="community-experience__side-card community-approved-context" data-testid="community-preview-context">
+      <span className="community-hub__eyebrow">Discover</span>
+      <h2>Public Satsangs</h2>
+      <p>Preview-safe mode does not load Satsang data automatically.</p>
+      <Link href="/community/discover" className="community-experience__context-link">
+        Open Discover
+      </Link>
+    </aside>
+  );
+}
+
 function CommunityShortcuts() {
   return (
     <aside className="community-experience__side-card community-experience__shortcuts" aria-labelledby="community-shortcuts-title">
@@ -138,15 +151,6 @@ export default function CommunityExperience({
 }) {
   const view = viewByPath[path] ?? "feed";
   const signedIn = Boolean(platformUserId);
-  if (view === "discover") {
-    return (
-      <main
-        className="community-hub community-experience"
-        aria-label="Discover"
-        data-testid="community-page-discover"
-      />
-    );
-  }
   const copy = pageCopy[view];
 
   return (
@@ -186,14 +190,14 @@ export default function CommunityExperience({
               {view === "feed" ? (
                 <CommunityPersistentFeed signedIn={signedIn} visualOnlyPreview={visualOnlyPreview} />
               ) : (
-                <CommunityPersistentPanel signedIn={signedIn} section={view} />
+                <CommunityPersistentPanel signedIn={signedIn} section={view} deferInitialLoad={visualOnlyPreview} />
               )}
             </section>
             <div className="community-experience__context">
-              {view === "feed" && <CommunityThemes />}
-              {view === "feed" && <ApprovedCommunitiesContext />}
-              <CommunityShortcuts />
-              <CommunityGuidance />
+              {(view === "feed" || view === "discover") && <CommunityThemes />}
+              {view === "feed" && (visualOnlyPreview ? <PreviewCommunitiesContext /> : <ApprovedCommunitiesContext />)}
+              {view !== "discover" && <CommunityShortcuts />}
+              {view !== "discover" && <CommunityGuidance />}
             </div>
           </div>
           </>

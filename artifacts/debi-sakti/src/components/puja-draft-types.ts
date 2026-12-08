@@ -148,7 +148,7 @@ export type PujaDraftQuote = {
 };
 
 export type PujaArpanPricingResponse = {
-  basicArpanExtraUnitPrice: number;
+  basicArpanExtraUnitPrice: number | null;
   maxItemQuantity: number;
   currency: "INR";
 };

@@ -938,13 +938,14 @@ export function DeityPujaBookingPage({
   }, [platformScheduled, scheduleQuery.isFetched, publishedSchedule?.date]);
   useEffect(() => {
     let active = true;
-    void fetch('/api/puja-drafts/arpan-pricing', { cache: 'no-store' })
+    void fetch(`/api/puja-drafts/${encodeURIComponent(deitySlug)}/arpan-pricing`, { cache: 'no-store' })
       .then(async response => {
         const body = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(body.message || 'Current Arpan pricing is unavailable.');
         const pricing = body as PujaArpanPricingResponse;
-        if (!Number.isSafeInteger(pricing.basicArpanExtraUnitPrice)
-          || pricing.basicArpanExtraUnitPrice < 0
+        if ((pricing.basicArpanExtraUnitPrice !== null
+            && (!Number.isSafeInteger(pricing.basicArpanExtraUnitPrice)
+              || pricing.basicArpanExtraUnitPrice < 0))
           || !Number.isSafeInteger(pricing.maxItemQuantity)
           || pricing.maxItemQuantity < 1
           || pricing.currency !== 'INR') {

@@ -280,9 +280,9 @@ test('all ten detail routes keep their appropriate informational structure witho
           if (control.includes('data-testid="deity-booking-kali-request-declaration"')) continue;
         assert.match(control, /\sdisabled(?:=""|\s|>)/, `Booking control must stay disabled: ${control}`);
       }
-      const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
-      assert.match(bookingCss, /#main-content:has\(\.deity-booking-page\).*overflow-y:auto/);
-      assert.match(bookingCss, /margin-bottom:calc\(var\(--bottom-nav-total\) \+ 24px\)/);
+       const bookingCss = readFileSync('artifacts/debi-sakti/src/components/deity-puja-booking-page.css', 'utf8');
+       assert.match(bookingCss, /#main-content:has\(\.deity-booking-page\).*height:auto;.*overflow:visible/);
+       assert.doesNotMatch(bookingCss, /#main-content:has\(\.deity-booking-page\)[^}]*overflow-y:auto/);
        assert.doesNotMatch(html, /class="promotion-strip"/);
       assert.doesNotMatch(html, /data-kali-section=/);
     } else if (m.slug === 'tara') {

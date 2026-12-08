@@ -761,7 +761,7 @@ html:has(.app-shell--compact) {
   min-height:44px;
 }
 .app-shell--compact #main-content:has(.deity-booking-page) {
-  height:calc(100dvh - 54px - var(--bottom-nav-total));
+  height:auto;
   margin-bottom:0;
 }
 

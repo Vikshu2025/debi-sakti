@@ -10,7 +10,7 @@
   --community-line: #e5d9cd;
   color: var(--community-ink);
   min-height: 100dvh;
-  padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  padding: 0 0 24px;
   background:
     radial-gradient(ellipse at 95% 0%, rgba(221, 189, 152, .2), transparent 32rem),
     var(--community-canvas);
@@ -895,8 +895,7 @@
   .community-experience__intro h1 { font-size: 1.9rem; }
 }
 
-/* On phones, keep Community's global navigation in document flow instead of
-   letting the fixed bar cover content while the page is scrolled. */
+/* Keep Community's global navigation and footer in document flow on phones. */
 @media (max-width: 720px) {
   .app-shell--compact:has(.community-experience) {
     display: flex;
@@ -918,10 +917,6 @@
   .app-shell--compact:has(.community-experience) > .footer {
     order: 3;
   }
-
-.app-shell--compact:has([data-testid="community-page-discover"]) > .footer {
-  display: none;
-}
 
   .community-experience {
     min-height: 0;

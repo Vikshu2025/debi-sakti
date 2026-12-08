@@ -219,8 +219,8 @@ function Shell({ children }: { children: React.ReactNode }) {
       </nav>}
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
-    <GlobalFooter/>
     <BottomNavigation onNavigate={()=>setMenuOpen(false)}/>
+    <GlobalFooter/>
   </div></LanguageContext.Provider>;
 }
 

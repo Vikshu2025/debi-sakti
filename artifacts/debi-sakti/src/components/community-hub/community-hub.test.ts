@@ -53,7 +53,7 @@ test('legacy session-only Community source is no longer mounted by the public ro
   const html = renderCommunity('/community/social-connect');
   assert.doesNotMatch(html, /Some sections remain prototypes|Illustrative sample|Demo moderator tools/);
   const routeSource = readFileSync('artifacts/debi-sakti/src/components/InformationPage.tsx', 'utf8');
-  assert.match(routeSource, /<CommunityExperience[\s\S]*?path=\{path\}[\s\S]*?platformUserId=\{platformUserId\}[\s\S]*?visualOnlyPreview=\{import\.meta\.env\.DEV && path === '\/community'\}/);
+  assert.match(routeSource, /<CommunityExperience[\s\S]*?path=\{path\}[\s\S]*?platformUserId=\{platformUserId\}[\s\S]*?visualOnlyPreview=\{import\.meta\.env\.DEV\}/);
   assert.doesNotMatch(routeSource, /import CommunityHub from/);
 });
 

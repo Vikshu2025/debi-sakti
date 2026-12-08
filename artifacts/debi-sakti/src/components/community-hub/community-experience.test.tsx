@@ -144,7 +144,7 @@ test("Home renders the persistent server-backed feed rather than sample discussi
   assert.doesNotMatch(source, /Illustrative sample|Demo moderator tools|Open community feed/);
   const oldRouteSource = readFileSync("artifacts/debi-sakti/src/components/InformationPage.tsx", "utf8");
   assert.match(oldRouteSource, /CommunityExperience/);
-  assert.match(oldRouteSource, /visualOnlyPreview=\{import\.meta\.env\.DEV && path === '\/community'\}/);
+  assert.match(oldRouteSource, /visualOnlyPreview=\{import\.meta\.env\.DEV\}/);
   assert.doesNotMatch(oldRouteSource, /import CommunityHub from/);
 });
 
@@ -308,8 +308,8 @@ test("long feed content is capped in the scrolling feed and remains available in
   assert.match(styles, /\.community-feed-live__preview-content--limited \.community-feed-live__visual-preview-figure img \{[\s\S]*?max-height:\s*380px/);
   assert.match(styles, /\.community-feed-live__post-copy--limited \{[\s\S]*?max-height:\s*190px;[\s\S]*?overflow:\s*hidden/);
   assert.match(styles, /\.community-feed-live__comments \{[\s\S]*?max-height:\s*260px;[\s\S]*?overflow-y:\s*auto/);
-  assert.match(experienceStyles, /\.app-shell--compact:has\(\[data-testid="community-page-feed"\]\) > #main-content \{[\s\S]*?height:\s*calc\(100dvh - 96px - var\(--bottom-nav-total\)\)/);
-  assert.match(experienceStyles, /\.community-experience\[data-testid="community-page-feed"\] \.community-feed-live__list \{[\s\S]*?flex:\s*1 1 auto;[\s\S]*?overflow-y:\s*auto/);
+  assert.doesNotMatch(experienceStyles, /#main-content[^}]*height:\s*calc\([^}]*bottom-nav-total/);
+  assert.doesNotMatch(experienceStyles, /\.community-feed-live__list\s*\{[^}]*overflow-y:\s*auto/);
 });
 
 test("feed actions overlay full-width cards without reserving a right-side column", () => {
@@ -369,15 +369,20 @@ test("Share / Connect offers safe sharing and keeps personal links separate from
   assert.match(html, /data-testid="community-social-separation"/);
 });
 
-test("Discover stays blank while Communities remain persistent and profile ownership moves to InformationPage", () => {
-  const discover = renderCommunity("/community/discover");
+test("Discover restores historical public search and keeps Preview loading explicit", () => {
+  const discover = renderCommunity("/community/discover", null, true);
   const communities = renderCommunity("/community/communities", "synthetic-clerk-subject");
   const oldCommunityExperienceProfile = renderCommunity("/community/profile", "synthetic-clerk-subject");
 
-  assert.equal(discover, '<main class="community-hub community-experience" aria-label="Discover" data-testid="community-page-discover"></main>');
-  assert.doesNotMatch(discover, /Discover Satsangs|Search approved public Satsangs|Public Satsangs|Demography|Activity History|approved public Satsangs are available/);
+  assert.match(discover, /Discover Satsangs/);
+  assert.match(discover, /Search approved public Satsangs/);
+  assert.match(discover, /Search when you choose to load approved public Satsangs/);
+  assert.match(discover, /Demography/);
+  assert.match(discover, /Activity History/);
+  assert.match(discover, /Private and unlisted spaces are not searched/);
+  assert.doesNotMatch(discover, /Loading approved Satsangs/);
   const css = readFileSync("artifacts/debi-sakti/src/components/community-hub/community-experience.css", "utf8");
-  assert.match(css, /\.app-shell--compact:has\(\[data-testid="community-page-discover"\]\) > \.footer\s*\{\s*display:\s*none;\s*\}/);
+  assert.doesNotMatch(css, /community-page-discover.*footer\s*\{\s*display:\s*none/);
   assert.match(communities, /Your Satsangs/);
   assert.match(communities, /Checking application availability/);
   assert.match(communities, /Join or request access using a Satsang ID/);
@@ -387,6 +392,16 @@ test("Discover stays blank while Communities remain persistent and profile owner
   const informationPage = readFileSync("artifacts/debi-sakti/src/components/InformationPage.tsx", "utf8");
   assert.match(informationPage, /if \(path === '\/profile' \|\| path === '\/community\/profile'\) return <UnifiedProfilePage \/>/);
   assert.doesNotMatch(communities + oldCommunityExperienceProfile, /synthetic-clerk-subject/);
+});
+
+test("development Community feed disables automatic API queries and shows local preview context", () => {
+  const html = renderCommunity("/community", "synthetic-clerk-subject", true);
+  const feed = readFileSync("artifacts/debi-sakti/src/components/community-hub/CommunityPersistentFeed.tsx", "utf8");
+  assert.match(html, /Preview-safe mode does not load Satsang data automatically/);
+  assert.match(feed, /getListCommunityPostsQueryKey\(postParams\), enabled: !visualOnlyPreview/);
+  assert.match(feed, /getListPublicCommunitiesQueryKey\(\), enabled: !visualOnlyPreview/);
+  assert.match(feed, /enabled: signedIn && !visualOnlyPreview/);
+  assert.match(feed, /reportsQuery = useListCommunityReports/);
 });
 
 test("Home feed filters are tied to persisted community follows and memberships", () => {

@@ -7,6 +7,8 @@ import {
   GetPujaCheckoutParams,
   GetPujaScheduleParams,
   GetPujaScheduleResponse,
+  GetPujaCheckoutResponse,
+  type PujaCheckoutResponse,
   ListPujaCheckoutSavedAddressesParams,
   UpdateProfileSavedAddressBody,
   UpdateProfileSavedAddressParams,
@@ -23,6 +25,24 @@ const scheduledSlugs = [
   "neel-saraswati",
   "bagalamukhi",
 ] as const;
+
+const arpanPricingSlugs = [
+  "kali",
+  "tara",
+  "bhavatarini",
+  "adya",
+  "das-mahavidya",
+  "vishnu-sahasranam",
+  "neel-saraswati",
+  "bagalamukhi",
+] as const;
+
+const pendingArpanPricing = {
+  basicArpanExtraUnitPrice: null,
+  // Retain the historically defined cap without publishing an unapproved price.
+  maxItemQuantity: 20,
+  currency: "INR" as const,
+};
 
 const unpublishedSchedule = {
   date: null,
@@ -74,9 +94,28 @@ const requireSameOriginMutation: RequestHandler = (req, res, next) => {
 export function createPujaReviewRouter(options: {
   authenticate?: RequestHandler;
   verifiedEmailLookup?: VerifiedEmailLookup;
+  /** Test-only, read-only in-memory fixture. The application never supplies this. */
+  inMemoryCheckoutPreview?: (
+    userId: string,
+    checkoutId: string,
+  ) => Promise<PujaCheckoutResponse | null> | PujaCheckoutResponse | null;
 } = {}) {
   const router = Router();
   router.use(noStore);
+
+  // The earlier API exposed global pricing metadata. Keep that path for old
+  // clients, but expose no unapproved live price in the restored preview.
+  router.get("/puja-drafts/arpan-pricing", (_req, res): void => {
+    res.json(pendingArpanPricing);
+  });
+
+  router.get("/puja-drafts/:deitySlug/arpan-pricing", (req, res): void => {
+    if (!(arpanPricingSlugs as readonly string[]).includes(req.params.deitySlug)) {
+      res.status(404).json({ message: "Arpan pricing is not available for this Puja." });
+      return;
+    }
+    res.json(pendingArpanPricing);
+  });
 
   router.get("/puja-drafts/:deitySlug/schedule", (req, res): void => {
     const params = GetPujaScheduleParams.safeParse({ deitySlug: req.params.deitySlug });
@@ -102,10 +141,23 @@ export function createPujaReviewRouter(options: {
     sendUnavailable(res);
   });
 
-  router.get("/puja-checkouts/:checkoutId", ...verified, (req, res): void => {
+  router.get("/puja-checkouts/:checkoutId", ...verified, async (req, res): Promise<void> => {
     if (!GetPujaCheckoutParams.safeParse({ checkoutId: req.params.checkoutId }).success) {
       res.status(404).json({ message: "Checkout not found." });
       return;
+    }
+    if (process.env.NODE_ENV === "test" && options.inMemoryCheckoutPreview) {
+      try {
+        const userId = String(res.locals.platformUserId);
+        const preview = await options.inMemoryCheckoutPreview(userId, req.params.checkoutId);
+        const parsed = preview ? GetPujaCheckoutResponse.safeParse(preview) : null;
+        if (parsed?.success) {
+          res.json(parsed.data);
+          return;
+        }
+      } catch {
+        // Keep the read-only preview fail-closed if its in-memory fixture fails.
+      }
     }
     sendUnavailable(res);
   });

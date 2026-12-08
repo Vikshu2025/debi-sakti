@@ -184,9 +184,11 @@ async function requestMyCommunitiesWithTimeout(timeoutMs = 8_000): Promise<MyCom
 export default function CommunityPersistentPanel({
   signedIn,
   section = "all",
+  deferInitialLoad = false,
 }: {
   signedIn: boolean;
   section?: CommunityPanelSection;
+  deferInitialLoad?: boolean;
 }) {
   const [location] = useLocation();
   const locationSearch = typeof window === "undefined" ? "" : window.location.search;
@@ -213,14 +215,18 @@ export default function CommunityPersistentPanel({
     visibility: "public" as CommunitySummary["visibility"],
     joinPolicy: "open" as CommunitySummary["joinPolicy"],
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!deferInitialLoad);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [pendingApplicationCount, setPendingApplicationCount] = useState<number | null>(null);
   const [applicationRetryAvailable, setApplicationRetryAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [requestedSection, setRequestedSection] = useState<CommunityPanelSection | null>(
+    deferInitialLoad ? null : section,
+  );
 
+  const shouldLoad = !deferInitialLoad || requestedSection === section;
   const reload = useCallback(() => setReloadKey(value => value + 1), []);
   useEffect(() => {
     if (section !== "discover") return;
@@ -283,10 +289,14 @@ export default function CommunityPersistentPanel({
   }, [communitySearch, signedIn]);
 
   useEffect(() => {
+    if (!shouldLoad) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     void load(controller.signal);
     return () => controller.abort();
-  }, [load, reloadKey]);
+  }, [load, reloadKey, shouldLoad]);
 
   const saveProfile = async () => {
     setBusy(true);
@@ -553,12 +563,26 @@ export default function CommunityPersistentPanel({
 
       {notice && <p className="community-live__notice" role="status">{notice}</p>}
       {error && <p className="community-live__error" role="alert">{error}</p>}
+      {deferInitialLoad && !shouldLoad && section !== "discover" && (
+        <div className="community-live__signin" data-testid="community-preview-load-gate">
+          <p>Preview-safe mode: Satsang account data is not loaded automatically.</p>
+          <button
+            type="button"
+            className="community-live__button community-live__button--primary"
+            onClick={() => setRequestedSection(section)}
+            data-testid="button-load-community-data"
+          >
+            Load Satsang data
+          </button>
+        </div>
+      )}
       {section === "discover" && (
         <form
           className="community-live__discovery-search"
           role="search"
           onSubmit={event => {
             event.preventDefault();
+            setRequestedSection(section);
             setCommunitySearch(normalizeCommunitySearch(communitySearchInput));
           }}
         >
@@ -583,6 +607,7 @@ export default function CommunityPersistentPanel({
                 className="community-live__button"
                 disabled={loading}
                 onClick={() => {
+                  setRequestedSection(section);
                   setCommunitySearchInput("");
                   setCommunitySearch("");
                 }}
@@ -595,7 +620,11 @@ export default function CommunityPersistentPanel({
           <small>Search checks approved public Satsang names and descriptions only. Private and unlisted spaces are not searched.</small>
         </form>
       )}
-      {(section === "discover" || section === "all") && (loading ? <p role="status">Loading approved Satsangs…</p> : communities.length ? (
+      {(section === "discover" || section === "all") && deferInitialLoad && !shouldLoad ? (
+        <p role="status" data-testid="community-preview-search-prompt">
+          Search when you choose to load approved public Satsangs. Private and unlisted spaces are not searched.
+        </p>
+      ) : (section === "discover" || section === "all") && (loading ? <p role="status">Loading approved Satsangs…</p> : communities.length ? (
         <div className="community-live__grid">
           {communities.map(community => (
             <article className="community-live__card" key={community.id} data-testid={`card-public-community-${community.id}`}>

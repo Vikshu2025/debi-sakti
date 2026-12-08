@@ -355,16 +355,16 @@ export default function CommunityPersistentFeed({
     ...(cursor ? { cursor } : {}),
   };
   const postsQuery = useListCommunityPosts(postParams, {
-    query: { queryKey: getListCommunityPostsQueryKey(postParams) },
+    query: { queryKey: getListCommunityPostsQueryKey(postParams), enabled: !visualOnlyPreview },
   });
   const publicCommunitiesQuery = useListPublicCommunities(undefined, {
-    query: { queryKey: getListPublicCommunitiesQueryKey() },
+    query: { queryKey: getListPublicCommunitiesQueryKey(), enabled: !visualOnlyPreview },
   });
   const myCommunitiesQuery = useListMyCommunities({
-    query: { enabled: signedIn, queryKey: getListMyCommunitiesQueryKey() },
+    query: { enabled: signedIn && !visualOnlyPreview, queryKey: getListMyCommunitiesQueryKey() },
   });
   const reportsQuery = useListCommunityReports({
-    query: { enabled: signedIn, queryKey: getListCommunityReportsQueryKey() },
+    query: { enabled: signedIn && !visualOnlyPreview, queryKey: getListCommunityReportsQueryKey() },
   });
   const createPost = useCreateCommunityPost();
 

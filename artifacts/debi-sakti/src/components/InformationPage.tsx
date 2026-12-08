@@ -168,7 +168,7 @@ function CommunityRoute({ path }: { path: string }) {
       key={platformUserId ?? 'guest-preview'}
       path={path}
       platformUserId={platformUserId}
-      visualOnlyPreview={import.meta.env.DEV && path === '/community'}
+      visualOnlyPreview={import.meta.env.DEV}
     />
   );
 }

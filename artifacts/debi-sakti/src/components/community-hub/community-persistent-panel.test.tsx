@@ -12,14 +12,14 @@ import CommunityPersistentPanel, {
   pendingCommunityApplicationsNotice,
 } from "./CommunityPersistentPanel";
 
-function renderPanel(signedIn: boolean, section: "discover" | "profile" | "all") {
+function renderPanel(signedIn: boolean, section: "discover" | "profile" | "all" | "communities", deferInitialLoad = false) {
   const path = section === "all" ? "/community" : `/community/${section}`;
   return renderToStaticMarkup(
     createElement(
       Router,
       {
         ssrPath: path,
-        children: createElement(CommunityPersistentPanel, { signedIn, section }),
+        children: createElement(CommunityPersistentPanel, { signedIn, section, deferInitialLoad }),
       },
     ),
   );
@@ -59,6 +59,19 @@ test("Discover keeps public search and profile/activity summaries without the co
   assert.match(html, /not collected or displayed/);
   assert.match(html, /No activity is inferred or shown as a record/);
   assert.match(html, /href="\/sign-in"/);
+});
+
+test("Preview-safe Discover and account panels defer database-backed reads until an explicit action", () => {
+  const discover = renderPanel(false, "discover", true);
+  assert.match(discover, /Search approved public Satsangs/);
+  assert.match(discover, /Search when you choose to load approved public Satsangs/);
+  assert.doesNotMatch(discover, /Loading approved Satsangs|No approved public Satsangs are available yet/);
+
+  const account = renderPanel(true, "communities", true);
+  assert.match(account, /Preview-safe mode: Satsang account data is not loaded automatically/);
+  assert.match(account, /data-testid="button-load-community-data"/);
+  const source = readFileSync("artifacts/debi-sakti/src/components/community-hub/CommunityPersistentPanel.tsx", "utf8");
+  assert.match(source, /if \(!shouldLoad\) \{\s*setLoading\(false\);\s*return;/);
 });
 
 test("signed-in Community panel exposes profile and application controls without an owner-ID field", () => {

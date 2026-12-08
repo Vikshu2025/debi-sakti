@@ -83,13 +83,14 @@ test('rendered details identify exactly their containing section; unrelated page
   assert.doesNotMatch(render('/events'), /aria-current=/);
 });
 
-test('scoped styling reserves content space, accommodates safe areas and keeps the logo uncropped', () => {
+test('navigation stays in document flow, accommodates safe areas and keeps the logo intact', () => {
   const css = readFileSync('artifacts/debi-sakti/src/components/bottom-navigation.css', 'utf8');
-  assert.match(css, /\.app-shell\s*\{\s*padding-bottom:\s*var\(--bottom-nav-total\)/);
+  assert.match(css, /\.app-shell\s*\{\s*padding-bottom:\s*0/);
   assert.match(css, /\.app-shell\s*\{[^}]*overflow-wrap:\s*anywhere/);
   assert.match(css, /scroll-padding-bottom/);
   for (const side of ['bottom', 'left', 'right']) assert.ok(css.includes(`safe-area-inset-${side}`));
-  assert.match(css, /position:\s*fixed/);
+  assert.match(css, /\.bottom-nav\s*\{\s*position:\s*static/);
+  assert.doesNotMatch(css, /\.bottom-nav\s*\{[^}]*position:\s*fixed/);
   assert.match(css, /max-width:\s*640px/);
   assert.match(css, /min-height:\s*44px/);
   assert.match(css, /:focus-visible/);
@@ -97,6 +98,8 @@ test('scoped styling reserves content space, accommodates safe areas and keeps t
   const logoStyle = css.match(/\.bottom-nav__logo\s*\{([^}]+)\}/)?.[1] ?? '';
   assert.match(logoStyle, /object-fit:\s*contain/);
   assert.doesNotMatch(logoStyle, /filter:|clip-path:|object-fit:\s*cover|border-radius:/);
+  const app = readFileSync('artifacts/debi-sakti/src/App.tsx', 'utf8');
+  assert.ok(app.indexOf('<BottomNavigation') < app.indexOf('<GlobalFooter'));
 });
 
 test('compact non-landing top panel contains the monogram, AI Sevak where allowed, Profile menu, and hamburger', () => {
