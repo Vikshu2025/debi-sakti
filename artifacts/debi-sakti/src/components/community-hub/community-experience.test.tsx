@@ -62,8 +62,25 @@ test("Community keeps three feed destinations and exposes five official social i
   assert.match(socialStripHtml, /href="https:\/\/www\.facebook\.com\/share\/1QwGnED9HV\/"/);
   assert.match(socialStripHtml, /href="https:\/\/www\.instagram\.com\/debisaktiofficial\/"/);
   assert.doesNotMatch(socialStripHtml, /<a[^>]*>[^<]*[A-Za-z][^<]*<\/a>/);
-  assert.match(experienceStyles, /\.satsang-social-strip\s*\{[^}]*justify-content:\s*space-evenly/s);
-  assert.match(experienceStyles, /\.satsang-social-strip a,\s*\.satsang-social-strip__unavailable\s*\{[^}]*flex:\s*1 1 0/s);
+  assert.ok(
+    socialStripHtml.indexOf("link-satsang-official-whatsapp")
+      < socialStripHtml.indexOf("link-satsang-official-telegram")
+      && socialStripHtml.indexOf("link-satsang-official-telegram")
+      < socialStripHtml.indexOf("link-satsang-official-facebook")
+      && socialStripHtml.indexOf("link-satsang-official-facebook")
+      < socialStripHtml.indexOf("link-satsang-official-instagram")
+      && socialStripHtml.indexOf("link-satsang-official-instagram")
+      < socialStripHtml.indexOf("satsang-official-youtube-unavailable"),
+    "official social links and unavailable item retain their approved order",
+  );
+  assert.match(experienceStyles, /\.app-shell--community\.app-shell--satsang-header \.satsang-social-strip\s*\{[^}]*justify-content:\s*space-evenly/s);
+  assert.match(experienceStyles, /\.app-shell--community\.app-shell--satsang-header \.satsang-social-strip > a,[\s\S]*?flex:\s*1 1 44px/);
+  assert.match(experienceStyles, /\.app-shell--community\.app-shell--satsang-header \.satsang-social-strip\s*\{[^}]*width:\s*min\(320px,\s*calc\(100% - 24px\)\)[^}]*flex-wrap:\s*wrap/s);
+  assert.match(experienceStyles, /\.app-shell--community\.app-shell--satsang-header \.satsang-social-strip\s*\{[^}]*env\(safe-area-inset-left[^}]*env\(safe-area-inset-right/s);
+  assert.match(experienceStyles, /\.app-shell--community\.app-shell--satsang-header \.satsang-social-strip > a,[\s\S]*?min-width:\s*44px/);
+  assert.match(experienceStyles, /\.app-shell--community\.app-shell--satsang-header \.satsang-social-strip > a:focus-visible\s*\{/);
+  assert.match(experienceStyles, /\.app-shell--compact\.app-shell--community\.app-shell--satsang-header \{ padding-top:\s*0; \}/);
+  assert.match(experienceStyles, /\.app-shell--compact\.app-shell--community\.app-shell--satsang-header \.header\s*\{[^}]*position:\s*sticky[^}]*height:\s*auto/s);
   assert.match(routeSource, /href: '\/profile',\s*label: 'My Profile'/);
   assert.doesNotMatch(routeSource, /label: 'Satsang Profile'/);
   assert.match(launchMenuSource, /label: 'Satsang', href: '\/community', key: 'community'/);
