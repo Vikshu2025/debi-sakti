@@ -151,16 +151,6 @@
     border-radius: 12px;
   }
 
-  .app-shell:has(.puja-address-privacy-preview) {
-    padding-bottom: 0;
-  }
-
-  .app-shell:has(.puja-address-privacy-preview) .bottom-nav {
-    position: static;
-    inset: auto;
-    z-index: auto;
-  }
-
   .puja-address-privacy-preview {
     padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
     scroll-margin-bottom: calc(var(--bottom-nav-total, 6.125rem) + 16px);

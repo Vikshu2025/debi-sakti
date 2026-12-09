@@ -1,5 +1,6 @@
 export * from "./community";
 export * from "./satsang-distribution";
+export * from "./platform-identity";
 // Export your models here. Add one export per file
 // export * from "./posts";
 //

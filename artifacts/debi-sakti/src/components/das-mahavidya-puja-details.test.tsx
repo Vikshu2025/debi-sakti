@@ -256,9 +256,9 @@ test('Das Mahavidya detail page keeps carousel designs and moves the third verti
   assert.match(styles, /\.das-mahavidya-detail__more\s*\{[^}]*font-family:\s*Georgia[^}]*font-style:\s*italic;[^}]*font-size:\s*var\(--type-secondary\);[^}]*line-height:\s*var\(--leading-body\)/s);
   assert.match(mobileStyles, /\.das-mahavidya-detail__reasons-copy\s*\{[^}]*font-size:\s*var\(--type-caption\);[^}]*line-height:\s*var\(--leading-body\)/s);
   assert.match(styles, /\.das-mahavidya-detail__text-area--middle\s*\{[^}]*padding:[^;]*8px/s);
-  assert.match(styles, /\.app-shell--das-mahavidya\s*>\s*\.bottom-nav\s*\{\s*display:\s*none/s);
+  assert.doesNotMatch(styles, /\.app-shell--das-mahavidya\s*>\s*\.bottom-nav\s*\{\s*display:\s*none/s);
   assert.match(html, /class="btn das-mahavidya-detail__participate"/);
-  assert.match(styles, /\.das-mahavidya-detail__participate\s*\{[^}]*position:\s*fixed;[^}]*left:\s*0;[^}]*right:\s*0;[^}]*bottom:\s*0;[^}]*width:\s*min\(calc\(100% - 16px\),\s*620px\)/s);
+  assert.match(styles, /\.das-mahavidya-detail__participate\s*\{[^}]*position:\s*fixed;[^}]*left:\s*0;[^}]*right:\s*0;[^}]*bottom:\s*calc\(var\(--bottom-nav-total[^}]*width:\s*min\(calc\(100% - 16px\),\s*620px\)/s);
   assert.match(styles, /\.btn\.das-mahavidya-detail__participate\s*\{\s*border:\s*2px solid #c4a45b/s);
   assert.match(styles, /\.das-mahavidya-detail__participate\.btn:hover\s*\{[^}]*transform:\s*none/s);
   assert.match(sharedStyles, /\.btn\s*\{[^}]*border-radius:\s*999px;[^}]*padding:\s*12px 21px/s);

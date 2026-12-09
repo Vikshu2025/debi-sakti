@@ -66,5 +66,6 @@ test("Dashboard shows the requested five sections without inventing personal rec
   assert.match(appSource, /isLandingPage \|\| isCommunityPage \|\| isDashboardPage \? 'Profile and account navigation'/);
   assert.match(appSource, /!isLandingPage && !isCommunityPage && !isDashboardPage && <Link className="nav-ai-sevak" href="\/ai-sevak"/);
   assert.match(appSource, /\{!isCommunityPage && \(\s*<Link\s+href="\/ai-sevak"/);
-  assert.match(bottomNavigationCss, /\.app-shell--dashboard > \.bottom-nav\s*\{\s*display:\s*none;\s*\}/);
+  assert.doesNotMatch(bottomNavigationCss, /\.app-shell--dashboard > \.bottom-nav\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(bottomNavigationCss, /\.bottom-nav\s*\{[^}]*position:\s*fixed/);
 });

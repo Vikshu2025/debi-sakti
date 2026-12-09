@@ -83,14 +83,15 @@ test('rendered details identify exactly their containing section; unrelated page
   assert.doesNotMatch(render('/events'), /aria-current=/);
 });
 
-test('navigation stays in document flow, accommodates safe areas and keeps the logo intact', () => {
+test('navigation stays fixed above safe areas and reserves content space without changing the logo', () => {
   const css = readFileSync('artifacts/debi-sakti/src/components/bottom-navigation.css', 'utf8');
-  assert.match(css, /\.app-shell\s*\{\s*padding-bottom:\s*0/);
+  assert.match(css, /\.app-shell\s*\{\s*padding-bottom:\s*var\(--bottom-nav-total\)/);
   assert.match(css, /\.app-shell\s*\{[^}]*overflow-wrap:\s*anywhere/);
   assert.match(css, /scroll-padding-bottom/);
   for (const side of ['bottom', 'left', 'right']) assert.ok(css.includes(`safe-area-inset-${side}`));
-  assert.match(css, /\.bottom-nav\s*\{\s*position:\s*static/);
-  assert.doesNotMatch(css, /\.bottom-nav\s*\{[^}]*position:\s*fixed/);
+  assert.match(css, /\.bottom-nav\s*\{[^}]*position:\s*fixed/);
+  assert.match(css, /\.bottom-nav\s*\{[^}]*inset:\s*auto 0 0/);
+  assert.doesNotMatch(css, /\.app-shell--dashboard\s*>\s*\.bottom-nav\s*\{\s*display:\s*none/);
   assert.match(css, /max-width:\s*640px/);
   assert.match(css, /min-height:\s*44px/);
   assert.match(css, /:focus-visible/);

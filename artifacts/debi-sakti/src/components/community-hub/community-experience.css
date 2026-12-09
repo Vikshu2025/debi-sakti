@@ -895,27 +895,21 @@
   .community-experience__intro h1 { font-size: 1.9rem; }
 }
 
-/* Keep Community's global navigation and footer in document flow on phones. */
+/* Keep Community content and footer scrollable above the fixed global navigation. */
 @media (max-width: 720px) {
   .app-shell--compact:has(.community-experience) {
     display: flex;
     min-height: 100dvh;
     flex-direction: column;
-    padding-bottom: 0;
+    padding-bottom: var(--bottom-nav-total);
   }
 
   .app-shell--compact:has(.community-experience) > #main-content {
     order: 1;
   }
 
-  .app-shell--compact:has(.community-experience) > .bottom-nav {
-    position: static;
-    order: 2;
-    width: 100%;
-  }
-
   .app-shell--compact:has(.community-experience) > .footer {
-    order: 3;
+    order: 2;
   }
 
   .community-experience {

@@ -1,15 +1,7 @@
-.app-shell--das-mahavidya {
-  --bottom-nav-total: calc(72px + env(safe-area-inset-bottom, 0px));
-}
-
-.app-shell--das-mahavidya > .bottom-nav {
-  display: none;
-}
-
 .das-mahavidya-detail {
   width: min(calc(100% - 32px), 620px);
   margin: 0 auto;
-  padding: 18px 0 calc(var(--bottom-nav-total, 6.125rem) + 28px);
+  padding: 18px 0 calc(var(--bottom-nav-total, 6.125rem) + 5.5rem);
   display: grid;
   gap: 20px;
   color: #421a2e;
@@ -451,8 +443,8 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
-  z-index: 35;
+  bottom: calc(var(--bottom-nav-total, 6.125rem) + 8px);
+  z-index: 25;
   box-sizing: border-box;
   width: min(calc(100% - 16px), 620px);
   margin-inline: auto;

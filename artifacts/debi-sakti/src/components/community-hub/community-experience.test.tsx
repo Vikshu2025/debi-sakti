@@ -476,11 +476,12 @@ test("Share / Connect uses the authenticated API and avoids external account int
   assert.match(experienceCss, /@media \(min-width: 961px\)[\s\S]*?grid-template-columns: minmax\(190px, \.72fr\) minmax\(0, 2fr\) minmax\(210px, \.78fr\)/);
 });
 
-test("mobile Community keeps the bottom navigation in flow and reserves safe-area space", () => {
+test("mobile Community keeps the global bottom navigation fixed and reserves safe-area space", () => {
   const css = readFileSync("artifacts/debi-sakti/src/components/community-hub/community-experience.css", "utf8");
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.app-shell--compact:has\(\.community-experience\) > #main-content\s*\{[^}]*order:\s*1/);
-  assert.match(css, /\.app-shell--compact:has\(\.community-experience\) > \.bottom-nav\s*\{[^}]*position:\s*static;[^}]*order:\s*2/);
-  assert.match(css, /\.app-shell--compact:has\(\.community-experience\) > \.footer\s*\{[^}]*order:\s*3/);
+  assert.doesNotMatch(css, /\.app-shell--compact:has\(\.community-experience\) > \.bottom-nav\s*\{[^}]*position:\s*static/);
+  assert.match(css, /\.app-shell--compact:has\(\.community-experience\)\s*\{[^}]*padding-bottom:\s*var\(--bottom-nav-total\)/);
+  assert.match(css, /\.app-shell--compact:has\(\.community-experience\) > \.footer\s*\{[^}]*order:\s*2/);
   assert.match(css, /\.community-experience\s*\{[^}]*padding-bottom:\s*calc\(24px \+ env\(safe-area-inset-bottom\)\)/);
 });
 
