@@ -11,6 +11,32 @@ out-tsc
 # dependencies
 node_modules
 
+# Local environment files. Keep only the explicit, non-secret example file.
+.env
+.env.*
+!.env.example
+
+# Private keys, certificates, and keystores
+*.pem
+*.key
+*.p12
+*.pfx
+*.p7b
+*.p7c
+*.cer
+*.crt
+*.der
+*.jks
+*.keystore
+
+# Credential and secret exports
+*credential*.json
+*credentials*.json
+*service-account*.json
+*client-secret*.json
+*secrets*.json
+*secret*.json
+
 # IDEs and editors
 /.idea
 .project
